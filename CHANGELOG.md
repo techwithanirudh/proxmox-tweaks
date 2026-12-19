@@ -1,5 +1,18 @@
 # proxmox-tweaks
 
+## v0.7.0
+
+### New
+
+- The script no longer updates by itself. It looks for a new version once a day and shows a blue button next to the Proxmox logo when there is one. Choose it to read what changed and install it. Proxmox reloads when you come back from the install page.
+- The project is called Proxmox Tweaks again. If your script manager lists Proxmox Restyled next to it after this update, delete Proxmox Restyled.
+
+### Improved and fixed
+
+- A long user name no longer pushes the buttons next to it out of the sidebar.
+- Content now fades out at the edge of notes, windows, pick lists, search results and the sidebar when there is more to scroll to. Notes on a summary page no longer cut off below the top of their card.
+- A field that fills its window no longer shrinks to half the width when you click it. The bottom border of a window that scrolls is no longer covered.
+
 ## v0.6.5
 
 ### Improved and fixed
