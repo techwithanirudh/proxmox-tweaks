@@ -13,19 +13,29 @@ bun install
 
 ## Build
 
-| Command           | What it does                              |
-| ----------------- | ----------------------------------------- |
-| `bun run build`   | Writes `dist/proxmox-tweaks.user.js`      |
-| `bun run watch`   | Builds again on every change              |
-| `bun run check`   | Checks lint and formatting with Ultracite |
-| `bun run fix`     | Fixes what it can                         |
-| `bun run website` | Runs this site                            |
+| Command             | What it does                              |
+| ------------------- | ----------------------------------------- |
+| `bun run build`     | Writes `dist/proxmox-tweaks.user.js`      |
+| `bun run watch`     | Builds again on every change              |
+| `bun run check`     | Checks lint and formatting with Ultracite |
+| `bun run fix`       | Fixes what it can                         |
+| `bun run typecheck` | Checks the types                          |
+| `bun run website`   | Runs this site                            |
 
 To try a build, open the file from `dist` in your browser with the manager installed.
 
+The script is TypeScript. Ext JS and Proxmox ship no types, so `src/scripts/types` holds ones that `bun run types <folder>` reads from their source code. Run it again for a new Proxmox version. The folder needs `ext-all-debug.js`, `proxmoxlib.js` and `pvemanagerlib.js`.
+
 ## Test
 
-`tests/crawl` opens every page, menu and dialog on a Proxmox server and reports layout faults. It blocks requests that would change something. Use a test server anyway.
+Both tools use the browser of the [Aside](https://aside.com) command line. They need a test server in `PT_HOST` and a file with its root password in `PT_PW`.
+
+| Command | What it does |
+| --- | --- |
+| `bun tests/crawl/crawl.ts press <run>` | Opens every page, menu and dialog and looks for layout faults. It holds back requests that would change something. |
+| `bun tests/crawl/crawl.ts act <run> tests/crawl/acts/datacenter.js` | Adds, edits and removes things through the interface, and checks the result with the API. |
+| `bun tests/compare/compare.ts snap <build> <name>` | Saves what a build looks like, element by element. `record` has to run once before it. |
+| `bun tests/compare/compare.ts diff <name> <name>` | Lists every difference between two builds. Use it for changes that should not be visible. |
 
 ## Send a change
 
