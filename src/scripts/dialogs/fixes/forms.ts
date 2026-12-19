@@ -16,7 +16,9 @@ export function fixForms() {
       }
       const form = win.formPanel;
       const advanced = !!win.down("#advancedcb");
-      const bottom = win.down("[height=100%]") ? 18 : 0;
+      const bottom = win.query("*").some((part: any) => part.height === "100%")
+        ? 18
+        : 0;
       form.bodyPadding = inset(advanced ? 31 : bottom);
       for (const panel of form.query("inputpanel")) {
         panel.bodyPadding = 0;
