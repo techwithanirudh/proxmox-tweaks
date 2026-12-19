@@ -1,383 +1,259 @@
-const T0 = Date.now(),
-  left = () => LIMIT - (Date.now() - T0),
-  say = (o) => console.log("OUT " + JSON.stringify(o));
-const m = await openTab(BASE + "/pve-blank", { waitUntil: "domcontentloaded" });
-await m.setViewportSize({ width: WIDE, height: WIDE > 1440 ? 1080 : 900 });
-if (/Privacy error/.test(await m.title())) {
-  await m.keyboard.type("thisisunsafe", { delay: 40 });
-  await sleep(2500);
-}
-const ev = (f, a) => m.evaluate(f, a),
-  shot = async (name) => {
-    say({ shot: name });
-    display(await m.screenshot({ type: "jpeg", quality: 70 }));
-  };
-const boot = async () => {
-  await ev(
-    ([b, a]) => (0, eval)(b)(a),
-    [BOOT, ["#v1:0:18:4:::::::", MODE, US]]
-  );
-  await sleep(4500);
-  for (let i = 0; i < 20; i++) {
-    if (
-      await ev(
-        () =>
-          !!window.Ext?.ComponentQuery?.query("pveResourceTree")[0]
-            ?.getStore()
-            .getRoot().childNodes.length
-      )
-    )
-      break;
-    if (
-      i === 4 &&
-      (await ev(() => !!window.Ext?.ComponentQuery?.query("loginwindow")[0]))
-    ) {
-      await m.fill('input[name="username"]', "root");
-      await m.fill('input[name="password"]', PW);
-      await m.keyboard.press("Enter");
-    }
-    await sleep(500);
-  }
-  await ev(
-    ([p, a, c]) => {
-      (0, eval)(p)({ free: false });
-      const A = (0, eval)(a),
-        K = (0, eval)(c);
-      window.AUDIT = () => [
-        ...A(),
-        ...K(CR.win() ? ".x-window" : "body")
-          .filter((x) => !/x-toolbar/.test(x.what))
-          .map((x) => ({
-            type: "clipped",
-            what: x.what,
-            text: x.text,
-            note: `${x.cut} by ${x.by}`,
-          })),
-      ];
-    },
-    [PAGE, AUDIT, CLIP]
-  );
-  await sleep(800);
+// Presses everything on the pages in JOBS, one thing at a time, and says what looks wrong.
+// Without JOBS it lists the pages this server has.
+let shots = 0;
+// Where a page is, to notice a button that leads somewhere else.
+let home = "";
+const visit = async (job) => {
+  await run((shell) => (CR.shell = shell), !!job.shell);
+  await run(([rid, tab]) => CR.go(rid, tab), [job.rid, job.tab]);
+  home = await run(() => location.hash);
 };
-const click = async (p) => {
-  await m.mouse.click(p.x, p.y);
-  await sleep(260);
-  await ev(() => CR.settle(2500));
-};
-let n = 0;
 const tidy = async () => {
   for (let i = 0; i < 4; i++) {
-    if (!(await ev(() => CR.wins().length + CR.menus().length))) return;
-    await ev(() => CR.shut());
+    if (!(await run(() => CR.wins().length + CR.menus().length))) return;
+    await run(() => CR.shut());
   }
+};
+
+const seen = new Set();
+// Opens every list and flips every switch in a dialog, the first time it shows up.
+const inspect = async (job, at, key, shot) => {
+  const inside = await run(() => CR.dialog(AUDIT, true)).catch((error) => ({
+    err: String(error).slice(0, 300),
+    notes: [],
+  }));
+  if (!inside) return;
+  const { err, notes, skipped } = inside;
+  say({ at, err, inside: key, job: job.k, notes, skipped });
+  if (notes.length) await shoot(`${shot}-in`);
+};
+const submit = async (job, at, shot) => {
+  const button = await run(() => CR.submit());
+  if (!button) return;
+  const before = await run(() => CR.wins().length);
+  await click(button);
+  const after = await run(() => ({
+    blocked: CR.blocked.splice(0),
+    dialog: String(CR.win()?.title),
+    found: AUDIT(),
+    windows: CR.wins().length,
+  }));
+  say({ at: `${at} > submit`, job: job.k, ...after });
+  if (after.windows > before || after.found.length) await shoot(`${shot}-sent`);
 };
 const dialog = async (job, at) => {
-  const key = await ev(() => {
-      const x = CR.win();
-      return (x.xtype || "") + "|" + x.title + "|" + (x === Ext.Msg);
-    }),
-    again = SEEN.has(key) && !/true$/.test(key);
-  SEEN.add(key);
-  const first = await ev(() => AUDIT());
-  const id = `${job.k}--${n++}`;
-  await shot(id);
-  say({ job: job.k, at, dialog: key, found: first, shot: id });
-  if (!again) {
-    const deep = await ev(() => CR.dialog(AUDIT, true)).catch((e) => ({
-      notes: [],
-      err: String(e).slice(0, 300),
-    }));
-    if (deep) {
-      say({
-        job: job.k,
-        at,
-        inside: key,
-        notes: deep.notes,
-        skipped: deep.skipped,
-        err: deep.err,
-      });
-      if (deep.notes.length) await shot(id + "-in");
-    }
-  }
-  const s = await ev(() => CR.submit());
-  if (s) {
-    const before = await ev(() => CR.wins().length);
-    await click(s);
-    const after = await ev(() => ({
-      n: CR.wins().length,
-      found: AUDIT(),
-      blocked: CR.blocked.splice(0),
-      t: String(CR.win()?.title),
-    }));
-    say({
-      job: job.k,
-      at: at + " > submit",
-      dialog: after.t,
-      found: after.found,
-      blocked: after.blocked,
-      n: after.n,
-    });
-    if (after.n > before || after.found.length) await shot(id + "-sent");
-  }
-  const c = await ev(() => CR.close());
-  if (c?.x) {
-    await click(c);
-  }
+  const { isMessage, key } = await run(() => {
+    const win = CR.win();
+    return {
+      isMessage: win === Ext.Msg,
+      key: `${win.xtype || ""}|${win.title}`,
+    };
+  });
+  const found = await faults();
+  const shot = `${job.k}--${shots++}`;
+  await shoot(shot);
+  say({ at, dialog: key, found, job: job.k, shot });
+  if (isMessage || !seen.has(key)) await inspect(job, at, key, shot);
+  seen.add(key);
+  // These two load the page again.
+  if (!/Color theme|Language/.test(key)) await submit(job, at, shot);
+  const button = await run(() => CR.close());
+  if (button?.x) await click(button);
   await tidy();
 };
-const outcome = async (job, at, hash) => {
-  const s = await ev(() => ({
-    win: CR.wins().length,
-    menu: CR.menus().length,
-    hash: location.hash,
-    opened: CR.opened.splice(0),
+
+// Says what a press led to, and goes back to the page if it left it.
+const outcome = async (job, at) => {
+  const { hash, menus, windows, ...said } = await run(() => ({
     blocked: CR.blocked.splice(0),
     errs: window.__errs.splice(0),
+    hash: location.hash,
+    menus: CR.menus().length,
+    opened: CR.opened.splice(0),
+    windows: CR.wins().length,
   }));
-  if (s.errs.length || s.blocked.length || s.opened.length)
-    say({ job: job.k, at, errs: s.errs, blocked: s.blocked, opened: s.opened });
-  if (s.win) await dialog(job, at);
-  else if (!s.menu) {
-    const f = await ev(() => AUDIT());
-    if (f.length) say({ job: job.k, at, found: f, page: true });
+  if (Object.values(said).some((list) => list.length))
+    say({ at, job: job.k, ...said });
+  if (windows) await dialog(job, at);
+  else if (!menus) {
+    const found = await faults();
+    if (found.length) say({ at, found, job: job.k, page: true });
   }
-  if (s.hash !== hash) {
-    say({ job: job.k, at, moved: s.hash });
+  if (hash !== home) {
+    say({ at, job: job.k, moved: hash });
+    await visit(job);
+    return "moved";
+  }
+  return menus && !windows ? "menu" : "done";
+};
+
+// The buttons a row adds when it is selected. In a list of settings every row has its own dialog.
+const rowButtons = async (grid, { n, prop }, known) => {
+  const buttons = [];
+  const rows = prop
+    ? Array.from({ length: Math.min(n, 30) }, (_, i) => i)
+    : [...new Set([0, n - 1])].filter((i) => i >= 0);
+  const added = new Set();
+  for (const row of rows) {
+    const name = await run(([g, r]) => CR.pick(g, r), [grid, row]);
+    if (name === null) continue;
+    for (const button of await run(() => CR.list())) {
+      const key = button.t + button.n;
+      const isOwn = prop && /edit/i.test(button.t);
+      if (button.dis || button.head) continue;
+      if (!isOwn && (known.has(key) || added.has(key))) continue;
+      added.add(key);
+      buttons.push({
+        ...button,
+        label: `${button.t} @${name}`,
+        row: [grid, row],
+      });
+    }
+  }
+  return buttons;
+};
+const targets = async (job) => {
+  await run(() => CR.unpick());
+  await sleep(150);
+  const buttons = (await run(() => CR.list()))
+    .filter((button) => !button.dis && (job.head || !button.head))
+    .map((button) => ({ ...button, label: button.t }));
+  const known = new Set(buttons.map((button) => button.t + button.n));
+  const grids = await run(() => CR.rows());
+  for (let i = 0; i < grids.length; i++)
+    buttons.push(...(await rowButtons(i, grids[i], known)));
+  const spots = await run(() => CR.spots());
+  return [...buttons, ...spots.map((spot) => ({ label: spot.t, spot }))];
+};
+
+const press = async ({ n, row, spot, t }) => {
+  if (spot) {
+    const at = await run((s) => CR.spot(s), spot);
+    if (!at) return false;
+    await m.mouse.click(at.x, at.y, { button: "right" });
+    await sleep(350);
     return true;
   }
-  return s.win ? "win" : s.menu ? "menu" : false;
+  if (row) await run(([grid, i]) => CR.pick(grid, i), row);
+  else await run(() => CR.unpick());
+  const at = await run(([text, i]) => CR.find(text, i), [t, n]);
+  if (!at || at.dis) return false;
+  await click(at);
+  return true;
 };
-const open = async (job) => {
-  await ev((s) => (CR.shell = s), !!job.shell);
-  await ev(([r, t]) => CR.go(r, t), [job.rid, job.tab]);
-  return ev(() => location.hash);
+// Presses the entries of an open menu. Returns the entry it stopped at when the time is up.
+const pressMenu = async (job, target, first) => {
+  const menu = await run(() => CR.items());
+  const shot = `${job.k}--menu${shots++}`;
+  await shoot(shot);
+  say({ at: target.label, found: await faults(), job: job.k, menu, shot });
+  for (let i = first; i < menu.length; i++) {
+    const { dis, t } = menu[i];
+    if (dis || t === "Log out") continue;
+    if (left() < 16_000) return i;
+    const at = `${target.label} > ${t}`;
+    await tidy();
+    await press(target);
+    const entry = await run((text) => CR.item(text), t);
+    if (!entry) {
+      say({ at, gone: true, job: job.k });
+      continue;
+    }
+    await click(entry);
+    await outcome(job, at);
+  }
+  await tidy();
+  return null;
 };
-const SEEN = new Set(),
-  built = async () =>
-    say({
-      classes: await ev(() => {
-        const l = [...CR.classes];
-        CR.classes.clear();
-        return l;
-      }),
-    });
-await boot();
-let at = 0;
-if (STATE) {
-  for (; at < JOBS.length; at++) {
-    const job = JOBS[at];
-    if (left() < 14000) break;
+const pressAll = async (job) => {
+  await visit(job);
+  if (!job.from) {
+    await shoot(job.k);
+    say({ at: "page", found: await faults(), job: job.k, page: true });
+  }
+  const list = await targets(job);
+  if (!job.from) say({ buttons: list.map((t) => t.label), job: job.k });
+  await run(() => CR.unpick());
+  for (let from = job.from ?? 0; from < list.length; from++) {
+    const target = list[from];
+    if (left() < 16_000) return { ...job, from, item: 0 };
+    await tidy();
+    if (!(await press(target))) {
+      say({ at: target.label, gone: true, job: job.k });
+      continue;
+    }
+    if ((await outcome(job, target.label)) !== "menu") continue;
+    const first = from === job.from ? (job.item ?? 0) : 0;
+    const item = await pressMenu(job, target, first);
+    if (item !== null) return { ...job, from, item };
+  }
+  await tidy();
+  return null;
+};
+
+// A page while the server is slow, or when it answers with an error.
+const look = async (job, shot) => {
+  const found = await faults();
+  await shoot(shot);
+  say({ at: "page", found, job: job.k, page: true, shot });
+};
+const showState = async (job) => {
+  const net = STATE === "slow" ? { delay: 3500 } : { fail: true };
+  await run((change) => Object.assign(CR.net, change), net);
+  await run(([rid, tab]) => CR.go(rid, tab, true), [job.rid, job.tab]);
+  if (STATE === "slow") {
+    await sleep(120);
+    await shoot(`${job.k}-120`);
+    await sleep(900);
+    await look(job, `${job.k}-900`);
+  } else {
+    await run(() => CR.settle(3000));
+    await look(job, job.k);
+  }
+  await run(() => Object.assign(CR.net, { delay: 0, fail: false }));
+  await tidy();
+  await run(() => CR.settle(9000));
+  const isWaiting = await run(() =>
+    [...document.querySelectorAll(".pt-skeleton")].some((e) =>
+      e.checkVisibility()
+    )
+  );
+  if (isWaiting) {
+    await shoot(`${job.k}-waiting`);
+    say({ at: "page", err: "placeholder rows never left", job: job.k });
+  }
+  return null;
+};
+
+const discover = async () => {
+  const nodes = [];
+  for (const [rid] of await run(() => CR.tree())) {
     try {
-      await ev(
-        (s) =>
-          Object.assign(
-            CR.net,
-            s === "slow" ? { delay: 3500 } : { fail: true }
-          ),
-        STATE
-      );
-      await ev(([r, t]) => CR.go(r, t, true), [job.rid, job.tab]);
-      if (STATE === "slow") {
-        for (const ms of [120, 900]) {
-          await sleep(ms);
-          const found = ms > 200 ? await ev(() => AUDIT()) : [],
-            k = `${job.k}-${ms}`;
-          await shot(k);
-          say({ job: job.k, at: "page", page: true, found, shot: k });
-        }
-      } else {
-        await ev(() => CR.settle(3000));
-        const found = await ev(() => AUDIT());
-        await shot(job.k);
-        say({ job: job.k, at: "page", page: true, found, shot: job.k });
-      }
-      await ev(() => Object.assign(CR.net, { delay: 0, fail: false }));
-      await tidy();
-      await ev(() => CR.settle(9000));
-      const waiting = await ev(
-        () =>
-          [...document.querySelectorAll(".pt-skeleton")].filter((e) =>
-            e.checkVisibility()
-          ).length
-      );
-      if (waiting) {
-        await shot(`${job.k}-waiting`);
-        say({ job: job.k, at: "page", err: "placeholder rows never left" });
-      }
-      say({ done: job.k });
-    } catch (e) {
-      say({
-        job: job.k,
-        crash: `${e.message} ${e.stack}`.replaceAll(PW, "***").slice(0, 400),
-      });
-      say({ more: { ...job, tries: (job.tries ?? 0) + 1 } });
-      await boot().catch((e) =>
-        say({ job: job.k, crash: `boot ${e.message}` })
-      );
+      await run((id) => CR.go(id), rid);
+      await sleep(1100);
+      nodes.push({ rid, tabs: await run(() => CR.tabs()) });
+    } catch (error) {
+      say({ err: String(error).slice(0, 200), job: rid });
     }
   }
-} else
-  for (; at < JOBS.length; at++) {
-    const job = JOBS[at];
-    if (left() < 22000) break;
-    try {
-      let hash = await open(job);
-      if (!job.from) {
-        const found = await ev(() => AUDIT());
-        await shot(job.k);
-        say({ job: job.k, page: true, at: "page", found });
-      }
-      const plan = [];
-      await ev(() => CR.unpick());
-      await sleep(150);
-      const base = (await ev(() => CR.list())).filter(
-        (c) => !c.dis && (job.head || !c.head)
-      );
-      base.forEach((c) => plan.push({ ...c, sel: null }));
-      const rows = await ev(() => CR.rows()),
-        had = new Set(base.map((c) => c.t + c.n));
-      for (let g = 0; g < rows.length; g++) {
-        const total = rows[g].n,
-          list = rows[g].prop
-            ? [...Array(Math.min(total, 30)).keys()]
-            : total
-              ? [...new Set([0, total - 1])]
-              : [];
-        const known = new Set();
-        for (const i of list) {
-          const name = await ev(([g, i]) => CR.pick(g, i), [g, i]);
-          if (name === null) continue;
-          for (const c of await ev(() => CR.list()))
-            if (
-              !c.dis &&
-              !c.head &&
-              (!had.has(c.t + c.n) || (rows[g].prop && /edit/i.test(c.t))) &&
-              (rows[g].prop
-                ? /edit/i.test(c.t) || !known.has(c.t + c.n)
-                : !known.has(c.t + c.n))
-            ) {
-              known.add(c.t + c.n);
-              plan.push({ ...c, sel: [g, i], name });
-            }
-        }
-      }
-      if (!job.from)
-        say({
-          job: job.k,
-          plan: plan.length,
-          buttons: plan.map((p) => p.t + (p.name ? ` @${p.name}` : "")),
-        });
-      await ev(() => CR.unpick());
-      let i = job.from ?? 0,
-        stop = false;
-      for (; i < plan.length; i++) {
-        if (left() < 16000) {
-          stop = true;
-          break;
-        }
-        const p = plan[i],
-          lab = p.t + (p.name ? ` @${p.name}` : "");
-        const press = async () => {
-          if (p.sel) await ev(([g, r]) => CR.pick(g, r), p.sel);
-          else await ev(() => CR.unpick());
-          const q = await ev(([t, n]) => CR.find(t, n), [p.t, p.n]);
-          if (!q || q.dis) return null;
-          await click(q);
-          return true;
-        };
-        if (!(await press())) {
-          say({ job: job.k, at: lab, gone: true });
-          continue;
-        }
-        let r = await outcome(job, lab, hash);
-        if (r === "menu") {
-          const items = await ev(() => CR.items()),
-            found = await ev(() => AUDIT()),
-            id = `${job.k}--menu${n++}`;
-          await shot(id);
-          say({ job: job.k, at: lab, menu: items, found, shot: id });
-          for (let k = job.item ?? 0; k < items.length; k++) {
-            const it = items[k];
-            if (it.dis) continue;
-            if (left() < 16000) {
-              job.item = k;
-              stop = true;
-              break;
-            }
-            await tidy();
-            await press();
-            const q = await ev((t) => CR.item(t), it.t);
-            if (!q) {
-              say({ job: job.k, at: `${lab} > ${it.t}`, gone: true });
-              continue;
-            }
-            await click(q);
-            r = await outcome(job, `${lab} > ${it.t}`, hash);
-            if (r === true) hash = await open(job);
-          }
-          if (stop) break;
-          job.item = 0;
-          await tidy();
-        } else if (r === true) hash = await open(job);
-      }
-      if (!stop)
-        for (const sp of await ev(() => CR.spots())) {
-          if (left() < 16000) break;
-          await tidy();
-          const rc = async () => {
-            const at = await ev((s) => CR.spot(s), sp);
-            if (!at) return false;
-            await m.mouse.click(at.x, at.y, { button: "right" });
-            await sleep(350);
-            return true;
-          };
-          if (!(await rc())) continue;
-          const items = await ev(() => CR.items());
-          if (!items.length) {
-            const r = await outcome(job, sp.t, hash);
-            if (r === true) hash = await open(job);
-            continue;
-          }
-          const id = `${job.k}--ctx${n++}`;
-          await shot(id);
-          say({
-            job: job.k,
-            at: sp.t,
-            menu: items,
-            found: await ev(() => AUDIT()),
-            shot: id,
-          });
-          for (const it of items) {
-            if (it.dis || left() < 14000) continue;
-            await tidy();
-            await rc();
-            const q = await ev((t) => CR.item(t), it.t);
-            if (!q) {
-              say({ job: job.k, at: `${sp.t} > ${it.t}`, gone: true });
-              continue;
-            }
-            await click(q);
-            if ((await outcome(job, `${sp.t} > ${it.t}`, hash)) === true)
-              hash = await open(job);
-          }
-        }
-      await tidy();
-      if (stop) {
-        say({ more: { ...job, from: i } });
-        continue;
-      }
-      say({ done: job.k });
-    } catch (e) {
-      say({
-        job: job.k,
-        crash: (e.name + ": " + e.message + " " + String(e.stack || ""))
-          .replaceAll(PW, "***")
-          .slice(0, 500),
-      });
-      say({ more: { ...job, tries: (job.tries ?? 0) + 1 } });
-      await boot().catch(() => {});
-    }
+  say({ nodes });
+};
+
+await open(false);
+if (!JOBS.length) await discover();
+for (const job of JOBS) {
+  if (left() < 22_000) {
+    say({ more: job });
+    continue;
   }
-await built().catch(() => {});
-JOBS.slice(at).forEach((j) => say({ more: j }));
+  try {
+    const more = await (STATE ? showState(job) : pressAll(job));
+    say(more ? { more } : { done: job.k });
+  } catch (error) {
+    const crash = `${error.name}: ${error.message} ${error.stack ?? ""}`;
+    say({ crash: crash.slice(0, 500), job: job.k });
+    say({ more: { ...job, tries: (job.tries ?? 0) + 1 } });
+    await open(false).catch(() => {});
+  }
+}
 await closeTab(m);

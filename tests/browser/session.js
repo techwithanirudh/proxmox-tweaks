@@ -1,0 +1,54 @@
+// The start of every program that runs in `aside repl`: a signed-in tab, and ways to talk to run.ts.
+const began = Date.now();
+const left = () => LIMIT - (Date.now() - began);
+const read = async (name) =>
+  (await fetch(`${RUNNER}/${encodeURIComponent(name)}`)).text();
+const save = (name, body) =>
+  fetch(`${RUNNER}/${encodeURIComponent(name)}`, { body, method: "PUT" });
+const say = (value) => console.log(`OUT ${JSON.stringify(value)}`);
+
+const m = await openTab(`${BASE}/pve-blank`, { waitUntil: "domcontentloaded" });
+await m.setViewportSize({ width: WIDE, height: WIDE > 1440 ? 1080 : 900 });
+if (/Privacy error/.test(await m.title())) {
+  await m.keyboard.type("thisisunsafe", { delay: 40 });
+  await sleep(2500);
+}
+const run = (fn, arg) => m.evaluate(fn, arg);
+const shoot = async (name) =>
+  save(
+    `${name.replace(/[^\w.-]+/g, "_")}.jpg`,
+    await m.screenshot({ type: "jpeg", quality: 70 })
+  );
+
+await run(async (password) => {
+  const body = new URLSearchParams({ password, username: "root@pam" });
+  const answer = await fetch("/api2/json/access/ticket", {
+    body,
+    method: "POST",
+  });
+  const { ticket } = (await answer.json()).data;
+  document.cookie = `PVEAuthCookie=${encodeURIComponent(ticket)}; path=/; secure; samesite=lax`;
+}, PASSWORD);
+
+// Opens Proxmox with these scripts in front of its own, and the helpers of page.js.
+const load = async (scripts, options) => {
+  await run(
+    ([code, args]) => (0, eval)(code)(args),
+    [await read("boot"), ["#v1:0:18:4:::::::", MODE, ...scripts]]
+  );
+  for (let i = 0; i < 60; i++) {
+    await sleep(250);
+    const ready = await run(
+      () =>
+        !!window.Ext?.ComponentQuery?.query("pveResourceTree")[0]
+          ?.getStore()
+          .getRoot().childNodes.length
+    ).catch(() => false);
+    if (ready) break;
+  }
+  await run(
+    ([helpers, given]) => (0, eval)(helpers)(given),
+    [await read("page"), options]
+  );
+  await sleep(1200);
+};

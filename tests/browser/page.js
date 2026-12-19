@@ -76,18 +76,6 @@
     if (!C.net.delay) return open.apply(this, arguments);
     setTimeout(() => open.apply(this, arguments), C.net.delay);
   };
-  C.classes = new Set();
-  const cp = Ext.Component.prototype,
-    ic = cp.initComponent;
-  cp.initComponent = function () {
-    for (
-      let k = this.self;
-      k && k.$className && /^(PVE|Proxmox|pve|proxmox)/.test(k.$className);
-      k = k.superclass?.self
-    )
-      C.classes.add(k.$className);
-    return ic.apply(this, arguments);
-  };
   const shown = (C.shown = (e) =>
     e &&
     e.offsetWidth > 0 &&
