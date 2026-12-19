@@ -37,13 +37,13 @@ html.pt .x-body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-.pt *,
-.pt *::before,
-.pt *::after {
-  font-feature-settings: inherit;
-}
-// Ext sets its own font on these one by one.
-.pt
+.pt {
+  *,
+  *::before,
+  *::after {
+    font-feature-settings: inherit;
+  }
+  // Ext sets its own font on these one by one.
   :is(
     .x-grid-empty,
     .x-toolbar-text,
@@ -58,25 +58,31 @@ html.pt .x-body {
     .x-menu-item-text,
     .x-grid-row-summary
   ) {
-  font-family: $sans;
-}
-.pt .x-toolbar-text {
-  color: var(--subtle);
-  font-size: 14px;
+    font-family: $sans;
+  }
+  .x-toolbar-text {
+    color: var(--subtle);
+    font-size: 14px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand), transparent 72%);
+  }
+  .dim {
+    opacity: 0.6;
+  }
+  *,
+  *::before {
+    scrollbar-width: thin;
+    scrollbar-color: var(--interact) transparent;
+  }
 }
 .pt-gone,
 .pt-off {
   display: none !important;
 }
-.pt ::selection {
-  background: color-mix(in oklab, var(--brand), transparent 72%);
-}
 .pt-i {
   flex: none;
   display: block;
-}
-.pt .dim {
-  opacity: 0.6;
 }
 :where(.pt) :where(button, input) {
   font: inherit;
@@ -88,11 +94,6 @@ html.pt .x-body {
 html.pt:not(.pt-keys)
   :is(:focus-visible:not(input, textarea), .x-form-checkbox) {
   outline: none !important;
-}
-.pt *,
-.pt *::before {
-  scrollbar-width: thin;
-  scrollbar-color: var(--interact) transparent;
 }
 @each $name in (fade-top, fade-bottom, scrolls) {
   @property --pt-#{$name} {

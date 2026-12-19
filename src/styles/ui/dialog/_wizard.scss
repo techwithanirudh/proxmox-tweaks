@@ -1,0 +1,50 @@
+@use "../../theme/mixins" as *;
+
+.pt {
+  .x-window {
+    .pt-tall {
+      > .x-panel-bodyWrap {
+        overflow: visible;
+      }
+      > .x-panel-bodyWrap > .x-panel-body {
+        width: calc(100% + 20px) !important;
+        height: calc(100% - 30px) !important;
+        overflow: hidden auto !important;
+        margin: -4px;
+        padding: 4px 16px 4px 4px !important;
+        @include fade;
+        > .x-box-inner {
+          overflow: visible;
+        }
+      }
+    }
+    .pt-steps .x-box-target {
+      left: 18px !important;
+    }
+    .pt-squeeze > .x-panel-bodyWrap > .x-panel-body {
+      overflow: hidden auto !important;
+      @include fade;
+      width: calc(100% + 18px) !important;
+      margin: -2px;
+      padding: 2px;
+      > .x-box-inner {
+        overflow: visible;
+      }
+    }
+  }
+  .x-window.pt-scrolls.pt-dlg .x-toolbar-footer .x-box-target > .pt-dlg-adv {
+    left: 16px !important;
+    width: calc(100% - 32px) !important;
+    height: 39px !important;
+    padding: 8px 2px 0;
+    box-sizing: border-box;
+    background: var(--base);
+    box-shadow: 0 -1px var(--fill);
+  }
+  .x-window.pt-scrolls > .x-window-bodyWrap > .x-window-body {
+    @include veil;
+  }
+  .x-window.pt-no-adv .pt-dlg-adv {
+    display: none !important;
+  }
+}

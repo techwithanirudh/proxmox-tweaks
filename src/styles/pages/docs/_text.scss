@@ -1,0 +1,170 @@
+@use "../../theme/mixins" as *;
+
+@media screen {
+  html.pt-docs {
+    #content :is(h1, h2, h3, h4, h5, h6) {
+      float: none;
+      padding: 0;
+      border: 0;
+      color: var(--text);
+      text-wrap: balance;
+      > span {
+        border: 0;
+      }
+    }
+    #content h2 {
+      margin: 48px 0 0;
+      @include type(22px, 600, 1.4);
+      letter-spacing: -0.015em;
+    }
+    #content h3 {
+      margin: 36px 0 0;
+      @include type(18px, 600, 1.5);
+      letter-spacing: -0.01em;
+    }
+    #content h4 {
+      margin: 28px 0 0;
+      @include type(16px, 600, 1.5);
+    }
+    #content :is(h5, h6) {
+      margin: 24px 0 0;
+      @include type(14px, 600, 1.5);
+    }
+    #content h2.pt-caps {
+      text-transform: lowercase;
+      &::first-letter {
+        text-transform: uppercase;
+      }
+    }
+    #content a.headerlink {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      margin-left: 4px;
+      padding: 0;
+      border-radius: 4px;
+      color: var(--placeholder);
+      vertical-align: -0.1em;
+      visibility: visible;
+      opacity: 0;
+      transition: opacity 0.12s;
+      &::after {
+        content: "";
+        display: block;
+        @include icon(link-simple);
+      }
+      &:hover {
+        color: var(--text);
+      }
+      &:focus-visible {
+        opacity: 1;
+      }
+    }
+    :is(h2, h3, h4, h5, h6, div.paragraph[id]):hover a.headerlink {
+      opacity: 1;
+    }
+    :is(div.title, caption.title) {
+      margin: 24px 0 8px;
+      color: var(--text);
+      @include type(14px, 600, 21px);
+      text-align: left;
+    }
+
+    p {
+      margin: 16px 0 0;
+      color: inherit;
+    }
+    div.paragraph {
+      margin: 0;
+    }
+    #content :is(a, a:visited):not(.headerlink),
+    #footnotes a {
+      color: var(--link);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+      text-underline-offset: 3px;
+      &:hover {
+        text-decoration-color: currentColor;
+      }
+    }
+    :is(em, strong) {
+      color: inherit;
+    }
+    strong {
+      font-weight: 600;
+    }
+    :is(ul, ol) {
+      margin: 16px 0 0;
+      padding-left: 24px;
+      color: inherit;
+    }
+    li {
+      margin: 8px 0 0;
+      color: inherit;
+      > * {
+        color: inherit;
+      }
+      > p {
+        margin: 0;
+        + p {
+          margin-top: 8px;
+        }
+      }
+      &::marker {
+        color: var(--subtle);
+      }
+      > :is(.ulist, .olist) > :is(ul, ol) {
+        margin-top: 0;
+      }
+    }
+    dl {
+      margin: 0;
+    }
+    :is(dt, td.hdlist1) {
+      margin: 24px 0 0;
+      color: var(--text);
+      font-style: normal;
+      font-weight: 600;
+    }
+    dd {
+      margin: 0;
+      p {
+        margin-top: 4px;
+      }
+    }
+    td.hdlist1 {
+      padding: 8px 0;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+    td.hdlist2 {
+      padding: 8px 0 8px 24px;
+      vertical-align: top;
+      p {
+        margin: 0;
+      }
+    }
+    .qanda ol {
+      padding: 0;
+      list-style: none;
+      li + li {
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid var(--hairline);
+      }
+      li > p:first-child em {
+        font-style: normal;
+        font-weight: 600;
+      }
+    }
+    sup {
+      font-size: 0.75em;
+      line-height: 0;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--hairline);
+    }
+  }
+}

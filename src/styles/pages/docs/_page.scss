@@ -1,0 +1,78 @@
+@use "../../theme/mixins" as *;
+@use "shared" as *;
+
+@media print {
+  .pt-docs
+    :is(
+      .pt-bar,
+      .pt-chapters,
+      .pt-contents,
+      .pt-inline,
+      .pt-pager,
+      .pt-copy,
+      .pt-crumbs,
+      .pt-shade,
+      .pt-i
+    ) {
+    display: none;
+  }
+}
+
+@media screen {
+  html.pt-docs {
+    background: var(--base);
+    scroll-padding-top: $bar + 32px;
+    scrollbar-color: var(--interact) transparent;
+    scroll-behavior: smooth;
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: none !important;
+      min-height: 100vh;
+      margin: 0 !important;
+      padding: ($bar + 32px) ($aside + 40px) 64px ($side + 40px);
+      background: var(--base);
+      color: var(--text);
+      @include type(16px, 400, 1.75);
+      font-feature-settings: "calt", "cv02", "cv03", "cv04";
+      -webkit-font-smoothing: antialiased;
+    }
+    :is(p, li, dt, dd, td, th, caption, #header *, #footer *):not(
+      code,
+      .monospaced
+    ) {
+      font-family: $sans;
+    }
+    :is(p, li) {
+      font-size: inherit;
+      line-height: inherit;
+      text-wrap: pretty;
+    }
+    :is(#content, #header, #footer, #footnotes, .pt-pager) {
+      max-width: 720px;
+      margin-inline: auto;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    :focus-visible {
+      @include ring;
+      border-radius: 6px;
+    }
+
+    :is(#toc, .to-top, .nav-toggle, .menu-toggler, .menu-overlay) {
+      display: none !important;
+    }
+  }
+}

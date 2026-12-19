@@ -1,0 +1,14 @@
+$bar: 56px;
+$side: 272px;
+$aside: 264px;
+@mixin quiet {
+  color: var(--subtle);
+  text-decoration: none;
+  &:hover {
+    color: var(--text);
+  }
+}
+@mixin ring {
+  outline: 1.5px solid color-mix(in oklab, var(--focus) 50%, transparent);
+  outline-offset: 2px;
+}

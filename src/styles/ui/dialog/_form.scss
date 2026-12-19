@@ -1,0 +1,362 @@
+@use "../../theme/mixins" as *;
+
+.pt {
+  .pt-form-grid > .x-autocontainer-outerCt {
+    display: block;
+    > .x-autocontainer-innerCt {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 16px;
+      padding: 0 0 20px;
+    }
+    > .pt-none {
+      padding: 0;
+    }
+    > .pt-three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .pt-filters #{$parts} {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding-bottom: 16px;
+    > .x-btn {
+      align-self: end;
+      justify-self: end;
+    }
+  }
+  .pt-form-grid.checks #{$parts} {
+    row-gap: 12px;
+  }
+  .pt-form-grid.pt-stacked #{$parts} {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+  .x-window {
+    .pt-form-grid {
+      .x-form-item {
+        margin-bottom: 0 !important;
+      }
+      .pt-stack {
+        display: contents;
+        > .x-form-item {
+          width: auto !important;
+          margin: 0 !important;
+        }
+      }
+      .x-form-fieldcontainer:not(.pt-vbox)
+        > .x-form-item-body
+        > .x-box-layout-ct
+        > .x-box-inner
+        > .x-box-target {
+        display: flex;
+        gap: 8px;
+        width: 100% !important;
+        > * {
+          position: static !important;
+          margin: 0 !important;
+          flex: 1 1 0;
+          width: auto !important;
+          min-width: 0;
+          > .x-form-item-body {
+            width: 100% !important;
+            min-width: 0;
+          }
+        }
+        > .x-btn {
+          flex: none;
+        }
+      }
+      .x-form-fieldcontainer .x-box-inner {
+        width: 100% !important;
+      }
+    }
+    .x-form-item:not(.x-form-item-no-label)
+      .x-form-display-field:empty::before {
+      content: "–";
+      color: var(--subtle);
+    }
+    .pt-stack {
+      overflow: visible !important;
+    }
+    .x-form-item.pt-wide {
+      grid-column: 1 / -1;
+    }
+    .pt-form-grid #{$parts} {
+      align-items: start;
+    }
+    .x-window-body #{$parts} > .x-form-item:last-child {
+      margin-bottom: 0;
+    }
+    .pt-check:has(+ .x-form-item:not(.pt-check)),
+    .pt-check:last-child {
+      margin-bottom: 20px;
+    }
+    .x-form-text:not(.x-form-textarea) {
+      height: 36px;
+    }
+    .x-form-item:has(> .x-form-item-label-top) {
+      display: block;
+      > .x-form-item-label {
+        width: auto !important;
+      }
+      > .x-form-item-body {
+        display: block;
+        width: auto !important;
+        max-width: none;
+        height: auto;
+        min-height: 0;
+      }
+    }
+    .x-form-item:has(
+      > .x-form-item-body
+        > .x-form-trigger-wrap
+        > .x-form-text-wrap
+        > .x-form-textarea
+    ) {
+      overflow: visible !important;
+    }
+    .x-form-item:has(.x-form-textarea) {
+      display: flex;
+      flex-direction: column;
+      > .x-form-item-label {
+        flex: none;
+      }
+      > .x-form-item-body {
+        flex: 1;
+        min-height: 0;
+      }
+      > .x-form-item-body > .x-form-trigger-wrap,
+      .x-form-text-wrap,
+      .x-form-textarea {
+        height: 100%;
+        box-sizing: border-box;
+      }
+    }
+    .pt-as-switch {
+      margin-bottom: 18px !important;
+    }
+    .x-form-fieldcontainer .x-box-target > .x-form-type-text + .x-component,
+    .x-form-fieldcontainer .x-box-target > .x-form-display-field-default {
+      align-self: center;
+    }
+    .x-form-text[style*="right"] {
+      text-align: left !important;
+    }
+    .x-autocontainer-innerCt > .x-btn,
+    .x-form-item + .x-btn {
+      margin-bottom: 20px;
+    }
+    .x-form-item:has(> .x-form-item-label-top):has(.x-form-textarea) {
+      min-height: 65px;
+    }
+    .x-form-item:has(.x-form-textarea) > .x-form-item-body {
+      min-height: 36px;
+    }
+    .x-form-item:has(.x-form-textarea) .x-form-trigger-wrap,
+    .x-form-textarea {
+      min-height: 36px;
+    }
+    .x-form-item > .x-form-item-label:not(.x-form-item-label-top) {
+      vertical-align: middle;
+    }
+    .pmx-hint .pmx-hint {
+      margin: 0;
+      padding: 0;
+      background: none;
+    }
+    .x-form-layout-wrap {
+      border-spacing: 0;
+    }
+    .x-fieldset,
+    .x-fieldset-body {
+      overflow: visible;
+    }
+    .pt-vbox
+      :is(
+        .x-box-layout-ct,
+        .x-box-inner,
+        .x-box-target,
+        .x-form-fieldcontainer
+      ) {
+      width: 100% !important;
+      overflow: visible !important;
+    }
+    .x-form-text-file {
+      border: 0 !important;
+    }
+    .pt-form-grid #{$parts} > .x-btn {
+      align-self: end;
+      margin: 0 !important;
+      height: 36px;
+    }
+    .x-form-trigger-wrap .x-form-file-btn {
+      margin: 3px;
+      height: 30px;
+    }
+    .x-form-trigger-cmp {
+      width: auto;
+      &::after {
+        display: none;
+      }
+    }
+    .x-form-fieldcontainer .x-btn,
+    .x-form-item + .x-btn.x-box-item {
+      height: 36px;
+    }
+  }
+  .pt-form-grid #{$parts} > .x-form-item {
+    margin: 0 !important;
+  }
+  .pt-group-title {
+    margin-bottom: 14px;
+    padding-top: 18px;
+    border-top: 1px solid var(--hairline);
+    @include type(15px, 600, 20px);
+    &:empty {
+      margin-bottom: 0;
+    }
+  }
+  .pt-set-label {
+    margin-bottom: 8px;
+    color: var(--text);
+    @include type(14px, 400, 21px);
+    b {
+      display: block;
+      font-weight: 500;
+    }
+    span {
+      color: var(--subtle);
+    }
+  }
+  .pt-set-row {
+    box-shadow: 0 -1px var(--fill);
+    padding: 14px 0;
+    .x-form-item {
+      margin-bottom: 0;
+    }
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+  .pt-hint {
+    display: inline-flex;
+    vertical-align: -2px;
+    margin-left: 6px;
+    color: var(--subtle);
+  }
+  .x-window .x-form-item {
+    margin-bottom: 20px;
+  }
+  .x-window .x-form-fieldcontainer .x-box-target > .x-form-item {
+    margin-bottom: 0 !important;
+  }
+  .x-window .pt-check {
+    margin-bottom: 12px;
+    .x-form-item-body,
+    .x-form-cb-wrap,
+    .x-form-cb-wrap-inner {
+      min-height: 21px;
+      height: 21px;
+    }
+  }
+  :is(.x-window, .pt-filters)
+    .x-form-item
+    > .x-form-item-body
+    > .x-form-trigger-wrap {
+    display: flex;
+    width: auto;
+    height: auto;
+    > .x-form-text-wrap {
+      display: block;
+      flex: 1;
+      min-width: 0;
+      width: auto;
+      height: auto;
+    }
+    > .x-form-trigger {
+      display: block;
+      flex: none;
+    }
+    .x-form-text {
+      width: 100%;
+      max-width: none;
+    }
+  }
+  .x-window .x-fieldset {
+    margin-bottom: 20px;
+  }
+  .x-window .pmx-hint {
+    display: block;
+    margin-bottom: 20px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--warning-tint);
+    color: var(--text-warning);
+    @include type(13px, 400, 19px);
+    .x-form-display-field {
+      color: inherit;
+      font-size: inherit;
+    }
+    a {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+  .x-window-body #{$parts} > .pmx-hint:last-child {
+    margin-bottom: 0;
+  }
+  .x-fieldset {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: none;
+    padding: 12px 16px 0;
+  }
+  .x-fieldset-header {
+    padding: 0 6px;
+    .x-fieldset-header-text {
+      color: var(--subtle);
+      @include type(13px, 500, 18px);
+    }
+    .x-tool-toggle {
+      @include icon(caret-down, 12px, var(--subtle));
+      margin-right: 4px;
+    }
+  }
+  .x-fieldset-collapsed .x-tool-toggle {
+    transform: rotate(-90deg);
+  }
+  .x-window .pt-vbox .x-form-fieldcontainer .x-box-target {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 36px;
+    > * {
+      position: static !important;
+      margin: 0 !important;
+      flex: none !important;
+      width: auto !important;
+    }
+    .x-form-cb-label {
+      white-space: nowrap;
+    }
+    > .x-form-type-text {
+      flex: 0 0 96px !important;
+      > .x-form-item-body {
+        width: 96px !important;
+        min-width: 0;
+      }
+    }
+  }
+  .x-window .pt-label {
+    display: block;
+    margin-bottom: 8px;
+    @include type(14px, 500, 21px);
+    color: var(--text);
+  }
+  .x-window .x-toolbar-text,
+  .x-window .x-toolbar .x-form-display-field {
+    color: var(--subtle);
+    @include type(13px, 400, 18px);
+  }
+}

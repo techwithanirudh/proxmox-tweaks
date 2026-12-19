@@ -66,115 +66,117 @@
   }
 }
 
-.pt .x-btn {
-  border: 0;
-  padding: 0;
-  border-radius: 8px;
-  height: 32px;
-  box-sizing: border-box;
-  @include outline;
-  @include press;
-  .x-btn-wrap,
-  .x-btn-button {
-    height: 100%;
-  }
-  .x-btn-button {
-    padding: 0 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .x-btn-inner {
-    @include type(14px, 500, 20px);
-    color: inherit;
+.pt {
+  .x-btn {
+    border: 0;
     padding: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .x-btn-arrow-right::after {
-    display: none;
-  }
-  .x-btn-wrap {
-    padding: 0;
-  }
-  .x-btn-icon-el {
-    color: inherit;
-    font-size: 14px;
-    line-height: 20px;
-    min-width: 0;
-    height: auto;
-    &.x-btn-icon-el-default-toolbar-small,
-    &.x-btn-icon-el-default-small {
-      width: auto;
+    border-radius: 8px;
+    height: 32px;
+    box-sizing: border-box;
+    @include outline;
+    @include press;
+    .x-btn-wrap,
+    .x-btn-button {
+      height: 100%;
     }
-  }
-  &.x-btn-icon .x-btn-button,
-  &:not(:has(.x-btn-inner:not(:empty))) .x-btn-button {
-    padding: 0 9px;
-  }
-  .x-btn-icon-left > .x-btn-icon-el + .x-btn-inner {
-    padding-left: 6px;
-  }
-  &.x-btn-pressed,
-  &.x-btn-menu-active {
-    background: var(--tint);
-  }
-  &.x-btn-focus,
-  &.x-btn-over {
-    color: var(--text);
-  }
-  &.x-btn-focus:focus-visible {
-    @include focus;
-  }
-  &.x-btn-disabled.x-btn-disabled:not(
-      .pt-dlg-primary,
-      .pt-dlg-danger,
-      .pt-dlg-plain,
-      .pt-dlg-cancel
-    ) {
-    background: var(--base);
-  }
-  &.x-btn-disabled {
-    opacity: 0.5;
-    &,
-    & .x-btn-inner {
-      cursor: not-allowed;
+    .x-btn-button {
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .x-btn-inner {
-      opacity: 0.7;
+      @include type(14px, 500, 20px);
+      color: inherit;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    &:hover {
-      background: var(--base);
+    .x-btn-arrow-right::after {
+      display: none;
     }
-    &:active {
-      transform: none;
+    .x-btn-wrap {
+      padding: 0;
     }
-  }
-  &.pt-danger .x-btn-inner {
-    color: var(--text-danger);
-  }
-  &.pt-plain .x-btn-split-right::after,
-  &.pt-plain .x-btn-arrow-el {
-    display: none;
-  }
-  &.pt-b .x-btn-icon-el {
-    display: none;
-  }
-}
-.pt .x-segmented-button {
-  .x-btn {
-    border-radius: 6px;
-    background: none;
-    box-shadow: none;
-    color: var(--subtle);
-    &.x-btn-pressed {
-      background: var(--base);
+    .x-btn-icon-el {
+      color: inherit;
+      font-size: 14px;
+      line-height: 20px;
+      min-width: 0;
+      height: auto;
+      &.x-btn-icon-el-default-toolbar-small,
+      &.x-btn-icon-el-default-small {
+        width: auto;
+      }
+    }
+    &.x-btn-icon .x-btn-button,
+    &:not(:has(.x-btn-inner:not(:empty))) .x-btn-button {
+      padding: 0 9px;
+    }
+    .x-btn-icon-left > .x-btn-icon-el + .x-btn-inner {
+      padding-left: 6px;
+    }
+    &.x-btn-pressed,
+    &.x-btn-menu-active {
+      background: var(--tint);
+    }
+    &.x-btn-focus,
+    &.x-btn-over {
       color: var(--text);
-      box-shadow: var(--ring), var(--lift-tab);
+    }
+    &.x-btn-focus:focus-visible {
+      @include focus;
+    }
+    &.x-btn-disabled.x-btn-disabled:not(
+        .pt-dlg-primary,
+        .pt-dlg-danger,
+        .pt-dlg-plain,
+        .pt-dlg-cancel
+      ) {
+      background: var(--base);
+    }
+    &.x-btn-disabled {
+      opacity: 0.5;
+      &,
+      & .x-btn-inner {
+        cursor: not-allowed;
+      }
+      .x-btn-inner {
+        opacity: 0.7;
+      }
+      &:hover {
+        background: var(--base);
+      }
+      &:active {
+        transform: none;
+      }
+    }
+    &.pt-danger .x-btn-inner {
+      color: var(--text-danger);
+    }
+    &.pt-plain .x-btn-split-right::after,
+    &.pt-plain .x-btn-arrow-el {
+      display: none;
+    }
+    &.pt-b .x-btn-icon-el {
+      display: none;
     }
   }
-  background: var(--recessed);
-  border-radius: 6px;
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%);
+  .x-segmented-button {
+    .x-btn {
+      border-radius: 6px;
+      background: none;
+      box-shadow: none;
+      color: var(--subtle);
+      &.x-btn-pressed {
+        background: var(--base);
+        color: var(--text);
+        box-shadow: var(--ring), var(--lift-tab);
+      }
+    }
+    background: var(--recessed);
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%);
+  }
 }

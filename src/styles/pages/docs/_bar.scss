@@ -1,0 +1,132 @@
+@use "../../theme/mixins" as *;
+@use "shared" as *;
+
+@media screen {
+  html.pt-docs {
+    .pt-bar {
+      position: fixed;
+      z-index: 30;
+      inset: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: $bar + 1px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--base);
+      @include type(14px, 500, 20px);
+    }
+    .pt-home {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: auto;
+      text-decoration: none;
+      img {
+        height: 16px;
+        border-radius: 0;
+      }
+      span {
+        padding: 0 6px;
+        border-radius: 5px;
+        box-shadow: var(--ring);
+        color: var(--subtle);
+        @include type(12px, 500, 20px);
+      }
+    }
+    &[data-mode="dark"] .pt-home img {
+      filter: invert(1) hue-rotate(180deg);
+    }
+    .pt-open {
+      padding: 8px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      @include outline;
+      color: var(--text);
+    }
+    .pt-burger {
+      display: none;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      margin-left: -8px;
+      padding: 0;
+      border-radius: 8px;
+      &:hover {
+        background: var(--tint);
+      }
+    }
+
+    .pt-chapters {
+      position: fixed;
+      z-index: 20;
+      top: $bar + 1px;
+      bottom: 0;
+      left: 0;
+      width: $side;
+      padding: 16px 12px 32px;
+      border-right: 1px solid var(--line);
+      background: var(--base);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+      &:hover {
+        scrollbar-color: var(--interact) transparent;
+      }
+      @include type(13px, 500, 20px);
+      a {
+        display: block;
+        padding: 6px 12px;
+        border-radius: 8px;
+        text-wrap: pretty;
+        @include quiet;
+        &:hover {
+          background: var(--tint);
+        }
+        &[aria-current] {
+          background: var(--fill);
+          color: var(--text);
+          font-weight: 600;
+        }
+      }
+      details {
+        margin-top: 8px;
+      }
+      summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        border-radius: 8px;
+        color: var(--text);
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+        &::-webkit-details-marker {
+          display: none;
+        }
+        &:hover {
+          background: var(--tint);
+        }
+      }
+    }
+    summary .pt-i {
+      color: var(--subtle);
+      transition: transform 0.15s var(--ease);
+    }
+    [open] > summary .pt-i {
+      transform: rotate(90deg);
+    }
+    .pt-shade {
+      position: fixed;
+      z-index: 15;
+      inset: $bar 0 0;
+      background: var(--mask);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s var(--ease);
+    }
+  }
+}

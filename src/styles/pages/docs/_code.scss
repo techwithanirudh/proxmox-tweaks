@@ -1,0 +1,110 @@
+@use "../../theme/mixins" as *;
+
+@media screen {
+  html.pt-docs {
+    :is(code, .monospaced):not(div, p, #email) {
+      color: inherit;
+      font-family: $mono;
+      font-size: 0.875em;
+    }
+    :is(p, li, td, dt) > :is(code, span.monospaced) {
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--recessed);
+      box-shadow: inset 0 0 0 1px var(--hairline);
+      overflow-wrap: anywhere;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    p.monospaced {
+      font-family: $mono !important;
+      font-size: 13px;
+    }
+    :is(div.listingblock, div.literalblock) {
+      position: relative;
+      margin: 20px 0 0;
+      border-radius: 8px;
+      background: var(--elevated);
+      box-shadow: inset 0 0 0 1px var(--line);
+      > div.title {
+        margin: 0;
+        padding: 10px 56px 10px 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--subtle);
+        @include type(13px, 500, 20px);
+        .monospaced {
+          font-size: 12px;
+        }
+      }
+      > div.content {
+        padding: 14px 16px;
+        border: 0;
+        background: none;
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+      pre {
+        width: max-content;
+        min-width: 100%;
+        margin: 0;
+        padding: 0 24px 0 0;
+        color: var(--text);
+        font: 13px/22px $mono;
+        white-space: pre;
+        tab-size: 4;
+      }
+    }
+    .pt-prompt {
+      color: var(--placeholder);
+      user-select: none;
+    }
+    .pt-copy {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 6px;
+      background: var(--elevated);
+      color: var(--subtle);
+      opacity: 0;
+      transition: opacity 0.12s;
+      .pt-i {
+        grid-area: 1 / 1;
+        transition:
+          opacity 0.15s var(--ease),
+          scale 0.15s var(--ease);
+        &:last-child {
+          color: var(--success);
+          opacity: 0;
+          scale: 0.6;
+        }
+      }
+      &.done .pt-i {
+        opacity: 0;
+        scale: 0.6;
+        &:last-child {
+          opacity: 1;
+          scale: 1;
+        }
+      }
+      &:hover {
+        background: var(--tint);
+        color: var(--text);
+      }
+      @media (hover: none) {
+        opacity: 1;
+      }
+    }
+    :is(.listingblock, .literalblock):hover .pt-copy,
+    .pt-copy:is(:focus-visible, .done) {
+      opacity: 1;
+    }
+    .title ~ .pt-copy {
+      top: 4px;
+    }
+  }
+}

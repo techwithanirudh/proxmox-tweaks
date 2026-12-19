@@ -1,0 +1,68 @@
+@use "../../theme/mixins" as *;
+@use "shared" as *;
+
+@media screen {
+  html.pt-docs {
+    .cli {
+      font-family: $mono !important;
+      font-size: 12px !important;
+    }
+    .caps {
+      text-transform: lowercase;
+      &::first-letter {
+        text-transform: uppercase;
+      }
+    }
+
+    #header {
+      color: var(--subtle);
+      > :is(br, #email, #author, #revnumber, #revdate) {
+        display: none;
+      }
+      h1 {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        color: var(--text);
+        @include type(35px, 600, 1.25);
+        letter-spacing: -0.025em;
+      }
+    }
+    .pt-crumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      @include type(12px, 500, 16px);
+      a {
+        @include quiet;
+      }
+      span {
+        color: var(--text);
+      }
+      .pt-i {
+        color: var(--inactive);
+      }
+    }
+    .pt-meta {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 12px 0 0;
+      @include type(13px, 400, 20px);
+      span + span::before {
+        content: "";
+        display: inline-block;
+        width: 1px;
+        height: 12px;
+        margin: 0 12px;
+        background: var(--line);
+        vertical-align: -1px;
+      }
+    }
+    &:not(.pt-start) #content {
+      margin-top: 24px;
+      padding-top: 4px;
+      border-top: 1px solid var(--hairline);
+    }
+  }
+}
