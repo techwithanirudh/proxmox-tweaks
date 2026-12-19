@@ -11,5 +11,5 @@
     "target": "ES2024",
     "types": ["bun"]
   },
-  "include": ["*.ts"]
+  "include": ["*.ts", "tools", "tests"]
 }

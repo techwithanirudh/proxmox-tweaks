@@ -1,5 +1,8 @@
 $sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 $mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+/// Where Ext puts the parts of a container without a layout of its own.
+$parts: "> .x-autocontainer-outerCt > .x-autocontainer-innerCt";
+
 @mixin type($size: 14px, $weight: 400, $line: 1.5) {
   font-family: $sans;
   font-size: $size;
@@ -29,6 +32,21 @@ $mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       color-mix(in oklab, #{$color}, #fff 8%),
       color-mix(in oklab, #{$color}, #000 6%)
     );
+  }
+}
+/// Ext gives every box in a bar its own place and size. This hands the row back to flex.
+@mixin row($height, $gap: 8px) {
+  .x-box-inner {
+    overflow: visible;
+    width: 100% !important;
+    height: $height !important;
+  }
+  .x-box-target {
+    display: flex;
+    align-items: center;
+    gap: $gap;
+    width: 100% !important;
+    height: $height !important;
   }
 }
 @mixin outline {

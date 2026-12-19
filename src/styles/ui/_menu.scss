@@ -81,16 +81,16 @@
     .x-menu-icon-separator {
       display: none;
     }
-  }
-  .x-menu .x-menu-header {
-    background: none;
-    border: 0;
-    padding: 6px 8px;
-    .x-title-text {
-      padding: 0;
-      color: var(--text);
-      text-transform: none;
-      @include type(14px, 600, 21px);
+    .x-menu-header {
+      background: none;
+      border: 0;
+      padding: 6px 8px;
+      .x-title-text {
+        padding: 0;
+        color: var(--text);
+        text-transform: none;
+        @include type(14px, 600, 21px);
+      }
     }
   }
   .x-menu-item.pt-danger {
@@ -300,14 +300,16 @@
     .x-grid-item {
       background: none;
     }
-    .x-grid-item .x-grid-cell .x-grid-cell-inner {
-      padding: 0 !important;
-      min-height: 0;
-    }
-    .x-grid-item .x-grid-cell {
-      background: none !important;
-      &::before {
-        content: none;
+    .x-grid-item {
+      .x-grid-cell {
+        background: none !important;
+        &::before {
+          content: none;
+        }
+        .x-grid-cell-inner {
+          padding: 0 !important;
+          min-height: 0;
+        }
       }
     }
     .x-grid-item-over .pt-hit,

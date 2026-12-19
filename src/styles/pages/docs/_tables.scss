@@ -1,0 +1,42 @@
+@use "../../theme/mixins" as *;
+
+@media screen {
+  html.pt-docs {
+    div:has(> table.tableblock) {
+      margin-top: 20px;
+      scrollbar-width: thin;
+    }
+    table.tableblock {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      :is(th, td) {
+        padding: 10px 16px;
+        border: 0;
+        @include type(14px, 400, 21px);
+        overflow-wrap: anywhere;
+      }
+      th {
+        border-bottom: 1px solid var(--line);
+        background: var(--elevated);
+        color: var(--subtle);
+        font-weight: 500;
+        overflow-wrap: normal;
+      }
+      tr + tr > td {
+        border-top: 1px solid var(--hairline);
+      }
+      caption {
+        margin: 0;
+        padding: 0 0 8px;
+      }
+      p {
+        margin: 0;
+        color: inherit;
+      }
+    }
+  }
+}

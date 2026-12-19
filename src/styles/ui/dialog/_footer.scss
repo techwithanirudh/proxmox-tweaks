@@ -1,0 +1,87 @@
+@use "../../theme/mixins" as *;
+
+.pt {
+  .x-toolbar-footer {
+    background: none;
+    border: 0;
+    padding: 7px 0 0 !important;
+    box-sizing: border-box;
+  }
+  .pt-dlg-foot,
+  .x-window .x-toolbar-footer {
+    height: 43px !important;
+    @include row(36px);
+    .x-box-target > * {
+      position: static !important;
+    }
+    .x-toolbar-fill,
+    .x-component-default:empty {
+      flex: 1;
+    }
+    .x-btn {
+      height: 36px;
+      width: auto !important;
+      min-width: 0;
+      .x-btn-icon-el {
+        display: none;
+      }
+      .x-btn-inner {
+        gap: 6px;
+      }
+    }
+  }
+  // The first step of a wizard has nothing to go back to.
+  .pt-dlg-foot .pt-dlg-plain.x-btn-disabled {
+    display: none;
+  }
+  .x-btn.pt-dlg-cancel {
+    background: none;
+    box-shadow: none;
+    &:hover {
+      background: var(--tint);
+    }
+  }
+  .x-btn.pt-dlg-help {
+    background: none;
+    box-shadow: none;
+    width: 36px !important;
+    .x-btn-button {
+      padding: 0;
+    }
+    .x-btn-inner {
+      font-size: 0;
+      &::before {
+        content: "";
+        @include icon(question, 16px, var(--subtle));
+      }
+    }
+    &:hover {
+      background: var(--tint);
+    }
+  }
+  .x-btn.pt-dlg-primary {
+    @include raised(var(--brand));
+    .x-btn-inner {
+      color: #fff;
+    }
+    &.x-btn-disabled {
+      opacity: 0.5;
+    }
+  }
+  .x-btn.pt-dlg-danger {
+    @include raised(var(--danger));
+    .x-btn-inner {
+      color: #fff;
+    }
+  }
+  .x-window.pt-dlg .x-toolbar-footer .x-box-target > .pt-dlg-adv {
+    position: absolute !important;
+    left: 18px !important;
+    top: -46px !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+  .x-window .pt-dlg-foot {
+    z-index: 6;
+  }
+}

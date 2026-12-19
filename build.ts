@@ -39,8 +39,11 @@ const names = (text: string, pattern: RegExp) => [
 ];
 
 const scripts = () =>
-  readdirSync(join(root, "src/js"))
-    .map((file) => readFileSync(join(root, "src/js", file), "utf-8"))
+  readdirSync(join(root, "src/scripts"), { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith(".ts"))
+    .toSorted()
+    .map((file) => readFileSync(join(root, "src/scripts", file), "utf-8"))
     .join("\n");
 
 const buildIcons = () =>
@@ -73,13 +76,12 @@ const buildCss = () => {
   return `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${font}) format("woff2")}:root{${icons}}${css}`;
 };
 
-const watchDirs = [
-  "src/js",
-  "src/styles",
-  ...readdirSync(join(root, "src/styles"), { withFileTypes: true })
+const watchDirs = ["src/scripts", "src/styles"].flatMap((dir) => [
+  join(root, dir),
+  ...readdirSync(join(root, dir), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
-    .map((entry) => `src/styles/${entry.name}`),
-].map((dir) => join(root, dir));
+    .map((entry) => join(root, dir, entry.name)),
+]);
 
 const virtual: Plugin = {
   name: "virtual",
@@ -133,7 +135,7 @@ const bundle = await context({
   banner: { js: banner },
   bundle: true,
   charset: "utf8",
-  entryPoints: ["src/js/index.js"],
+  entryPoints: ["src/scripts/main.ts"],
   format: "iife",
   legalComments: "none",
   logLevel: "info",

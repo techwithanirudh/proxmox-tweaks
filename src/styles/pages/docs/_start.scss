@@ -1,0 +1,129 @@
+@use "../../theme/mixins" as *;
+
+@media screen {
+  html.pt-docs {
+    &.pt-start {
+      body {
+        padding-right: 40px;
+      }
+      #content {
+        display: none;
+      }
+      :is(#header, .pt-overview) {
+        max-width: 960px;
+        margin-inline: auto;
+      }
+      #header h1 {
+        font-size: 0;
+        &::after {
+          content: "Proxmox VE documentation";
+          @include type(35px, 600, 1.25);
+        }
+        .image {
+          display: none;
+        }
+      }
+    }
+    .pt-overview {
+      h2 {
+        margin: 40px 0 16px;
+        padding: 0;
+        border: 0;
+        color: var(--text);
+        @include type(18px, 600, 1.5);
+        letter-spacing: -0.01em;
+      }
+      h3 {
+        margin: 0 0 8px;
+        color: var(--subtle);
+        @include type(13px, 500, 20px);
+      }
+      a {
+        color: var(--text);
+        text-decoration: none;
+      }
+    }
+    .pt-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 12px;
+      a {
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+        border-radius: 8px;
+        box-shadow: var(--ring);
+        &:hover {
+          background: var(--row-over);
+        }
+      }
+      .pt-i {
+        margin-bottom: 12px;
+        color: var(--subtle);
+      }
+      b {
+        @include type(14px, 600, 20px);
+      }
+      span {
+        margin-top: 4px;
+        color: var(--subtle);
+        @include type(13px, 400, 20px);
+        text-wrap: pretty;
+      }
+      &.small {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        a {
+          flex-direction: row;
+          align-items: center;
+          gap: 12px;
+          padding: 14px 16px;
+        }
+        .pt-i {
+          flex: none;
+          margin: 0;
+        }
+        b {
+          font-weight: 500;
+        }
+      }
+    }
+    .pt-lists {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+      section + section {
+        margin-top: 24px;
+      }
+    }
+    .pt-list {
+      border-radius: 8px;
+      box-shadow: var(--ring);
+      overflow: hidden;
+      a {
+        display: grid;
+        grid-template-columns: 144px minmax(0, 1fr);
+        gap: 12px;
+        padding: 9px 16px;
+        @include type(14px, 400, 20px);
+        + a {
+          border-top: 1px solid var(--hairline);
+        }
+        &:hover {
+          background: var(--row-over);
+        }
+        &:focus-visible {
+          outline-offset: -2px;
+        }
+      }
+      code {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      span {
+        color: var(--subtle);
+      }
+    }
+  }
+}

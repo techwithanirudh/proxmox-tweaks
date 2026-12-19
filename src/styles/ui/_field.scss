@@ -49,10 +49,6 @@
     box-shadow: var(--ring-focus);
   }
 }
-.pt ::placeholder {
-  color: var(--placeholder);
-  opacity: 1;
-}
 
 .pt {
   .x-form-item-label {
@@ -169,19 +165,21 @@
       display: none;
     }
   }
-  .pt-page .x-form-textarea {
-    height: 100%;
-  }
-  .pt-page .x-fit-item .x-form-trigger-wrap:has(.x-form-textarea) {
-    background: var(--base);
-    box-shadow: inset 0 0 0 1px var(--line);
+  .pt-page {
     .x-form-textarea {
-      padding: 16px 20px;
-      font: 13px/24px $mono !important;
+      height: 100%;
     }
-    &.x-form-trigger-wrap-focus {
-      box-shadow: inset 0 0 0 1.5px
-        color-mix(in oklab, var(--focus) 50%, transparent);
+    .x-fit-item .x-form-trigger-wrap:has(.x-form-textarea) {
+      background: var(--base);
+      box-shadow: inset 0 0 0 1px var(--line);
+      .x-form-textarea {
+        padding: 16px 20px;
+        font: 13px/24px $mono !important;
+      }
+      &.x-form-trigger-wrap-focus {
+        box-shadow: inset 0 0 0 1.5px
+          color-mix(in oklab, var(--focus) 50%, transparent);
+      }
     }
   }
   .x-form-textarea {
@@ -254,27 +252,29 @@
   .x-form-radio {
     border-radius: 50%;
   }
-  .x-form-cb-checked .x-form-checkbox {
-    background: var(--contrast);
-    box-shadow: 0 0 0 1px var(--contrast);
-    &::after {
-      display: block;
-      position: absolute;
-      inset: 2px;
-      @include icon(check-bold, 12px, var(--on-contrast));
+  .x-form-cb-checked {
+    .x-form-checkbox {
+      background: var(--contrast);
+      box-shadow: 0 0 0 1px var(--contrast);
+      &::after {
+        display: block;
+        position: absolute;
+        inset: 2px;
+        @include icon(check-bold, 12px, var(--on-contrast));
+      }
     }
-  }
-  .x-form-cb-checked .x-form-radio {
-    background: var(--contrast);
-    box-shadow: 0 0 0 1px var(--contrast);
-    &::after {
-      display: block;
-      position: absolute;
-      inset: 5px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--on-contrast);
+    .x-form-radio {
+      background: var(--contrast);
+      box-shadow: 0 0 0 1px var(--contrast);
+      &::after {
+        display: block;
+        position: absolute;
+        inset: 5px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--on-contrast);
+      }
     }
   }
   .pt-as-switch {
@@ -304,7 +304,11 @@
     @include type(14px, 400, 21px);
     cursor: pointer;
   }
+  ::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+  .x-box-item > .x-form-item-body {
+    min-width: 0;
+  } // Ext keeps 170px even for a field given less, and it ran under the next one
 }
-.pt .x-box-item > .x-form-item-body {
-  min-width: 0;
-} // Ext keeps 170px even for a field given less, and it ran under the next one

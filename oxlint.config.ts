@@ -4,14 +4,35 @@ import core from "ultracite/oxlint/core";
 export default defineConfig({
   env: core.env,
   extends: [core],
-  globals: {
-    Ext: "readonly",
-    PVE: "readonly",
-    Proxmox: "readonly",
-    gettext: "readonly",
-  },
-  ignorePatterns: [...(core.ignorePatterns ?? []), "tests"],
+  ignorePatterns: [
+    ...(core.ignorePatterns ?? []),
+    // Programs for the browser that the checks put together from several files.
+    "tests/**/*.js",
+    // Written by tools/types.
+    "src/scripts/types/ext.d.ts",
+    "src/scripts/types/proxmox.d.ts",
+  ],
+  overrides: [
+    {
+      // Describes globals as they are, so the rules about how to write them don't apply.
+      files: ["**/globals.d.ts"],
+      rules: {
+        "no-implicit-globals": "off",
+        "no-redeclare": "off",
+        "typescript/consistent-indexed-object-style": "off",
+        "typescript/consistent-type-definitions": "off",
+        "typescript/method-signature-style": "off",
+      },
+    },
+  ],
   rules: {
+    // So no function or file grows past what fits in one read again.
+    complexity: ["error", 20],
+    "max-depth": ["error", 3],
+    "max-lines": ["error", 400],
+    "max-lines-per-function": ["error", 100],
+    "no-nested-ternary": "error",
+
     eqeqeq: ["error", "always", { null: "ignore" }],
     "no-eq-null": "off",
 
@@ -32,15 +53,12 @@ export default defineConfig({
     "unicorn/prefer-string-starts-ends-with": "off",
     "unicorn/text-encoding-identifier-case": "off",
 
-    complexity: "off",
     "no-await-in-loop": "off",
     "no-empty-function": ["error", { allow: ["arrowFunctions"] }],
     "no-inline-comments": "off",
-    "no-multi-assign": "off",
-    "no-nested-ternary": "off",
     "no-plusplus": "off",
     "no-void": "off",
-    "one-var": "off",
+    "one-var": ["error", "never"],
     "prefer-destructuring": "off",
     "prefer-named-capture-group": "off",
     "promise/avoid-new": "off",
@@ -54,5 +72,10 @@ export default defineConfig({
     "unicorn/no-this-assignment": "off",
     "unicorn/no-unreadable-array-destructuring": "off",
     "unicorn/prefer-add-event-listener": "off",
+
+    // TypeScript knows the globals of Ext and Proxmox. This rule does not.
+    "no-undef": "off",
+    // Much of Ext is only known while it runs: what a window holds, or what a server sends.
+    "typescript/no-explicit-any": "off",
   },
 });

@@ -1,0 +1,177 @@
+@use "../../theme/mixins" as *;
+
+.pt {
+  .x-window {
+    .pt-tag-field {
+      border: 0;
+      padding: 0;
+      > .x-fieldset-header {
+        padding: 0 0 8px;
+        .x-fieldset-header-text {
+          color: var(--text);
+          @include type(14px, 500, 21px);
+        }
+      }
+    }
+    .pt-tag-box {
+      scroll-margin-bottom: 18px;
+      border-radius: 8px;
+      background: var(--control);
+      box-shadow: var(--ring);
+      overflow: visible;
+      &:focus-within {
+        box-shadow: var(--ring-focus);
+      }
+      > .x-autocontainer-outerCt {
+        display: block;
+        overflow: visible;
+        height: auto;
+        > .x-autocontainer-innerCt {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 6px;
+          min-height: 36px;
+          padding: 6px;
+          box-sizing: border-box;
+          > .x-component:empty {
+            display: none;
+          }
+        }
+      }
+      .pve-edit-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 24px;
+        margin: 0;
+        padding: 0 4px 0 8px;
+        border-radius: 6px;
+        box-sizing: border-box;
+        @include type(13px, 500, 24px);
+        > i {
+          display: flex;
+          width: auto;
+          height: 16px;
+          padding: 0;
+          color: inherit;
+          opacity: 0.7;
+          &:hover {
+            opacity: 1;
+          }
+          &::before {
+            width: 12px;
+            height: 12px;
+            margin: auto;
+            background: currentColor;
+          }
+          &.action {
+            width: 16px;
+            cursor: pointer;
+            &::before {
+              -webkit-mask-image: var(--i-x);
+              mask-image: var(--i-x);
+            }
+          }
+        }
+        > span {
+          height: 24px;
+          min-width: 1em;
+          padding: 0;
+          border: 0;
+          background: none;
+          color: inherit;
+          line-height: 24px;
+          outline: none;
+        }
+      }
+      .pt-tag-add {
+        height: 24px;
+        margin: 0 !important;
+        border-radius: 6px;
+        background: none;
+        box-shadow: none;
+        color: var(--subtle);
+        .x-btn-button {
+          padding: 0 8px 0 6px;
+        }
+        .x-btn-inner {
+          @include type(13px, 500, 18px);
+        }
+        .x-btn-wrap,
+        .x-btn-button {
+          display: flex;
+          align-items: center;
+          height: 24px;
+        }
+        .x-btn-icon-el {
+          display: flex;
+          align-items: center;
+        }
+        .x-btn-icon-el::before {
+          width: 14px;
+          height: 14px;
+        }
+        &:hover {
+          background: var(--tint);
+          color: var(--text);
+        }
+      }
+    }
+    .pt-tag-colors {
+      > .x-panel-bodyWrap > .x-toolbar-docked-top .x-box-target {
+        display: flex;
+        justify-content: space-between;
+        width: 100% !important;
+        > * {
+          position: static !important;
+          margin: 0 !important;
+        }
+        > .x-toolbar-fill {
+          display: none;
+        }
+      }
+      .pt-label {
+        margin: 0;
+        line-height: 32px;
+        white-space: nowrap;
+      }
+    }
+  }
+  .x-boundlist.proxmox-tags-full:not(:has(.x-boundlist-item)) {
+    visibility: hidden;
+  }
+  .pt-color {
+    .x-box-inner,
+    .x-box-target {
+      width: 100% !important;
+      overflow: visible !important;
+    }
+    .x-form-type-text {
+      left: 0 !important;
+      width: 100% !important;
+    }
+    .x-form-text {
+      padding-left: 36px;
+      font-variant-numeric: tabular-nums;
+    }
+    .x-box-target > .x-component:not(.x-form-item) {
+      left: 10px !important;
+      top: 10px !important;
+      z-index: 1;
+      width: 16px !important;
+      height: 16px !important;
+      margin: 0 !important;
+      overflow: hidden;
+      border: 0 !important;
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 1px
+        color-mix(in oklab, var(--text) 20%, transparent);
+      input {
+        display: block;
+        height: 16px !important;
+        cursor: pointer;
+      }
+    }
+  }
+}

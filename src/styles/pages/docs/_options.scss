@@ -1,0 +1,87 @@
+@use "../../theme/mixins" as *;
+
+@media screen {
+  html.pt-docs {
+    .pt-options {
+      margin-top: 16px;
+      > dt {
+        margin: 0;
+        padding-top: 16px;
+        border-top: 1px solid var(--hairline);
+        @include type(14px, 400, 24px);
+        > span.monospaced {
+          padding: 0;
+          background: none;
+          box-shadow: none;
+          font-size: 13px;
+          &:first-child {
+            margin-right: 8px;
+            color: var(--text);
+            font-weight: 600;
+          }
+        }
+        > .pt-type {
+          color: var(--subtle);
+        }
+      }
+      > dd {
+        padding-bottom: 16px;
+        color: var(--subtle);
+        @include type(15px, 400, 24px);
+        > p:empty {
+          display: none;
+        }
+      }
+      > dd:last-child {
+        padding-bottom: 0;
+      }
+    }
+    dd .pt-options {
+      padding-left: 20px;
+      border-left: 2px solid var(--hairline);
+      > dt:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+    }
+    .pt-default {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: var(--badge);
+      color: var(--subtle);
+      @include type(12px, 400, 20px);
+      .monospaced {
+        color: var(--text);
+        font-size: 12px;
+      }
+    }
+    div.paragraph[id^="cli_"] {
+      margin-top: 40px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--elevated);
+      box-shadow: inset 0 0 0 1px var(--line);
+      p {
+        margin: 0;
+        @include type(13px, 400, 22px);
+        &,
+        strong,
+        .monospaced {
+          font-family: $mono !important;
+          font-size: 13px;
+        }
+      }
+      strong {
+        font-weight: 600;
+      }
+      .monospaced {
+        padding: 0;
+        background: none;
+        box-shadow: none;
+        color: var(--subtle);
+      }
+    }
+  }
+}

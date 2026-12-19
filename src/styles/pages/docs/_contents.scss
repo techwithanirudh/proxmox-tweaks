@@ -1,0 +1,82 @@
+@use "../../theme/mixins" as *;
+@use "shared" as *;
+
+@media screen {
+  html.pt-docs {
+    .pt-contents {
+      position: fixed;
+      top: $bar + 1px;
+      right: 0;
+      bottom: 0;
+      width: $aside;
+      padding: 32px 24px 32px 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      @include fade;
+      @include type(13px, 400, 18px);
+      p {
+        margin: 0 0 12px;
+        @include type(13px, 600, 20px);
+      }
+      .pt-track {
+        border-left: 2px solid var(--hairline);
+      }
+      a {
+        display: block;
+        margin-left: -2px;
+        padding: 5px 0 5px 16px;
+        border-left: 2px solid transparent;
+        border-radius: 0;
+        overflow-wrap: anywhere;
+        @include quiet;
+        &[aria-current] {
+          border-color: var(--brand);
+          color: var(--text);
+          font-weight: 500;
+        }
+      }
+      .l2 {
+        padding-left: 28px;
+      }
+      .sub {
+        display: none;
+      }
+      .part.on .sub {
+        display: block;
+      }
+    }
+    .pt-inline {
+      display: none;
+      margin-top: 24px;
+      border-radius: 8px;
+      box-shadow: var(--ring);
+      @include type(14px, 400, 20px);
+      summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        font-weight: 500;
+        cursor: pointer;
+        &::-webkit-details-marker {
+          display: none;
+        }
+      }
+      > div {
+        max-height: 50vh;
+        padding: 8px 16px;
+        border-top: 1px solid var(--hairline);
+        overflow-y: auto;
+      }
+      a {
+        display: block;
+        padding: 6px 0;
+        @include quiet;
+      }
+      .l2 {
+        padding-left: 16px;
+      }
+    }
+  }
+}

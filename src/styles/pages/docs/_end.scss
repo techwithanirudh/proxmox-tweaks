@@ -1,0 +1,56 @@
+@use "../../theme/mixins" as *;
+
+@media screen {
+  html.pt-docs {
+    .pt-pager {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 64px;
+      a {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        box-shadow: var(--ring);
+        color: var(--text);
+        text-decoration: none;
+        &:hover {
+          background: var(--row-over);
+        }
+        &.next {
+          grid-column: 2;
+          text-align: right;
+        }
+      }
+      small {
+        color: var(--subtle);
+        @include type(12px, 400, 18px);
+      }
+      b {
+        @include type(14px, 500, 20px);
+      }
+    }
+    #footer {
+      display: none;
+    }
+    #footnotes {
+      margin-top: 48px;
+      color: var(--subtle);
+      @include type(14px, 400, 22px);
+      > hr {
+        width: auto;
+        margin: 0 0 16px;
+      }
+      &:not(:has(.footnote)) {
+        display: none;
+      }
+      .footnote {
+        margin-top: 8px;
+        font-size: inherit;
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+}

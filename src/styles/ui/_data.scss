@@ -126,49 +126,50 @@
 .pt .x-grid-checkcolumn-checked {
   @include switch-on(16px);
 }
-.pt .x-selmodel-checkbox .x-grid-checkcolumn,
-.pt .x-column-header-checkbox .x-column-header-checkbox {
-  position: relative;
-  display: inline-block;
-  vertical-align: middle;
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  corner-shape: round;
-  background: var(--base);
-  box-shadow: var(--ring);
-  cursor: pointer;
-  &::before,
-  &::after {
-    content: "";
-    display: none;
+.pt {
+  .x-selmodel-checkbox .x-grid-checkcolumn,
+  .x-column-header-checkbox .x-column-header-checkbox {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    corner-shape: round;
+    background: var(--base);
+    box-shadow: var(--ring);
+    cursor: pointer;
+    &::before,
+    &::after {
+      content: "";
+      display: none;
+    }
   }
-}
-.pt .x-selmodel-checkbox .x-grid-checkcolumn-checked,
-.pt .x-grid-item-selected .x-selmodel-checkbox .x-grid-checkcolumn,
-.pt .x-grid-hd-checker-on .x-column-header-checkbox {
-  background: var(--contrast);
-  box-shadow: 0 0 0 1px var(--contrast);
-  &::after {
-    display: block;
-    position: absolute;
-    inset: 2px;
-    width: 12px;
-    height: 12px;
-    transform: none;
-    border-radius: 0;
-    box-shadow: none;
-    @include icon(check-bold, 12px, var(--on-contrast));
+  .x-selmodel-checkbox .x-grid-checkcolumn-checked,
+  .x-grid-item-selected .x-selmodel-checkbox .x-grid-checkcolumn,
+  .x-grid-hd-checker-on .x-column-header-checkbox {
+    background: var(--contrast);
+    box-shadow: 0 0 0 1px var(--contrast);
+    &::after {
+      display: block;
+      position: absolute;
+      inset: 2px;
+      width: 12px;
+      height: 12px;
+      transform: none;
+      border-radius: 0;
+      box-shadow: none;
+      @include icon(check-bold, 12px, var(--on-contrast));
+    }
   }
-}
-.pt .x-selmodel-checkbox,
-.pt .x-selmodel-checkbox .x-grid-cell-inner,
-.pt .x-selmodel-column,
-.pt
+  .x-selmodel-checkbox,
+  .x-selmodel-checkbox .x-grid-cell-inner,
+  .x-selmodel-column,
   .x-selmodel-column
-  :is(.x-column-header-inner, .x-column-header-text-container) {
-  overflow: visible;
-  text-overflow: clip;
+    :is(.x-column-header-inner, .x-column-header-text-container) {
+    overflow: visible;
+    text-overflow: clip;
+  }
 }
 .pt-go {
   display: block;

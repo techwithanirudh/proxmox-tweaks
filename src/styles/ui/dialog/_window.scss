@@ -1,0 +1,276 @@
+@use "../../theme/mixins" as *;
+
+.pt {
+  .x-window {
+    border: 0;
+    border-radius: 12px;
+    background: var(--elevated);
+    box-shadow: var(--ring), var(--modal) !important;
+    outline: none;
+    padding: 6px;
+    transition: opacity 0.18s var(--ease);
+    @starting-style {
+      opacity: 0;
+    } /* no scale: Ext measures the window while it opens */
+    .x-panel,
+    .x-box-inner,
+    .x-panel-body,
+    .x-panel-bodyWrap,
+    .x-box-layout-ct,
+    .x-autocontainer-outerCt,
+    .x-container,
+    .x-form-item {
+      overflow: clip;
+      overflow-clip-margin: 4px;
+    }
+    .x-scroller {
+      overflow: auto;
+    }
+    .x-panel hr {
+      display: none;
+    }
+    .x-panel-header {
+      display: none;
+    }
+    .x-toolbar:not(.x-toolbar-footer) {
+      padding: 8px 0;
+    }
+    hr,
+    .x-component[role="separator"] {
+      border: 0;
+      border-top: 1px solid var(--hairline);
+    }
+  }
+  .x-window-header {
+    background: var(--base) !important;
+    border: 0 !important;
+    border-radius: 8px 8px 0 0;
+    padding: 16px 18px;
+    box-shadow: var(--ring-fill);
+    clip-path: inset(-1px -1px 0);
+    cursor: default;
+    .x-window-header-title {
+      color: var(--text);
+      .x-title-text {
+        padding: 0;
+        text-transform: none;
+        @include type(16px, 500, 24px);
+        white-space: normal;
+      }
+      .x-title-icon-wrap {
+        display: none;
+      }
+    }
+    .x-tool {
+      position: relative;
+      overflow: visible;
+      cursor: pointer;
+      flex: none;
+      width: 16px !important;
+      height: 16px !important;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -6px;
+        border-radius: 6px;
+      }
+      &:hover::before {
+        background: var(--tint);
+      }
+      .x-tool-tool-el {
+        position: relative;
+      }
+      &:hover .x-tool-tool-el {
+        background: var(--text);
+      }
+    }
+  }
+  .pt-dlg-title {
+    display: block;
+    @include type(16px, 500, 24px);
+  }
+  .pt-dlg-note {
+    display: block;
+    margin-top: 4px;
+    color: var(--subtle);
+    @include type(14px, 400, 21px);
+  }
+  .x-window-body {
+    z-index: 5;
+    background: var(--base);
+    border: 0 !important;
+    border-radius: 0 0 8px 8px;
+    box-shadow:
+      1px 0 0 var(--fill),
+      -1px 0 0 var(--fill),
+      0.7px 0.7px 0 var(--fill),
+      -0.7px 0.7px 0 var(--fill),
+      0 1px 0 var(--fill);
+    &:not(.x-scroller) {
+      overflow: clip !important;
+      overflow-clip-margin: 1px;
+    }
+    color: var(--text);
+    @include type(14px);
+    .x-panel-body,
+    .x-toolbar {
+      background: none;
+      border: 0;
+    }
+  }
+  .x-tool-tool-el {
+    background: none;
+    color: var(--subtle);
+    opacity: 1;
+  }
+  .x-tool-tool-el.x-tool-close {
+    @include icon(x, 16px, var(--subtle));
+  }
+  .x-tool-tool-el.x-tool-maximize {
+    @include icon(corners-out, 16px, var(--subtle));
+  }
+  .x-tool-disabled {
+    opacity: 0.4;
+  }
+  .x-window > .x-window-header {
+    left: 6px !important;
+    width: calc(100% - 12px) !important;
+    box-sizing: border-box;
+    > .x-box-inner {
+      width: 100% !important;
+      overflow: visible;
+      > .x-box-target {
+        display: flex;
+        gap: 12px;
+        width: 100% !important;
+        padding-right: 6px;
+        box-sizing: border-box;
+        > * {
+          position: relative !important;
+          left: 0 !important;
+        }
+        > .x-title {
+          flex: 1;
+          width: auto !important;
+          min-width: 0;
+          margin-right: 0 !important;
+        }
+        > .x-tool {
+          margin: 0 !important;
+          top: 4px !important;
+        }
+      }
+    }
+  }
+  .x-tool.pt-reset {
+    transition: opacity 0.15s var(--ease);
+    .x-tool-tool-el {
+      font-size: 0 !important;
+      @include icon(arrow-counter-clockwise, 16px, var(--subtle));
+    }
+    &.x-tool-disabled {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  .x-window.pt-dlg > .x-window-header {
+    left: 6px !important;
+    top: 6px !important;
+    width: calc(100% - 12px) !important;
+    box-sizing: border-box;
+  }
+  .x-component[style*="tahoma"] {
+    font: 12px/16px $mono !important;
+  } // the task log; Proxmox scrolls it in 16px lines
+  .x-window .x-tab-bar.pt-gap {
+    padding-bottom: 16px;
+  }
+  .pt-stats-chart {
+    overflow: visible !important;
+    .pt-chart {
+      margin: 1px;
+    }
+  }
+  .x-window .pt-tab-actions.x-toolbar {
+    left: auto !important;
+    right: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0;
+    .x-box-inner,
+    .x-box-target {
+      position: static;
+      width: auto !important;
+      height: 32px !important;
+    }
+    .x-box-target {
+      display: flex;
+      gap: 8px;
+    }
+    .x-btn {
+      position: static !important;
+      margin: 0 !important;
+    }
+  }
+  .x-window > .x-resizable-handle {
+    opacity: 0;
+    &:is(
+      .x-resizable-handle-northeast,
+      .x-resizable-handle-northwest,
+      .x-resizable-handle-southeast,
+      .x-resizable-handle-southwest
+    ) {
+      width: 14px;
+      height: 14px;
+    }
+    &:is(.x-resizable-handle-north, .x-resizable-handle-south) {
+      height: 6px;
+    }
+    &:is(.x-resizable-handle-east, .x-resizable-handle-west) {
+      width: 6px;
+    }
+  }
+  .x-window
+    > .x-window-bodyWrap
+    > .x-toolbar-docked-top:not(.pt-logbar, .pt-tab-actions) {
+    padding: 2px 18px 12px;
+    background: var(--base);
+    box-shadow:
+      -1px 0 0 var(--fill),
+      1px 0 0 var(--fill);
+    .x-form-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .x-form-item-label {
+      flex: none;
+      padding: 0 !important;
+      &,
+      .x-form-item-label-inner {
+        width: auto !important;
+      }
+    }
+    .x-form-item-body {
+      flex: 1;
+      min-width: 0;
+      max-width: none;
+    }
+    .x-form-trigger-wrap {
+      width: 100% !important;
+    }
+    .x-box-target {
+      display: flex;
+      gap: 16px;
+    }
+    .x-box-item {
+      position: static !important;
+      margin: 0 !important;
+    }
+    .x-field {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}

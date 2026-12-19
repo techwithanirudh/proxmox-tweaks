@@ -102,16 +102,16 @@
     border: 0;
     color: var(--text);
     @include type(14px, 400, 21px);
+    .proxmox-disabled-row,
+    .proxmox-disabled-row td {
+      color: inherit;
+    }
+    .proxmox-invalid-row,
+    .proxmox-warning-row {
+      background: none;
+    }
   }
   .x-grid-item-alt {
-    background: none;
-  }
-  .x-grid-item .proxmox-disabled-row,
-  .x-grid-item .proxmox-disabled-row td {
-    color: inherit;
-  }
-  .x-grid-item .proxmox-invalid-row,
-  .x-grid-item .proxmox-warning-row {
     background: none;
   }
   .x-grid-item-over {
@@ -152,16 +152,18 @@
   .x-grid-cell-selected {
     outline: 0;
   }
-  .x-grid-with-row-lines .x-grid-item {
-    border: 0;
-    &:first-child,
-    &:last-child {
+  .x-grid-with-row-lines {
+    .x-grid-item {
+      border: 0;
+      &:first-child,
+      &:last-child {
+        border: 0;
+      }
+    }
+    .x-grid-item-selected,
+    .x-grid-item-focused {
       border: 0;
     }
-  }
-  .x-grid-with-row-lines .x-grid-item-selected,
-  .x-grid-with-row-lines .x-grid-item-focused {
-    border: 0;
   }
   .x-grid-checkcolumn-cell-inner {
     padding: 12px 12px 12px;
@@ -283,9 +285,6 @@
     .x-grid-tree-node-expanded .x-tree-expander {
       transform: rotate(90deg);
     }
-    &.pt-tree-plain .x-tree-expander {
-      display: none;
-    }
     &.pt-grouped {
       .x-grid-body {
         height: min(
@@ -381,6 +380,66 @@
       }
     }
   }
+  .x-dd-drag-proxy,
+  .x-dd-drag-proxy * {
+    overflow: visible;
+  }
+  .x-dd-drag-proxy,
+  .x-grid-col-dd {
+    border: 0;
+    background: none;
+    .x-dd-drag-ghost {
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--base);
+      box-shadow: var(--ring), var(--float);
+      color: var(--text);
+      opacity: 1;
+      @include type(13px, 500, 20px);
+    }
+    .x-dd-drop-icon {
+      display: none;
+    }
+  }
+  .x-dd-drop-nodrop .x-dd-drag-ghost {
+    color: var(--subtle);
+  }
+  .x-col-move-top,
+  .x-col-move-bottom {
+    background: none;
+  }
+  .x-col-move-top::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 11px;
+    width: 2px;
+    height: 32px;
+    border-radius: 1px;
+    background: var(--brand);
+  }
+  .x-grid-drop-indicator {
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 1px;
+    background: var(--brand);
+  }
+  .x-grid-drop-indicator-left,
+  .x-grid-drop-indicator-right {
+    display: none;
+  }
+  .x-column-header:focus-visible,
+  .x-grid-item:not(.x-grid-item-selected)
+    .x-grid-cell:not(.x-grid-cell-treecolumn):focus-visible {
+    @include focus;
+    outline-offset: -4px;
+    border-radius: 8px;
+  }
+  .x-action-col-icon.pmx-hidden {
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 
 .pt-pin {
@@ -461,68 +520,5 @@
         padding-right: 20px;
       }
     }
-  }
-}
-.pt .x-column-header:focus-visible,
-.pt
-  .x-grid-item:not(.x-grid-item-selected)
-  .x-grid-cell:not(.x-grid-cell-treecolumn):focus-visible {
-  @include focus;
-  outline-offset: -4px;
-  border-radius: 8px;
-}
-.pt .x-action-col-icon.pmx-hidden {
-  visibility: hidden;
-  pointer-events: none;
-}
-.pt {
-  .x-dd-drag-proxy,
-  .x-dd-drag-proxy * {
-    overflow: visible;
-  }
-  .x-dd-drag-proxy,
-  .x-grid-col-dd {
-    border: 0;
-    background: none;
-    .x-dd-drag-ghost {
-      padding: 6px 10px;
-      border: 0;
-      border-radius: 6px;
-      background: var(--base);
-      box-shadow: var(--ring), var(--float);
-      color: var(--text);
-      opacity: 1;
-      @include type(13px, 500, 20px);
-    }
-    .x-dd-drop-icon {
-      display: none;
-    }
-  }
-  .x-dd-drop-nodrop .x-dd-drag-ghost {
-    color: var(--subtle);
-  }
-  .x-col-move-top,
-  .x-col-move-bottom {
-    background: none;
-  }
-  .x-col-move-top::before {
-    content: "";
-    position: absolute;
-    left: 4px;
-    top: 11px;
-    width: 2px;
-    height: 32px;
-    border-radius: 1px;
-    background: var(--brand);
-  }
-  .x-grid-drop-indicator {
-    height: 2px;
-    margin-top: -1px;
-    border-radius: 1px;
-    background: var(--brand);
-  }
-  .x-grid-drop-indicator-left,
-  .x-grid-drop-indicator-right {
-    display: none;
   }
 }

@@ -1,16 +1,26 @@
 @use "../theme/mixins" as *;
-.pt .pt-content {
-  &,
-  > .x-panel-bodyWrap,
-  .x-panel-body {
-    border: 0;
+.pt {
+  .pt-content {
+    &,
+    > .x-panel-bodyWrap,
+    .x-panel-body {
+      border: 0;
+    }
+    background: var(--canvas);
   }
-  background: var(--canvas);
-}
-.pt .pt-page,
-.pt .pt-page > .x-panel-bodyWrap > .x-panel-body:not(.x-grid-body) {
-  background: var(--canvas);
-  color: var(--text);
+  .pt-page,
+  .pt-page > .x-panel-bodyWrap > .x-panel-body:not(.x-grid-body) {
+    background: var(--canvas);
+    color: var(--text);
+  }
+  .pt-summary-page > .x-panel-bodyWrap > .x-panel-body {
+    scrollbar-width: none;
+    #{$parts},
+    > .x-column-layout-ct,
+    > .x-box-inner {
+      padding: 0 !important;
+    }
+  }
 }
 .pt-summary > div {
   box-sizing: border-box;
@@ -228,12 +238,14 @@
     stroke-width: 2;
     stroke-linejoin: bevel;
   }
-  .cursor path {
-    stroke: var(--interact);
-  }
-  .cursor circle {
-    stroke: var(--base);
-    stroke-width: 2;
+  .cursor {
+    path {
+      stroke: var(--interact);
+    }
+    circle {
+      stroke: var(--base);
+      stroke-width: 2;
+    }
   }
   .tip {
     position: absolute;
@@ -308,13 +320,5 @@
     &:hover {
       background: var(--tint);
     }
-  }
-}
-.pt .pt-summary-page > .x-panel-bodyWrap > .x-panel-body {
-  scrollbar-width: none;
-  > .x-autocontainer-outerCt > .x-autocontainer-innerCt,
-  > .x-column-layout-ct,
-  > .x-box-inner {
-    padding: 0 !important;
   }
 }

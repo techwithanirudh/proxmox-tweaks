@@ -1,0 +1,110 @@
+@use "../../theme/mixins" as *;
+
+@media screen {
+  html.pt-docs {
+    div.admonitionblock {
+      --tone: var(--brand);
+      margin: 20px 0 0;
+      border-radius: 8px;
+      background: color-mix(in oklab, var(--tone) 8%, transparent);
+      box-shadow: inset 0 0 0 1px
+        color-mix(in oklab, var(--tone) 28%, transparent);
+      color: var(--text);
+      &:has(img[alt="Warning"], img[alt="Caution"], img[alt="Important"]) {
+        --tone: var(--warning);
+      }
+      &:has(img[alt="Tip"]) {
+        --tone: var(--success);
+      }
+      :is(table, tbody) {
+        display: block;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      tr {
+        display: grid;
+        grid-template-columns: 18px minmax(0, 1fr);
+        gap: 12px;
+        padding: 12px 16px;
+      }
+      td.icon {
+        padding: 0;
+        &::before {
+          content: "";
+          display: block;
+          margin-top: 2px;
+          @include icon(info, 18px, var(--tone));
+        }
+        &:has(
+            img[alt="Warning"],
+            img[alt="Caution"],
+            img[alt="Important"]
+          )::before {
+          -webkit-mask-image: var(--i-warning);
+          mask-image: var(--i-warning);
+        }
+        &:has(img[alt="Tip"])::before {
+          -webkit-mask-image: var(--i-lightbulb);
+          mask-image: var(--i-lightbulb);
+        }
+        img {
+          display: none;
+        }
+      }
+      td.content {
+        max-width: none;
+        padding: 0;
+        border: 0;
+        color: inherit;
+        @include type(15px, 400, 24px);
+        &::before {
+          content: "Note";
+          display: block;
+          @include type(14px, 600, 22px);
+        }
+        p {
+          margin: 8px 0 0;
+        }
+        > .paragraph:first-child p {
+          margin: 0;
+        }
+        :is(.listingblock, .literalblock) {
+          margin-top: 12px;
+        }
+      }
+      @each $kind in Warning, Caution, Important, Tip {
+        td.icon:has(img[alt="#{$kind}"]) + td.content::before {
+          content: "#{$kind}";
+        }
+      }
+    }
+    :is(div.quoteblock, div.verseblock) {
+      margin: 20px 0 0;
+      padding: 0 0 0 16px;
+      border: 0;
+      border-left: 2px solid var(--line);
+      color: var(--subtle);
+      p:first-child {
+        margin: 0;
+      }
+      .attribution {
+        margin-top: 8px;
+        text-align: left;
+        @include type(14px, 400, 20px);
+      }
+    }
+    div.exampleblock {
+      margin: 20px 0 0;
+      > .content {
+        padding: 16px;
+        border: 0;
+        border-radius: 8px;
+        box-shadow: var(--ring);
+        > :first-child :is(p, .content):first-child {
+          margin-top: 0;
+        }
+      }
+    }
+  }
+}
