@@ -1,5 +1,12 @@
 # proxmox-tweaks
 
+## v0.7.1
+
+### Improved and fixed
+
+- Dialogs on Datacenter > Options now always open with their styling. Some opened without it.
+- The content of "Join cluster" lines up with its title.
+
 ## v0.7.0
 
 ### New
