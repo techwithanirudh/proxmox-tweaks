@@ -1,11 +1,9 @@
 const chunk = RECORD ? null : JSON.parse(await read("tape"));
 const start = chunk?.start ?? Date.now();
-const net = (await read("net"))
-  .replace(/;\s*$/, "")
-  .replace(/^(\/\/.*\n)+/, "(");
+const net = (await read("net")).replace(/;\s*$/, "");
 await load(
   [
-    `${net})(${JSON.stringify({ start, tape: chunk?.tape })})`,
+    `(${net})(${JSON.stringify({ start, tape: chunk?.tape })})`,
     await read("script"),
   ],
   { free: false }
