@@ -48,5 +48,11 @@ const load = async (scripts, options) => {
     ([helpers, given]) => (0, eval)(helpers)(given),
     [await read("page"), options]
   );
+  const broken = await run(() =>
+    document.querySelector("#proxmox-tweaks")
+      ? null
+      : `The userscript did not start. ${window.__errs.join(" ")}`
+  );
+  if (broken) throw new Error(broken);
   await sleep(1200);
 };
