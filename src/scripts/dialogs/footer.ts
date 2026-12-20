@@ -4,7 +4,7 @@ import { say, sentence } from "../lib/wording.ts";
 import { wordsFor } from "./titles.ts";
 import { isWizard } from "./wizard.ts";
 
-const CANCEL = /^(Cancel|No|Close|Abort)$/i;
+const CANCEL = ["Cancel", "No", "Close", "Abort"];
 const DANGER =
   /^(Stop|Remove|Destroy|Delete|Erase|Wipe|Reset|Rollback|Roll back|Force stop)\b/i;
 const DISMISS = /^(Ok|OK|Done|Close)$/;
@@ -16,6 +16,13 @@ const CLEARER: Record<string, string> = {
 const SHOWN = /\.(TokenShow|TfaRecoveryShow|PBSKeyShow|ClusterInfoWindow)$/;
 
 const textOf = (button: any) => strip(button?.text ?? "");
+const isCancel = (button: any) => {
+  const text = textOf(button);
+  return CANCEL.some(
+    (word) =>
+      word.toLowerCase() === text.toLowerCase() || gettext(word) === text
+  );
+};
 const is = (item: any, xtype: string) =>
   item.xtype === xtype || !!item.isXType?.(xtype);
 
@@ -98,7 +105,7 @@ export function arrangeFooter(win: any) {
   const buttons = items.filter(
     (item) => !help.includes(item) && !checks.includes(item)
   );
-  const cancel = buttons.find((b) => CANCEL.test(textOf(b)));
+  const cancel = buttons.find(isCancel);
   const actions = buttons.filter((b) => b !== cancel);
   const main = actions.at(-1);
 
