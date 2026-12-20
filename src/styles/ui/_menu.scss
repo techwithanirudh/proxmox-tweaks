@@ -6,7 +6,6 @@
   box-shadow: var(--ring), var(--float);
 }
 [data-mode="dark"] {
-  .pt-menu,
   .x-menu,
   .x-boundlist,
   .x-grid.x-layer,
@@ -14,60 +13,6 @@
     background: var(--control);
   }
 }
-.pt-menu {
-  position: fixed;
-  z-index: 100000;
-  box-sizing: border-box;
-  min-width: 144px;
-  padding: 6px;
-  max-height: calc(100vh - 16px);
-  overflow: hidden auto;
-  outline: none;
-  color: var(--text);
-  @include panel;
-  @include type(14px, 400, 21px);
-  transition:
-    opacity 0.15s var(--ease),
-    transform 0.15s var(--ease);
-  @starting-style {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-}
-.pt-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 33px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-  outline: none;
-  white-space: nowrap;
-  user-select: none;
-  &:focus {
-    background: var(--tint);
-  }
-  &.danger {
-    color: var(--text-danger);
-  }
-  &.off {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  .end {
-    margin-left: auto;
-  }
-  > span + .end {
-    margin-left: max(auto, 24px);
-  }
-}
-.pt-menu-sep {
-  height: 1px;
-  margin: 4px -4px;
-  background: var(--hairline);
-}
-
 .pt {
   .x-menu {
     @include panel;
@@ -75,8 +20,6 @@
     .x-menu-body,
     .x-panel-body {
       background: none;
-      border: 0;
-      padding: 0;
     }
     .x-menu-icon-separator {
       display: none;
@@ -103,9 +46,6 @@
     }
   }
   .x-menu-item {
-    margin: 0;
-    border: 0;
-    background: none;
     border-radius: 6px;
   }
   .x-menu-item-link {
@@ -127,23 +67,31 @@
     margin: 0;
     padding: 0 8px 0 0;
   }
-  .x-menu-item-disabled {
-    opacity: 0.5;
-  }
   .x-menu-item-icon-default,
   .x-menu-item-icon {
     position: static;
     width: 16px;
-    height: 16px;
     line-height: 16px;
-    font-size: 14px;
     color: var(--subtle);
-    margin: 0;
-    text-align: center;
     flex: none;
   }
   .x-menu-item-icon {
     order: -1;
+  }
+  .x-menu-item-icon-right {
+    margin-left: auto;
+  }
+  .pt-menu {
+    transition: opacity 0.15s var(--ease);
+    @starting-style {
+      opacity: 0;
+    }
+    .x-menu-item-text {
+      padding: 0;
+    }
+    .pt-svg {
+      color: var(--text);
+    }
   }
   @each $name,
     $glyph
@@ -215,9 +163,7 @@
   .x-menu-item-separator {
     background: var(--hairline);
     border: 0;
-    height: 1px;
     margin: 4px -4px;
-    padding: 0;
   }
   .x-menu-item-arrow-default {
     position: static;
@@ -233,7 +179,6 @@
   }
   .x-grid.x-layer {
     @include panel;
-    overflow: hidden;
     .x-panel-body,
     .x-grid-view,
     .x-column-header {
@@ -247,9 +192,6 @@
       padding-left: 8px;
       padding-right: 8px;
     }
-    .x-column-header-text {
-      font-size: 13px;
-    }
     .x-column-header-first .x-column-header-inner,
     .x-grid-cell-first .x-grid-cell-inner {
       padding-left: 14px !important;
@@ -262,7 +204,6 @@
       position: relative;
     }
     .x-grid-cell-inner {
-      position: relative;
       padding-left: 8px;
       padding-right: 8px;
     }

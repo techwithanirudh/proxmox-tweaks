@@ -96,17 +96,9 @@
       .filter((x) => x.isVisible() && x.rendered && !x.hasCls("install-mask"))
       .sort((a, b) => (a.el.getZIndex() || 0) - (b.el.getZIndex() || 0));
   C.win = () => C.wins().at(-1);
-  C.menus = () =>
-    [...document.querySelectorAll(".pt-menu, .x-menu")].filter(shown);
+  C.menus = () => [...document.querySelectorAll(".x-menu")].filter(shown);
   C.shut = async () => {
     Ext.menu.Manager?.hideAll?.();
-    document
-      .querySelectorAll(".pt-menu")
-      .forEach((e) =>
-        document.dispatchEvent(
-          new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
-        )
-      );
     document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
     document.body.dispatchEvent(
       new PointerEvent("pointerdown", { bubbles: true })
@@ -237,21 +229,17 @@
   C.items = () => {
     const m = C.menus().at(-1);
     if (!m) return [];
-    return [
-      ...m.querySelectorAll(
-        ".pt-menu-item, .x-menu-item:not(.x-menu-item-separator)"
-      ),
-    ]
+    return [...m.querySelectorAll(".x-menu-item:not(.x-menu-item-separator)")]
       .filter(shown)
       .map((e) => ({
         t: label(e),
-        dis: e.matches(".off, .x-menu-item-disabled, [aria-disabled=true]"),
+        dis: e.matches(".x-menu-item-disabled, [aria-disabled=true]"),
       }))
       .filter((x) => x.t);
   };
   C.item = (t) => {
     for (const m of C.menus().reverse()) {
-      const e = [...m.querySelectorAll(".pt-menu-item, .x-menu-item")].find(
+      const e = [...m.querySelectorAll(".x-menu-item")].find(
         (x) => shown(x) && label(x) === t
       );
       if (e) {
