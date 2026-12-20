@@ -14,7 +14,6 @@ const refused = (message: string) =>
     `${gettext("Error")}: ${strip(message)}`
   );
 
-/** Calls back when a request of this page gets no answer. */
 const onNoAnswer = (page: any, then: () => void) =>
   page.mon(
     Ext.Ajax,
@@ -26,7 +25,6 @@ const onNoAnswer = (page: any, then: () => void) =>
     }
   );
 
-/** Says what's up with a log of plain text: loading, empty, or why it failed. */
 export function noteText(page: any, controller: any, content: any) {
   let filled = false;
   const { update } = content;
@@ -57,15 +55,10 @@ export function noteText(page: any, controller: any, content: any) {
   logSkeleton(box);
 }
 
-/**
- * The same for the journal, which also has a live mode and a search. Returns a function that looks
- * again.
- */
 export function noteRows(page: any, controller: any, rows: () => Element[]) {
   let failure = "";
   let answered = false;
 
-  /** What to say instead of rows. Undefined while there is nothing to say yet. */
   const text = () => {
     const found = rows();
     if (found.length) {

@@ -1,4 +1,3 @@
-/** A page by Proxmox's id, or a name with the pages behind it. */
 type Tab = string | string[];
 
 const PERMISSIONS = [
@@ -21,7 +20,6 @@ const FIREWALL = [
   "firewall-ipset",
   "firewall-fwlog",
 ];
-/** The tabs of each kind of thing. Pages that are not here go behind "More". */
 export const TABS: Record<string, Tab[]> = {
   root: [
     "summary",
@@ -171,7 +169,6 @@ const LABELS: Record<string, Record<string, string>> = {
 export const label = (type: string, id: string): string | undefined =>
   LABELS[type]?.[id] ?? COMMON[id];
 
-/** Titles that differ from the name of the tab. */
 const TITLES: Record<string, Record<string, string>> = {
   root: {
     search: "All resources",

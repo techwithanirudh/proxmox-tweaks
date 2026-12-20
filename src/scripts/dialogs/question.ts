@@ -2,10 +2,8 @@ import { strip } from "../lib/dom.ts";
 import { sentence } from "../lib/wording.ts";
 
 interface Question {
-  /** Goes on the button. */
   verb?: string;
   title?: string;
-  /** What is left to say under the title. */
   rest?: string;
 }
 
@@ -16,7 +14,6 @@ const GUEST_VERB =
 
 const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
 
-/** "VM 100 (web) - Rollback 'before'?" names the guest first, then a task from Proxmox's own list. */
 function aboutGuest(name: string, task: string): Question | null {
   const verb = Object.values<any>(Proxmox.Utils.task_desc_table)
     .map((entry) => Array.isArray(entry) && entry[1])
@@ -41,7 +38,6 @@ function aboutGuest(name: string, task: string): Question | null {
   };
 }
 
-/** Turns Proxmox's yes or no questions into a title that names the action. */
 export function readQuestion(html: string): Question | null {
   const guest = html.match(/^((?:VM|CT) [^<]+?) - (.+)$/s);
   if (guest) {

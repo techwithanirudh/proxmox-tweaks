@@ -10,7 +10,6 @@ interface Range {
   cf: string;
 }
 
-/** Proxmox keeps the choice here, and its graphs read it. */
 const KEY = "proxmoxRRDTypeSelection";
 const RANGES = [
   { ours: "Last hour", stock: "Hour", timeframe: "hour" },
@@ -39,11 +38,10 @@ function barHtml(title: string) {
   );
   return heading(
     title,
-    `<button type="button" class="pt-select" aria-label="Time range"><span>${esc(nameOf(range))}</span>${icon("ph:caret-up-down")}</button><div class="pt-tabs" role="tablist"><i class="ind"></i>${kinds.join("")}</div>`
+    `<button type="button" class="pt-select" aria-label="Time range"><span>${esc(nameOf(range))}</span>${icon("ph:caret-up-down")}</button><div class="pt-tabs" role="tablist"><i class="ind" data-keep-style></i>${kinds.join("")}</div>`
   );
 }
 
-/** The title above the graphs, with the time they cover. */
 export function rangeBar(title: string) {
   const el = document.createElement("div");
   el.className = "pt-section";

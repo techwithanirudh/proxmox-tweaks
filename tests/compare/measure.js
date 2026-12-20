@@ -1,6 +1,3 @@
-// Works through JOBS until the time is up. Each job is a page plus the dialogs, menus and pickers its
-// buttons open. "record" saves the server's answers and the steps, "snap" replays both and saves what
-// every step looks like.
 const chunk = RECORD ? null : JSON.parse(await read("tape"));
 const start = chunk?.start ?? Date.now();
 const net = (await read("net"))
@@ -52,7 +49,6 @@ const shut = async () => {
   }
 };
 
-// The tabs, the advanced settings and the pickers of the dialog on top.
 const partsOf = () =>
   run(() => {
     const win = CR.win();
@@ -147,7 +143,6 @@ const open = async (job) => {
   await run(([r, t]) => CR.go(r, t), [job.rid, job.tab]);
 };
 
-// What there is to press on a page. In a list of settings every row has its own dialog.
 const findSteps = async () => {
   const buttons = (await run(() => CR.list())).filter((button) => !button.dis);
   const steps = buttons.map((button) => ["", button.t, button.n]);
@@ -180,10 +175,9 @@ const explain = async (job, at, error) => {
   const text = `${error.message} ${JSON.stringify(page)} ${error.stack}`;
   say({ at, error: text.slice(0, 900), job: job.k });
 };
-// Returns the job with the steps it did and where it stopped.
 const perform = async (job) => {
   const from = job.from ?? 0;
-  const keys = {};
+  const dialogByStep = {};
   let steps = [...(job.steps ?? [])];
   let at = from;
   try {
@@ -194,13 +188,13 @@ const perform = async (job) => {
       const result = await press(job, steps[at]);
       if (RECORD && steps[at].length === 3 && result?.items.length)
         steps.splice(at + 1, 0, ...result.items.map((t) => [...steps[at], t]));
-      keys[at] = result?.key ?? null;
+      dialogByStep[at] = result?.key ?? null;
     }
   } catch (error) {
     await explain(job, at, error);
     if (RECORD) at += 1;
   }
-  return { ...job, from, keys, steps, to: at };
+  return { ...job, dialogByStep, from, steps, to: at };
 };
 
 const done = [];

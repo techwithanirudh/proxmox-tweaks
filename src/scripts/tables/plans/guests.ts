@@ -98,7 +98,6 @@ export const DISK_IMAGES: Plan = [
   ["Size", "size", 130, fileSize, { align: "right" }],
 ];
 
-/** The last row of the snapshots is the guest as it is now. */
 const isNow = ({ data }: any) => data.name === "current";
 const now = () =>
   `<span class="pt-state">${dot("on")}<span class="pt-strong">${say("Now", gettext("NOW"))}</span></span>`;

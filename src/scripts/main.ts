@@ -4,13 +4,13 @@ import { installManual } from "./manual/manual.ts";
 import { applyTheme } from "./shell/theme.ts";
 import { restyle } from "./start.ts";
 
+const LEGACY_STYLE_ID = "proxmox-restyled";
+const REVEAL_ANYWAY_AFTER = 4000;
 const MANUAL = /^\/pve-docs\//;
-/** Consoles, the API viewer and the mobile page keep Proxmox's own look. */
 const STANDALONE = /^\/(api2|novnc|xtermjs|pve2|pwt|pve-docs\/api-viewer)\//;
 
 function addStyles() {
-  // The script had another name up to 0.6. Both can be there for one load while it updates.
-  document.querySelector("#proxmox-restyled")?.remove();
+  document.querySelector(`#${LEGACY_STYLE_ID}`)?.remove();
   document.querySelector("#proxmox-tweaks")?.remove();
   const style = document.createElement("style");
   style.id = "proxmox-tweaks";
@@ -19,7 +19,6 @@ function addStyles() {
   return style;
 }
 
-/** Focus rings show for people who use the keyboard. */
 function watchKeyboard({ classList }: HTMLElement) {
   addEventListener(
     "keydown",
@@ -46,9 +45,8 @@ function start() {
   }
   html.classList.add("pt");
   const show = () => html.classList.add("pt-ready");
-  setTimeout(show, 4000); // whatever goes wrong, the page shows
+  setTimeout(show, REVEAL_ANYWAY_AFTER);
 
-  /** Draws an empty frame as soon as we know that someone is signed in. */
   const frame = () => {
     if (!window.Proxmox) {
       requestAnimationFrame(frame);
@@ -61,7 +59,7 @@ function start() {
 
   const install = () => {
     if (window.__pt !== me) {
-      style.remove(); // another copy of the script took over
+      style.remove();
     } else if (window.Ext && window.PVE) {
       restyle(show);
     } else {

@@ -3,7 +3,6 @@ import type { Chapter, Group } from "./chapters.ts";
 import { $, $$, esc, here, make } from "./html.ts";
 import { FORMATS } from "./overview.ts";
 
-/** The bar at the top, which also opens the chapters on a small screen. */
 export function drawBar() {
   const bar =
     make(`<header class="pt-bar"><button type="button" class="pt-burger" aria-label="Chapters" aria-expanded="false">${icon("ph:list", 18)}</button>
@@ -36,7 +35,6 @@ const fold = (title: string, open: boolean, links: string[]) =>
 
 const isHere = ({ file }: Chapter) => file === here();
 
-/** The list of chapters on the left, scrolled to the current one. */
 export function drawChapters(groups: Group[]) {
   const inside = groups.findIndex(({ pages }) => pages.some(isHere));
   const folds = groups.map(({ pages, title }, i) =>
@@ -66,7 +64,6 @@ export function drawChapters(groups: Group[]) {
   }
 }
 
-/** "version 9.3.1, Fri Dec  4 10:00:00 CET 2026" */
 function facts() {
   const version = $("#revnumber")?.textContent?.match(/[\d.]+\d/)?.[0];
   const [, month, day, year] =
@@ -77,7 +74,6 @@ function facts() {
   ];
 }
 
-/** Breadcrumbs above the title, and what the chapter is about below it. */
 export function drawHeading(groups: Group[]) {
   const header = $("#header");
   const group = groups.find(({ pages }) => pages.some(isHere));
@@ -102,7 +98,6 @@ export function drawHeading(groups: Group[]) {
     );
 }
 
-/** Links to the chapters before and after this one. */
 export function drawPager(groups: Group[]) {
   const pages = groups.flatMap((group) => group.pages);
   const at = pages.findIndex(isHere);

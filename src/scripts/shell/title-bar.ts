@@ -16,7 +16,6 @@ import { openMenu } from "./menu.ts";
 const SEPARATOR =
   '<svg class="pt-i sep" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.75 8.75L14.25 12L10.75 15.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-/** Where the selected item is: datacenter, node or group, then the item. */
 function pathTo(selected: any) {
   const path: any[] = [];
   for (let record = selected; record; record = record.parentNode) {
@@ -53,7 +52,6 @@ function titleHtml(selected: any) {
   return `<nav aria-label="Location">${path}${statusDot(selected.data)}</nav>${create}`;
 }
 
-/** `create` holds Proxmox's own Create VM and Create CT buttons. */
 export function titleBar(ws: any, tree: any, create: any[]) {
   const bar = block("pt-titlebar", "<div></div>", { flex: 1, height: 58 });
   const [vm, ct] = create;

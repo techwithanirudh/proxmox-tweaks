@@ -50,7 +50,6 @@ function guestTile(label: string, type: string) {
   };
 }
 
-/** The storages picked in My settings. Without a choice, a shared one counts once. */
 function countedStorages() {
   const picked = (Ext.state.Manager.get("dash-storages") || "")
     .split(",")

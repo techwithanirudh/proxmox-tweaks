@@ -21,7 +21,6 @@ import {
 
 const never = () => sub(say("Never", gettext("never")));
 
-/** "root@pam" is two columns. */
 const userColumns = (realmWidth: number): PlanColumn[] => [
   [
     "User name",
@@ -161,7 +160,6 @@ export const FIREWALL_RULES: Plan = [
 ];
 
 const time = (date: Date) => num(Ext.Date.format(date, "M d H:i:s"));
-/** The list at the bottom of every page. */
 export const RECENT_TASKS: Plan = [
   ["Start time", "starttime", 152, time],
   [

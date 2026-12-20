@@ -41,7 +41,6 @@ const COLUMNS: [title: string, width: number][] = [
   ["Address", 300],
 ];
 
-/** Errors first, and what someone muted last. */
 const urgency = ({ muted, severity }: any) =>
   muted ? 2 : Number(severity !== "HEALTH_ERR");
 
@@ -94,7 +93,6 @@ function serviceRow(kind: string, service: any) {
   };
 }
 
-/** Proxmox has no graph data for Ceph, so ours fills up while the page is open. */
 function recentLoad(page: any) {
   const points = Ext.create("Ext.data.Store", {
     fields: ["time", "reads", "writes", "readiops", "writeiops"],
@@ -179,7 +177,6 @@ function serviceTable({ mds, mgr, mon }: any) {
     : "";
 }
 
-/** Proxmox works everything out in its own hidden widgets. This only reads them. */
 export function cephPage(page: any): SummaryPage {
   const opened = new Set<string>();
   const detail = page.down("#statusdetail");

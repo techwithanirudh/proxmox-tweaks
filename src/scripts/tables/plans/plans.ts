@@ -28,7 +28,6 @@ import {
   UPDATES,
 } from "./node.ts";
 
-/** By the table's xtype. */
 const PLANS: Record<string, Plan> = {
   pmxDiskList: DISKS,
   proxmoxNodeAPT: UPDATES,
@@ -57,7 +56,6 @@ const PLANS: Record<string, Plan> = {
   pveUserView: USERS,
 };
 
-/** Some tables are plain grids inside a page, so we know them by what they hold. */
 export function planFor(grid: any): Plan | undefined {
   const has = (field: string) =>
     Ext.Array.from<any>(grid.columns).some((c) => c.dataIndex === field);

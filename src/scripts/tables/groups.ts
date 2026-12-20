@@ -19,7 +19,6 @@ function headingHtml(plan: Plan) {
 const isGrouping = (feature: any) =>
   feature.ftype === "grouping" || feature instanceof Ext.grid.feature.Grouping;
 
-/** Draws each group as a card of its own, with the column headings in it. */
 export function groupCards(grid: any, plan: Plan) {
   const settings = { collapsible: false, groupHeaderTpl: headingHtml(plan) };
   grid.features = Ext.Array.from<any>(grid.features).map((feature) => {
@@ -41,7 +40,6 @@ const sortBy = (grid: any, field?: string) => {
   }
 };
 
-/** Proxmox's own packages and repositories come first. */
 export function orderGroups(grid: any) {
   const store = grid.getStore();
   const field = store.getGrouper?.()?.getProperty?.();
@@ -69,7 +67,6 @@ export function orderGroups(grid: any) {
   );
 }
 
-/** Keeps a copy of the current group's heading at the top, and lets the next one push it away. */
 function pinHeadings(grid: any) {
   const view = grid.getView().el.dom;
   const box = document.createElement("div");
@@ -114,7 +111,6 @@ function pinHeadings(grid: any) {
   };
 }
 
-/** Draws the border of each group down to its last row, then pins the headings. */
 export function placeGroups(grid: any, rows: Element | null) {
   const groups = [...(rows?.querySelectorAll<HTMLElement>(".pt-group") ?? [])];
   const end = rows?.getBoundingClientRect().bottom ?? 0;

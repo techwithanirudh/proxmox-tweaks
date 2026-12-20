@@ -40,7 +40,6 @@ export const isKeyValue = (columns: any) =>
   columns[0].dataIndex === "key" &&
   columns[1].dataIndex === "value";
 
-/** Options, Hardware and the like: names on the left, values on the right. */
 export function dressKeyValue(grid: any) {
   const [key, value]: Config[] = grid.columns;
   const hardware = /HardwareView|RessourceView/.test(grid.$className);
@@ -62,9 +61,10 @@ export function dressKeyValue(grid: any) {
   };
   value.flex = 1;
   value.renderer = function (...args: any[]) {
-    const text = String(draw(stock.value, this, args) ?? "")
-      // Proxmox writes "1 sockets".
-      .replaceAll(/\b1 (socket|core)s\b/g, "1 $1");
+    const text = String(draw(stock.value, this, args) ?? "").replaceAll(
+      /\b1 (socket|core)s\b/g,
+      "1 $1"
+    );
     const none = hardware ? "" : say("None", Proxmox.Utils.noneText);
     const shown = text || none;
     return `<span class="pt-sub">${WORDING[shown] ? say(WORDING[shown], shown) : shown}</span>`;

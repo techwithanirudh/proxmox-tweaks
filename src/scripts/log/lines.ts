@@ -1,6 +1,5 @@
 import { esc, tip } from "../lib/dom.ts";
 
-/** One entry of the journal. `t` is in microseconds and `p` is the syslog priority. */
 interface Entry {
   id?: string;
   msg?: string;
@@ -35,7 +34,6 @@ function entryRow(entry: Entry) {
   );
 }
 
-/** "Jan  5 10:00:00 pve sshd[12]: text" */
 function textRow(text: string) {
   const [, time, who, message] =
     text.match(/^(\w{3} +\d+ [\d:]+) \S+ ([^:]+?): (.*)$/s) ?? [];
@@ -49,7 +47,7 @@ function textRow(text: string) {
     : line(text);
 }
 
-/** Draws the journal in columns. Older versions of Proxmox send lines of text, newer ones objects. */
+/** Older versions of Proxmox send lines of text, newer ones objects. */
 export function drawRows(controller: any) {
   const stock = controller.processData;
   controller.processData = function (lines: (Entry | string)[]) {

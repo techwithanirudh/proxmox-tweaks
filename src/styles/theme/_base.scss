@@ -7,7 +7,6 @@ html.pt body {
 [hidden] {
   display: none !important;
 }
-// Ext puts x-viewport on <html> itself, so the body is what waits.
 html.pt > body {
   transition: opacity 0.12s var(--ease);
 }
@@ -43,7 +42,6 @@ html.pt .x-body {
   *::after {
     font-feature-settings: inherit;
   }
-  // Ext sets its own font on these one by one.
   :is(
     .x-grid-empty,
     .x-toolbar-text,

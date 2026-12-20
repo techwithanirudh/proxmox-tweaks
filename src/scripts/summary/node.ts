@@ -17,7 +17,6 @@ import type { SummaryPage } from "./page.ts";
 const FINE =
   /^\s*$|Getting Information|enabled and valid|production-ready Enterprise repository enabled$/i;
 
-/** What is wrong with the package repositories, without Proxmox's icons and links. */
 function repositoryNote(status: any) {
   const text = strip(
     status.down("#repositoryStatus")?.el?.dom.textContent

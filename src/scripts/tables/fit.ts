@@ -13,7 +13,6 @@ const layoutSoon = (grid: any) =>
     }
   }, 1);
 
-/** Draws placeholder rows until the first answer. */
 export function showWaiting(grid: any) {
   const table = tableOf(grid);
   const height = tableSkeleton(grid);
@@ -39,7 +38,6 @@ function hasLoaded(grid: any) {
   if (store?.isLoading?.()) {
     return false;
   }
-  // Ext writes the empty text once it has an answer.
   return (
     (store?.isLoaded?.() ?? true) ||
     !!grid.getView().el.dom.querySelector(".x-grid-empty, .pt-empty-card")
@@ -74,7 +72,6 @@ function showCard(grid: any) {
   }
 }
 
-/** A table with one group without a name has a heading that only says how many rows there are. */
 function hideLoneHeading(grid: any, rows: Element) {
   const headings = rows.querySelectorAll(".x-grid-group-hd");
   const row = headings[0]?.closest("tr");
@@ -89,7 +86,6 @@ function hideLoneHeading(grid: any, rows: Element) {
   }
 }
 
-/** Until Proxmox has answered, an empty table does not mean there is nothing. */
 function isUnsure(grid: any) {
   const table = tableOf(grid);
   const unsure = !table.off && !table.known && asking(table.born);
@@ -133,7 +129,6 @@ function arrangeGroups(grid: any, rows: Element | null) {
   }
 }
 
-/** Ext writes its empty text when it first draws the rows, which some tables never do. */
 function drawOnce(grid: any) {
   const table = tableOf(grid);
   const view = grid.getView();
@@ -151,7 +146,8 @@ function holdHeight(grid: any, count: number, rows: Element | null) {
   }
 }
 
-/** Brings the table in line with its rows: waiting, empty, greyed out, or as high as they are. */
+const drawsRowsBeforeAnswer = (grid: any) => grid.xtype === "pveCiPanel";
+
 export function fit(grid: any) {
   if (grid.destroyed || !grid.body?.dom) {
     return;
@@ -165,8 +161,7 @@ export function fit(grid: any) {
   }
   const unsure = isUnsure(grid);
   grid.el.toggleCls("pt-asking", unsure);
-  // Cloud-init has rows before it knows whether there is a drive.
-  if (unsure && (!count || grid.xtype === "pveCiPanel")) {
+  if (unsure && (!count || drawsRowsBeforeAnswer(grid))) {
     return;
   }
 

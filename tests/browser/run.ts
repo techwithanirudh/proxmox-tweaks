@@ -1,5 +1,3 @@
-// Runs a program in a real browser with `aside repl`, and hands it files and takes its results over a
-// local server, because a program there can't reach the disk.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -7,11 +5,8 @@ const here = import.meta.dirname;
 
 export interface Program {
   title: string;
-  // Available to the program by name, on top of the ones below.
   constants: Record<string, unknown>;
-  // What `read(name)` gives the program.
   files: Record<string, string>;
-  // The program itself. `session.js` goes in front of it.
   code: string[];
   save: (name: string, body: Blob) => Promise<unknown>;
 }
@@ -36,7 +31,6 @@ const serve = (
     port: 0,
   });
 
-// Every line the program printed with `say`.
 const linesOf = <Line>(output: string): Line[] => {
   try {
     const parts = JSON.parse(output).run.content as { text?: string }[];
@@ -98,7 +92,6 @@ export const runInBrowser = async <Line>(program: Program) => {
   return { output, said: linesOf<Line>(output) };
 };
 
-// Works through `items`, several at a time. `work` may add more.
 export const pool = async <T>(
   items: T[],
   workers: number,

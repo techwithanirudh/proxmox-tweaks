@@ -24,7 +24,6 @@ export function removeBanner(page: any) {
   }
 }
 
-/** A warning above the page's title. A page has one at a time. */
 export function showBanner(
   page: any,
   title: string,

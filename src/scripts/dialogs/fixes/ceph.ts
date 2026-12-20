@@ -17,7 +17,6 @@ export function fixCeph() {
       });
     },
   });
-  // Proxmox centers it on the table it covers, and an empty table of ours is short.
   wrap(PVE.ceph?.Install, "center", function () {
     const page = Ext.getCmp("content").items.getAt(0)?.body;
     if (page && this.el) {

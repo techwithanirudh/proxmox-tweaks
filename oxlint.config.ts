@@ -6,15 +6,16 @@ export default defineConfig({
   extends: [core],
   ignorePatterns: [
     ...(core.ignorePatterns ?? []),
-    // Programs for the browser that the checks put together from several files.
     "tests/**/*.js",
-    // Written by tools/types.
     "src/scripts/types/ext.d.ts",
     "src/scripts/types/proxmox.d.ts",
   ],
   overrides: [
     {
-      // Describes globals as they are, so the rules about how to write them don't apply.
+      files: ["src/scripts/**", "tools/**"],
+      rules: { "typescript/no-explicit-any": "off" },
+    },
+    {
       files: ["**/globals.d.ts"],
       rules: {
         "no-implicit-globals": "off",
@@ -26,7 +27,6 @@ export default defineConfig({
     },
   ],
   rules: {
-    // So no function or file grows past what fits in one read again.
     complexity: ["error", 20],
     "max-depth": ["error", 3],
     "max-lines": ["error", 400],
@@ -45,9 +45,6 @@ export default defineConfig({
 
     "no-use-before-define": ["error", { functions: false, variables: false }],
 
-    // The fixes these suggest are wrong here: Number("11px"),
-    // `value.startsWith()` on fields that Proxmox leaves empty, and dropping the copy
-    // that keeps a live DOM list from shrinking while we loop over it.
     "unicorn/no-useless-spread": "off",
     "unicorn/prefer-number-coercion": "off",
     "unicorn/prefer-string-starts-ends-with": "off",
@@ -73,9 +70,6 @@ export default defineConfig({
     "unicorn/no-unreadable-array-destructuring": "off",
     "unicorn/prefer-add-event-listener": "off",
 
-    // TypeScript knows the globals of Ext and Proxmox. This rule does not.
     "no-undef": "off",
-    // Much of Ext is only known while it runs: what a window holds, or what a server sends.
-    "typescript/no-explicit-any": "off",
   },
 });

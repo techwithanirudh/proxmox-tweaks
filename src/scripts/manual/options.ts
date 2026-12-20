@@ -5,7 +5,6 @@ interface Run {
   numbers: number[];
 }
 
-/** "<net0 | net1 | … | net31>" becomes "<net0 – net31>". */
 function shortenList(type: string) {
   const list = /^<([^<>]+)>$/.exec(type.trim())?.[1].split(" | ") ?? [];
   if (list.length < 10) {
@@ -35,7 +34,6 @@ function shortenList(type: string) {
   return `<${texts.join(" | ")}>`;
 }
 
-/** "(default = 1)" becomes a badge. */
 function dressDefault(option: Element) {
   const value = [...option.children].find((el) => {
     const before = el.previousElementSibling;
@@ -69,7 +67,6 @@ function shortenType(type: HTMLElement) {
   }
 }
 
-/** The type of an option and the text before it, or nothing for any other term. */
 function partsOf(option: Element) {
   const [name, type] = option.children as any as HTMLElement[];
   const isOption =
@@ -85,7 +82,6 @@ function partsOf(option: Element) {
     : undefined;
 }
 
-/** Options of a command or a file: a name, its type, and often a default. */
 export function dressOptions() {
   for (const option of $$("#content dt.hdlist1")) {
     const parts = partsOf(option);

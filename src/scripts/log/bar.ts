@@ -5,9 +5,7 @@ import { popover } from "./popover.ts";
 
 interface Settings {
   name?: string;
-  /** A log of plain text can't be searched or filtered. */
   plain?: boolean;
-  /** There are dates to choose from. */
   dated: boolean;
 }
 
@@ -20,7 +18,7 @@ function barHtml({ name, plain, dated }: Settings) {
     name ? `<h2>${esc(name)}</h2>` : "",
     `<button type="button" class="pt-btn square" ${plain ? "hidden " : ""}aria-label="${more}" ${tip(more)}>${icon("ph:sliders-horizontal", 14)}</button>`,
     `<label class="pt-input"${plain ? " hidden" : ""}>${icon("ph:magnifying-glass", 18)}<input type="text" placeholder="${find}" aria-label="${find}"></label>`,
-    `<div class="pt-tabs" role="tablist"${dated ? "" : " hidden"}><i class="ind"></i>`,
+    `<div class="pt-tabs" role="tablist"${dated ? "" : " hidden"}><i class="ind" data-keep-style></i>`,
     tab("Live", 'data-live="1"'),
     tab(say("Time span", gettext("Select Timespan")), 'aria-haspopup="dialog"'),
     "</div>",
@@ -38,7 +36,6 @@ export function logBar(settings: Settings) {
   return bar;
 }
 
-/** Live, or a time span chosen in Proxmox's own toolbar, which opens as a popover. */
 export function wireTabs(el: HTMLElement, page: any, dates: any) {
   const controller = page.getController();
   const model = page.getViewModel();
@@ -88,7 +85,6 @@ export function wireTabs(el: HTMLElement, page: any, dates: any) {
   mark();
 }
 
-/** Opens Proxmox's filters in a popover. The button shows how many are in use. */
 export function wireFilters(button: HTMLElement, page: any, filters?: any) {
   if (!filters) {
     button.hidden = true;

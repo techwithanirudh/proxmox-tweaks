@@ -1,10 +1,6 @@
 import { isCheckbox, listOf } from "../lib/ext.ts";
 import { english } from "../lib/wording.ts";
 
-/**
- * Proxmox builds forms from two columns that fill up one by one. Ours read left to right in a grid,
- * checkboxes come last, and fields that belong together get a heading.
- */
 const GROUPS: { title: string; names: string[]; only?: RegExp }[] = [
   { names: ["onboot", "order", "up", "down"], title: "Start and shutdown" },
   {
@@ -31,7 +27,6 @@ const GROUPS: { title: string; names: string[]; only?: RegExp }[] = [
 
 const isHidden = (item: any) =>
   item.hidden === true || /hidden/.test(item.xtype ?? "");
-/** Only there to push the next field down a row. */
 const isSpacer = (item: any) =>
   /^(displayfield|box)$/.test(item.xtype ?? "") &&
   ![
@@ -44,7 +39,6 @@ const isSpacer = (item: any) =>
     "html",
     "autoEl",
   ].some((key) => item[key]);
-/** A short text above some fields. The grid mixes them up, so it would point at the wrong one. */
 const isHeading = (item: any) =>
   item.xtype === "displayfield" &&
   !item.name &&
@@ -52,7 +46,6 @@ const isHeading = (item: any) =>
   !item.bind &&
   typeof item.value === "string" &&
   item.value.length < 24;
-/** Radio buttons and tables only make sense in the column Proxmox put them in. */
 const needsColumns = (items: any[]): boolean =>
   items.some(
     (item) =>
@@ -70,7 +63,6 @@ const grid = (cls: string, items: any[], more = {}) => ({
   ...more,
 });
 
-/** An odd field out gets the whole row, and three in a wide group share one. */
 function spreadCells(container: any) {
   const inner = container.el.dom.querySelector(".x-autocontainer-innerCt");
   const cells = [...inner.children]
@@ -100,7 +92,6 @@ function spreadCells(container: any) {
   }
 }
 
-/** Takes turns between the two columns. A hidden field stays behind the one it follows. */
 function interleave(columns: any[][]) {
   const runs = columns.map((column) => {
     const out: any[][] = [];
@@ -150,7 +141,6 @@ export function formRows(left: any, right: any) {
   ].filter((row) => row.items.length);
 }
 
-/** Hides the heading while every field under it is hidden. */
 function hideEmptyGroup(container: any) {
   const [title, ...rest] = container.items.items;
   const empty = !rest.some(
@@ -176,7 +166,6 @@ const group = (title: string, items: any[]) => ({
   xtype: "container",
 });
 
-/** Takes the fields of each known group out of the columns. */
 function splitGroups(panel: any, left: any, right: any, always: boolean) {
   const columns = [listOf(left), listOf(right)];
   const names = new Set(columns.flat().map((item) => item.name));
@@ -187,7 +176,6 @@ function splitGroups(panel: any, left: any, right: any, always: boolean) {
   );
   const owner = new Map<any, { at: number; group: (typeof GROUPS)[number] }>();
   for (const column of columns) {
-    // A button or a hidden field without a name goes with the field above it.
     let last;
     for (const item of column) {
       if (item.name || !/button|hidden/.test(item.xtype ?? "")) {
@@ -277,7 +265,6 @@ export function arrangeForm(panel: any) {
   arrangeAdvanced(panel);
 }
 
-/** Two plain columns side by side, as in some older dialogs, become one grid. */
 export function arrangeSides(form: any) {
   const columns = form.items.items;
   const simple = (column: any) =>

@@ -1,5 +1,3 @@
-// Runs before Proxmox. Records every API answer, or plays recorded ones back on the recorded clock,
-// so that two builds see exactly the same server.
 ({ start, tape }) => {
   const recorded = tape && Map.groupBy(tape, (entry) => entry.key);
   const played = new Map();
@@ -17,7 +15,6 @@
       return now();
     }
   };
-  // Each tab keeps its own settings, so tabs running side by side do not change each other.
   const rights = localStorage.getItem("ext-GuiCap");
   if (!rights) throw new Error("Sign in to the test server by hand once.");
   const kept = new Map([

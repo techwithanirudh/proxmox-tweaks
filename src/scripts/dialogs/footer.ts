@@ -13,14 +13,12 @@ const CLEARER: Record<string, string> = {
   OK: "Save",
   Ok: "Done",
 };
-/** These show a secret or a result, and keep their buttons in a toolbar of their own. */
 const SHOWN = /\.(TokenShow|TfaRecoveryShow|PBSKeyShow|ClusterInfoWindow)$/;
 
 const textOf = (button: any) => strip(button?.text ?? "");
 const is = (item: any, xtype: string) =>
   item.xtype === xtype || !!item.isXType?.(xtype);
 
-/** A button is a config or, in some dialogs, already a component. */
 function change(button: any, config: any) {
   if (!button.isComponent) {
     return { ...button, ...config, cls: `${button.cls ?? ""} ${config.cls}` };
@@ -57,7 +55,6 @@ function cancelButton(win: any, stock: any, main: any) {
       text: sentence(textOf(stock)),
     });
   }
-  // "Done" alone already closes the dialog.
   if (DISMISS.test(textOf(main)) && !(win instanceof Proxmox.window.Edit)) {
     return null;
   }
@@ -86,7 +83,6 @@ function actionButton(win: any, button: any, isMain: boolean) {
   });
 }
 
-/** Cancel and help on the left, the action on the right, whatever order Proxmox has them in. */
 export function arrangeFooter(win: any) {
   if (!win.buttons && !win.fbar && SHOWN.test(win.$className)) {
     takeOwnToolbar(win);

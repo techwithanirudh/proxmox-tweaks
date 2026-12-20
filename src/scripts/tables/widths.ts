@@ -15,7 +15,6 @@ function widthOf(text: string) {
   return ruler.measureText(text).width * 1.02;
 }
 
-/** Column headings are never cut off. The first and last have more space beside them. */
 export function fitHeadings(columns: Config[]) {
   const shown = columns.filter((c) => !c.hidden);
   for (const column of columns) {
@@ -43,7 +42,6 @@ const textWidth = (el: Element) => {
   return range.getBoundingClientRect().width;
 };
 
-/** How many pixels a column lacks to show its heading and all its cells. */
 export function lacks(grid: any, column: any, padding: number) {
   const heading = column.titleEl?.dom.querySelector(
     ".x-column-header-text-inner"
@@ -69,7 +67,6 @@ export const setWidth = (column: any, width: number) => {
   column.setWidth(width);
 };
 
-/** A table would save widths we set as if the user had. */
 function withoutSaving(grid: any, change: () => void) {
   const { stateful } = grid;
   grid.stateful = false;
@@ -81,7 +78,6 @@ function withoutSaving(grid: any, change: () => void) {
   Ext.resumeLayouts(true);
 }
 
-/** Gives the room of the widest column to those that cut off their text. Happens once. */
 export function widen(grid: any) {
   const table = tableOf(grid);
   const room = grid.body.getWidth();

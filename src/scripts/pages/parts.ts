@@ -7,7 +7,6 @@ import { dressErrors, waitingText } from "./text.ts";
 
 const PAD = 24;
 
-/** Pages whose parts go under each other, and the page scrolls. */
 const STACKED = new Set([
   "pmxNotificationConfigView",
   "pveACMEClusterView",
@@ -22,9 +21,7 @@ const STACKED = new Set([
   "pveSDNOptions",
   "pveSDNStatus",
 ]);
-/** These are plain panels, so we know them by their place in the menu. */
 const STACKED_ROOT = new Set(["domains", "resources"]);
-/** Pages with a list, and beside it what is selected in the list. */
 const SIDE_BY_SIDE = new Set([
   "pveIPSet",
   "pveSDNFirewall",
@@ -61,7 +58,6 @@ const titleOf = (part: any) => {
 const hasToolbar = (panel: any) =>
   panel.getDockedItems?.('toolbar[dock="top"]').length > 0;
 
-/** Puts the parts under each other. The scrollbar takes its room from the right padding. */
 function stack(page: any) {
   page.setMargin(0);
   if (page.layout?.isLayout) {
@@ -159,7 +155,6 @@ function dressPart(part: any, stacked: boolean, pageName: string) {
   attempt("part bar", () => pageBar(part, name));
 }
 
-/** Pages made of several panels. Returns whether this is one. */
 export function dressParts(page: any, type: string, name: string) {
   const stacked =
     STACKED.has(page.xtype) ||

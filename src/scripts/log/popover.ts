@@ -1,4 +1,3 @@
-/** Turns a docked toolbar into a popover under a button. Returns a function that opens or closes it. */
 export function popover(panel: any, anchor: HTMLElement, closed?: () => void) {
   const away = ({ target }: PointerEvent) => {
     const el = target as Element;

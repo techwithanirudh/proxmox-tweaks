@@ -26,7 +26,6 @@ function row(record: any) {
   return `<span class="pt-node ${statusOf(d)?.name ?? ""}">${icon(resourceIcon(d))}<span class="name">${esc(resourceName(d))}</span>${caret}${tags}${lock}<span class="meta">${isGuest(d) ? d.vmid : used}${statusDot(d) || NO_DOT}</span></span>`;
 }
 
-/** With a single node, its guests show right away. */
 function unfoldOnlyNode(tree: any) {
   const nodes: any[] = [];
   tree.getRootNode().cascade((record: any) => {

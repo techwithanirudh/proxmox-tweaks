@@ -21,7 +21,6 @@ const PAGES: Record<string, (page: any, type?: string) => SummaryPage> = {
 
 export const hasSummary = (page: any) => page.xtype in PAGES;
 
-/** My settings has a number of columns for the summary. Ours applies to the charts. */
 function applyColumns(page: any) {
   const columns = Number.parseInt(Ext.state.Manager.get("summarycolumns"), 10);
   whenRendered(page.ptRoot, () => {
@@ -91,7 +90,6 @@ function addCharts(box: Element, { bar, charts, chartsOn, tall }: SummaryPage) {
   return { draw, show, stop };
 }
 
-/** Hides what Proxmox shows on a summary and draws ours from the same data. */
 export function mountSummary(page: any, type?: string) {
   const spec = PAGES[page.xtype](page, type);
   page.addCls("pt-summary-page");

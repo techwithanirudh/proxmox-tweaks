@@ -54,7 +54,6 @@ export function installHistory() {
   );
 }
 
-/** The tabs under a run share a row with the buttons of the open tab. */
 function dressTabs(tabs: any) {
   tabs.minHeight = 220;
   tabs.addCls("pt-tab-rows");

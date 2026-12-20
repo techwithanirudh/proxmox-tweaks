@@ -17,7 +17,6 @@ function copyButton(text: string) {
   return button;
 }
 
-/** Code gets a button to copy it. Commands are copied without their prompt. */
 export function dressListings() {
   const boxes = $$("#content :is(.listingblock,.literalblock) > .content");
   for (const box of boxes) {
@@ -40,7 +39,6 @@ export function dressListings() {
   }
 }
 
-/** Screenshots open over the page instead of in its place. */
 export function zoomPictures() {
   const dialog = make<HTMLDialogElement>(
     '<dialog class="pt-zoom" aria-label="Screenshot"><img alt=""></dialog>'

@@ -39,7 +39,6 @@ const logo = () =>
 const square = (attribute: string, label: string, glyph: string) =>
   `<button type="button" class="pt-btn ghost sm square" ${attribute} aria-label="${label}" data-qtip="${label}">${icon(glyph, 12)}</button>`;
 
-/** The logo, the button that shows up with a new version of ours, and Proxmox's version. */
 function header() {
   const head = block(
     "pt-side-head",
@@ -71,7 +70,6 @@ function header() {
   return { head, showVersion };
 }
 
-/** Server view, folder view and so on, and the tree's own settings. */
 function viewSwitch(selector: any) {
   const gear = selector.next("button");
   const row = block(

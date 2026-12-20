@@ -17,11 +17,7 @@ import { installTables } from "./tables/tables.ts";
 import { installTagColors } from "./tags/colors.ts";
 import { installTags } from "./tags/editor.ts";
 
-/**
- * Changes to Ext's and Proxmox's classes, before any of them is used. Each can fail alone. The order
- * matters where two change the same method: the later one runs around the earlier one.
- */
-const PATCHES: [name: string, install: () => void][] = [
+const PATCHES_IN_ORDER: [name: string, install: () => void][] = [
   ["loading", installLoading],
   ["tables", installTables],
   ["dialogs", installDialogs],
@@ -50,7 +46,6 @@ function waitFor<T>(
   }
 }
 
-/** Proxmox had already opened a page, so open it again with our tabs around it. */
 function reselect(tree: PVE.tree.ResourceTree) {
   const selection: any = tree.getSelectionModel();
   const [selected] = tree.getSelection();
@@ -62,7 +57,6 @@ function reselect(tree: PVE.tree.ResourceTree) {
   }
 }
 
-/** Shows the page once its first answers are in, or after a moment. */
 function reveal(content: Ext.container.Container, show: () => void) {
   const began = performance.now();
   let since: number | undefined;
@@ -87,11 +81,10 @@ const workspace = () =>
   q("pveStdWorkspace")[0] ??
   q("viewport").find((view) => view.down("pveResourceTree"));
 
-/** Patches Proxmox, waits for someone to be signed in, then takes over the frame. */
 export function restyle(show: () => void) {
   // Ext leaves this on for good, and it puts Ext's own focus colours on everything you click.
   Ext.onReady(() => Ext.getBody().removeCls("x-keyboard-mode"));
-  for (const [name, install] of PATCHES) {
+  for (const [name, install] of PATCHES_IN_ORDER) {
     attempt(name, install);
   }
   wrap(PVE.panel.Config, "onAdd", function (stock, page, ...rest) {

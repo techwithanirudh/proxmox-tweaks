@@ -5,10 +5,6 @@ import { tableOf } from "./state.ts";
 const isOff = (cls: unknown) =>
   Ext.Array.from<any>(cls).includes("pve-static-mask");
 
-/**
- * Proxmox greys out a table that can't be used, with a message over it, such as replication without
- * a cluster. We show a card instead and turn its buttons off.
- */
 export function installOffTables() {
   const stopped = new WeakMap<object, any[]>();
   wrap(Ext.panel.Table as any, "mask", function (stock, message, cls, ...rest) {

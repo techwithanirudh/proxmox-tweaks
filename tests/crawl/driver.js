@@ -1,7 +1,4 @@
-// Presses everything on the pages in JOBS, one thing at a time, and says what looks wrong.
-// Without JOBS it lists the pages this server has.
 let shots = 0;
-// Where a page is, to notice a button that leads somewhere else.
 let home = "";
 const visit = async (job) => {
   await run((shell) => (CR.shell = shell), !!job.shell);
@@ -16,7 +13,6 @@ const tidy = async () => {
 };
 
 const seen = new Set();
-// Opens every list and flips every switch in a dialog, the first time it shows up.
 const inspect = async (job, at, key, shot) => {
   const inside = await run(() => CR.dialog(AUDIT, true)).catch((error) => ({
     err: String(error).slice(0, 300),
@@ -62,7 +58,6 @@ const dialog = async (job, at) => {
   await tidy();
 };
 
-// Says what a press led to, and goes back to the page if it left it.
 const outcome = async (job, at) => {
   const { hash, menus, windows, ...said } = await run(() => ({
     blocked: CR.blocked.splice(0),
@@ -87,7 +82,6 @@ const outcome = async (job, at) => {
   return menus && !windows ? "menu" : "done";
 };
 
-// The buttons a row adds when it is selected. In a list of settings every row has its own dialog.
 const rowButtons = async (grid, { n, prop }, known) => {
   const buttons = [];
   const rows = prop
@@ -141,7 +135,6 @@ const press = async ({ n, row, spot, t }) => {
   await click(at);
   return true;
 };
-// Presses the entries of an open menu. Returns the entry it stopped at when the time is up.
 const pressMenu = async (job, target, first) => {
   const menu = await run(() => CR.items());
   const shot = `${job.k}--menu${shots++}`;
@@ -191,7 +184,6 @@ const pressAll = async (job) => {
   return null;
 };
 
-// A page while the server is slow, or when it answers with an error.
 const look = async (job, shot) => {
   const found = await faults();
   await shoot(shot);

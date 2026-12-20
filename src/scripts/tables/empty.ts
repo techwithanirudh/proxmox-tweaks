@@ -5,7 +5,6 @@ import { tableOf } from "./state.ts";
 
 export type Card = [icon: string, title: string, note?: string];
 
-/** What a table says when it has no rows. */
 const EMPTY: Record<string, Card> = {
   pveReplicaView: [
     "ph:arrows-left-right",
@@ -167,7 +166,6 @@ const REPLICATE_ALL: Card = [
 export const card = ([ico, title, note]: Card, cls = "") =>
   `<div class="pt-empty-card ${cls}">${icon(ico, 40)}<div><h2>${esc(title)}</h2>${note ? `<p>${esc(note)}</p>` : ""}</div></div>`;
 
-/** "No security groups" for a table called "Security Groups". */
 function nothingIn(grid: any) {
   const name = sentence(strip(grid.title));
   if (!name) {
@@ -192,11 +190,9 @@ export function cardFor(grid: any): Card {
   return ["ph:tray", sentence(words).replace(/ configured$/, "")];
 }
 
-/** What a greyed out table says in place of Proxmox's message. */
 export const offCard = (grid: any, message: unknown): Card =>
   EMPTY[grid.xtype] ?? ["ph:info", strip(message)];
 
-/** Ext shows the card by itself when it has an answer without rows. */
 export function setEmptyText(grid: any, html: string) {
   grid.emptyText = html;
   grid.viewConfig = {
@@ -206,7 +202,6 @@ export function setEmptyText(grid: any, html: string) {
   };
 }
 
-/** Some tables change their empty text later, such as "No updates" after "Loading". */
 export function installEmptyText() {
   const first = new WeakMap<object, { card: Card; text: string }>();
   wrap(Ext.panel.Table, "setEmptyText", function (stock, text) {

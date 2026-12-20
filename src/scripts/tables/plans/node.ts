@@ -170,7 +170,6 @@ export const DISKS: Plan = [
 
 const ADDRESS = /^[\da-f.:]+$/i;
 const isAddress = (name: string) => ADDRESS.test(name);
-/** Names first, then addresses. */
 function altNames(value: string | string[]) {
   const names = Ext.Array.from<string>(value);
   const list = [

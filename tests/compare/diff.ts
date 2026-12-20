@@ -1,4 +1,3 @@
-// Compares what two builds look like, and groups the differences so one cause is one line.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -117,7 +116,6 @@ const compareView = (
   return after.length;
 };
 
-// Returns whether the two look the same.
 export const diff = (
   folderA: string,
   folderB: string,
@@ -145,7 +143,6 @@ export const diff = (
     }
     views += names.size;
   }
-  // A moved element usually has its cause in one of the other differences.
   const moved = (what: string) => Number(what.startsWith("place"));
   const groups = [...found].toSorted(
     (a, b) => moved(a[0]) - moved(b[0]) || b[1].length - a[1].length

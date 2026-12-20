@@ -5,7 +5,6 @@ interface Tile {
   label: string;
   value: unknown;
   note?: string;
-  /** Draws a meter. */
   percent?: number;
 }
 type Column = [title: string, width?: number];
@@ -63,7 +62,6 @@ export const bannerHtml = (title: string, note: string) =>
 
 export const bone = (width: number) =>
   `<i class="pt-bone" style="width:${width}px"></i>`;
-/** What a page shows until Proxmox answers. Labels known up front are real. */
 export const waitTiles = (labels: string[], metered = labels) =>
   `<div class="pt-tiles" style="--n:${labels.length}">${labels.map((l) => `<section class="pt-tile${metered.includes(l) ? "" : " plain"}"><p>${esc(l)}</p><p class="v">${bone(112)}</p>${metered.includes(l) ? meter(0) : ""}</section>`).join("")}</div>`;
 export const waitFacts = (title: string, count: number, wide?: boolean) =>
@@ -75,7 +73,6 @@ export const waitFacts = (title: string, count: number, wide?: boolean) =>
     ]),
     wide
   ).replaceAll('<span class="k"></span>', `<span class="k">${bone(64)}</span>`);
-/** `cols` holds a title and a width for each column. `rows` holds the cells. */
 export const table = (
   title: string,
   cols: Column[],

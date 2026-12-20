@@ -39,7 +39,6 @@ export const DAEMONS: Plan = [
 
 const DISK: Record<string, string> = { hdd: "HDD", nvme: "NVMe", ssd: "SSD" };
 
-/** Only the OSD rows of the tree have values. Hosts and roots stay blank. */
 const osd =
   (cell: (value: any, data: any) => string) =>
   (value: any, { data }: any) =>

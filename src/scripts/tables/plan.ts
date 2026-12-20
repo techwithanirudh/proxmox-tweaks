@@ -3,13 +3,8 @@ import { listOf } from "../lib/ext.ts";
 import type { Config } from "../lib/ext.ts";
 import { say, sentence } from "../lib/wording.ts";
 
-/** Draws a cell. `stock` is the text Proxmox would show. */
 type Cell = (this: any, value: any, record: any, stock: string) => string;
 
-/**
- * A column we want. `field` can name several, for versions of Proxmox that renamed one. Width 0
- * takes the room that is left. Without a cell, Proxmox draws it.
- */
 export type PlanColumn = [
   heading: string,
   field: string | string[],
@@ -19,7 +14,6 @@ export type PlanColumn = [
 ];
 export type Plan = PlanColumn[];
 
-/** What Proxmox's own renderer makes of a cell, as text. */
 function stockText(scope: any, column: Config, args: any[]) {
   const { renderer } = column;
   const [value, meta, ...rest] = args;
@@ -27,7 +21,7 @@ function stockText(scope: any, column: Config, args: any[]) {
     return strip(value);
   }
   const copy = { ...meta };
-  let shown = value;
+  let shown: unknown;
   try {
     const fn =
       typeof renderer === "string"
@@ -38,7 +32,7 @@ function stockText(scope: any, column: Config, args: any[]) {
       column.scope && column.scope !== "this" ? column.scope : scope;
     shown = fn.call(owner, value, copy, ...rest);
   } catch {
-    // A renderer that needs more than it got. The plain value will do.
+    shown = value;
   }
   if (copy.tdAttr) {
     meta.tdAttr = copy.tdAttr;
@@ -84,7 +78,6 @@ function plannedColumn(
   return column;
 }
 
-/** Puts a table's columns in our order. Those we have no place for stay in the menu, hidden. */
 export function planColumns(plan: Plan, stock: any): Config[] {
   const all: Config[] = listOf(stock)
     .flatMap((column) =>

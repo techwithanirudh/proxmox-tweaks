@@ -1,15 +1,8 @@
-/**
- * Writes TypeScript types for Ext JS and Proxmox's own classes, read from the files a Proxmox server
- * ships. Run it for a new Proxmox version, then `bun run typecheck` lists what that version changed.
- *
- *   bun tools/types/types.ts <folder with ext-all-debug.js, proxmoxlib.js and pvemanagerlib.js>
- */
 import { classes } from "./classes.ts";
 import { definitionsIn, fill, register } from "./definitions.ts";
 import { valueOf } from "./source.ts";
 import { write } from "./write.ts";
 
-/** These are in globals.d.ts. */
 const BY_HAND = new Set(["Ext.ComponentQuery"]);
 
 const [folder] = process.argv.slice(2);

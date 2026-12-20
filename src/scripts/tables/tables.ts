@@ -21,7 +21,6 @@ import { capital } from "./values.ts";
 import { fitHeadings } from "./widths.ts";
 
 const MOST_WAIT = 8000;
-/** Some tables change without an event, so we look again after these times. */
 const LOOK_AGAIN = [70, 600, 2000, 5000];
 
 function plainCell(value: unknown) {
@@ -31,7 +30,6 @@ function plainCell(value: unknown) {
   return value === "" || value === null || value === undefined ? none : value;
 }
 
-/** A column that we have no plan for. */
 function tidyColumn(column: Config) {
   if (column.isComponent) {
     return;
@@ -58,7 +56,6 @@ function tidyColumn(column: Config) {
   }
 }
 
-/** "In" and "Out" under a shared heading "Traffic" become "In traffic" and "Out traffic". */
 const splitHeading = (column: Config) =>
   column.columns && column.text
     ? column.columns.map((part: Config) => ({
@@ -100,11 +97,9 @@ function prepareCard(grid: any) {
   setEmptyText(grid, card(table.card));
 }
 
-/** Pickers, the sidebar and tables in dialogs keep more of Proxmox's own ways. */
 const isOurs = (grid: any) =>
   grid.xtype !== "pveResourceTree" && !grid.floating && !grid.up("window");
 
-/** Proxmox watches its Ceph tables itself, except the second one on a page. */
 const reportsFailures = (grid: any) =>
   /ceph/i.test(grid.xtype) && !(grid.type && !grid.showCephInstallMask);
 
@@ -118,7 +113,6 @@ function followLayout(grid: any) {
   });
 }
 
-/** Looks again whenever rows, size or answers change. */
 function followRows(grid: any) {
   const table = tableOf(grid);
   const refit = Ext.Function.createBuffered(
@@ -185,7 +179,7 @@ export function installTables() {
   attempt("empty text", installEmptyText);
   attempt("greyed out tables", installOffTables);
   attempt("ACME", () =>
-    // Without an answer Proxmox throws here, and Ext then never lays out a page again.
+    // Without an answer Proxmox throws here.
     wrap(
       (PVE.node.ACME.prototype as any).config.controller,
       "onAccountsLoad",

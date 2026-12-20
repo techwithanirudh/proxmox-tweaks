@@ -24,7 +24,6 @@ const STATUS: Record<string, string> = {
   suspended: "warn",
 };
 
-/** One result: its name, its number and node, its tags, then its kind. */
 function hit(_: unknown, __: unknown, { data }: any) {
   const [ours, stock] = KIND[data.type] ?? [data.type, ""];
   const onNode = isGuest(data) || data.type === "node";
@@ -68,7 +67,6 @@ export function installSearch() {
       wrap(field, "loadValues", function (stock, ...args) {
         const { store } = this.grid;
         const known = PVE.data.ResourceStore;
-        // The list would stay empty until Proxmox answers, and we already know most of it.
         if (!store.getDataSource().getCount() && known.getCount()) {
           store.setData(known.getRange().map(({ data }: any) => ({ ...data })));
           this.grid.getSelectionModel().select(0);

@@ -8,7 +8,6 @@ const NONE: Record<string, string> = {
   vztmpl: "No templates on this storage",
 };
 
-/** Makes the list as wide as its longest cells, up to the window's width. */
 function grow(grid: any) {
   if (grid.destroyed || !grid.rendered || !grid.isVisible()) {
     return;
@@ -35,7 +34,6 @@ function grow(grid: any) {
   }
 }
 
-/** The table that opens under a field, such as the list of ISO images. */
 export function preparePicker(grid: any) {
   const stock = strip(grid.emptyText || grid.viewConfig?.emptyText || "");
   const none =

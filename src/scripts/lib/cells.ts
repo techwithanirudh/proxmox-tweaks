@@ -1,8 +1,6 @@
 import { dot, esc, icon } from "./dom.ts";
 import { say } from "./wording.ts";
 
-/** What a table's cells are drawn with. Each takes a value and gives HTML. */
-
 export const none = '<span class="pt-sub">–</span>';
 const some = (v: unknown) =>
   v !== undefined && v !== null && v !== "" && v !== "-";

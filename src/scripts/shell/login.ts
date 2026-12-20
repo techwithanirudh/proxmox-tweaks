@@ -10,7 +10,6 @@ const welcome = () => {
   return `<img class="pt-login-logo" src="${LOGO}" alt="Proxmox"><h1>${say("Log in", gettext("Login"))}</h1><p>Virtual Environment${node ? ` on ${esc(node)}` : ""}</p>`;
 };
 
-/** Puts Proxmox's own fields in one column, with the button last. */
 function arrange(win: any) {
   const [form] = win.items;
   const [user, password, realm, language] = form.items;

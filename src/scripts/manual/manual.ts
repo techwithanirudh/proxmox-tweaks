@@ -6,7 +6,6 @@ import { $, here, parsed, reached } from "./html.ts";
 import { dressOptions } from "./options.ts";
 import { drawOverview } from "./overview.ts";
 
-/** What we add moves the text, so go to the linked section again, unless the reader has moved. */
 function keepPlace() {
   let moved = false;
   const stay = () => {

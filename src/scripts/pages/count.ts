@@ -1,6 +1,5 @@
 import { whenRendered } from "../lib/dom.ts";
 
-/** These have the number of rows beside their title. */
 const COUNTED = new Set([
   "pmxDiskList",
   "proxmoxNodeAPT",
@@ -45,7 +44,6 @@ function showCount(host: any, title: any) {
   count();
 }
 
-/** Keeps the number of rows beside the page's title. */
 export function countBeside(host: any, title: any) {
   if (COUNTED.has(host.xtype)) {
     whenRendered(title, () => showCount(host, title));

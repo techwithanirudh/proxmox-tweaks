@@ -6,7 +6,6 @@ import { formRows } from "./form.ts";
 const everyConfig = (items: any): Config[] =>
   [items ?? []].flat().flatMap((c: Config) => [c, ...everyConfig(c.items)]);
 
-/** Finds Proxmox's own settings by name, so each keeps the way it loads and saves. */
 function settingsIn(win: Config) {
   const all = everyConfig(win.items);
   const pick = (test: (c: Config) => boolean) => {
@@ -134,7 +133,6 @@ function arrange(win: Config) {
       deferredRender: false,
       items: [webInterface, terminal, vnc],
       listeners: {
-        // The tallest tab sets the height, so the dialog stays still when you change tabs.
         afterlayout: {
           delay: 50,
           fn: (tabs: Ext.tab.Panel) => {

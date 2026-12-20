@@ -3,8 +3,6 @@ import { tip } from "../lib/dom.ts";
 import { say } from "../lib/wording.ts";
 import { taskState } from "../shell/tasks.ts";
 
-/** What several tables show: dates, tasks, guests, and the rules of backup jobs. */
-
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const hint = (full: unknown, html: string) =>
@@ -18,7 +16,6 @@ const asDate = (value: unknown) => {
     ? new Date(value * 1000)
     : new Date(String(value).replace(" ", "T"));
 };
-/** Takes a date, seconds since 1970, or a text. Gives back a text that isn't a date. */
 export function when(value: any): string {
   const date = value ? asDate(value) : undefined;
   return date && !Number.isNaN(+date)
@@ -33,7 +30,6 @@ export const day = (seconds: number) =>
   hint(when(seconds), num(dayOf(seconds)));
 
 const WEEK = 7 * 86_400;
-/** The same limits as Proxmox: the last week, or the last quarter of a short life. */
 export function expiry(end: number, { data }: any) {
   const left = end - Date.now() / 1000;
   if (left > Math.min(WEEK, (end - data.notbefore) / 4)) {
@@ -56,7 +52,6 @@ export function taskStatus(task: any) {
   return `<span class="pt-fail ${status}" ${tip(task.status)}>${state(status, task.status)}</span>`;
 }
 
-/** "100,101" becomes the names of these guests. */
 export const guestNames = (ids: unknown) =>
   String(ids ?? "")
     .split(",")
@@ -77,7 +72,6 @@ const DAYS: Record<string, string> = {
   wed: "Wednesday",
 };
 
-/** "mon..fri" becomes "Monday to Friday", and "mon..wed,sat" "Mon to Wed, Sat". */
 function dayNames(days: string) {
   const ranges = days
     .split(",")
@@ -93,7 +87,6 @@ function dayNames(days: string) {
     : first.join(" to ");
 }
 
-/** Proxmox's schedules in words, or as they are when we have none. */
 export function schedule(value: unknown): string {
   const stock = value as string;
   const rule = String(value ?? "")
@@ -124,7 +117,6 @@ const KEEP = {
   "keep-monthly": "monthly",
   "keep-yearly": "yearly",
 };
-/** "keep-daily=7,keep-weekly=4" becomes "Daily 7, weekly 4". */
 export function retention(value: any) {
   const rules =
     typeof value === "string"

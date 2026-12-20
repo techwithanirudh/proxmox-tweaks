@@ -4,7 +4,8 @@ import { mountTasks } from "./tasks.ts";
 import { titleBar } from "./title-bar.ts";
 import { mountTree } from "./tree.ts";
 
-/** Takes over the frame around every page: sidebar, title bar and tasks. */
+const ABOVE_TITLE_BAR = 30;
+
 export function mountShell(ws: any) {
   const north = ws.down("[region=north]");
   const west = ws.down("[region=west]");
@@ -20,7 +21,7 @@ export function mountShell(ws: any) {
     region.setMargin(0);
     region.stateful = false;
   }
-  west.weight = 30; // full height, beside the title bar and the tasks
+  west.weight = ABOVE_TITLE_BAR;
   content.addCls("pt-content");
   south.addCls("pt-south");
   for (const splitter of ws.query("bordersplitter")) {

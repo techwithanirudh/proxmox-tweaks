@@ -1,7 +1,6 @@
 $sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 $mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-/// Where Ext puts the parts of a container without a layout of its own.
-$parts: "> .x-autocontainer-outerCt > .x-autocontainer-innerCt";
+$autocontainer-inner: "> .x-autocontainer-outerCt > .x-autocontainer-innerCt";
 
 @mixin type($size: 14px, $weight: 400, $line: 1.5) {
   font-family: $sans;
@@ -34,7 +33,6 @@ $parts: "> .x-autocontainer-outerCt > .x-autocontainer-innerCt";
     );
   }
 }
-/// Ext gives every box in a bar its own place and size. This hands the row back to flex.
 @mixin row($height, $gap: 8px) {
   .x-box-inner {
     overflow: visible;
@@ -76,11 +74,13 @@ $parts: "> .x-autocontainer-outerCt > .x-autocontainer-innerCt";
     pt-fade-bottom linear both,
     pt-scrolls linear both;
   animation-timeline: scroll($scroller);
+  // Chrome keeps the last value of a finished animation once nothing scrolls, so pt-scrolls must
+  // never finish.
   animation-range:
     0 24px,
     calc(100% - 24px) 100%,
     0 calc(100% + 1px);
-} // Chrome keeps a finished animation's value once nothing scrolls, so pt-scrolls never finishes
+}
 @mixin fade {
   @supports (animation-timeline: scroll()) {
     @include scroll-progress(self);
@@ -92,7 +92,7 @@ $parts: "> .x-autocontainer-outerCt > .x-autocontainer-innerCt";
     );
   }
 }
-@mixin veil {
+@mixin fade-over-background {
   @supports (animation-timeline: scroll()) {
     &::before,
     &::after {
@@ -117,7 +117,7 @@ $parts: "> .x-autocontainer-outerCt > .x-autocontainer-innerCt";
       opacity: calc(var(--pt-fade-bottom) * var(--pt-scrolls));
     }
   }
-} // for a scroll box with its own background, which a mask would fade too
+}
 @mixin squircle {
   border-radius: 5px;
   @supports (corner-shape: squircle) {

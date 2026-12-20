@@ -1,7 +1,6 @@
 import { attempt, whenRendered } from "../lib/dom.ts";
 import { onCreate } from "../lib/ext.ts";
 
-/** Arrow keys move between the tabs, as they do in Proxmox's own tab bars. */
 function arrows(bar: HTMLElement) {
   bar.addEventListener("keydown", (event) => {
     const tabs = [...bar.querySelectorAll<HTMLElement>(".pt-tab")];
@@ -30,7 +29,6 @@ function arrows(bar: HTMLElement) {
   });
 }
 
-/** Slides a pill under the selected tab. Returns a function that puts it in place. */
 export function slider(bar: HTMLElement) {
   const ours = bar.classList.contains("pt-tabs");
   if (ours) {
