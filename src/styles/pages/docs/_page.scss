@@ -67,7 +67,7 @@
       cursor: pointer;
     }
     :focus-visible {
-      @include ring;
+      @include focus;
       border-radius: 6px;
     }
 
