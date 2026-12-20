@@ -21,8 +21,9 @@ interface Options {
 const GAP = 8;
 const DANGER = /^(Stop|Remove|Destroy|Delete|Wipe Disk)$/;
 
-const TOGGLE = 250; // Ext closes a menu on mousedown, so the click that follows must not open it again
-let closed: { anchor: HTMLElement; at: number } | undefined;
+// Ext closes a menu on mousedown, so the click that ends a press on its button must not open it again.
+let pressed: Node | null = null;
+let swallow: HTMLElement | undefined;
 
 const tidy = (entries: Entry[]) =>
   entries.filter(
@@ -35,10 +36,7 @@ function menuItem(item: MenuItem): Config {
   return {
     cls: item.danger ? "pt-danger" : "",
     disabled: item.off,
-    handler: () => {
-      closed = undefined;
-      item.run?.();
-    },
+    handler: () => item.run?.(),
     iconAlign: item.on ? "right" : "left",
     iconCls: glyph && "pt-svg",
     listeners: {
@@ -62,7 +60,8 @@ export function openMenu(
   entries: Entry[],
   { align = "start", side = "bottom", fill }: Options = {}
 ) {
-  if (closed?.anchor === anchor && performance.now() - closed.at < TOGGLE) {
+  if (swallow === anchor) {
+    swallow = undefined;
     return;
   }
   const mark = (open: boolean) => {
@@ -78,7 +77,7 @@ export function openMenu(
     ),
     listeners: {
       hide: () => {
-        closed = { anchor, at: performance.now() };
+        swallow = pressed && anchor.contains(pressed) ? anchor : undefined;
         mark(false);
         Ext.defer(() => menu.destroy(), 1);
       },
@@ -104,6 +103,23 @@ const isPlain = (text: unknown): text is string =>
 
 export function installMenus() {
   window.addEventListener("blur", () => Ext.menu.Manager.hideAll());
+  document.addEventListener(
+    "pointerdown",
+    ({ target }) => {
+      pressed = target as Node;
+    },
+    true
+  );
+  document.addEventListener(
+    "click",
+    ({ target }) => {
+      if (!swallow?.contains(target as Node)) {
+        swallow = undefined;
+      }
+      pressed = null;
+    },
+    true
+  );
   onCreate(Ext.menu.Item, {
     before(item) {
       if (isPlain(item.text)) {
