@@ -29,36 +29,18 @@ export function fitHeadings(columns: Config[]) {
       }
       const least = Math.ceil(widthOf(heading)) + (edge ? 34 : 26);
       part.minWidth = Math.max(part.minWidth ?? 0, least);
-      if (part.width < least) {
-        part.width = least;
+      if (!part.flex) {
+        part.width = Math.max(part.width ?? 100, least);
       }
     }
   }
 }
 
-const textWidth = (el: Element) => {
-  const range = document.createRange();
-  range.selectNodeContents(el);
-  return range.getBoundingClientRect().width;
-};
-
-export function lacks(grid: any, column: any, padding: number) {
-  const heading = column.titleEl?.dom.querySelector(
-    ".x-column-header-text-inner"
-  );
-  const cells: Element[] = [
-    ...grid
-      .getView()
-      .el.dom.querySelectorAll(
-        `.x-grid-cell-${column.id} > .x-grid-cell-inner`
-      ),
-  ];
-  return Math.ceil(
-    Math.max(
-      0,
-      heading ? textWidth(heading) + padding - column.getWidth() : 0,
-      ...cells.map((cell) => cell.scrollWidth - cell.clientWidth)
-    )
+export function lacks(grid: any, column: any) {
+  const cells: Element[] = grid.getView().getHeaderCells(column);
+  return Math.max(
+    0,
+    ...cells.map((cell) => cell.scrollWidth - cell.clientWidth)
   );
 }
 
@@ -103,8 +85,7 @@ export function widen(grid: any) {
       }
     }
     for (const column of others) {
-      const edge = column === columns[0] || column === columns.at(-1);
-      const more = lacks(grid, column, edge ? 32 : 24);
+      const more = lacks(grid, column);
       if (more > 0 && spare > 0) {
         const extra = Math.min(more + 2, spare, MOST);
         spare -= extra;

@@ -62,20 +62,13 @@ export const guestNames = (ids: unknown) =>
     })
     .join(", ");
 
-const DAYS: Record<string, string> = {
-  fri: "Friday",
-  mon: "Monday",
-  sat: "Saturday",
-  sun: "Sunday",
-  thu: "Thursday",
-  tue: "Tuesday",
-  wed: "Wednesday",
-};
+const dayName = (short: string) =>
+  (Ext.Date as any).dayNames.find(
+    (name: string) => name.slice(0, 3).toLowerCase() === short
+  );
 
 function dayNames(days: string) {
-  const ranges = days
-    .split(",")
-    .map((range) => range.split("..").map((name) => DAYS[name]));
+  const ranges = days.split(",").map((range) => range.split("..").map(dayName));
   if (ranges.flat().some((name) => !name)) {
     return;
   }
@@ -109,14 +102,7 @@ export function schedule(value: unknown): string {
   return names ? `${names} at ${time}` : stock;
 }
 
-const KEEP = {
-  "keep-last": "last",
-  "keep-hourly": "hourly",
-  "keep-daily": "daily",
-  "keep-weekly": "weekly",
-  "keep-monthly": "monthly",
-  "keep-yearly": "yearly",
-};
+const KEEP = ["last", "hourly", "daily", "weekly", "monthly", "yearly"];
 export function retention(value: any) {
   const rules =
     typeof value === "string"
@@ -126,9 +112,8 @@ export function retention(value: any) {
     return "Keep all";
   }
   return capital(
-    Object.entries(KEEP)
-      .filter(([rule]) => rules[rule])
-      .map(([rule, name]) => `${name} ${rules[rule]}`)
+    KEEP.filter((name) => rules[`keep-${name}`])
+      .map((name) => `${name} ${rules[`keep-${name}`]}`)
       .join(", ")
   );
 }
