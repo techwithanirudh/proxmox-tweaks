@@ -1,4 +1,5 @@
 import { esc, tip } from "../lib/dom.ts";
+import { wrap } from "../lib/ext.ts";
 
 interface Entry {
   id?: string;
@@ -34,42 +35,15 @@ function entryRow(entry: Entry) {
   );
 }
 
-function textRow(text: string) {
-  const [, time, who, message] =
-    text.match(/^(\w{3} +\d+ [\d:]+) \S+ ([^:]+?): (.*)$/s) ?? [];
-  return time
-    ? row(
-        time.replace(/ {2,}/, " 0"),
-        who,
-        message,
-        /error|fail|critical|panic/i.test(message)
-      )
-    : line(text);
-}
-
-/** Older versions of Proxmox send lines of text, newer ones objects. */
-export function drawRows(controller: any) {
-  const stock = controller.processData;
-  controller.processData = function (lines: (Entry | string)[]) {
-    if (!lines.length || typeof lines[0] !== "object") {
-      const texts = [...lines] as string[];
-      const newend = texts.shift();
-      const newstart = texts.pop();
-      return {
-        html: texts.map(textRow).join(""),
-        newend,
-        newstart,
-        num: texts.length,
-      };
-    }
-    const out = stock.call(this, lines);
-    out.html = (lines as Entry[])
+/** Keep Proxmox's own reading of the answer, and draw its lines our way. */
+export const drawRows = (controller: any) =>
+  wrap(controller, "processData", (stock, lines: Entry[]) => ({
+    ...stock(lines),
+    html: lines
       .filter(
         ({ msg, ty }) =>
           ty === undefined || ty === "reboot" || msg !== undefined
       )
       .map(entryRow)
-      .join("");
-    return out;
-  };
-}
+      .join(""),
+  }));

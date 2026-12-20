@@ -41,12 +41,9 @@ export function dressPage(panel: any, page: any) {
   page.addCls("pt-inset-page");
   const ours = title(type, page.itemId);
   const stock = strip(page.title);
-  if (page.isXType("proxmoxJournalView")) {
-    attempt("log", () => mountLog(page, ours));
-    return;
-  }
-  if (page.isXType("proxmoxLogView")) {
-    attempt("log", () => mountLog(page, ours ?? sentence(stock), true));
+  const plainLog = page.isXType("proxmoxLogView");
+  if (plainLog || page.isXType("proxmoxJournalView")) {
+    attempt("log", () => mountLog(page, ours ?? sentence(stock), plainLog));
     return;
   }
   for (const part of page.query("panel[title]")) {
