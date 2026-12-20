@@ -1,15 +1,9 @@
-/**
- * The parts of Ext and Proxmox that types.ts can't read from their classes: global functions, what
- * the page itself sets, and the fields we add.
- */
-
 declare function gettext(text: string): string;
 declare function cephHealthMuteAction(button: Element): void;
 
 interface Window {
   __errs?: string[];
   __pt?: object;
-  /** Set by tests. */
   __ptMode?: string;
   Ext?: typeof Ext;
   PVE?: typeof PVE;
@@ -18,7 +12,6 @@ interface Window {
 
 interface Widgets extends ExtWidgets, ProxmoxWidgets {}
 
-/** "panel #foo button[text=OK]" finds a button. */
 type Found<S extends string> = S extends `${string}${" " | ">"}${infer Last}`
   ? Found<Last>
   : S extends `${infer Type}${"[" | "#" | ":"}${string}`
@@ -54,16 +47,13 @@ declare namespace Ext {
     function query<S extends string>(selector: S, root?: unknown): Found<S>[];
   }
   interface Base {
-    /** Set by us. */
     [flag: `pt${string}`]: any;
   }
   interface Component {
-    /** No height lets the content decide. */
     setHeight(height: null): this;
   }
   namespace container {
     interface Container {
-      /** Ext's forms keep these outside their class. */
       insert(index: number, component: object): any;
     }
   }

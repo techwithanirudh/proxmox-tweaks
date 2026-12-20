@@ -1,11 +1,9 @@
-// Describes what is on screen: every visible element with its place, text and computed style.
 () => {
   const styles = new Map();
   const index = (text) => {
     if (!styles.has(text)) styles.set(text, styles.size);
     return styles.get(text);
   };
-  // Sizes and positions are compared as rectangles, which stay readable.
   const measured =
     /^(width|height|(min-|max-)?(inline|block)-size|top|left|right|bottom|inset.*|transform-origin|perspective-origin)$/;
   let initial;
@@ -113,7 +111,6 @@
       ];
     });
   };
-  // What every element would look like hovered, or focused and pressed, all at once.
   const states = {
     focus: /:(focus-visible|focus-within|focus|active)(?![\w-])/g,
     hover: /:hover(?![\w-])/g,

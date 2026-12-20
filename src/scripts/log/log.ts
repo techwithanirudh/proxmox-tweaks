@@ -7,10 +7,8 @@ import { noteRows, noteText } from "./notes.ts";
 const LINE = 24;
 const STOCK_EMPTY = "nothing logged or no timespan selected";
 
-/** Proxmox hides these by itself, and would show them again. */
 const unbind = (cmp: any) => cmp.getBind?.()?.hidden?.destroy();
 
-/** Proxmox's toolbars become popovers that our bar opens. */
 function hideToolbars(dates: any, toolbars: any[]) {
   const replaced = "segmentedbutton,tbfill,button[enableToggle]";
   for (const item of dates.query(replaced)) {
@@ -26,7 +24,6 @@ function hideToolbars(dates: any, toolbars: any[]) {
   }
 }
 
-/** Searches the lines on screen, and draws the journal's own text without its line breaks. */
 function wireRows(page: any, content: any, input: HTMLInputElement) {
   const rows = (): HTMLElement[] => {
     const body = page.lookup?.("content")?.el?.dom ?? page.body.dom;
@@ -56,7 +53,6 @@ function wireRows(page: any, content: any, input: HTMLInputElement) {
   };
 }
 
-/** `plain` is a log of plain text, such as a task's output. Others are the journal. */
 export function mountLog(page: any, name?: string, plain?: boolean) {
   const controller = page.getController();
   const model = page.getViewModel();

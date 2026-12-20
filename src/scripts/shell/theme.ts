@@ -11,7 +11,6 @@ const mode = () => {
   );
 };
 
-/** Our colours cover both modes, so Proxmox's own dark sheet only gets in the way. */
 const dropStockDark = () => {
   for (const link of document.querySelectorAll<HTMLLinkElement>(
     "link[href*='theme-proxmox-dark']"

@@ -1,5 +1,3 @@
-// Runs the ACTS that are still to do. Each is [name, async (t) => …], where `t` presses, fills in and
-// reads like a person would, and asks the server whether it worked.
 const look = () =>
   run(() => {
     const win = CR.win();
@@ -10,7 +8,6 @@ const look = () =>
       }
     );
   });
-// Tries until `find` gives a place to click.
 const until = async (find, arg, tries, missing) => {
   for (let i = 0; i < tries; i++) {
     const at = await run(find, arg);
@@ -123,7 +120,6 @@ const t = {
           row.scrollIntoView({ block: "nearest" });
           const box = row.getBoundingClientRect();
           return {
-            // Past the switch that some tables start with.
             x: box.left + Math.min(220, box.width / 3),
             y: box.top + Math.min(18, box.height / 2),
           };
@@ -186,7 +182,6 @@ const t = {
     await m.mouse.click(at.x, at.y);
     await sleep(600);
   },
-  // How the newest task ended.
   task: async () => {
     let task;
     for (let i = 0; i < 80 && !task?.status; i++) {
@@ -200,7 +195,6 @@ const t = {
     if (!isTrue) throw new Error(`not so: ${what}`);
   },
   win: look,
-  // Agrees to a question, and returns it.
   yes: async () => {
     const question = await look();
     await t.submit();

@@ -39,7 +39,6 @@ function followPointer(
   });
 }
 
-/** Draws one of Proxmox's charts our way, from the same data. */
 export function chartCard(chart: any) {
   const series = seriesOf(chart);
   const id = `pt-g${uid++}`;

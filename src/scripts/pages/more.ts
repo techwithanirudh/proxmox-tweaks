@@ -8,7 +8,6 @@ import { isRemove } from "./controls.ts";
 
 const MENU_NAMES: Record<string, string> = { In: "Mark in", Out: "Mark out" };
 
-/** The same control as an entry of the menu beside the title. */
 function menuEntries(item: any): MenuItem[] {
   if (item.menu) {
     return menuItems(item).map((entry) => ({
@@ -51,7 +50,6 @@ function menuEntries(item: any): MenuItem[] {
 
 export interface Hidden {
   item: any;
-  /** Proxmox had a line or a gap before it. */
   apart: boolean;
 }
 

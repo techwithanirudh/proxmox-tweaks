@@ -1,4 +1,3 @@
-// Adds, changes and removes one of everything in the datacenter. For act.js.
 const ACTS = [
   [
     "user add",

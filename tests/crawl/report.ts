@@ -1,4 +1,3 @@
-// Groups what the crawl found, so one cause is one line.
 import { readFileSync } from "node:fs";
 
 export interface Fault {
@@ -22,7 +21,6 @@ export interface Line {
   [trouble: string]: unknown;
 }
 
-// What stopped the crawl itself, rather than something it saw.
 const TROUBLE = ["crash", "err", "gaveUp", "skipped", "gone"];
 const STATES =
   /\.x-(?:grid-item-(?:alt|over|focused|selected)|btn-over|boundlist-(?:selected|item-over)|item-selected)/g;

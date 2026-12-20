@@ -42,7 +42,7 @@
     box-shadow: 0 -1px var(--fill);
   }
   .x-window.pt-scrolls > .x-window-bodyWrap > .x-window-body {
-    @include veil;
+    @include fade-over-background;
   }
   .x-window.pt-no-adv .pt-dlg-adv {
     display: none !important;

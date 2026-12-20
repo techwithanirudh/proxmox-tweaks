@@ -20,7 +20,6 @@ function dressBox(box: any) {
   }
 }
 
-/** A "Please wait" box has its message where others have a title. */
 function optionsFor(config: any) {
   if (!Ext.isObject(config)) {
     return config;

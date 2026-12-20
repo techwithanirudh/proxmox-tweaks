@@ -65,7 +65,6 @@ function arrangeWindow(win: any) {
   keepInPlace(win);
 }
 
-/** Our own wording and order for the fields of a few dialogs. */
 function nameFields(win: any) {
   const words = wordsFor(win);
   if (!words?.fields || !english()) {
@@ -83,7 +82,6 @@ function nameFields(win: any) {
     const target = field(name);
     target?.ownerCt.move(target, i);
   });
-  // The backup dialog explains its notes in a paragraph below them. Ours is a tooltip on the label.
   const notes = win instanceof PVE.window.Backup && field("notes-template");
   const hint = notes && notes.next("box");
   if (hint) {
@@ -108,7 +106,6 @@ export function installWindows() {
     }
     return field;
   });
-  // Resize the dialog itself, not an outline of it, and never smaller than it can be used.
   wrap(Ext.window.Window, "initResizable", function (stock, config) {
     stock({ ...(typeof config === "object" ? config : {}), dynamic: true });
     const tracker = this.resizer?.resizeTracker;

@@ -4,7 +4,6 @@ import { sentence } from "../lib/wording.ts";
 const isField = (item: any) =>
   item?.isXType("field") || item?.isXType("fieldcontainer");
 
-/** The choices of a list keep Proxmox's values. Only their text changes. */
 function renameChoices({ displayField, store }: any) {
   store.each((record: any) => {
     const text = String(record.get(displayField));
@@ -14,7 +13,6 @@ function renameChoices({ displayField, store }: any) {
   });
 }
 
-/** Proxmox writes a field's name as a text beside it. Ours goes in the field's own label. */
 export function labelFields(toolbar: any) {
   const items = [...toolbar.items.items];
   for (const [i, item] of items.entries()) {

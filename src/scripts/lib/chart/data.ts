@@ -6,7 +6,6 @@ export interface Series {
   field: string;
   name: string;
   color: string;
-  /** Place among the fields Proxmox draws, and among the ones we do. */
   index: number;
   at: number;
   off: boolean;
@@ -40,7 +39,6 @@ const ROUND = [
   [7, 5],
 ];
 
-/** About five round steps. */
 const niceStep = (span: number) => {
   const raw = span / 5 || 1;
   const power = 10 ** Math.floor(Math.log10(raw));

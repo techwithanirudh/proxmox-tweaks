@@ -1,6 +1,5 @@
 import { strip } from "../lib/dom.ts";
 
-/** Proxmox's own buttons and menu items. Ours press these, so every action stays Proxmox's. */
 export const isShown = (c: any) => !c.hidden && !c.isHidden?.();
 
 export const press = (c: any) => {

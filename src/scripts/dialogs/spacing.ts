@@ -3,7 +3,6 @@ import { mountLog } from "../log/log.ts";
 import { arrangeSides } from "./form.ts";
 import { isWizard } from "./wizard.ts";
 
-/** Fields bring their own space below, so a form that ends in one needs none. */
 export const inset = (bottom: number) => `2 18 ${bottom} 18`;
 
 const LEAST_WIDTH = 460;
@@ -56,7 +55,6 @@ function sizeFields(win: any) {
   }
 }
 
-/** Proxmox sets paddings window by window. These are the ones without its usual edit form. */
 export function spaceWindow(win: any, form: any, tables: any[]) {
   if (form) {
     spaceForm(win, form, tables);
@@ -81,7 +79,6 @@ export function spaceWindow(win: any, form: any, tables: any[]) {
   });
 }
 
-/** What comes last in a form, looking into every tab and panel. */
 const lastParts = (part: any): any[] => {
   if (
     part.isXType("tablepanel") ||

@@ -7,7 +7,6 @@ import { isShown, menuItems, press, textOf } from "./commands.ts";
 import { openMenu } from "./menu.ts";
 import type { MenuItem } from "./menu.ts";
 
-/** Proxmox's power actions, in the order our menu has them. */
 const POWER = [
   { glyph: "ph:play", names: ["Start", "Resume"] },
   { glyph: "ph:power", names: ["Shutdown"] },
@@ -94,7 +93,6 @@ function powerItems(bar: any, data: any): MenuItem[] {
   }));
 }
 
-/** One of Proxmox's other buttons, as one or more entries of our menu. */
 function moreItems(b: any, anchor: HTMLElement, onNode: boolean): MenuItem[] {
   const children = menuItems(b);
   if (b.isXType("pveConsoleButton")) {
@@ -157,7 +155,6 @@ function powerButton(power: any[]) {
       });
 }
 
-/** Draws Start or Power, and the button with the rest, from Proxmox's own hidden toolbar. */
 export function actionButtons(el: HTMLElement, panel: any, bar: any) {
   const { data } = panel.pveSelNode;
   let drawn: string | undefined;

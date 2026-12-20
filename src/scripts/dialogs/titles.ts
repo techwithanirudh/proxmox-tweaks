@@ -4,11 +4,9 @@ import { sentence } from "../lib/wording.ts";
 interface Words {
   title: string | ((win: any) => string);
   note?: (win: any) => string;
-  /** What each step of a wizard is for. */
   steps?: string[];
   submit?: string;
   width?: number;
-  /** A dialog that only shows something, so no button is the main one. */
   readOnly?: boolean;
   fields?: Record<string, Record<string, unknown>>;
   order?: string[];
@@ -100,10 +98,8 @@ const WORDS: Record<string, Words> = {
 
 export const wordsFor = (win: any): Words | undefined => WORDS[win.$className];
 
-/** Names that keep their capital in the middle of a title. */
 const PROPER = /^(Active|Linux|Ceph|Let|Debian|Proxmox|Intel)/;
 
-/** "Edit: Network Device" becomes "Edit network device". */
 export const readableTitle = (stock: string) => {
   const text = strip(stock);
   const [, verb, subject] =

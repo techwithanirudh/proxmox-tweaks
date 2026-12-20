@@ -13,7 +13,6 @@ const isConsole = ({ xtype, itemId }: any) =>
   /Console|xterm/i.test(xtype) ||
   /^(console|consolejs|jsconsole)$/.test(itemId);
 
-/** The bar goes on the page, or on the table inside it. */
 function addBar(page: any, name: string) {
   const repositories = page.down?.("proxmoxNodeAPTRepositoriesGrid");
   if (repositories) {
@@ -23,7 +22,6 @@ function addBar(page: any, name: string) {
   pageBar(repositories ?? page, name);
 }
 
-/** Every page that Proxmox adds to its menu comes through here, before it is drawn. */
 export function dressPage(panel: any, page: any) {
   if (dressed.has(page)) {
     return;

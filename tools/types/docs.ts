@@ -15,7 +15,6 @@ export interface Doc {
   text: string;
 }
 
-/** Text between the braces after a tag, which can hold braces of its own. */
 function braced(text: string) {
   if (!text.startsWith("{")) {
     return { rest: text, type: undefined };

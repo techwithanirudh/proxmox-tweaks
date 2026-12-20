@@ -17,10 +17,6 @@ import { moreButton } from "./more.ts";
 import type { Hidden } from "./more.ts";
 import { dressSecondRow, makeRoom } from "./second-row.ts";
 
-/**
- * What stays in a page's bar, from left to right, by Proxmox's own names. The rest goes in the menu
- * beside the title. "@search" is the filter and "@field" a list to choose from.
- */
 const BARS: Record<string, string[]> = {
   "PVE.qemu.HardwareView": ["Disk Action", "Edit", "Remove", "Add"],
   pmxDiskList: [
@@ -53,7 +49,6 @@ const BARS: Record<string, string[]> = {
   pveUserView: ["Password", "Edit", "Remove", "Add"],
 };
 
-/** Where a control goes when the page has no list of its own, or doesn't name it. */
 function usualRank(item: any, name: string) {
   if (!item.isButton) {
     return 20;
@@ -67,9 +62,7 @@ function usualRank(item: any, name: string) {
   return name === "Revert" ? 29 : 30;
 }
 
-/** Which controls stay in the bar, and their order. */
 function planBar(xtype: string, { combo, filter, names }: Controls) {
-  // In another language the names only help when Proxmox didn't translate them.
   const all = new Set(names.values());
   const wanted = BARS[xtype];
   const usable =
@@ -121,7 +114,6 @@ function divide(items: any[], stays: (item: any) => boolean) {
   return { hidden, shown };
 }
 
-/** Turns a page's first toolbar into our bar with the title, the filter and the main buttons. */
 export function pageBar(host: any, name: string) {
   const toolbars = host.getDockedItems('toolbar[dock="top"]');
   const toolbar =

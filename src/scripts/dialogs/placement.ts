@@ -2,10 +2,6 @@ import { isWizard } from "./wizard.ts";
 
 const MARGIN = 16;
 
-/**
- * Keeps a dialog centred and on screen while its content changes size. Once someone clicks or types
- * in it, it only moves when it has to, and once they drag or resize it, not at all.
- */
 export function keepInPlace(win: any) {
   const form = win instanceof Proxmox.window.Edit;
   let theirs = false;
@@ -30,7 +26,6 @@ export function keepInPlace(win: any) {
       return;
     }
     if (isWizard(win)) {
-      // Steps differ in height, so a centred wizard would jump.
       const left = (Ext.getBody().getWidth() - win.getWidth()) / 2;
       win.setPosition(Math.round(left), onScreen(64));
     } else if (inUse) {

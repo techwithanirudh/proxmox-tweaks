@@ -2,10 +2,8 @@ const SHARES = [62, 84, 48, 72, 56, 90, 40];
 const seen = new Map();
 
 interface Column {
-  /** Pixels from the left edge. */
   at: number;
   room: number;
-  /** The text sits at the right. */
   end?: boolean;
 }
 
@@ -44,7 +42,6 @@ export const clearSkeleton = (root: Element) =>
 
 const keyOf = (grid: any) => `${grid.xtype} ${grid.itemId ?? ""}`;
 
-/** The next placeholder for this table gets as many rows as it has now. */
 export const remember = (grid: any, count: number, height: number) =>
   seen.set(keyOf(grid), { count, height: height / count });
 

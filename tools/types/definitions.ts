@@ -16,7 +16,6 @@ interface Definition {
   object: Node;
   start: number;
   source: Source;
-  /** Short names for methods, such as `on` for `addListener`. */
   aliases: Record<string, string>;
 }
 
@@ -65,7 +64,6 @@ export function definitionsIn(path: string) {
   return found;
 }
 
-/** Names first, so a type can mention a class that comes later. */
 export function register({ name, object }: Definition) {
   const alias = [
     ...stringsOf(object, "alias"),
@@ -106,7 +104,6 @@ const NOT_MEMBERS = new Set([
   "utilities",
 ]);
 
-/** Settings that only the comment above a class describes. */
 function addDocsAbove(start: number, source: Source, to: Members) {
   const above = source.comments.findLast(({ end }) => end <= start);
   if (above && !source.text.slice(above.end, start).trim()) {

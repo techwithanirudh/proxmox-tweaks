@@ -1,6 +1,6 @@
 @use "../theme/mixins" as *;
 .pt-titlebar > div,
-.pt-tabbar #{$parts} > div,
+.pt-tabbar #{$autocontainer-inner} > div,
 .pt-tabbar > div {
   box-sizing: border-box;
   height: 58px;

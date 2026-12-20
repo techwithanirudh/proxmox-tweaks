@@ -29,7 +29,6 @@ export function installTags() {
   });
 }
 
-/** Opens the tag editor in a dialog. Saves the way Proxmox's own inline editor does. */
 export function editTags(stock: any) {
   const list = (c: any) => c.getTags().filter(Boolean).join(",");
   const before = list(stock);

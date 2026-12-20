@@ -7,7 +7,6 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const CHANGES = `${release.site}/docs/changelog`;
 
-/** When this browser last looked, and the newest version it saw. */
 interface Looked {
   at?: number;
   version?: string;
@@ -29,7 +28,7 @@ const save = (version?: string) => {
   try {
     localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), version }));
   } catch (error) {
-    console.debug("[Proxmox Tweaks] update", error); // full storage must not stop an install
+    console.debug("[Proxmox Tweaks] update", error);
   }
 };
 let draw = () => {};
@@ -39,10 +38,6 @@ export const newVersion = () => {
   return newer(version, release.version) ? version : "";
 };
 
-/**
- * Reads the version out of the file that Install opens. The answer stays text: nothing here runs
- * it.
- */
 async function newest() {
   const answer = await fetch(release.script, {
     cache: "no-cache",
@@ -65,11 +60,11 @@ export async function lookForUpdate() {
   if (!Proxmox.UserName) {
     return;
   }
-  draw(); // another tab may have looked
+  draw();
   if (Math.abs(Date.now() - at) < DAY) {
     return;
   }
-  save(version); // a server without internet access also asks once a day, not once an hour
+  save(version);
   try {
     await newest();
   } catch (error) {
@@ -83,10 +78,8 @@ export function watchUpdates(redraw: () => void) {
   setInterval(lookForUpdate, HOUR);
 }
 
-/**
- * Reloads when the user is back from the manager's install page. The wait skips the moment between
- * the tabs it opens and closes.
- */
+const TAB_SWITCH_WAIT = 1000;
+
 function reloadOnReturn(win: Ext.window.Window) {
   const stop = new AbortController();
   let timer: number | undefined;
@@ -96,7 +89,7 @@ function reloadOnReturn(win: Ext.window.Window) {
       if (!document.hidden && document.hasFocus() && !win.destroyed) {
         location.reload();
       }
-    }, 1000);
+    }, TAB_SWITCH_WAIT);
   };
   window.addEventListener("focus", back, { signal: stop.signal });
   document.addEventListener("visibilitychange", back, { signal: stop.signal });

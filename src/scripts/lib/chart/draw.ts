@@ -61,7 +61,6 @@ function timeAxis({ rows, x, left, right, bottom }: View) {
   return out;
 }
 
-/** A line breaks where Proxmox has no value, and so does the area below it. */
 function line({ at, color, index }: Series, view: View, id: string) {
   const { rows, x, y, bottom } = view;
   let stroke = "";
@@ -117,7 +116,6 @@ export const cursorHtml = (row: Row, { live, x, y, bottom }: View) => {
 export const tipHtml = (row: Row, { live, unit }: View) =>
   `<time>${Ext.Date.format(new Date(row.t), "M j, H:i")}</time>${live.map(({ at, color, name }) => `<p><i style="background:${color}"></i><span>${esc(name)}</span><b>${esc(valueText(row.v[at], unit))}</b></p>`).join("")}`;
 
-/** Everything inside the chart's SVG. */
 export function chartSvg(view: View, id: string) {
   const { live } = view;
   const gradients = live.map((s) => gradient(s, id)).join("");

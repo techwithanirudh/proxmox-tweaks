@@ -1,6 +1,5 @@
 import { onCreate } from "../../lib/ext.ts";
 
-/** It has its own footer, drawn as a plain container. */
 export function fixRemoval() {
   onCreate(Proxmox.window.ConfirmRemoveDialog, {
     after(win) {

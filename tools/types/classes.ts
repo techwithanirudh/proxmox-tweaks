@@ -12,7 +12,6 @@ export interface ClassInfo {
   singleton: boolean;
   members: Members;
   statics: Members;
-  /** The parameters of its own constructor. */
   made?: string;
 }
 export const classes = new Map<string, ClassInfo>();
@@ -21,7 +20,6 @@ export const alternates = new Map<string, string>();
 export const classNamed = (name: string) =>
   classes.get(alternates.get(name) ?? name);
 
-/** Keeps a documented member over one without documentation. */
 export const put = (
   to: Members,
   name: string,

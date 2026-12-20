@@ -1,10 +1,8 @@
 import { wrap } from "../lib/ext.ts";
 
 const GAP = 8;
-/** Something wider gets its tip at the pointer, not at its middle. */
 const WIDE = 320;
 
-/** Tips sit above what they are about, in the middle, or below it when there is no room. */
 export function installTips() {
   wrap(Ext.tip.ToolTip, "getAlignRegion", function (stock, ...args) {
     const region = stock(...args);

@@ -3,7 +3,6 @@ import { wrap } from "./ext.ts";
 const open = new Set<{ at: number }>();
 const watching = new Set<() => void>();
 
-/** Whether a request that started around `since` is still open. */
 export const asking = (since: number) =>
   performance.now() - since < 60 ||
   [...open].some((r) => r.at >= since - 50 && r.at <= since + 1200);
@@ -19,8 +18,6 @@ const waits = (text: string) =>
   text === gettext("Loading...") ||
   text === gettext("Please wait...");
 
-// The classes are here because a :has() that looks for the mask makes the browser restyle every
-// cell on each layout.
 const mark = (mask: Element | undefined, text: string) => {
   if (!mask) {
     return;
@@ -30,7 +27,6 @@ const mark = (mask: Element | undefined, text: string) => {
   mask.parentElement?.classList.add("pt-masked");
 };
 
-/** One table can have two masks, so hiding one must not end the other. */
 const settle = (box: Element | null | undefined) =>
   box?.classList.toggle(
     "pt-masked",

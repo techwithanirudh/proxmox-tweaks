@@ -4,15 +4,14 @@ const sameShape = (a: Node, b: Node) =>
   a.childNodes.length === b.childNodes.length &&
   [...a.childNodes].every((n, i) => n.nodeName === b.childNodes[i].nodeName);
 
-function copyAttributes(from: Element, to: Element) {
+function copyAttributes(from: Element, to: HTMLElement | SVGElement) {
   for (const { name, value } of from.attributes) {
     if (to.getAttribute(name) !== value) {
       to.setAttribute(name, value);
     }
   }
   for (const { name } of [...to.attributes]) {
-    // The slider places its pill with a style of its own.
-    if (!from.hasAttribute(name) && !to.classList.contains("ind")) {
+    if (!from.hasAttribute(name) && !Object.hasOwn(to.dataset, "keepStyle")) {
       to.removeAttribute(name);
     }
   }
@@ -26,7 +25,7 @@ function update(el: Element, next: Element) {
   for (const [i, now] of [...el.childNodes].entries()) {
     const then = next.childNodes[i];
     if (now instanceof Element) {
-      copyAttributes(then as Element, now);
+      copyAttributes(then as Element, now as HTMLElement | SVGElement);
       update(now, then as Element);
     } else if (now.nodeValue !== then.nodeValue) {
       now.nodeValue = then.nodeValue;
@@ -34,7 +33,6 @@ function update(el: Element, next: Element) {
   }
 }
 
-/** Sets an element's HTML but only touches what changed, so text stays selected and meters move. */
 export function patch(el: Element, html: string) {
   if (drawn.get(el) === html) {
     return;

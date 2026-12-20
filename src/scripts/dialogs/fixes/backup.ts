@@ -21,7 +21,6 @@ export function fixBackup() {
       const guests = win.down("vmselector");
       const mode = win.down("[name=selMode]");
       const pool = win.down("[name=pool]");
-      // The table says nothing while every guest is included, or before a pool is chosen.
       const update = () =>
         guests.setHidden(
           mode.getValue() === "all" ||

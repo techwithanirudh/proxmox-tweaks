@@ -5,13 +5,10 @@ interface Section {
   el: HTMLElement;
   text: string;
   level: 1 | 2;
-  /** A command in a reference page. */
   isCommand: boolean;
-  /** A heading in capitals, as manual pages have. */
   isCaps: boolean;
 }
 
-/** Below the bar, where a section counts as being read. */
 const READING = 112;
 
 function readSections(): Section[] {
@@ -34,7 +31,6 @@ function readSections(): Section[] {
 const link = ({ el, isCaps, isCommand, level, text }: Section) =>
   `<a href="#${esc(el.id)}" class="l${level}${isCaps ? " caps" : ""}${isCommand ? " cli" : ""}">${esc(text)}</a>`;
 
-/** Sections under their chapter. Those before the first chapter stand alone. */
 function contentsHtml(sections: Section[]) {
   const alone: Section[] = [];
   const parts: { head: Section; inside: Section[] }[] = [];
@@ -54,7 +50,6 @@ function contentsHtml(sections: Section[]) {
   ].join("");
 }
 
-/** The last section whose start is above the reading line. */
 function findCurrent(sections: Section[]) {
   const atEnd =
     scrollY > 0 &&
@@ -75,7 +70,6 @@ function findCurrent(sections: Section[]) {
   return low;
 }
 
-/** Marks the section being read, and keeps it in view in the list. */
 function followReading(aside: HTMLElement, sections: Section[]) {
   const links = [...aside.querySelectorAll("a")];
   let current = -1;
@@ -107,7 +101,6 @@ function followReading(aside: HTMLElement, sections: Section[]) {
   mark();
 }
 
-/** "On this page", on the right, and above the text on a small screen. */
 export function drawContents() {
   const sections = readSections();
   if (sections.length < 2) {

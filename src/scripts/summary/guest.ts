@@ -23,7 +23,6 @@ const idleCard = (name: string, template: boolean) => {
   return `<div class="pt-empty-card">${icon(template ? "ph:stack" : "ph:power", 40)}<div><h2>${esc(name)} ${template ? "is a template" : "is stopped"}</h2><p>${template ? "Clone it to create a new guest." : "Start it to see usage and open the console."}</p></div>${template ? "" : start}</div>`;
 };
 
-/** Without the link-local ones, unless there are no others. */
 function addresses(view: any) {
   const html = view?.down("#ipBox")?.el?.dom.innerHTML ?? "";
   const all = strip(html.replaceAll("<br>", ", "))

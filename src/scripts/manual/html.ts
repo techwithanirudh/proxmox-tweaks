@@ -1,12 +1,9 @@
-/** Small helpers for the manual, which has no Ext. */
-
 export const esc = (text: string) =>
   text.replaceAll(/[&<>"]/g, (c) => `&#${c.codePointAt(0)};`);
 
 export const words = (el: Element) =>
   (el.textContent ?? "").replaceAll(/\s+/g, " ").trim();
 
-/** The file of the page we are on. */
 export const here = () => location.pathname.split("/").pop() || "index.html";
 
 export function make<E extends HTMLElement = HTMLElement>(html: string) {
@@ -32,7 +29,6 @@ export const parsed = () =>
     }
   });
 
-/** Waits until the browser has read this far. Long chapters take a while. */
 export const reached = (selector: string) =>
   new Promise<void>((resolve) => {
     if ($(selector)) {

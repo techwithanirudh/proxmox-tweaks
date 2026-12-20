@@ -28,7 +28,6 @@ export function addDoc(doc: Doc, to: Members) {
   }
 }
 
-/** Things Proxmox's code only sets while it runs: `me.store = Ext.create(…)`. */
 function addAssigned(node: Node, to: Members) {
   const { left, right } = node;
   if (
@@ -49,7 +48,6 @@ function addAssigned(node: Node, to: Members) {
   each(node, (child) => addAssigned(child, to));
 }
 
-/** The comment right above a member describes it, unless it names another one. */
 const ownDoc = (docs: Doc[], name: string) => {
   const last = docs.at(-1);
   const isOwn =
@@ -102,7 +100,6 @@ export function addMembers(
   }
 }
 
-/** Ext writes `getTitle` and `setTitle` for `config: { title: … }`. */
 export function addConfigs(object: Node, source: Source, to: Members) {
   const configs: Members = new Map();
   addMembers(object, source, configs, new Map());

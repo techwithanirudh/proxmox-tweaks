@@ -1,4 +1,3 @@
-// The start of every program that runs in `aside repl`: a signed-in tab, and ways to talk to run.ts.
 const began = Date.now();
 const left = () => LIMIT - (Date.now() - began);
 const read = async (name) =>
@@ -30,7 +29,6 @@ await run(async (password) => {
   document.cookie = `PVEAuthCookie=${encodeURIComponent(ticket)}; path=/; secure; samesite=lax`;
 }, PASSWORD);
 
-// Opens Proxmox with these scripts in front of its own, and the helpers of page.js.
 const load = async (scripts, options) => {
   await run(
     ([code, args]) => (0, eval)(code)(args),

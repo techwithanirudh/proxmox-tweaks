@@ -15,7 +15,7 @@
   }
   .pt-summary-page > .x-panel-bodyWrap > .x-panel-body {
     scrollbar-width: none;
-    #{$parts},
+    #{$autocontainer-inner},
     > .x-column-layout-ct,
     > .x-box-inner {
       padding: 0 !important;

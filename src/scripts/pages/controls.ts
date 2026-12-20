@@ -21,7 +21,6 @@ const boundTo = (item: any) => item.initialConfig?.bind ?? item.bind;
 
 export const hide = (item: any) => item.addCls("pt-gone");
 
-/** Proxmox says what a field is for in its label, in a text before it, or in the field. */
 function findFilter(items: any[]) {
   return items.find((item) => {
     if (!item.isXType("textfield") || isAny(item, "combobox", "datefield")) {
@@ -66,7 +65,6 @@ function dressButton(button: any) {
   }
   button.setIconCls("");
   if (!button.menu) {
-    // Some change their own text and icon later.
     const { setText } = button;
     button.setText = (text: string) =>
       setText.call(button, sentence(strip(text)));
@@ -98,7 +96,6 @@ export interface Controls {
   filter?: any;
   combo?: any;
   buttons: any[];
-  /** Proxmox's names of the buttons, from before we changed them. */
   names: Map<any, string>;
 }
 
@@ -129,7 +126,6 @@ export function dressItems(
         part.setText(sentence(textOf(part)));
       }
     }
-    // Labels of what comes next. A text that Proxmox changes later stays.
     const isText = item.isXType("tbtext") && !item.isButton;
     if (isText && (!boundTo(item)?.html || /^Search/.test(textOf(item)))) {
       hide(item);

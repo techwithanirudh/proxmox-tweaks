@@ -7,7 +7,6 @@ const isField = ({ xtype, widget }: Config) =>
 const isButton = ({ xtype, widget }: Config) =>
   xtype === "actioncolumn" || /button/i.test(widget?.xtype ?? "");
 
-/** Keeps the table's height at its rows. Without rows only the button to add one stays. */
 function followRows(grid: any) {
   const [bar] = grid.getDockedItems("toolbar");
   if (bar?.dock === "top") {
@@ -35,7 +34,6 @@ function followRows(grid: any) {
   });
 }
 
-/** A table in a dialog whose rows are fields, such as the ports of a mapping. */
 export function dressFieldRows(grid: any) {
   const columns = listOf(grid.columns?.items ?? grid.columns);
   if (!(columns[0] && isField(columns[0]))) {
@@ -44,7 +42,7 @@ export function dressFieldRows(grid: any) {
   addClass(grid, "pt-fields");
   for (const { header, text = header, widget } of columns) {
     if (text && widget?.emptyText === text) {
-      delete widget.emptyText; // the heading says it already
+      delete widget.emptyText;
     }
   }
   const last = columns.at(-1);

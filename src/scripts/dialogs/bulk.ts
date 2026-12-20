@@ -21,7 +21,6 @@ const takeOut = (field: any) => {
   field.setStyle({ padding: 0 });
 };
 
-/** Bulk start, shutdown and migrate: options on top, filters in a grid, then the table. */
 export function installBulkActions() {
   onCreate(PVE.window.BulkAction, {
     after(win) {

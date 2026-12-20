@@ -1,6 +1,5 @@
 import type { Comment, Node as AcornNode } from "acorn";
 
-/** Acorn types a node by kind. This script only looks at the fields it needs. */
 export type Node = AcornNode & Record<string, any>;
 export interface Source {
   text: string;

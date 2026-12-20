@@ -5,7 +5,6 @@ import { sentence } from "../lib/wording.ts";
 export interface MenuItem {
   label: string;
   icon?: string;
-  /** Has a check mark. */
   on?: boolean;
   off?: boolean;
   danger?: boolean;
@@ -15,7 +14,6 @@ type Entry = MenuItem | "-";
 interface Options {
   align?: "start" | "end";
   side?: "top" | "bottom";
-  /** As wide as the row the anchor is in. */
   fill?: boolean;
 }
 
@@ -24,7 +22,6 @@ const DANGER = /^(Stop|Remove|Destroy|Delete|Wipe Disk)$/;
 
 let current: { anchor: HTMLElement; close: () => void } | undefined;
 
-/** Drops separators that have nothing to separate. */
 const tidy = (entries: Entry[]) =>
   entries.filter(
     (entry, i, all) =>
@@ -137,7 +134,6 @@ function handleKeys(menu: HTMLElement, anchor: HTMLElement) {
   });
 }
 
-/** Opens our menu at a button, or closes it when it is already open there. */
 export function openMenu(
   anchor: HTMLElement,
   entries: Entry[],
@@ -190,7 +186,6 @@ export function openMenu(
 const isPlain = (text: unknown): text is string =>
   typeof text === "string" && !/[<&]/.test(text);
 
-/** Proxmox's own menus, such as the one on a right click. */
 export function installMenus() {
   onCreate(Ext.menu.Item, {
     before(item) {

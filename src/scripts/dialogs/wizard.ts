@@ -5,10 +5,8 @@ import { readableTitle, stepNote, titleHtml, wordsFor } from "./titles.ts";
 
 const WIDTH = 672;
 const TABLE_STEP_HEIGHT = 600;
-/** A step for several disks shows a list beside its form. */
 const isMulti = (step: any) => /^pveMulti/.test(step.xtype ?? "");
 
-/** Proxmox 9.3 builds "Add storage" as a wizard of its own class. */
 export const isWizard = (win: any) =>
   win instanceof PVE.window.Wizard ||
   (!!PVE.storage?.AddWizard && win instanceof PVE.storage.AddWizard);
@@ -49,7 +47,6 @@ function nameStep(win: any, tabs: any) {
   }
 }
 
-/** How tall the dialog has to be to show all of a step. */
 function heightFor(win: any, step: any, form: any) {
   const top =
     step.el.dom.getBoundingClientRect().top - (step.body?.dom.scrollTop ?? 0);
@@ -60,7 +57,6 @@ function heightFor(win: any, step: any, form: any) {
   return Math.round(bottomOf(form ?? step) - top + 18 + advanced + around);
 }
 
-/** Proxmox gives every step the same height. Ours is as tall as the step it shows. */
 function fitStep(win: any, tabs: any) {
   if (win.destroyed || !tabs.rendered) {
     return;

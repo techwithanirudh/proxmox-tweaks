@@ -1,4 +1,3 @@
-// A page with the build under test on it, and the checks of audit.js and clip.js ready to run.
 const open = async (free) => {
   await load([await read("script")], { free });
   await run(

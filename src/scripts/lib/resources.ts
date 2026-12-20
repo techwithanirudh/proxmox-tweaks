@@ -11,7 +11,6 @@ const ICONS: Record<string, string> = {
   tag: "ph:tag",
 };
 
-/** These take the data of a record in Proxmox's list of nodes, guests and storages. */
 export const isGuest = (d: any) => d.type === "qemu" || d.type === "lxc";
 
 export const resourceIcon = (d: any) =>
@@ -38,7 +37,6 @@ const guestStatus = (d: any) => {
   return d.status === "unknown" ? "warn" : "off";
 };
 
-/** The dot beside a name, with its meaning. Only nodes and guests have one. */
 export const statusOf = (d: any) => {
   if (d.type === "node") {
     return d.status === "offline"

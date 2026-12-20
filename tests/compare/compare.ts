@@ -1,12 +1,3 @@
-// Compares two builds of the userscript on a test server, element by element.
-//
-//   bun tests/compare/compare.ts record <build.user.js>          save the server's answers, once
-//   bun tests/compare/compare.ts snap <build.user.js> <name>     save what that build looks like
-//   bun tests/compare/compare.ts diff <name> <name>              list every difference
-//
-// Needs PT_HOST, PT_PW (a file with the root password) and PT_OUT (a folder for the recordings).
-// Options: --mode dark, --only <regex>, --workers 4, --shots, --resume,
-// --ignore <regex> for class names that one of the two builds no longer sets
 import {
   existsSync,
   mkdirSync,
@@ -26,8 +17,7 @@ interface Job {
   tab: string;
   shell?: boolean;
   steps?: (string | number)[][];
-  // The dialog each step opened.
-  keys?: Record<string, string | null>;
+  dialogByStep?: Record<string, string | null>;
   from?: number;
   to?: number;
   resumed?: boolean;
@@ -63,7 +53,6 @@ const snaps = (name: string) => join(out, "snaps", `${name}-${values.mode}`);
 const readJson = <T>(path: string): T =>
   JSON.parse(readFileSync(path, "utf-8"));
 
-// Runs one chunk of work in the browser. `script` is the build, `result` where its findings go.
 const drive = async (
   chunk: string,
   script: string,
@@ -106,7 +95,6 @@ const drive = async (
   return done;
 };
 
-// Works through `queue`, and gives what fails two more tries.
 const driveAll = async <T>(
   queue: T[],
   nameOf: (item: T) => string,
@@ -144,18 +132,17 @@ const pagesToRecord = () => {
   return [{ k: "shell", rid: "root", shell: true, tab: "search" }, ...jobs];
 };
 
-// The same dialog opens from many pages. Keeps the first one.
 const dropRepeats = () => {
   const seen = new Set<string>();
   for (const name of chunks()) {
     const chunk = readJson<{ jobs: Job[] }>(tapeOf(name));
     for (const job of chunk.jobs) {
-      const { from = 0, keys = {}, to = 0 } = job;
+      const { dialogByStep = {}, from = 0, to = 0 } = job;
       job.steps = job.steps?.filter((_, i) => {
         if (i < from || i >= to) {
           return false;
         }
-        const key = keys[i]?.replaceAll(/\d+/g, "#");
+        const key = dialogByStep[i]?.replaceAll(/\d+/g, "#");
         const isRepeat = key !== undefined && seen.has(key);
         if (key) {
           seen.add(key);
@@ -163,7 +150,7 @@ const dropRepeats = () => {
         return !isRepeat;
       });
       delete job.from;
-      delete job.keys;
+      delete job.dialogByStep;
     }
     writeFileSync(tapeOf(name), JSON.stringify(chunk));
   }
@@ -183,7 +170,7 @@ const record = async (script: string) => {
     }
     const steps = job.steps?.length ?? 0;
     if ((job.to ?? 0) < steps) {
-      queue.unshift({ ...job, from: job.to, keys: {}, resumed: true });
+      queue.unshift({ ...job, from: job.to, dialogByStep: {}, resumed: true });
     }
     return `steps ${job.from}-${job.to}/${steps} ${result.seconds.toFixed(0)}s`;
   });
@@ -209,4 +196,14 @@ const commands: Record<string, (...given: string[]) => unknown> = {
   record,
   snap,
 };
-await commands[command ?? ""]?.(...args);
+const run = commands[command ?? ""];
+if (!run) {
+  console.error(`Usage: bun tests/compare/compare.ts
+  record <script>       record what every page shows and asks for
+  snap <script> <name>  measure every page with a build
+  diff <name> <name>    compare two builds
+Options: --mode dark, --only <pattern>, --workers <n>, --shots, --resume, --ignore <pattern>
+PT_OUT sets where the results go.`);
+  process.exit(1);
+}
+await run(...args);

@@ -1,12 +1,3 @@
-// Looks for layout faults on a test server by using it.
-//
-//   bun tests/crawl/crawl.ts press <run>                 presses everything on every page
-//   bun tests/crawl/crawl.ts act <run> <acts.js>         does real work, and checks it with the API
-//   bun tests/crawl/crawl.ts report <run>                what a run found
-//
-// Needs PT_HOST and PT_PW (a file with the root password). `press` holds back every request that would
-// change something, so it can press Remove. `act` does not. A stopped run goes on where it was.
-// Options: --mode dark, --only <regex>, --workers 4, --state slow|fail, --wide 1920, --examples 4
 import {
   appendFileSync,
   existsSync,
@@ -26,7 +17,6 @@ interface Job {
   rid: string;
   tab: string;
   shell?: boolean;
-  // Also press the buttons next to the page's title, which are the same on every tab.
   head?: boolean;
   from?: number;
   item?: number;
@@ -174,10 +164,19 @@ const act = async () => {
   }
 };
 
-mkdirSync(out, { recursive: true });
 const commands: Record<string, () => unknown> = {
   act,
   press,
   report: () => report(log, Number(values.examples)),
 };
-await commands[command ?? ""]?.();
+const run = commands[command ?? ""];
+if (!run) {
+  console.error(`Usage: bun tests/crawl/crawl.ts
+  press <run>           open every page and press every button
+  act <run> <acts.js>   do real work and check the server's answer
+  report <run>          list what a press run found
+Options: --mode dark, --only <pattern>, --workers <n>, --state slow|fail, --wide <px>, --examples <n>`);
+  process.exit(1);
+}
+mkdirSync(out, { recursive: true });
+await run();

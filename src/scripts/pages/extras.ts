@@ -7,7 +7,6 @@ import { dressHistory } from "./apt-history.ts";
 import { removeBanner, showBanner } from "./banner.ts";
 import { dressErrors, waitingText } from "./text.ts";
 
-/** "a, b and c", or "a, b, c and 4 more". */
 function listed(names: string[]) {
   if (names.length < 2) {
     return names[0];
@@ -74,7 +73,6 @@ function showChanges(diff: string) {
   }).show();
 }
 
-/** Reads the interfaces that a change of /etc/network/interfaces adds or removes. */
 function changedInterfaces(diff: string) {
   const text = Ext.htmlDecode(diff);
   const names = (sign: string) =>
@@ -101,7 +99,6 @@ function changesNote(added: string[], removed: string[]) {
     : `${what} removed. Apply the configuration to finish.`;
 }
 
-/** Proxmox prints the pending changes under the table. We say it in a banner. */
 function networkChanges(page: any) {
   const panel = page.down("#changes");
   const grid = page.down("tablepanel");
@@ -129,7 +126,6 @@ function networkChanges(page: any) {
   };
 }
 
-/** Proxmox has a table of warnings above the repositories. We show the worst in a banner. */
 function repositoryWarnings(page: any) {
   const errors = page.down("proxmoxNodeAPTRepositoriesErrors");
   if (!errors) {
@@ -208,7 +204,6 @@ function notes(page: any) {
   );
 }
 
-/** What single pages need beside their bar, by xtype. `BEFORE` runs before the bar is made. */
 export const BEFORE: Record<string, (page: any) => void> = {
   pmxNotesView: notes,
   proxmoxNodeAPTHistory: dressHistory,

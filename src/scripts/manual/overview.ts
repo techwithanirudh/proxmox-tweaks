@@ -2,7 +2,6 @@ import { icon } from "../lib/dom.ts";
 import type { Chapter, Group } from "./chapters.ts";
 import { $, esc, make } from "./html.ts";
 
-/** An icon and a line about each chapter of the guide. */
 const ABOUT: Record<string, [icon: string, about: string]> = {
   "chapter-ha-manager": [
     "ph:heartbeat",
@@ -46,7 +45,6 @@ const ABOUT: Record<string, [icon: string, about: string]> = {
   "chapter-sysadmin": ["ph:hard-drives", "Updates, networking, disks and ZFS"],
   "chapter-vzdump": ["ph:archive", "Back guests up and restore them"],
 };
-/** The whole guide in one file. */
 export const FORMATS: { file: string; glyph: string; label: string }[] = [
   {
     file: "pve-admin-guide.html",
@@ -81,7 +79,6 @@ function list({ pages, title }: Group) {
   return `<section><h3>${esc(title)}</h3><div class="pt-list">${rows.join("")}</div></section>`;
 }
 
-/** The first page of the manual: cards for the chapters and lists for the reference. */
 export function drawOverview([guide, commands, ...rest]: Group[]) {
   const formats = FORMATS.map(({ file, glyph, label }) =>
     card(file, glyph, label)

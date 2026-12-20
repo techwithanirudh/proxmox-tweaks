@@ -15,7 +15,6 @@ import { slider } from "./slider.ts";
 
 interface Tab {
   name: string;
-  /** Proxmox's own menu entries. More than one page opens as a menu. */
   pages: any[];
   menu?: boolean;
 }
@@ -33,7 +32,6 @@ const moreOf = (tabs: Tab[]): Tab => {
   return more;
 };
 
-/** Groups the pages Proxmox offers by our plan. A page we don't know goes under More. */
 function groupPages(pages: any[], kind: string, nameOf: (page: any) => string) {
   const left = new Map(pages.map((page) => [page.data.id, page]));
   const take = (id: string) => {
@@ -65,7 +63,6 @@ function groupPages(pages: any[], kind: string, nameOf: (page: any) => string) {
 const tabHtml = ({ name, menu }: Tab) =>
   `<button type="button" role="tab" class="pt-tab" ${menu ? 'aria-haspopup="menu" ' : ""}data-label="${esc(name)}">${menu ? `<span>${esc(name)}${icon("ph:caret-down", 12, "dim")}</span>` : esc(name)}</button>`;
 
-/** Keeps the row of tabs in step with Proxmox's own list of pages. */
 function tabRow(
   el: HTMLElement,
   room: () => number,
@@ -125,7 +122,6 @@ function tabRow(
 const kindOf = ({ type = "root", id }: any) =>
   !TABS[type] && id === "root" ? "root" : type;
 
-/** Replaces the menu on the left of a node, guest or storage with tabs, and its toolbar with two buttons. */
 export function mountTabs(panel: any) {
   const list = panel.down("treelist#menu");
   const [stockBar] = panel.getDockedItems('toolbar[dock="top"]');
@@ -135,7 +131,7 @@ export function mountTabs(panel: any) {
   }
   const bar = block(
     "pt-tabbar",
-    '<div><div class="pt-tabs" role="tablist"><i class="ind"></i></div><div class="pt-actions"></div></div>',
+    '<div><div class="pt-tabs" role="tablist"><i class="ind" data-keep-style></i></div><div class="pt-actions"></div></div>',
     { dock: "top", height: 58 }
   );
   Ext.suspendLayouts();

@@ -7,7 +7,6 @@ import { tableOf } from "./state.ts";
 import { capital } from "./values.ts";
 
 const loaded = new WeakSet<object>();
-/** Panels made taller to fit the card, with their own height. */
 const grown = new WeakMap<object, number | null>();
 
 const isPage = (cmp: any) =>
@@ -34,7 +33,6 @@ function shrink(cmp: any) {
   }
 }
 
-/** Puts the card under the table's headings, and makes a low panel tall enough for it. */
 function placeCard(cmp: any) {
   const el = cmp.el.dom;
   const top =
@@ -56,7 +54,6 @@ function placeCard(cmp: any) {
   }, 1);
 }
 
-/** Task history masks only its rows, with a message while it loads too. */
 const gridOf = (cmp: any) =>
   cmp?.isTableView && cmp.ownerGrid && tableOf(cmp.ownerGrid).ours
     ? cmp.ownerGrid
@@ -68,10 +65,6 @@ const hasFailed = (cmp: any, grid: any, message: unknown) =>
   !grid?.getViewModel()?.get("loadingOlder") &&
   !(loaded.has(cmp) && hasContent(cmp));
 
-/**
- * A page or list that never loaded shows why in a card. One that loaded before keeps what it has
- * under Proxmox's own box.
- */
 export function installFailures() {
   wrap(Proxmox.Utils as any, "setErrorMask", (stock, cmp, message) => {
     // Proxmox's log pages pass their controller by mistake, so it never shows their errors.
@@ -126,7 +119,6 @@ function followStorages(grid: any, onFailure: Loaded) {
   grid.mon(storages, "load", onStorages);
 }
 
-/** Many Proxmox tables never say that their list failed, so they look empty. */
 export function reportFailures(grid: any) {
   const onLoad: Loaded = (_store, _records, ok, operation) => {
     if (ok) {

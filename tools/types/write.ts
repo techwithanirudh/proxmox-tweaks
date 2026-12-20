@@ -5,7 +5,6 @@ import type { ClassInfo, Members } from "./classes.ts";
 
 const OUT = "src/scripts/types";
 
-/** What a mixin brings along, with everything from its own parents. */
 const mixedIn = (info: ClassInfo) => {
   const known = mixed.get(info) ?? collect(info);
   mixed.set(info, known);
@@ -39,7 +38,6 @@ const inherits = (info: ClassInfo, name: string): boolean => {
   );
 };
 
-/** Methods that ComponentQuery answers get a type from the selector. */
 const FINDS =
   /^(down|up|child|nextSibling|previousSibling|nextNode|previousNode)$/;
 

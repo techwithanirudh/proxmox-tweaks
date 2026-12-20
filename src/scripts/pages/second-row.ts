@@ -2,7 +2,6 @@ import { attempt } from "../lib/dom.ts";
 import { renamed } from "../lib/wording.ts";
 import { labelFields } from "../tables/filter-fields.ts";
 
-/** A toolbar under the page's bar: filters with a label on top, or a line of facts. */
 export function dressSecondRow(toolbar: any) {
   const facts = toolbar.query("displayfield");
   const isInfo =
@@ -36,7 +35,6 @@ function moveToSecondRow(host: any, toolbar: any, items: any[]) {
   }
 }
 
-/** Facts, and filters when there are more than three, get a row of their own. */
 export function makeRoom(host: any, toolbar: any) {
   const items = () => toolbar.items.items;
   moveToSecondRow(

@@ -26,7 +26,6 @@ const PRIMITIVES: Record<string, string> = {
 };
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 
-/** Turns Ext's `{String/Ext.Component[]}` into `string | Ext.Component[]`. */
 export function typeOf(doc = ""): string {
   const text = doc.trim();
   if (!text || /[{}<>()"'\s]/.test(text.replaceAll(/\s*[/|]\s*/g, "/"))) {
@@ -110,7 +109,6 @@ function callType({ arguments: given, callee }: Node) {
   return (creates && classNamed(given[0]?.value)?.name) || "any";
 }
 
-/** What a value in the code says about its type. */
 export function valueType(value: Node): string {
   switch (value.type) {
     case "Literal": {

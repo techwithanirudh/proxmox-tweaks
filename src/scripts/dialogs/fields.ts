@@ -5,7 +5,6 @@ import { arrangeForm } from "./form.ts";
 
 const withoutColon = (label: unknown) => String(label).replace(/:$/, "");
 
-/** Labels go above fields in dialogs and in the filters above a table. */
 const wantsLabelOnTop = (field: any) =>
   (field.labelAlign !== "top" &&
     field.up("window") &&
@@ -36,7 +35,6 @@ function installLabels() {
   }
 }
 
-/** One text after the box, where Proxmox has a label before it, a text after it, or both. */
 function installCheckboxes() {
   onCreate(Ext.form.field.Checkbox, {
     before(box: any) {
@@ -57,7 +55,6 @@ function installCheckboxes() {
       box.fieldLabel = "";
       box.hideEmptyLabel = true;
       if (reason) {
-        // Says later why the box is off, such as "EFI disk is missing".
         const { setBoxLabel } = box;
         box.setBoxLabel = function (why: string) {
           return setBoxLabel.call(this, why ? `${label} (${why})` : label);
@@ -103,7 +100,6 @@ function installFieldContainers() {
   });
 }
 
-/** Lists open 4px from their field, above it when there is no room below. */
 function installPickers() {
   wrap(Ext.form.field.Picker, "doAlign", function (this: any, stock, ...args) {
     stock(...args);

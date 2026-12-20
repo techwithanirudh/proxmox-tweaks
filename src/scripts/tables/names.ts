@@ -17,7 +17,6 @@ const GUEST_WIDTHS: Record<string, number> = {
   vmid: 64,
 };
 
-/** The table to choose guests from, in backup jobs and bulk actions. */
 function dressGuestSelector() {
   for (const column of PVE.form.VMSelector.prototype.columnsDeclaration) {
     const width = GUEST_WIDTHS[column.dataIndex];
@@ -36,7 +35,6 @@ function dressGuestSelector() {
   }
 }
 
-/** Words and columns that Proxmox keeps on its classes. */
 export function installNames() {
   const folders = PVE.tree.ResourceTree.typeDefaults;
   for (const [type, name] of Object.entries(FOLDERS)) {
@@ -56,7 +54,6 @@ export function installNames() {
   Proxmox.Utils.renderEnabledIcon = (on: unknown) => yes(!!on && on !== "0");
 }
 
-/** Our columns differ, so what the user changes in them is saved apart from Proxmox's. */
 export function installSavedColumns() {
   for (const method of ["get", "set", "clear"]) {
     wrap(Ext.state.Manager as any, method, (stock, id, ...rest) =>

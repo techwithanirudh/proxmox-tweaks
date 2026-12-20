@@ -15,7 +15,6 @@ import { slider } from "./slider.ts";
 const KEY = "pt-tasks";
 const CLOSED = 48;
 const OPEN = 274;
-/** What the page above keeps when the tasks are open on a low screen. */
 const ABOVE = 250;
 
 const STATE: Record<string, string> = { ok: "on", warning: "warn" };
@@ -40,7 +39,6 @@ function newestHtml(task: any) {
   return `${dot(state === "run" ? "warn" : state)}<span>${esc(name)}${ENDING[state]?.() ?? ""}</span><time>${Ext.Date.format(starttime, "H:i")}</time>`;
 }
 
-/** One line with the newest task. A click on it opens the list. */
 function closedBar(south: any, open: () => void) {
   const bar = block(
     "pt-tasks",
@@ -67,7 +65,7 @@ function closedBar(south: any, open: () => void) {
 function openBar(south: any, close: () => void) {
   const bar = block(
     "pt-tasks-head",
-    `<div><div class="pt-tabs sm" role="tablist"><i class="ind"></i></div><button type="button" class="pt-btn ghost sm square" aria-label="Collapse" data-qtip="Collapse">${icon("ph:caret-down", 12)}</button></div>`,
+    `<div><div class="pt-tabs sm" role="tablist"><i class="ind" data-keep-style></i></div><button type="button" class="pt-btn ghost sm square" aria-label="Collapse" data-qtip="Collapse">${icon("ph:caret-down", 12)}</button></div>`,
     { dock: "top", height: 45, hidden: true }
   );
   whenRendered(bar, () => {
@@ -96,7 +94,6 @@ function openBar(south: any, close: () => void) {
   return bar;
 }
 
-/** These cover the page, not the screen, so a page that gets smaller moves them. */
 const recentreInstallers = () => {
   for (const win of q("window")) {
     if (win.hasCls("install-mask") && win.isVisible()) {
@@ -106,7 +103,6 @@ const recentreInstallers = () => {
   }
 };
 
-/** Proxmox's task panel at the bottom, as one line until you open it. */
 export function mountTasks(south: any) {
   const show = (opened: boolean) => {
     Ext.suspendLayouts();
