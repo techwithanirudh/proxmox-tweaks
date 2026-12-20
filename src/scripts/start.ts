@@ -10,7 +10,7 @@ import { installMenus } from "./shell/menu.ts";
 import { mountTabs } from "./shell/page-tabs.ts";
 import { installSearch } from "./shell/search.ts";
 import { mountShell } from "./shell/shell.ts";
-import { installTabs } from "./shell/slider.ts";
+import { installTabKeys } from "./shell/slider.ts";
 import { installTips } from "./shell/tips.ts";
 import { installSummary } from "./summary/summary.ts";
 import { installTables } from "./tables/tables.ts";
@@ -23,7 +23,7 @@ const PATCHES_IN_ORDER: [name: string, install: () => void][] = [
   ["dialogs", installDialogs],
   ["tag colors", installTagColors],
   ["history", installHistory],
-  ["tabs", installTabs],
+  ["tabs", installTabKeys],
   ["menus", installMenus],
   ["summary", installSummary],
   ["tags", installTags],

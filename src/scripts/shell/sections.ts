@@ -1,85 +1,24 @@
-type Tab = string | string[];
+/** A named tab takes the listed pages together with the pages Proxmox puts under them. */
+type Tab = string | [name: string, ...pages: string[]];
 
-const PERMISSIONS = [
-  "Permissions",
-  "permissions",
-  "users",
-  "apitokens",
-  "tfa",
-  "groups",
-  "pools",
-  "roles",
-  "domains",
-];
-const FIREWALL = [
-  "Firewall",
-  "firewall",
-  "firewall-options",
-  "firewall-sg",
-  "firewall-aliases",
-  "firewall-ipset",
-  "firewall-fwlog",
-];
 export const TABS: Record<string, Tab[]> = {
   root: [
     "summary",
     "search",
     "storage",
     "backup",
-    PERMISSIONS,
-    [
-      "Network",
-      "sdn",
-      "sdnzone",
-      "sdnvnet",
-      "sdnoptions",
-      "sdnmappings",
-      "sdnfirewall",
-      "sdnfabrics",
-      "sdnroutemaps",
-      "sdnprefixlists",
-    ],
-    FIREWALL,
-    [
-      "Cluster",
-      "cluster",
-      "ceph",
-      "ha",
-      "ha-rules",
-      "ha-fencing",
-      "replication",
-    ],
-    [
-      "More",
-      "options",
-      "notes",
-      "notification-targets",
-      "acme",
-      "metricservers",
-      "resources",
-      "directories",
-      "cputypes",
-      "support",
-    ],
+    ["Permissions", "permissions"],
+    ["Network", "sdn"],
+    ["Firewall", "firewall"],
+    ["Cluster", "cluster", "ceph", "ha", "replication"],
   ],
   node: [
     "summary",
     "jsconsole",
-    [
-      "System",
-      "services",
-      "network",
-      "certificates",
-      "dns",
-      "hosts",
-      "options",
-      "time",
-      "syslog",
-    ],
-    ["Updates", "apt", "aptrepositories"],
-    FIREWALL,
-    ["Disks", "storage", "lvm", "lvmthin", "directory", "zfs"],
-    ["More", "search", "notes", "ceph", "replication", "tasks", "support"],
+    ["System", "services"],
+    ["Updates", "apt"],
+    ["Firewall", "firewall"],
+    ["Disks", "storage"],
   ],
   qemu: [
     "summary",
@@ -89,7 +28,6 @@ export const TABS: Record<string, Tab[]> = {
     "options",
     "backup",
     "snapshot",
-    ["More", "tasks", "monitor", "replication", "firewall", "permissions"],
   ],
   lxc: [
     "summary",
@@ -100,92 +38,52 @@ export const TABS: Record<string, Tab[]> = {
     "options",
     "backup",
     "snapshot",
-    ["More", "tasks", "replication", "firewall", "permissions"],
   ],
 };
 
 const COMMON: Record<string, string> = {
-  summary: "Summary",
-  search: "Search",
-  options: "Options",
-  backup: "Backup",
-  firewall: "Firewall",
-  "firewall-options": "Firewall options",
   "firewall-sg": "Security groups",
   "firewall-aliases": "Aliases",
   "firewall-ipset": "IP sets",
+};
+const GUEST = {
+  "firewall-options": "Firewall options",
   "firewall-fwlog": "Firewall log",
-  replication: "Replication",
-  tasks: "Task history",
-  notes: "Notes",
-  permissions: "Permissions",
-  console: "Console",
-  consolejs: "Console",
 };
 const LABELS: Record<string, Record<string, string>> = {
   root: {
     permissions: "Overview",
-    apitokens: "API tokens",
-    tfa: "Two factor",
-    domains: "Realms",
     sdn: "SDN status",
-    sdnzone: "Zones",
-    sdnvnet: "VNets",
     sdnoptions: "SDN options",
-    sdnmappings: "IPAM",
-    sdnfirewall: "VNet firewall",
-    sdnfabrics: "Fabrics",
-    sdnroutemaps: "Route maps",
-    sdnprefixlists: "Prefix lists",
     firewall: "Rules",
-    "firewall-options": "Options",
     ha: "High availability",
-    "ha-rules": "Affinity rules",
-    "ha-fencing": "Fencing",
-    "notification-targets": "Notifications",
     metricservers: "Metric servers",
-    resources: "Resource mappings",
-    directories: "Directory mappings",
-    cputypes: "Custom CPU models",
   },
   node: {
-    jsconsole: "Shell",
     "ceph-osdtree": "OSDs",
     "ceph-log": "Ceph log",
     services: "Services",
-    syslog: "System log",
     apt: "Available updates",
-    aptrepositories: "Repositories",
     firewall: "Rules",
-    "firewall-options": "Options",
-    "firewall-fwlog": "Log",
     storage: "Overview",
-    lvmthin: "LVM-Thin",
-    support: "Subscription",
   },
-  qemu: { snapshot: "Snapshots", cloudinit: "Cloud-Init" },
-  lxc: { snapshot: "Snapshots" },
+  qemu: GUEST,
+  lxc: GUEST,
 };
+/** Only for names that are not Proxmox's own. */
 export const label = (type: string, id: string): string | undefined =>
   LABELS[type]?.[id] ?? COMMON[id];
 
+const GUEST_TITLES = { backup: "Backups", firewall: "Firewall rules" };
 const TITLES: Record<string, Record<string, string>> = {
   root: {
     search: "All resources",
     backup: "Backup jobs",
     permissions: "Permissions",
   },
-  node: { storage: "Disks", firewall: "Rules" },
-  qemu: {
-    backup: "Backups",
-    firewall: "Firewall rules",
-    permissions: "Permissions",
-  },
-  lxc: {
-    backup: "Backups",
-    firewall: "Firewall rules",
-    permissions: "Permissions",
-  },
+  node: { storage: "Disks" },
+  qemu: GUEST_TITLES,
+  lxc: GUEST_TITLES,
 };
 export const title = (type: string, id: string) =>
   TITLES[type]?.[id] ?? label(type, id);

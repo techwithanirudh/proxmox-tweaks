@@ -11,7 +11,7 @@ import { say, sentence } from "../lib/wording.ts";
 import { actionButtons } from "./actions.ts";
 import { openMenu } from "./menu.ts";
 import { label, TABS } from "./sections.ts";
-import { slider } from "./slider.ts";
+import { markTabs } from "./slider.ts";
 
 interface Tab {
   name: string;
@@ -32,30 +32,34 @@ const moreOf = (tabs: Tab[]): Tab => {
   return more;
 };
 
-function groupPages(pages: any[], kind: string, nameOf: (page: any) => string) {
-  const left = new Map(pages.map((page) => [page.data.id, page]));
+const withSubpages = (page: any): any[] => [
+  page,
+  ...page.childNodes.flatMap(withSubpages),
+];
+
+function groupPages(top: any[], kind: string, nameOf: (page: any) => string) {
+  const left = new Map(top.map((page) => [page.data.id, page]));
   const take = (id: string) => {
     const page = left.get(id);
     left.delete(id);
-    return page;
+    return page ? withSubpages(page) : [];
   };
   const tabs: Tab[] = [];
   for (const entry of TABS[kind] ?? [...left.keys()]) {
     if (typeof entry === "string") {
-      const page = take(entry);
-      if (page) {
-        tabs.push({ name: nameOf(page), pages: [page] });
-      }
+      tabs.push(
+        ...take(entry).map((page) => ({ name: nameOf(page), pages: [page] }))
+      );
     } else {
       const [name, ...ids] = entry;
-      const group = ids.map(take).filter(Boolean);
-      if (group.length) {
-        tabs.push({ menu: true, name, pages: group });
+      const pages = ids.flatMap(take);
+      if (pages.length) {
+        tabs.push({ menu: true, name, pages });
       }
     }
   }
   if (left.size) {
-    moreOf(tabs).pages.push(...left.values());
+    moreOf(tabs).pages.push(...[...left.values()].flatMap(withSubpages));
   }
   return tabs;
 }
@@ -71,14 +75,11 @@ function tabRow(
   nameOf: (page: any) => string
 ) {
   let shown: Tab[] = [];
-  let place: ReturnType<typeof slider> | undefined;
   const buttons = () => [...el.querySelectorAll<HTMLElement>(".pt-tab")];
 
   const select = () => {
     const page = list.getSelection();
-    for (const [i, tab] of buttons().entries()) {
-      tab.setAttribute("aria-selected", String(shown[i].pages.includes(page)));
-    }
+    markTabs(el, (_, i) => shown[i].pages.includes(page));
   };
   const open = (tab: Tab, anchor: HTMLElement) => {
     if (!tab.menu) {
@@ -113,8 +114,6 @@ function tabRow(
     }
     buttons().forEach(openOnClick);
     select();
-    place ??= slider(el);
-    place(true);
   };
   return { draw, select };
 }
@@ -131,7 +130,7 @@ export function mountTabs(panel: any) {
   }
   const bar = block(
     "pt-tabbar",
-    '<div><div class="pt-tabs" role="tablist"><i class="ind" data-keep-style></i></div><div class="pt-actions"></div></div>',
+    '<div><div class="pt-tabs" role="tablist"></div><div class="pt-actions"></div></div>',
     { dock: "top", height: 58 }
   );
   Ext.suspendLayouts();
@@ -143,16 +142,7 @@ export function mountTabs(panel: any) {
   const kind = kindOf(panel.pveSelNode.data);
   const nameOf = ({ data }: any) =>
     say(label(kind, data.id) ?? sentence(strip(data.text)), strip(data.text));
-  const pages: any[] = [];
-  list
-    .getStore()
-    .getRoot()
-    .cascade((page: any) => {
-      if (!page.isRoot()) {
-        pages.push(page);
-      }
-    });
-  const tabs = groupPages(pages, kind, nameOf);
+  const tabs = groupPages(list.getStore().getRoot().childNodes, kind, nameOf);
 
   whenRendered(bar, () => {
     const el = bar.el.dom;

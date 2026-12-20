@@ -1,16 +1,27 @@
 @use "../theme/mixins" as *;
-@mixin plate {
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 100%;
-  border-radius: 6px;
-  background: var(--base);
-  box-shadow: var(--ring), var(--lift-tab);
-  opacity: 0;
-  transition:
-    transform 0.2s var(--ease),
-    width 0.2s var(--ease);
+@mixin plate($selected) {
+  anchor-scope: --tab;
+  > #{$selected} {
+    anchor-name: --tab;
+    @supports not (anchor-name: --tab) {
+      background: var(--base) !important;
+      box-shadow: var(--ring), var(--lift-tab) !important;
+    }
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: anchor(--tab left, 0);
+    width: anchor-size(--tab width, 0);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--base);
+    box-shadow: var(--ring), var(--lift-tab);
+    transition:
+      left 0.2s var(--ease),
+      width 0.2s var(--ease);
+  }
 }
 .pt-tabs {
   position: relative;
@@ -20,15 +31,10 @@
   background: var(--recessed);
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%);
   flex: none;
-  .ind {
-    @include plate;
-  }
+  @include plate('[aria-selected="true"]');
   &.sm {
     height: 22px;
     border-radius: 4px;
-    .ind {
-      border-radius: 4px;
-    }
     .pt-tab {
       padding: 0 8px;
       font-size: 12px;
@@ -42,7 +48,6 @@
   position: relative;
   border: 0;
   background: none;
-  margin: 0;
   padding: 0 10px;
   border-radius: 6px;
   cursor: pointer;
@@ -71,19 +76,14 @@
 .pt {
   .x-tab-bar {
     background: none;
-    border: 0;
-    padding: 0;
     .x-tab-bar-body {
       padding: 0;
-      background: none;
-      border: 0;
     }
     .x-tab-bar-strip {
       display: none;
     }
     .x-box-inner {
       height: 32px !important;
-      overflow: visible;
     }
     .x-box-target {
       display: inline-flex;
@@ -98,9 +98,7 @@
         left: auto !important;
         top: auto !important;
       }
-      > .ind {
-        @include plate;
-      }
+      @include plate(".x-tab-active");
     }
     .x-tab {
       overflow: visible;
@@ -111,7 +109,6 @@
       margin: 0;
       padding: 0 10px;
       height: 32px;
-      box-shadow: none !important;
       .x-tab-wrap,
       .x-tab-button {
         height: 32px;
@@ -119,7 +116,6 @@
       .x-tab-inner {
         @include type(14px, 500, 32px);
         color: var(--subtle);
-        padding: 0;
       }
       .x-tab-icon-el {
         display: none;
@@ -133,8 +129,6 @@
       transition: color 0.12s;
     }
     .x-tab-disabled {
-      opacity: 1;
-      cursor: default;
       .x-tab-inner {
         opacity: 1;
         color: var(--subtle);

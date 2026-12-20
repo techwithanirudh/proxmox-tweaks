@@ -11,7 +11,7 @@ function copyAttributes(from: Element, to: HTMLElement | SVGElement) {
     }
   }
   for (const { name } of [...to.attributes]) {
-    if (!from.hasAttribute(name) && !Object.hasOwn(to.dataset, "keepStyle")) {
+    if (!from.hasAttribute(name)) {
       to.removeAttribute(name);
     }
   }

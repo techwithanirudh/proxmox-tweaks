@@ -1,6 +1,6 @@
 import { block, esc, icon, on, tip } from "../lib/dom.ts";
 import { say } from "../lib/wording.ts";
-import { slider } from "../shell/slider.ts";
+import { markTabs } from "../shell/slider.ts";
 import { popover } from "./popover.ts";
 
 interface Settings {
@@ -18,7 +18,7 @@ function barHtml({ name, plain, dated }: Settings) {
     name ? `<h2>${esc(name)}</h2>` : "",
     `<button type="button" class="pt-btn square" ${plain ? "hidden " : ""}aria-label="${more}" ${tip(more)}>${icon("ph:sliders-horizontal", 14)}</button>`,
     `<label class="pt-input"${plain ? " hidden" : ""}>${icon("ph:magnifying-glass", 18)}<input type="text" placeholder="${find}" aria-label="${find}"></label>`,
-    `<div class="pt-tabs" role="tablist"${dated ? "" : " hidden"}><i class="ind" data-keep-style></i>`,
+    `<div class="pt-tabs" role="tablist"${dated ? "" : " hidden"}>`,
     tab("Live", 'data-live="1"'),
     tab(say("Time span", gettext("Select Timespan")), 'aria-haspopup="dialog"'),
     "</div>",
@@ -42,7 +42,6 @@ export function wireTabs(el: HTMLElement, page: any, dates: any) {
   const [live, span] = el.querySelectorAll<HTMLElement>(".pt-tab");
   const days = dates.query("datefield");
   const idle = span.textContent ?? "";
-  slider(el.querySelector(".pt-tabs") as HTMLElement);
 
   const range = () => {
     const chosen = days.map((field: any) => field.getValue());
@@ -54,8 +53,7 @@ export function wireTabs(el: HTMLElement, page: any, dates: any) {
   };
   const mark = () => {
     const isLive = !!model.get("livemode");
-    live.setAttribute("aria-selected", String(isLive));
-    span.setAttribute("aria-selected", String(!isLive));
+    markTabs(el, (tab) => (tab === live) === isLive);
     span.innerHTML = isLive
       ? esc(idle)
       : `${esc(range())}${icon("ph:caret-down", 12, "dim")}`;
