@@ -61,14 +61,12 @@
     .x-box-inner {
       overflow: visible !important;
     }
-    .x-message-box-icon,
-    .x-window-text-icon {
+    .x-message-box-icon {
       display: none;
     }
     .x-window-text {
       color: var(--subtle);
       @include type(14px, 400, 21px);
-      padding: 0;
     }
     .x-toolbar-footer {
       .x-btn.pt-dlg-cancel {

@@ -60,7 +60,6 @@
           min-width: 0;
           > .x-form-item-body {
             width: 100% !important;
-            min-width: 0;
           }
         }
         > .x-btn {
@@ -74,7 +73,6 @@
     .x-form-item:not(.x-form-item-no-label)
       .x-form-display-field:empty::before {
       content: "–";
-      color: var(--subtle);
     }
     .pt-stack {
       overflow: visible !important;
@@ -119,18 +117,21 @@
     .x-form-item:has(.x-form-textarea) {
       display: flex;
       flex-direction: column;
+      &:has(> .x-form-item-label-top) {
+        min-height: 65px;
+      }
       > .x-form-item-label {
         flex: none;
       }
       > .x-form-item-body {
         flex: 1;
-        min-height: 0;
+        min-height: 36px;
       }
       > .x-form-item-body > .x-form-trigger-wrap,
       .x-form-text-wrap,
       .x-form-textarea {
         height: 100%;
-        box-sizing: border-box;
+        min-height: 36px;
       }
     }
     .pt-as-switch {
@@ -146,16 +147,6 @@
     .x-autocontainer-innerCt > .x-btn,
     .x-form-item + .x-btn {
       margin-bottom: 20px;
-    }
-    .x-form-item:has(> .x-form-item-label-top):has(.x-form-textarea) {
-      min-height: 65px;
-    }
-    .x-form-item:has(.x-form-textarea) > .x-form-item-body {
-      min-height: 36px;
-    }
-    .x-form-item:has(.x-form-textarea) .x-form-trigger-wrap,
-    .x-form-textarea {
-      min-height: 36px;
     }
     .x-form-item > .x-form-item-label:not(.x-form-item-label-top) {
       vertical-align: middle;
@@ -219,7 +210,6 @@
   }
   .pt-set-label {
     margin-bottom: 8px;
-    color: var(--text);
     @include type(14px, 400, 21px);
     b {
       display: block;
@@ -232,9 +222,6 @@
   .pt-set-row {
     box-shadow: 0 -1px var(--fill);
     padding: 14px 0;
-    .x-form-item {
-      margin-bottom: 0;
-    }
     &:last-child {
       padding-bottom: 0;
     }
@@ -266,21 +253,15 @@
     > .x-form-trigger-wrap {
     display: flex;
     width: auto;
-    height: auto;
     > .x-form-text-wrap {
       display: block;
       flex: 1;
       min-width: 0;
-      width: auto;
       height: auto;
     }
     > .x-form-trigger {
       display: block;
       flex: none;
-    }
-    .x-form-text {
-      width: 100%;
-      max-width: none;
     }
   }
   .x-window .x-fieldset {
@@ -300,7 +281,6 @@
     }
     a {
       color: inherit;
-      text-decoration: underline;
     }
   }
   .x-window-body #{$autocontainer-inner} > .pmx-hint:last-child {
@@ -309,7 +289,6 @@
   .x-fieldset {
     border: 1px solid var(--line);
     border-radius: 8px;
-    background: none;
     padding: 12px 16px 0;
   }
   .x-fieldset-header {
@@ -327,36 +306,25 @@
     transform: rotate(-90deg);
   }
   .x-window .pt-vbox .x-form-fieldcontainer .x-box-target {
-    display: flex;
     align-items: center;
-    gap: 12px;
     height: 36px;
     > * {
-      position: static !important;
-      margin: 0 !important;
       flex: none !important;
-      width: auto !important;
     }
     .x-form-cb-label {
       white-space: nowrap;
     }
     > .x-form-type-text {
       flex: 0 0 96px !important;
-      > .x-form-item-body {
-        width: 96px !important;
-        min-width: 0;
-      }
     }
   }
   .x-window .pt-label {
     display: block;
     margin-bottom: 8px;
     @include type(14px, 500, 21px);
-    color: var(--text);
   }
   .x-window .x-toolbar-text,
   .x-window .x-toolbar .x-form-display-field {
-    color: var(--subtle);
     @include type(13px, 400, 18px);
   }
 }

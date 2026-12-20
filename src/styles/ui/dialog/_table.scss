@@ -12,7 +12,6 @@
     }
     .x-action-col-icon {
       margin: 0;
-      height: 16px;
       line-height: 16px;
       color: var(--subtle);
       &::before {
@@ -28,23 +27,9 @@
       .x-grid:not(.x-grid-header-ct) {
         border-radius: 8px;
         overflow: hidden;
-        .x-grid-cell {
-          vertical-align: middle;
-        }
         box-shadow: 0 0 0 1px var(--hairline);
-        .x-panel-body {
-          border: 0;
-        }
         .x-form-item {
           margin: 0 !important;
-        }
-        > .x-panel-bodyWrap > .x-toolbar {
-          padding: 8px 12px;
-        }
-        > .x-panel-bodyWrap > .x-toolbar.x-docked-bottom {
-          box-shadow: 0 -1px var(--hairline);
-          background: var(--base);
-          border-radius: 0 0 8px 8px;
         }
         .x-panel-body.x-form-trigger-wrap-invalid,
         .x-grid-body {
@@ -131,46 +116,21 @@
       }
     }
     .x-grid-cell-inner-treecolumn {
-      display: flex;
-      align-items: center;
-      .x-tree-icon:not([class*="fa-"]),
-      .x-tree-elbow,
-      .x-tree-elbow-end,
       .x-tree-elbow-line {
         display: none;
       }
-      .x-tree-elbow-img {
-        flex: none;
-        width: 24px;
-        height: 16px;
-        margin: 0;
-        background: none;
-      }
       .x-tree-icon[class*="fa-"] {
-        flex: none;
         margin: 0 8px 0 0;
       }
       .x-tree-node-text {
-        min-width: 0;
-        padding: 0;
-        flex: 1;
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .x-tree-expander {
-        margin-right: 8px;
-        @include icon(caret-right, 12px, var(--subtle));
-        width: 16px;
-      }
-    }
-    .x-grid-tree-node-expanded .x-tree-expander {
-      transform: rotate(90deg);
     }
     .pt-clamp > .x-grid-cell-inner {
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 3;
-      overflow: hidden;
       padding-top: 0;
       padding-bottom: 0;
       margin: 8px 0;
@@ -186,7 +146,6 @@
       .x-form-trigger-wrap {
         width: 100% !important;
         min-width: 0;
-        box-sizing: border-box;
       }
     }
     .x-grid.pt-fields {

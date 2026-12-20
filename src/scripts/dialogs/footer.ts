@@ -35,7 +35,7 @@ const takeOwnToolbar = (win: any) => {
   const bar = docked.find((d) => d.dock === "bottom" && !d.isComponent);
   if (bar) {
     win.dockedItems = docked.filter((d) => d !== bar);
-    win.buttons = bar.items;
+    win.buttons = bar.items.map((b: any) => ({ ...b, margin: undefined }));
   }
 };
 
@@ -72,9 +72,11 @@ function actionButton(win: any, button: any, isMain: boolean) {
   const text = textOf(button);
   const primary =
     (isMain && !words?.readOnly) || (isWizard(win) && button.itemId === "next");
-  const look = DANGER.test(text) ? "danger" : "primary";
+  const danger =
+    DANGER.test(text) || win instanceof Proxmox.window.ConfirmRemoveDialog;
+  const look = danger ? "pt-dlg-primary pt-dlg-danger" : "pt-dlg-primary";
   return change(button, {
-    cls: `pt-dlg-${primary ? look : "plain"}`,
+    cls: primary ? look : "pt-dlg-plain",
     iconCls: button.isComponent ? undefined : "",
     text:
       isMain && words?.submit
@@ -84,7 +86,7 @@ function actionButton(win: any, button: any, isMain: boolean) {
 }
 
 export function arrangeFooter(win: any) {
-  if (!win.buttons && !win.fbar && SHOWN.test(win.$className)) {
+  if (!win.buttons && !win.fbar) {
     takeOwnToolbar(win);
   }
   if (!win.buttons && !win.fbar) {
