@@ -148,9 +148,11 @@
     box-shadow: 0 0 0 1px var(--contrast);
     &::after {
       display: block;
+      position: absolute;
       inset: 2px;
       width: 12px;
       height: 12px;
+      transform: none;
       border-radius: 0;
       box-shadow: none;
       @include icon(check-bold, 12px, var(--on-contrast));
