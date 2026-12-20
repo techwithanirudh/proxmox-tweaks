@@ -35,7 +35,6 @@
 .pt {
   .x-mask {
     background: var(--mask);
-    opacity: 1;
   }
   .x-window {
     --mask: color-mix(in oklab, var(--base), transparent 20%);
@@ -50,12 +49,10 @@
     opacity: 0.5;
   }
   .x-mask-msg {
-    position: absolute;
     left: 50% !important;
     top: 50% !important;
     transform: translate(-50%, -50%);
     background: var(--base);
-    border: 0;
     border-radius: 8px;
     box-shadow: var(--ring), var(--float);
     padding: 12px 16px;
@@ -63,7 +60,6 @@
     .x-mask-msg-text {
       background: none;
       padding: 0;
-      border: 0;
       color: var(--text);
       @include type(14px);
     }
@@ -167,14 +163,10 @@
     }
   }
   .pt-text-failed.pt-text-failed > .x-panel-bodyWrap > .x-panel-body {
-    padding: 0 !important;
     background: none;
     box-shadow: none;
     [data-ref="innerCt"] {
       padding: 0 !important;
-    }
-    .pt-empty-card p {
-      margin: 0;
     }
   }
   .pt-summary-page.pt-failed > .x-mask > .x-mask-msg {

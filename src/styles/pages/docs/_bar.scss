@@ -43,7 +43,6 @@
       text-decoration: none;
       white-space: nowrap;
       @include outline;
-      color: var(--text);
     }
     .pt-burger {
       display: none;
@@ -51,7 +50,6 @@
       width: 36px;
       height: 36px;
       margin-left: -8px;
-      padding: 0;
       border-radius: 8px;
       &:hover {
         background: var(--tint);
@@ -100,7 +98,6 @@
         justify-content: space-between;
         padding: 6px 12px;
         border-radius: 8px;
-        color: var(--text);
         font-weight: 600;
         cursor: pointer;
         user-select: none;

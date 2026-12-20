@@ -13,10 +13,8 @@
           padding: 0;
           background: none;
           box-shadow: none;
-          font-size: 13px;
           &:first-child {
             margin-right: 8px;
-            color: var(--text);
             font-weight: 600;
           }
         }
@@ -28,9 +26,6 @@
         padding-bottom: 16px;
         color: var(--subtle);
         @include type(15px, 400, 24px);
-        > p:empty {
-          display: none;
-        }
       }
       > dd:last-child {
         padding-bottom: 0;
@@ -52,10 +47,6 @@
       background: var(--badge);
       color: var(--subtle);
       @include type(12px, 400, 20px);
-      .monospaced {
-        color: var(--text);
-        font-size: 12px;
-      }
     }
     div.paragraph[id^="cli_"] {
       margin-top: 40px;

@@ -80,7 +80,6 @@
     }
   }
   .pt-part-tabs.x-item-disabled {
-    opacity: 1;
     > .x-mask {
       background: var(--canvas);
     }
@@ -129,14 +128,12 @@
   .pt-monitor {
     > .x-panel-bodyWrap > .x-panel-body {
       border-radius: 8px;
-      background: var(--base);
       box-shadow: var(--ring);
       &:focus-within {
         box-shadow: var(--ring-focus);
       }
     }
     .x-border-layout-ct > .x-panel .x-panel-body {
-      background: none;
       padding: 16px 20px;
     }
     pre {
@@ -195,12 +192,9 @@
     h2 {
       margin: 0 0 10px;
       @include type(20px, 600, 28px);
-      color: var(--text);
     }
     p {
       margin: 0 0 20px;
-      padding: 0;
-      background: none;
       @include type(14px, 400, 21px);
       color: var(--subtle);
     }

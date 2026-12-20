@@ -2,7 +2,6 @@
 .pt-btn {
   appearance: none;
   border: 0;
-  margin: 0;
   padding: 0 12px;
   height: 32px;
   border-radius: 8px;
@@ -72,7 +71,6 @@
     padding: 0;
     border-radius: 8px;
     height: 32px;
-    box-sizing: border-box;
     @include outline;
     @include press;
     .x-btn-wrap,
@@ -81,9 +79,6 @@
     }
     .x-btn-button {
       padding: 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
     .x-btn-inner {
       @include type(14px, 500, 20px);
@@ -96,12 +91,8 @@
     .x-btn-arrow-right::after {
       display: none;
     }
-    .x-btn-wrap {
-      padding: 0;
-    }
     .x-btn-icon-el {
       color: inherit;
-      font-size: 14px;
       line-height: 20px;
       min-width: 0;
       height: auto;
@@ -121,10 +112,6 @@
     &.x-btn-menu-active {
       background: var(--tint);
     }
-    &.x-btn-focus,
-    &.x-btn-over {
-      color: var(--text);
-    }
     &.x-btn-focus:focus-visible {
       @include focus;
     }
@@ -137,7 +124,6 @@
       background: var(--base);
     }
     &.x-btn-disabled {
-      opacity: 0.5;
       &,
       & .x-btn-inner {
         cursor: not-allowed;

@@ -2,7 +2,6 @@
 .pt {
   .x-datepicker,
   .x-monthpicker {
-    box-sizing: border-box;
     width: 276px !important;
     height: auto !important;
     padding: 12px;
@@ -24,15 +23,12 @@
     background: none;
   }
   .x-datepicker-month {
-    order: 0;
     flex: 1;
     padding: 0 2px;
     text-align: left;
     .x-btn {
-      height: 32px;
       background: none;
       box-shadow: none;
-      border: 0;
       width: auto !important;
       .x-btn-button,
       .x-btn-inner {
@@ -40,7 +36,6 @@
         width: auto !important;
       }
       .x-btn-inner {
-        color: var(--text);
         @include type(14px, 500, 32px);
       }
       .x-btn-wrap {
@@ -64,7 +59,6 @@
     background: none;
     border-radius: 6px;
     opacity: 1;
-    cursor: pointer;
     &::after {
       content: "";
       position: absolute;
@@ -81,14 +75,12 @@
   }
   .x-datepicker-inner {
     width: 252px !important;
-    table-layout: fixed;
     border-collapse: collapse;
     outline: none;
   }
   .x-datepicker-column-header {
     width: 36px;
     height: 20px;
-    padding: 0;
     background: none;
   }
   .x-datepicker-column-header-inner {
@@ -102,20 +94,15 @@
     height: 40px;
     padding: 8px 0 0;
     border: 0;
-    background: none;
   }
   .x-datepicker-date {
     width: 32px;
     height: 32px;
     margin: 0 auto;
     padding: 0;
-    box-sizing: border-box;
-    border: 0;
     border-radius: 6px;
-    background: none;
     color: var(--text);
     text-align: center;
-    cursor: pointer;
     @include type(14px, 400, 32px);
     font-variant-numeric: tabular-nums;
     transition: background-color 0.12s;
@@ -127,10 +114,8 @@
   .x-datepicker-prevday,
   .x-datepicker-nextday,
   .x-datepicker-disabled {
-    background: none;
     .x-datepicker-date {
       color: var(--placeholder);
-      background: none;
     }
   }
   .x-datepicker-disabled .x-datepicker-date {
@@ -153,7 +138,6 @@
       color: var(--on-contrast);
     }
     font-weight: 400;
-    border: 0;
   }
   .x-datepicker-footer,
   .x-monthpicker-buttons {

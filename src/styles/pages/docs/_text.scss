@@ -67,12 +67,10 @@
       margin: 24px 0 8px;
       color: var(--text);
       @include type(14px, 600, 21px);
-      text-align: left;
     }
 
     p {
       margin: 16px 0 0;
-      color: inherit;
     }
     div.paragraph {
       margin: 0;
@@ -97,7 +95,6 @@
     :is(ul, ol) {
       margin: 16px 0 0;
       padding-left: 24px;
-      color: inherit;
     }
     li {
       margin: 8px 0 0;
@@ -124,7 +121,6 @@
     :is(dt, td.hdlist1) {
       margin: 24px 0 0;
       color: var(--text);
-      font-style: normal;
       font-weight: 600;
     }
     dd {
@@ -135,12 +131,10 @@
     }
     td.hdlist1 {
       padding: 8px 0;
-      vertical-align: top;
       white-space: nowrap;
     }
     td.hdlist2 {
       padding: 8px 0 8px 24px;
-      vertical-align: top;
       p {
         margin: 0;
       }
@@ -163,7 +157,6 @@
       line-height: 0;
     }
     hr {
-      border: 0;
       border-top: 1px solid var(--hairline);
     }
   }

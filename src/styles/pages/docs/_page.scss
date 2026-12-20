@@ -23,7 +23,6 @@
     background: var(--base);
     scroll-padding-top: $bar + 32px;
     scrollbar-color: var(--interact) transparent;
-    scroll-behavior: smooth;
     @media (prefers-reduced-motion: reduce) {
       scroll-behavior: auto;
     }
@@ -51,7 +50,6 @@
     }
     :is(p, li) {
       font-size: inherit;
-      line-height: inherit;
       text-wrap: pretty;
     }
     :is(#content, #header, #footer, #footnotes, .pt-pager) {
@@ -61,6 +59,7 @@
     button {
       appearance: none;
       border: 0;
+      padding: 0;
       background: none;
       color: inherit;
       font: inherit;

@@ -45,7 +45,6 @@
   > span {
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 .pt-state {
@@ -56,10 +55,8 @@
   > span {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
-}
-.pt-state > span {
-  white-space: nowrap;
 }
 .pt-fail {
   color: var(--text-danger);
@@ -70,7 +67,6 @@
 .pt-badge {
   display: inline-flex;
   max-width: 100%;
-  box-sizing: border-box;
   align-items: center;
   padding: 2px 8px;
   border-radius: 99px;
@@ -152,11 +148,9 @@
     box-shadow: 0 0 0 1px var(--contrast);
     &::after {
       display: block;
-      position: absolute;
       inset: 2px;
       width: 12px;
       height: 12px;
-      transform: none;
       border-radius: 0;
       box-shadow: none;
       @include icon(check-bold, 12px, var(--on-contrast));
@@ -193,7 +187,6 @@
     color: var(--subtle);
     h3 {
       margin: 0;
-      color: inherit;
       @include type(14px, 500, 21px);
     }
     .act {
@@ -222,7 +215,6 @@
   border-radius: 12px;
   background: var(--base);
   border: 1px solid var(--fill);
-  box-sizing: border-box;
   text-align: center;
   color: var(--text);
   white-space: normal;
