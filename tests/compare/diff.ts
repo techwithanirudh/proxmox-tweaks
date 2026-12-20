@@ -74,6 +74,31 @@ const compareElement = (
   }
 };
 
+const lineUp = (before: string[], after: string[]) => {
+  const pairs: [number, number][] = [];
+  const gone: number[] = [];
+  const added: number[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < before.length || j < after.length) {
+    if (before[i] === after[j]) {
+      pairs.push([i++, j++]);
+      continue;
+    }
+    const nextOld = i < before.length ? after.indexOf(before[i], j) : -1;
+    const nextNew = j < after.length ? before.indexOf(after[j], i) : -1;
+    const isExtra =
+      i >= before.length ||
+      (nextOld !== -1 && (nextNew === -1 || nextOld - j < nextNew - i));
+    if (isExtra) {
+      added.push(j++);
+    } else {
+      gone.push(i++);
+    }
+  }
+  return { added, gone, pairs };
+};
+
 const compareView = (
   a: Snapshot,
   b: Snapshot,
@@ -93,27 +118,24 @@ const compareView = (
     const classes = element[2].split(".").filter((name) => !ignored.test(name));
     return [element[1], ...classes].join(".");
   };
-  const isSame = (old: Element, i: number) =>
-    old[0] === after[i]?.[0] && nameOf(old) === nameOf(after[i]);
-  const odd = before.findIndex((old, i) => !isSame(old, i));
-  if (odd !== -1 || before.length !== after.length) {
-    const at = odd === -1 ? before.length : odd;
-    note(
-      `structure: ${nameOf(before[at])} → ${nameOf(after[at])}`,
-      `${view} #${at}`
-    );
-    return after.length;
+  const key = (element?: Element) => `${element?.[0]} ${nameOf(element)}`;
+  const { added, gone, pairs } = lineUp(before.map(key), after.map(key));
+  for (const i of gone) {
+    note(`gone ${nameOf(before[i])}`, `${view} #${i}`);
   }
-  for (const [i, now] of after.entries()) {
+  for (const i of added) {
+    note(`added ${nameOf(after[i])}`, `${view} #${i}`);
+  }
+  for (const [i, j] of pairs) {
     compareElement(
-      [before[i] as Element, a.styles],
-      [now, b.styles],
-      nameOf(now),
+      [before[i], a.styles],
+      [after[j], b.styles],
+      nameOf(after[j]),
       view,
       note
     );
   }
-  return after.length;
+  return pairs.length;
 };
 
 export const diff = (
@@ -123,8 +145,14 @@ export const diff = (
   ignored: RegExp
 ) => {
   const found = new Map<string, string[]>();
-  const note: Note = (what, where) =>
-    found.set(what, [...(found.get(what) ?? []), where]);
+  const note: Note = (what, where) => {
+    const places = found.get(what);
+    if (places) {
+      places.push(where);
+    } else {
+      found.set(what, [where]);
+    }
+  };
   const measured = new Set(readdirSync(folderA));
   const files = readdirSync(folderB).filter(
     (file) => file.endsWith(".json") && measured.has(file) && only.test(file)
