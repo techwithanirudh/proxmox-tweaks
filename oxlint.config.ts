@@ -14,7 +14,6 @@ export default defineConfig({
     {
       // Still to type. The generated .d.ts files are ignored above.
       files: [
-        "src/scripts/dialogs/**",
         "src/scripts/lib/ext.ts",
 
         "src/scripts/types/**",
