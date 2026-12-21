@@ -17,7 +17,17 @@ const SHOTS = [
   ["ct-summary", "vm-hardware", "node-services", "node-disks"],
   ["vm-summary"],
   ["create-vm", "create-vm-disks", "confirm", "edit-dialog"],
-  ["tree-menu", "shell-menu", "tab-menu", "tooltip", "task-log", "node-syslog"],
+  [
+    "tree-menu",
+    "shell-menu",
+    "tab-menu",
+    "more-menu",
+    "more-click",
+    "more-pick",
+    "tooltip",
+    "task-log",
+    "node-syslog",
+  ],
   [
     "vm-snapshots",
     "vm-take-snapshot",

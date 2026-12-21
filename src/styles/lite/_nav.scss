@@ -36,7 +36,7 @@ $item: 33px;
     top: 12.5px !important;
     display: grid;
     grid-template-rows: 32px;
-    grid-auto-rows: $item;
+    grid-auto-rows: auto;
     grid-auto-columns: max-content;
     grid-auto-flow: row dense;
     width: 0 !important;
@@ -58,6 +58,7 @@ $item: 33px;
   .x-treelist-root-container > .x-treelist-item {
     grid-row: 1;
     overflow: visible;
+    background: none; // the dark theme's grey squares would cover the track's corners
   }
   .x-treelist-row {
     margin: 0 !important;
@@ -225,49 +226,90 @@ $item: 33px;
 // One page type: $tabs in order, then "More" holding $more. $groups maps a tab's icon to the
 // pages its menu holds, as the userscript's Cluster tab does. Menu pages stack in their tab's
 // column, under the first row; the grid packs them densely so each menu starts at row 2.
-@mixin menu-items($list, $column, $icons) {
+@mixin menu-items($list, $column, $icons, $width) {
+  $first: list.nth($icons, 1);
+  $last: list.nth($icons, -1);
   @each $icon in $icons {
     #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
       grid-column: $column;
       grid-row: auto;
-      width: 0;
+      justify-self: start;
+      // The userscript's menu is as wide as its longest page. Here the width is the
+      // userscript's, and the negative margin keeps the card from widening its tab's column.
+      width: $width;
+      margin-right: -$width;
+      position: relative;
       z-index: 20;
+      padding: 0 6px;
+      background: var(--popover);
+      box-shadow: var(--ring);
+      clip-path: inset(0 -1px);
       visibility: hidden;
       opacity: 0;
       transition:
         opacity 0.12s,
         visibility 0.12s;
       > .x-treelist-row {
-        width: 168px;
+        anchor-name: none !important; // the plate goes to the menu's tab instead
         height: $item;
-        margin-left: 6px !important;
+        margin: 0 !important;
         padding: 0 8px;
-        background: var(--popover) !important;
+        border-radius: 6px;
+        background: none !important;
         box-shadow: none !important;
         .x-treelist-item-text {
           color: var(--text) !important;
           font: 400 14px / #{$item} $sans !important;
         }
+        .x-treelist-item-wrap::after {
+          content: none !important;
+        }
         &.x-treelist-row-over {
           background: var(--tint) !important;
         }
       }
+      // A page's subpages follow it in the same list, as in the userscript.
       > .x-treelist-container {
+        position: static !important;
         display: block !important;
         height: auto !important;
-        margin-left: 6px;
-        width: 168px;
-      }
-      > .x-treelist-container .x-treelist-row {
-        padding-left: 20px;
+        min-width: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: none !important;
+        box-shadow: none !important;
+        visibility: inherit !important;
+        opacity: 1 !important;
+        transition: none !important;
+        .x-treelist-item {
+          background: none; // the dark theme's grey
+        }
+        .x-treelist-row {
+          padding: 0 8px;
+          border-radius: 6px;
+        }
       }
     }
   }
-  $first: list.nth($icons, 1);
-  #{$list}
-    > .x-treelist-item:has(> .x-treelist-row .#{$first})
-    > .x-treelist-row {
-    margin-top: 10px !important;
+  // The card opens 8px under the tab, its padding drawn by the first and last pages. The gap
+  // belongs to the first page, so the pointer keeps the menu open on its way down.
+  #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$first}) {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-radius: 8px 8px 0 0;
+    clip-path: inset(-1px -1px 0);
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -9px 0 auto;
+      height: 9px;
+    }
+  }
+  #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$last}) {
+    padding-bottom: 6px;
+    border-radius: 0 0 8px 8px;
+    box-shadow: var(--ring), var(--float);
+    clip-path: inset(0 -1px -40px);
   }
 }
 
@@ -299,10 +341,15 @@ $item: 33px;
     .x-treelist-item-text {
       color: var(--text) !important;
     }
+    @supports (anchor-name: --tab) {
+      anchor-name: --tab;
+      background: none !important;
+      box-shadow: none;
+    }
   }
 }
 
-@mixin row($config, $tabs, $more, $groups: ()) {
+@mixin row($config, $tabs, $more, $more-width, $groups: ()) {
   $all: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
   $list: "#{$all} .x-treelist-root-container";
   @each $icon in $tabs {
@@ -315,11 +362,12 @@ $item: 33px;
   #{$all} .x-treelist-toolstrip {
     grid-column: $column;
     position: relative;
+    z-index: 1;
   }
   #{$all} .x-treelist::before {
     grid-column: 1 / span $column;
   }
-  @include menu-items($list, $column, $more);
+  @include menu-items($list, $column, $more, $more-width);
   @include menu-open(
     $all,
     ".x-treelist-toolstrip",
@@ -329,7 +377,7 @@ $item: 33px;
   @each $anchor, $members in $groups {
     $at: list.index($tabs, $anchor);
     $trigger: ".x-treelist-root-container > .x-treelist-item:has(> .x-treelist-row .#{$anchor}) > .x-treelist-row";
-    @include menu-items($list, $at, $members);
+    @include menu-items($list, $at, $members, 144px);
     @include menu-open($all, $trigger, rows-of(($anchor,), ":hover"), $members);
     #{$all} #{$trigger} .x-treelist-item-wrap::after {
       content: "";
@@ -362,7 +410,8 @@ $item: 33px;
     fa-floppy-o,
     fa-history
   ),
-  (fa-list-alt, fa-eye, fa-retweet, fa-shield, fa-unlock)
+  (fa-list-alt, fa-eye, fa-retweet, fa-shield, fa-unlock),
+  144px
 );
 @include row(
   "#content > [id^='pveLXCConfig']",
@@ -376,7 +425,8 @@ $item: 33px;
     fa-floppy-o,
     fa-history
   ),
-  (fa-list-alt, fa-retweet, fa-shield, fa-unlock)
+  (fa-list-alt, fa-retweet, fa-shield, fa-unlock),
+  144px
 );
 @include row(
   "#content > [id^='PVE-node-Config']",
@@ -389,7 +439,8 @@ $item: 33px;
     fa-retweet,
     fa-list-alt,
     fa-support
-  )
+  ),
+  152px
 );
 @include row(
   "#content > [id^='PVE-dc-Config']",
@@ -415,6 +466,7 @@ $item: 33px;
     fa-bell-o,
     fa-comments-o
   ),
+  165px,
   (
     fa-server: (
       fa-ceph,

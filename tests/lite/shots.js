@@ -157,6 +157,24 @@ const pick = async (button, item, scope = "#content") => {
   await sleep(500);
 };
 
+const more = async (click) => {
+  await go("node/pt-test", "summary");
+  const spot = await run(() =>
+    [...document.querySelectorAll("#content .x-treelist-toolstrip, .pt-tab")]
+      .find(
+        (e) =>
+          e.matches(".x-treelist-toolstrip") || e.textContent.trim() === "More"
+      )
+      ?.getBoundingClientRect()
+      .toJSON()
+  );
+  if (!spot) throw new Error("no More tab");
+  await m.mouse.move(spot.left + 20, spot.top + spot.height / 2);
+  await sleep(400);
+  if (click) await m.mouse.click(spot.left + 20, spot.top + spot.height / 2);
+  await sleep(700);
+};
+
 const SHOTS_BY_NAME = {
   login: async () => {},
   "dc-summary": () => go("root", "summary"),
@@ -232,6 +250,27 @@ const SHOTS_BY_NAME = {
     );
     if (spot) await m.mouse.move(spot.left + 10, spot.top + spot.height / 2);
     await sleep(700);
+  },
+  // "More", hovered, and hovered then clicked: its pages open as a menu.
+  "more-menu": () => more(false),
+  "more-click": () => more(true),
+  // A page picked from "More": the pointer goes down the menu and clicks it.
+  "more-pick": async () => {
+    await more(false);
+    const spot = await run(() =>
+      [...document.querySelectorAll(".x-treelist-item-text, .x-menu-item-text")]
+        .find(
+          (e) => /^task history$/i.test(e.textContent.trim()) && e.offsetParent
+        )
+        ?.getBoundingClientRect()
+        .toJSON()
+    );
+    if (!spot) throw new Error("no Task history in the menu");
+    await m.mouse.move(spot.left + 10, spot.top + spot.height / 2, {
+      steps: 12,
+    });
+    await m.mouse.click(spot.left + 10, spot.top + spot.height / 2);
+    await sleep(1200);
   },
   tooltip: async () => {
     await go("lxc/102", "summary");
