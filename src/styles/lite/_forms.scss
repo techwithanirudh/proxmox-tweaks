@@ -58,6 +58,23 @@ $groups: (
 
 // The two columns, woven together: the first field of each, then the second, and so on. A box
 // of fields in a column, such as the disk's storage and size, takes its place in the column.
+// A plain button, as the userscript draws its secondary buttons.
+@mixin plain-button {
+  border: 0 !important;
+  border-radius: 8px;
+  background: var(--base) !important;
+  box-shadow: var(--ring), var(--lift) !important;
+  .x-btn-inner,
+  .x-btn-icon-el {
+    color: var(--text) !important;
+  }
+  .x-btn-inner {
+    @include type(14px, 500, 20px);
+  }
+  &.x-btn-over {
+    background: var(--tint) !important;
+  }
+}
 @mixin weave($within, $fields, $checks) {
   @for $k from 1 through 20 {
     @for $side from 1 through 2 {
@@ -739,7 +756,7 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
 
 // The VM's Disks step: the list of disks keeps its place on the left; the disk beside it is
 // laid out as a dialog's form, as the userscript does.
-#{$step}[id^="pveMultiHDPanel"]
+#{$step}:is([id^="pveMultiHDPanel"], [id^="pveMultiMPPanel"])
   > .x-panel-bodyWrap
   > .x-panel-body
   > .x-panel
@@ -751,18 +768,65 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
   height: 100% !important;
   padding: 0 8px 0 !important;
   overflow: hidden auto !important;
+  // A container's ID mapping: its name over the box, the Add and Clear buttons under it, and the
+  // table only once it holds a mapping. Ext laid it out at no width.
+  [id^="pveLxcIdMapField"]#{$item} {
+    > .x-form-item-label {
+      display: none !important;
+    }
+    .x-box-layout-ct,
+    .x-box-inner,
+    .x-box-target,
+    .x-box-item {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+    }
+    > .x-form-item-body > .x-box-layout-ct > .x-box-inner > .x-box-target {
+      display: flex !important;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .x-form-type-checkbox {
+      display: block !important;
+      > .x-form-item-label {
+        display: block !important;
+        width: auto !important;
+        margin: 0 0 8px !important;
+        padding: 0 !important;
+        color: var(--text);
+        @include type(14px, 500, 21px);
+        > .x-form-item-label-inner {
+          width: auto !important;
+        }
+      }
+      > .x-form-item-body {
+        display: block !important;
+        height: auto !important;
+      }
+    }
+    .x-grid:not(:has(.x-grid-item)) {
+      display: none !important;
+    }
+    .x-container > .x-box-inner > .x-box-target {
+      display: flex !important;
+      gap: 8px;
+      > .x-btn {
+        @include plain-button;
+        position: relative !important;
+        left: 0 !important;
+        width: auto !important;
+        height: 36px !important;
+        padding: 0 12px !important;
+      }
+    }
+  }
 }
 // Its Add and Import buttons are plain, as the userscript draws them.
-#{$step}[id^="pveMultiHDPanel"] > .x-panel-bodyWrap > .x-docked .x-btn {
-  border: 0 !important;
-  border-radius: 8px;
-  background: var(--base) !important;
-  box-shadow: var(--ring), var(--lift) !important;
-  .x-btn-inner,
-  .x-btn-icon-el {
-    color: var(--text) !important;
-  }
-  &.x-btn-over {
-    background: var(--tint) !important;
-  }
+#{$step}:is([id^="pveMultiHDPanel"], [id^="pveMultiMPPanel"])
+  > .x-panel-bodyWrap
+  > .x-docked
+  .x-btn {
+  @include plain-button;
 }
