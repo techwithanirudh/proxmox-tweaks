@@ -23,7 +23,7 @@ $item: 33px;
   left: 0 !important;
   width: 0 !important;
   height: 58px !important;
-  z-index: 3;
+  z-index: 10; // its menus open over the tables, whose headers sit at 3
   overflow: visible !important;
   border: 0 !important;
   background: none !important;
@@ -162,23 +162,33 @@ $item: 33px;
       opacity: 0.5;
       @include glyph(caret-down, 12px);
     }
+    // The same card as "More": 8px under the tab, as wide as its longest page. The gap is
+    // part of the menu, so the pointer keeps it open on its way down.
     > .x-treelist-container {
       position: absolute;
-      top: 32px;
+      top: 40px;
       left: 0;
       z-index: 20;
       display: block !important;
-      min-width: 180px;
+      width: max-content !important;
       height: auto !important;
       padding: 6px;
-      border-top: 4px solid transparent;
+      overflow: visible !important;
       visibility: hidden;
       opacity: 0;
       transition:
         opacity 0.12s,
         visibility 0.12s;
-      background: var(--popover) padding-box;
       @include card;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -9px 0 auto;
+        height: 9px;
+      }
+      .x-treelist-item {
+        background: none; // the dark theme's grey
+      }
     }
     &:hover > .x-treelist-container {
       visibility: visible;
@@ -246,6 +256,7 @@ $item: 33px;
     #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
       grid-column: $column;
       grid-row: auto;
+      order: list.index($icons, $icon); // Proxmox's own order mixes the menus' pages
       justify-self: start;
       // The userscript's menu is as wide as its longest page. Here the width is the
       // userscript's, and the negative margin keeps the card from widening its tab's column.

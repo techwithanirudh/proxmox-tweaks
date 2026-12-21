@@ -8,7 +8,7 @@
 @use "../theme/mixins" as *;
 @use "page";
 
-$summary: "#{page.$page}:is([id^='pveNodeSummary'], [id^='pveGuestSummary'], [id^='pveStorageSummary'])";
+$summary: "#{page.$page}:is([id^='pveNodeSummary'], [id^='pveGuestSummary'], [id^='pveStorageSummary'], [id^='pveDcSummary'])";
 $wrap: "#{$summary} > .x-panel-bodyWrap";
 $status: "#{$wrap} .x-panel[id^='pveNodeStatus']";
 // Status cells by place: row, then column.
@@ -631,6 +631,9 @@ $no-bar: ':has(.x-progress[style*="display: none"])';
   }
   > :nth-child(2) {
     grid-row: 5;
+    .left-aligned {
+      font-feature-settings: normal !important; // "Status" is only the datacenter's Health
+    }
   }
   > :nth-child(3) {
     grid-row: 6;
@@ -879,6 +882,260 @@ $storage: "#{$storage-wrap} .x-panel[id^='pveStorageStatusView']";
           font-weight: 400;
         }
       }
+    }
+  }
+}
+
+// The datacenter: its health, nodes and guests as tiles, the gauges as cards under a
+// "Resources" heading, and the nodes as a table whose height follows its rows.
+$dc: "#{page.$page}[id^='pveDcSummary'] > .x-panel-bodyWrap > .x-panel-body.x-column-layout-ct > .x-autocontainer-outerCt > .x-autocontainer-innerCt";
+$dc-health: "#{$dc} > [id^='pveDcHealth']";
+$dc-guests: "#{$dc} > [id^='pveDcGuests']";
+$dc-gauges: "#{$dc} > .x-panel:has([id^='proxmoxGauge'])";
+$dc-nodes: "#{$dc} > [id^='pveDcNodeView']";
+@mixin card {
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+}
+#{$dc} {
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+  > .x-panel {
+    grid-column: 1 / -1;
+  }
+}
+:is(#{$dc-health}, #{$dc-guests}, #{$dc-gauges}) {
+  &,
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > .x-panel-body,
+  > .x-panel-bodyWrap > .x-panel-body > .x-box-inner,
+  > .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target,
+  table,
+  tbody,
+  tr,
+  td {
+    display: contents !important;
+  }
+  > .x-panel-header {
+    display: none !important;
+  }
+}
+#{$dc-gauges} > .x-panel-bodyWrap::before {
+  content: "Resources";
+  grid-column: 1 / -1;
+  margin-bottom: -4px;
+  color: var(--text);
+  @include type(16px, 600, 32px);
+}
+:is(
+  #{$dc-health} .x-box-target > .x-component,
+  #{$dc-guests} td > .x-component:not(:empty)
+) {
+  position: static !important;
+  // Ext keeps the Ceph tile hidden until there is a Ceph cluster.
+  &:not([style*="display: none"]) {
+    display: block !important;
+  }
+  grid-column: span 3;
+  width: auto !important;
+  height: $tile-height !important;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 16px 20px !important;
+  overflow: hidden;
+  color: var(--subtle);
+  text-align: left !important;
+  @include card;
+  @include type(13px, 400, 18px);
+  h3 {
+    margin: 0 0 6px;
+    color: var(--text);
+    font-feature-settings: "ss12" !important;
+    @include type(14px, 400, 21px);
+  }
+  br {
+    display: none;
+  }
+  // The state's icon, before its text.
+  > i {
+    float: left;
+    margin-right: 6px;
+    font-size: 16px;
+    line-height: 18px;
+  }
+  // Counts: a dot in the state's colour, its name, then the number.
+  > div:has(> .left-aligned) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 12px;
+    width: auto !important;
+    margin: 0 !important;
+    @include type(14px, 400, 21px);
+    + div {
+      margin-top: 2px !important;
+    }
+  }
+  .left-aligned,
+  .right-aligned {
+    float: none;
+    text-align: left;
+  }
+  .left-aligned {
+    min-width: 72px;
+    @include type(14px, 400, 21px);
+  }
+  .left-aligned:has(> i) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    > i {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      font-size: 0;
+      &::before {
+        content: none;
+      }
+    }
+  }
+  .pve-health-widget-hint {
+    clear: both;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .right-aligned {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    @include type(14px, 600, 21px);
+  }
+}
+#{$dc-guests} td > .x-component:empty {
+  display: none;
+}
+#{$dc-gauges} [id^="proxmoxGauge"].x-panel {
+  position: static !important;
+  grid-column: span 4;
+  width: auto !important;
+  padding-bottom: 8px;
+  overflow: hidden;
+  @include card;
+  .x-panel-body {
+    border: 0;
+    background: none;
+  }
+  h3 {
+    margin: 16px 20px 0;
+    color: var(--text);
+    text-align: left;
+    @include type(14px, 400, 21px);
+  }
+  .x-autocontainer-innerCt > .x-component {
+    color: var(--subtle);
+    @include type(13px, 400, 18px);
+  }
+}
+:is(
+  #{$dc-nodes},
+  #{$dc} > [id^="pveDcSubscription"],
+  #{$dc} > [id^="pveSubscription"],
+  #{$dc} > .x-panel:last-child
+) {
+  border: 0 !important;
+  border-radius: 8px;
+  background: var(--elevated) !important;
+  box-shadow: 0 0 0 1px var(--hairline);
+  overflow: clip !important;
+  > .x-panel-header {
+    position: static !important;
+    width: auto !important;
+    height: 37px !important;
+    padding: 8px 20px !important;
+    border: 0 !important;
+    background: none !important;
+    .x-title {
+      position: static !important;
+    }
+    .x-title-text {
+      color: var(--subtle);
+      @include type(14px, 500, 21px);
+    }
+    .x-tool {
+      display: none; // they only grow and shrink the table
+    }
+  }
+}
+#{$dc-nodes} {
+  display: block;
+  height: auto !important;
+  > .x-panel-bodyWrap {
+    > .x-grid-header-ct {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+    }
+    > .x-panel-body {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      border: 0 !important;
+      background: var(--base);
+    }
+    .x-grid-view {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+    }
+    .x-grid-cell-inner {
+      padding-block: 12px;
+    }
+    .x-column-header-first .x-column-header-inner,
+    .x-grid-cell:first-child .x-grid-cell-inner {
+      padding-left: 20px;
+    }
+  }
+}
+
+// The subscriptions: one line, its icon before its words.
+#{$dc} > .x-panel:last-child:has([id^="pveHealthWidget"]) {
+  height: auto !important;
+  > .x-panel-bodyWrap > .x-panel-body {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    border: 0 !important;
+    border-radius: 8px;
+    background: var(--base) !important;
+    box-shadow: var(--ring-fill);
+  }
+  .x-component {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    color: var(--subtle);
+    @include type(14px, 400, 21px);
+    > i {
+      order: -2;
+      font-size: 16px;
+    }
+    > h3 {
+      order: -1;
+      margin: 0;
+      color: var(--text);
+      font-feature-settings: "ss19" !important;
+      @include type(14px, 500, 21px);
+    }
+    > br {
+      display: none;
     }
   }
 }

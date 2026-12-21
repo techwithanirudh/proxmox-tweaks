@@ -157,6 +157,23 @@ const pick = async (button, item, scope = "#content") => {
   await sleep(500);
 };
 
+const tabMenu = async (id, tab) => {
+  await go(id, "summary");
+  const spot = await run(
+    (name) =>
+      [...document.querySelectorAll(".x-treelist-item-text, .pt-tab")]
+        .find((e) => e.textContent.trim() === name)
+        ?.getBoundingClientRect()
+        .toJSON(),
+    tab
+  );
+  if (!spot) throw new Error(`no ${tab} tab`);
+  await m.mouse.move(spot.left + 10, spot.top + spot.height / 2);
+  if (VARIANT === "script")
+    await m.mouse.click(spot.left + 10, spot.top + spot.height / 2);
+  await sleep(700);
+};
+
 const more = async (click) => {
   await go("node/pt-test", "summary");
   const spot = await run(() =>
@@ -240,15 +257,37 @@ const SHOTS_BY_NAME = {
     await sleep(700);
   },
   // The System tab's pages open as a menu while the pointer is over the tab.
-  "tab-menu": async () => {
+  "tab-menu": () => tabMenu("node/pt-test", "System"),
+  "dc-tab-menu": () => tabMenu("root", "Permissions"),
+  "dc-cluster-menu": async () => {
+    await tabMenu("root", "Cluster");
+  },
+  "dc-cluster": async () => {
+    await go("root", "cluster");
+    if (VARIANT === "lite") {
+      const tab = await run(() =>
+        [...document.querySelectorAll(".x-treelist-item-text")]
+          .find((e) => e.textContent.trim() === "Cluster")
+          ?.getBoundingClientRect()
+          .toJSON()
+      );
+      await m.mouse.move(tab.left + 10, tab.top + 8);
+      await sleep(600);
+      await shoot("dc-cluster-open");
+      await m.mouse.move(2, 2);
+      await sleep(400);
+    }
+  },
+  "tree-view": async () => {
     await go("node/pt-test", "summary");
     const spot = await run(() =>
-      [...document.querySelectorAll(".x-treelist-item-text")]
-        .find((e) => e.textContent.trim() === "System")
+      [...document.querySelectorAll("input")]
+        .find((e) => /server view/i.test(e.value))
         ?.getBoundingClientRect()
         .toJSON()
     );
-    if (spot) await m.mouse.move(spot.left + 10, spot.top + spot.height / 2);
+    if (!spot) throw new Error("no view picker");
+    await m.mouse.click(spot.left + 20, spot.top + spot.height / 2);
     await sleep(700);
   },
   // "More", hovered, and hovered then clicked: its pages open as a menu.

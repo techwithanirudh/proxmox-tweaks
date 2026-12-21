@@ -771,3 +771,165 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
     display: none !important;
   }
 }
+
+// The cluster: its information and its nodes, each a title row with the actions on the right
+// and a card under it.
+$cluster: "#{$cards} > [id^='pveClusterAdministration'] > .x-panel-bodyWrap > .x-panel-body";
+#{$cluster} {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  > .x-autocontainer-outerCt {
+    display: block;
+    > .x-autocontainer-innerCt {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 24px 0;
+    }
+  }
+}
+#{$cluster} > .x-autocontainer-outerCt > .x-autocontainer-innerCt > .x-panel {
+  display: grid !important;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  width: 100% !important;
+  height: auto !important;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  > .x-panel-bodyWrap {
+    display: contents;
+  }
+  > .x-panel-header {
+    position: static !important;
+    display: flex;
+    align-items: center;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target,
+    .x-title {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+      overflow: visible;
+    }
+    .x-title-text {
+      color: var(--text);
+      font-feature-settings: "ss19" !important;
+      @include type(16px, 600, 24px);
+    }
+  }
+  > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    position: static !important;
+    grid-row: 1;
+    grid-column: 2;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target {
+      display: flex;
+      flex-direction: row-reverse;
+      gap: 8px;
+      position: static !important;
+      width: auto !important;
+      height: 32px !important;
+      overflow: visible;
+    }
+    .x-btn {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      margin: 0 !important;
+      @include button;
+    }
+  }
+  > .x-panel-bodyWrap > .x-panel-body:not(.x-grid-body) {
+    grid-column: 1 / -1;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 16px 20px !important;
+    border: 0 !important;
+    border-radius: 8px;
+    background: var(--base) !important;
+    box-shadow: var(--ring);
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 32px;
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+    }
+    .x-form-item {
+      position: static !important;
+      width: auto !important;
+      margin: 0 !important;
+    }
+    .x-form-item-body {
+      min-height: 0;
+    }
+    .x-form-display-field {
+      min-height: 21px;
+      margin: 0;
+      padding: 0;
+      color: var(--subtle);
+      @include type(14px, 400, 21px);
+    }
+  }
+  &.x-grid {
+    // The table is one card: its header row, then its rows.
+    > .x-panel-bodyWrap > .x-grid-header-ct {
+      grid-column: 1 / -1;
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      margin-bottom: -16px;
+    }
+    > .x-panel-bodyWrap > .x-panel-body {
+      grid-column: 1 / -1;
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      border: 0 !important;
+      border-radius: 0 0 8px 8px;
+      box-shadow: var(--ring);
+      clip-path: inset(0 -1px -1px);
+      > .x-grid-view {
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+    }
+    &:not(:has(.x-grid-item)) > .x-panel-bodyWrap {
+      > .x-grid-header-ct {
+        display: none !important;
+      }
+      > .x-panel-body {
+        border-radius: 8px;
+        background: var(--base) !important;
+        clip-path: none;
+        &::before {
+          content: "No cluster nodes";
+          display: block;
+          padding: 64px 40px;
+          color: var(--text);
+          text-align: center;
+          @include type(16px, 600, 24px);
+        }
+      }
+    }
+  }
+}
