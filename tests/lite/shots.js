@@ -369,7 +369,7 @@ const SHOTS_BY_NAME = {
   "more-click": () => more(true),
   // A page picked from "More": the pointer goes down the menu and clicks it.
   "more-pick": async () => {
-    await more(false);
+    await more(VARIANT === "script"); // the userscript opens its menus on a click
     const spot = await run(() =>
       [...document.querySelectorAll(".x-treelist-item-text, .x-menu-item-text")]
         .find(
