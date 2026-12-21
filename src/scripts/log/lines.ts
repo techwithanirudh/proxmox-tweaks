@@ -35,7 +35,6 @@ function entryRow(entry: Entry) {
   );
 }
 
-/** Keep Proxmox's own reading of the answer, and draw its lines our way. */
 export const drawRows = (controller: any) =>
   wrap(controller, "processData", (stock, lines: Entry[]) => ({
     ...stock(lines),

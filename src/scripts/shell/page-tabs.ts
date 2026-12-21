@@ -10,7 +10,7 @@ import {
 import { say, sentence } from "../lib/wording.ts";
 import { actionButtons } from "./actions.ts";
 import { openMenu } from "./menu.ts";
-import { label, TABS } from "./sections.ts";
+import { ourLabel, TABS } from "./sections.ts";
 import { markTabs } from "./slider.ts";
 
 interface Tab {
@@ -141,7 +141,10 @@ export function mountTabs(panel: any) {
 
   const kind = kindOf(panel.pveSelNode.data);
   const nameOf = ({ data }: any) =>
-    say(label(kind, data.id) ?? sentence(strip(data.text)), strip(data.text));
+    say(
+      ourLabel(kind, data.id) ?? sentence(strip(data.text)),
+      strip(data.text)
+    );
   const tabs = groupPages(list.getStore().getRoot().childNodes, kind, nameOf);
 
   whenRendered(bar, () => {

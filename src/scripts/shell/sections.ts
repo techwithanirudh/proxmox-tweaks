@@ -1,5 +1,4 @@
-/** A named tab takes the listed pages together with the pages Proxmox puts under them. */
-type Tab = string | [name: string, ...pages: string[]];
+type Tab = string | [name: string, ...withSubpages: string[]];
 
 export const TABS: Record<string, Tab[]> = {
   root: [
@@ -70,8 +69,7 @@ const LABELS: Record<string, Record<string, string>> = {
   qemu: GUEST,
   lxc: GUEST,
 };
-/** Only for names that are not Proxmox's own. */
-export const label = (type: string, id: string): string | undefined =>
+export const ourLabel = (type: string, id: string): string | undefined =>
   LABELS[type]?.[id] ?? COMMON[id];
 
 const GUEST_TITLES = { backup: "Backups", firewall: "Firewall rules" };
@@ -86,4 +84,4 @@ const TITLES: Record<string, Record<string, string>> = {
   lxc: GUEST_TITLES,
 };
 export const title = (type: string, id: string) =>
-  TITLES[type]?.[id] ?? label(type, id);
+  TITLES[type]?.[id] ?? ourLabel(type, id);
