@@ -12,7 +12,7 @@
 .x-btn-default-toolbar-small.x-btn-focus,
 .x-btn.x-btn-default-toolbar-small {
   border-color: transparent;
-  @include squircle;
+  border-radius: 8px;
   background: var(--base);
   box-shadow: var(--ring), var(--lift);
   transition: background-color 0.12s;
@@ -62,7 +62,7 @@
 .x-btn-default-small,
 .x-btn.x-btn-default-small {
   border-color: transparent;
-  @include squircle;
+  border-radius: 8px;
   @include raised(var(--brand));
 }
 .x-btn-default-small.x-btn-over,
@@ -147,33 +147,39 @@
   border-radius: 0 6px 6px 0;
 }
 
-// Fields: a rounded box with a quiet edge and a focus ring.
+// Fields: a rounded box drawn with a ring, 32px tall as the userscript has them. Ext measures fields when it lays a form out, so the rows grow with them.
 .x-form-trigger-wrap-default,
 .x-form-text-wrap-default {
-  border-color: var(--line);
-  @include squircle;
+  border: 0;
+  border-radius: 8px;
   background: var(--control);
-  transition:
-    border-color 0.12s,
-    box-shadow 0.12s;
+  transition: box-shadow 0.12s;
 }
 .x-form-trigger-wrap-default {
+  box-shadow: var(--ring);
   overflow: clip;
 }
-.x-form-trigger-wrap-default.x-form-trigger-wrap-focus,
-.x-form-text-wrap-default.x-form-text-wrap-focus {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand), transparent 80%);
+.x-form-trigger-wrap-default.x-form-trigger-wrap-focus {
+  box-shadow: var(--ring-focus);
 }
-.x-form-trigger-wrap-default.x-form-trigger-wrap-invalid,
-.x-form-text-wrap-default.x-form-text-wrap-invalid {
-  border-color: var(--danger);
+.x-form-trigger-wrap-default.x-form-trigger-wrap-invalid {
+  box-shadow: 0 0 0 1px var(--danger);
 }
 .x-form-text-default,
 .x-form-text-default.x-form-textarea,
 .x-form-trigger-wrap-default .x-form-text-default {
+  min-height: 0;
+  padding: 0 12px;
   background: transparent;
   color: var(--text);
+  text-overflow: ellipsis;
+  @include type(14px, 400, 21px);
+}
+.x-form-text-default:not(.x-form-textarea) {
+  height: 32px;
+}
+.x-form-text-default.x-form-textarea {
+  padding: 8px 12px;
 }
 .x-form-text-default::placeholder,
 .x-form-empty-field-default {
@@ -183,43 +189,67 @@
 .x-item-disabled .x-form-trigger-wrap-default {
   background: var(--recessed);
 }
+.x-item-disabled .x-form-text-default {
+  color: var(--inactive);
+}
+.x-form-item-default.x-item-disabled {
+  opacity: 1;
+}
 .x-form-invalid-under-default {
   color: var(--text-danger);
 }
+.x-form-invalid-icon-default {
+  display: none;
+}
 
-// Triggers: the element itself becomes the icon, so its size never changes.
+// Triggers: a 32px slot with the icon drawn in its middle.
 .x-form-trigger-default,
 .x-form-trigger-default.x-form-trigger-over,
 .x-form-trigger-default.x-form-trigger-focus {
-  background: var(--subtle);
-  @include glyph(caret-up-down);
+  position: relative;
+  width: 32px;
+  height: auto;
+  background: none;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 16px;
+    height: 16px;
+    background: var(--subtle);
+    @include glyph(caret-up-down, 16px);
+  }
 }
-.x-form-trigger-default.x-form-trigger-over {
+.x-form-trigger-default.x-form-trigger-over::after {
   background: var(--text);
 }
-.x-form-date-trigger.x-form-trigger-default {
-  @include glyph(calendar-blank);
+.x-form-date-trigger.x-form-trigger-default::after {
+  @include glyph(calendar-blank, 16px);
 }
-.x-form-clear-trigger.x-form-trigger-default {
+.x-form-clear-trigger.x-form-trigger-default::after {
   @include glyph(x, 12px);
 }
-.x-form-search-trigger.x-form-trigger-default {
-  @include glyph(magnifying-glass);
+.x-form-search-trigger.x-form-trigger-default::after {
+  @include glyph(magnifying-glass, 16px);
+}
+// A spinner keeps the one up-down icon of the other triggers; its halves stay as click targets.
+.x-form-trigger-spinner-default {
+  position: relative;
 }
 .x-form-spinner-default,
 .x-form-spinner-default.x-form-spinner-over {
-  background: var(--subtle);
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: none;
 }
 .x-form-spinner-up-default {
-  -webkit-mask: var(--i-caret-up) center bottom / 10px no-repeat;
-  mask: var(--i-caret-up) center bottom / 10px no-repeat;
+  top: 0;
 }
 .x-form-spinner-down-default {
-  -webkit-mask: var(--i-caret-down) center top / 10px no-repeat;
-  mask: var(--i-caret-down) center top / 10px no-repeat;
-}
-.x-form-spinner-default.x-form-spinner-over {
-  background: var(--text);
+  bottom: 0;
 }
 
 // Checkboxes and radios: 15px boxes, drawn in place of the sprite. Checked ones fill with

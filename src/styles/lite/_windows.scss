@@ -1,0 +1,250 @@
+// Dialogs keep Proxmox's own layout. Only the chrome follows the userscript: a grey frame
+// around a white card, a taller header, plain labels, rounded fields and quiet buttons.
+@use "../theme/mixins" as *;
+
+$window: ".x-window:not(.x-message-box, .x-toast)";
+$box: ".x-window.x-message-box";
+$any: ".x-window:not(.x-toast)";
+
+// The frame. Ext reads the padding when it lays the window out, so nothing overflows.
+#{$any} {
+  border: 0;
+  border-radius: 12px;
+  background: var(--elevated);
+  box-shadow: var(--ring), var(--modal) !important;
+  padding: 6px;
+}
+#{$any} > .x-window-header {
+  left: 6px !important;
+  top: 6px !important;
+  width: calc(100% - 12px) !important;
+  border: 0 !important;
+  border-radius: 8px 8px 0 0;
+  padding: 16px 18px 12px;
+  background: var(--base) !important;
+  box-shadow: var(--ring-fill);
+  clip-path: inset(-1px -1px 0);
+  > .x-box-inner {
+    width: 100% !important;
+    height: 24px !important;
+    overflow: visible;
+    > .x-box-target {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100% !important;
+      height: 24px;
+      padding-right: 2px;
+      > * {
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+      }
+      > .x-title {
+        flex: 1;
+        width: auto !important;
+        min-width: 0;
+      }
+      > .x-tool {
+        flex: none;
+        width: 16px !important;
+        padding: 0 !important;
+      }
+    }
+  }
+  .x-title-text {
+    color: var(--text);
+    @include type(16px, 500, 24px);
+    font-family: "Blank Colon", $sans;
+  }
+  .x-title-icon-wrap {
+    display: none;
+  }
+  .x-tool::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 6px;
+  }
+  .x-tool-over::before {
+    background: var(--tint);
+  }
+  // The reset tool only matters once something changed.
+  .x-tool-disabled:has(> .x-tool-tool-el:not(.x-tool-img)) {
+    visibility: hidden;
+  }
+  .x-tool-tool-el:not(.x-tool-img) {
+    font-size: 0 !important;
+    background: var(--subtle);
+    -webkit-mask: var(--i-arrow-counter-clockwise) center / 16px no-repeat;
+    mask: var(--i-arrow-counter-clockwise) center / 16px no-repeat;
+  }
+}
+#{$any} > .x-window-bodyWrap > .x-window-body {
+  border: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--base);
+  color: var(--text);
+  box-shadow:
+    1px 0 0 var(--fill),
+    -1px 0 0 var(--fill),
+    0.7px 0.7px 0 var(--fill),
+    -0.7px 0.7px 0 var(--fill),
+    0 1px 0 var(--fill);
+  @include type(14px);
+  .x-panel-body,
+  .x-toolbar:not(.x-grid-header-ct, .x-docked-bottom) {
+    border-color: var(--hairline);
+    background: none;
+  }
+  .x-panel-default {
+    border-color: transparent;
+    background: none;
+  }
+}
+
+// Labels: plain text, no colon, the stock column kept.
+#{$window} .x-form-item-label {
+  color: var(--text);
+  @include type(14px, 400, 21px);
+  &:not(.x-form-item-label-top) {
+    padding-top: 5.5px;
+  }
+  .x-form-item-label-text {
+    font-family: "Blank Colon", $sans;
+  }
+}
+#{$window} .x-form-display-field {
+  color: var(--subtle);
+  @include type(14px, 400, 21px);
+}
+#{$window} .x-form-cb-label {
+  color: var(--text);
+  @include type(14px, 400, 21px);
+}
+#{$window} .x-fieldset {
+  border-color: var(--line);
+  border-radius: 8px;
+}
+#{$window} .x-fieldset-header-text {
+  color: var(--subtle);
+  @include type(13px, 500, 18px);
+}
+
+// The footer sits on the grey frame, its buttons in a row at the right.
+#{$any} > .x-window-bodyWrap > .x-toolbar-footer {
+  border: 0;
+  padding: 7px 0 0 !important;
+  background: none;
+  > .x-box-inner {
+    width: 100% !important;
+    height: 36px !important;
+    overflow: visible;
+  }
+  > .x-box-inner > .x-box-target {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100% !important;
+    height: 36px;
+    > * {
+      position: static !important;
+      margin: 0 !important;
+    }
+    > .x-component:empty,
+    > .x-toolbar-fill {
+      flex: 1;
+    }
+  }
+  .x-btn {
+    height: 36px;
+    width: auto !important;
+    border-radius: 8px;
+    .x-btn-wrap,
+    .x-btn-button {
+      height: 100%;
+    }
+    .x-btn-button {
+      padding: 0 12px;
+    }
+    .x-btn-inner {
+      padding: 0;
+      @include type(14px, 500, 20px);
+    }
+  }
+  .x-toolbar-text,
+  .x-form-cb-label {
+    color: var(--text);
+    @include type(14px, 400, 21px);
+  }
+}
+
+// Only the last button is the main action: the ones before it get the outlined face.
+#{$window}
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  .x-btn.x-btn-default-small:not(:has(.fa-question-circle)):has(
+    ~ .x-btn:not(.x-hidden-display, .x-hidden-offsets, [style*="none"])
+  ) {
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  .x-btn-inner,
+  .x-btn-icon-el {
+    color: var(--text);
+  }
+  &.x-btn-over {
+    background: var(--tint);
+  }
+}
+
+// The help button: a ghost with only its question mark.
+#{$any}
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  .x-btn:has(.fa-question-circle) {
+  min-width: 0 !important;
+  background: none !important; // the toolbar look sets its face with !important
+  box-shadow: none;
+  .x-btn-button {
+    padding: 0 10px;
+  }
+  .x-btn-inner {
+    font-size: 0;
+  }
+  .x-btn-icon-el {
+    color: var(--subtle);
+  }
+  &.x-btn-over {
+    background: var(--tint) !important;
+  }
+}
+
+// Message boxes: no icon, the answer that backs out at the left, the main one at the right,
+// red when the question warns.
+#{$box} {
+  .x-message-box-icon {
+    display: none !important;
+  }
+  .x-window-text {
+    color: var(--subtle);
+    @include type(14px, 400, 21px);
+  }
+  > .x-window-bodyWrap > .x-toolbar-footer > .x-box-inner > .x-box-target {
+    justify-content: space-between;
+    > .x-btn:not([style*="none"]):has(~ .x-btn:not([style*="none"])) {
+      order: 2;
+    }
+  }
+  .x-tool:has(> .x-tool-close) {
+    visibility: hidden;
+  }
+}
+#{$box}:has(.x-message-box-warning, .x-message-box-error)
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  .x-btn.x-btn-default-small:not([style*="none"]):has(
+    ~ .x-btn:not([style*="none"])
+  ) {
+  @include raised(var(--danger));
+}
