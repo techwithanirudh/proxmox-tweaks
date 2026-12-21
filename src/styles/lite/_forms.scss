@@ -458,12 +458,16 @@ $groups: (
 // that hold a radio set or show a table keep Proxmox's layout: Ext sizes a table from its box.
 $step: "#{$wizard} > .x-window-bodyWrap > .x-window-body > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-tabpanel-child";
 $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-grid#{$shown})), [id^='pveQemuOSPanel'], [id^='pveQemuProcessorPanel']) > .x-panel-bodyWrap > .x-panel-body";
+// The steps sit flush under the tabs, with no edge of their own.
+#{$wizard} .x-panel-body:has(> .x-tabpanel-child) {
+  border-width: 0 !important;
+}
 #{$step-grid} {
   @include form-grid;
   align-content: flex-start;
   box-sizing: border-box;
   height: 100% !important;
-  padding: 20px 8px 0 !important;
+  padding: 10px 8px 0 !important; // after Ext's 10px: 20px down and 18px in, as the userscript
   overflow: hidden auto !important;
   // The checkboxes start a line of their own, as in a dialog: empty boxes end the lines.
   > .x-box-inner::before,
@@ -617,7 +621,7 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
 #{$dlg}:has(> .x-window-bodyWrap > .x-toolbar-footer .x-form-type-checkbox)
   > .x-window-bodyWrap
   > .x-window-body {
-  padding-bottom: 33px !important;
+  padding-bottom: 31px !important;
 }
 #{$dlg}
   > .x-window-bodyWrap
@@ -629,6 +633,12 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
   left: 18px !important;
   top: auto !important;
   bottom: 61px;
+  height: 21px !important;
+  .x-form-item-body,
+  .x-form-cb-wrap-inner {
+    height: 21px;
+    min-height: 0;
+  }
   .x-form-cb-wrap-inner {
     display: flex;
     align-items: center;
@@ -637,11 +647,15 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
   .x-form-cb {
     order: 1;
     position: static !important;
+    width: 16px;
+    height: 16px;
     margin: 0 !important;
   }
   .x-form-cb-label {
     order: 2;
+    height: 21px;
     margin: 0 !important;
+    padding: 0 !important;
     font-size: 0 !important;
     &::after {
       content: "Show advanced options";
@@ -1025,5 +1039,128 @@ $ct-net: "#{$step}[id^='pveLxcNetworkInputPanel'] > .x-panel-bodyWrap > .x-panel
       color: var(--subtle);
       @include type(14px, 400, 20px);
     }
+  }
+}
+
+// Proxmox 9.3's Add storage wizard opens on a list of storage types, 960 by 760 in stock. The
+// userscript makes it 760 by 600: every Ext box between the window and the list fills it again.
+$storage: "#{$wizard}[id^='pveStorageAddWizard']";
+#{$storage} {
+  width: 760px !important;
+  > .x-window-bodyWrap > .x-window-body {
+    width: auto !important;
+    height: 489px !important;
+    > .x-panel,
+    > .x-panel > .x-panel-bodyWrap > .x-panel-body,
+    > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-panel {
+      width: 100% !important;
+      height: 100% !important;
+    }
+  }
+  > .x-window-header {
+    padding-bottom: 16px;
+  }
+  .x-tab-bar {
+    width: 100% !important;
+  }
+  // Each step, and the form in it, fills what is left.
+  .x-tabpanel-child,
+  .x-tabpanel-child > .x-panel-bodyWrap > .x-panel-body {
+    box-sizing: border-box;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  // A step's body under the tab bar.
+  .x-panel-body:has(> .x-tabpanel-child) {
+    top: 32px !important;
+    width: 100% !important;
+    height: calc(100% - 32px) !important;
+    border: 0;
+  }
+}
+// The type list: the search field, then the types in a card that scrolls.
+$types: ".x-tabpanel-child[id^='pveStorageTypeList']";
+#{$storage} #{$types} {
+  box-sizing: border-box;
+  height: 100% !important;
+  padding: 20px 18px 18px !important;
+  > .x-panel-bodyWrap {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    > .x-toolbar {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      padding: 8px 0 28px !important;
+      background: none;
+      .x-box-inner,
+      .x-box-target,
+      .x-field {
+        width: 100% !important;
+        height: 36px !important;
+      }
+    }
+    > .x-panel-body {
+      position: relative !important;
+      flex: 1;
+      top: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0;
+      border: 0 !important;
+      border-radius: 8px;
+      background: var(--base);
+      box-shadow: var(--ring);
+      overflow: hidden;
+    }
+  }
+  .x-grid,
+  .x-grid-body,
+  .x-grid-view {
+    width: 100% !important;
+    height: 100% !important;
+    border: 0;
+  }
+  .x-grid-header-ct {
+    display: none !important;
+  }
+  .x-grid-item-container,
+  .x-grid-item,
+  .x-group-hd-container {
+    width: 100% !important;
+  }
+  .x-grid-group-hd {
+    width: auto !important;
+    padding: 8px 20px !important;
+    .x-grid-group-title {
+      color: var(--subtle);
+      @include type(14px, 500, 20px);
+    }
+  }
+  .x-grid-cell-inner {
+    color: var(--text);
+    white-space: normal !important;
+    @include type(14px, 400, 21px);
+  }
+  td:first-child {
+    width: 280px !important;
+    .x-grid-cell-inner {
+      padding: 9px 12px 9px 20px !important;
+    }
+  }
+  td:last-child {
+    width: auto !important;
+    .x-grid-cell-inner {
+      padding: 9px 20px 9px 12px !important;
+    }
+  }
+}
+// The list has no advanced options, and the first step no way back.
+#{$storage}:has(#{$types}#{$shown}) > .x-window-bodyWrap > .x-toolbar-footer {
+  .x-form-type-checkbox,
+  .x-btn.x-item-disabled:has(~ .x-btn#{$shown}) {
+    display: none !important;
   }
 }

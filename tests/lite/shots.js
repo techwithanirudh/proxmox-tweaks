@@ -501,9 +501,19 @@ const SHOTS_BY_NAME = {
     await go("root", "firewall");
     await click("Add");
   },
+  // Proxmox 9.3 opens Add storage on a list of types: find one, then its form.
   "storage-add": async () => {
     await go("root", "storage");
-    await pick("Add", "Directory");
+    await click("Add");
+  },
+  "storage-add-dir": async () => {
+    await go("root", "storage");
+    await click("Add");
+    await m.keyboard.type("dir");
+    await sleep(1500); // the filter redraws the rows after a pause
+    await click("Directory", ".x-window", ".x-grid-cell-inner");
+    await click("Next", ".x-window");
+    await sleep(800);
   },
   "node-network": () => go("node/pt-test", "network"),
   "network-create": async () => {

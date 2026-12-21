@@ -27,6 +27,14 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
 #{$outrank} .x-grid-header-hidden .x-grid-cell:nth-child(2) .x-grid-cell-inner {
   font-feature-settings: "ss18" !important;
 }
+// The storage types are names, kept as Proxmox writes them.
+#{$outrank}
+  [id^="pveStorageTypeList"]
+  .x-grid-item
+  .x-grid-cell
+  .x-grid-cell-inner {
+  font-feature-settings: "calt", "cv02", "cv03", "cv04" !important;
+}
 // Cells of tables with a header row: the values the userscript's table plans reword (ss17), and
 // the firewall's direction (ss16), which is a plain word anywhere else.
 #{$outrank} .x-grid:not(.x-grid-header-hidden) .x-grid-cell-inner {

@@ -172,6 +172,9 @@ $any: ".x-window:not(.x-toast)";
   .x-btn {
     height: 36px;
     width: auto !important;
+    min-width: 0 !important; // buttons fit their words, not Ext's 75px
+    padding: 0 !important;
+    border-width: 0 !important; // the face is a shadow, so the border only adds width
     border-radius: 8px;
     .x-btn-wrap,
     .x-btn-button {
@@ -235,24 +238,31 @@ $any: ".x-window:not(.x-toast)";
 // Message boxes: no icon, the answer that backs out at the left, the main one at the right,
 // red when the question warns.
 #{$box} {
-  // Title and text start 24px in, as in the userscript; buttons fit their words.
+  // Title and text start 24px in, with the userscript's 18px around the text.
   > .x-window-header {
-    padding: 16px 18px 6px;
+    padding: 16px 18px;
   }
-  > .x-window-bodyWrap
-    > .x-window-body
-    > .x-box-inner
-    > .x-box-target
-    > .x-window-item {
-    padding-left: 8px !important;
+  > .x-window-bodyWrap > .x-window-body {
+    padding: 2px 18px 18px !important;
   }
-  > .x-window-bodyWrap > .x-toolbar-footer .x-btn {
-    min-width: 0 !important;
+  // Ext pads the text 10px and keeps 10px for the hidden icon; the userscript drops both.
+  .x-window-item {
+    padding: 0 !important;
+  }
+  .x-window-item .x-container-default {
+    left: 0 !important;
+    &,
+    > .x-box-inner {
+      width: 100% !important;
+    }
   }
   .x-message-box-icon {
     display: none !important;
   }
+  // Ext sizes the box to its text; the userscript's is 448px wide, so a short text still
+  // fills 400px of it.
   .x-window-text {
+    min-width: 390px; // Ext adds the icon's 10px
     color: var(--subtle);
     @include type(14px, 400, 21px);
   }
