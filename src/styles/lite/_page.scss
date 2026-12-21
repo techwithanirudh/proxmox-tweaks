@@ -80,11 +80,12 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     align-items: center;
     padding-right: 0 !important;
   }
+  // As the userscript: the whole button at half, its label at 70% of that.
   &.x-btn-disabled {
-    opacity: 1;
+    opacity: 0.5 !important;
     .x-btn-inner,
     .x-btn-icon-el {
-      color: var(--placeholder) !important;
+      opacity: 0.7;
     }
   }
 }
@@ -184,18 +185,11 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
       + [id^="proxmoxAltTextButton"]
     )
     .x-btn-inner {
-    color: color-mix(in oklab, var(--text-danger), transparent 55%) !important;
+    color: var(--text-danger) !important;
   }
   .x-btn .x-btn-icon-el,
   [id^="pvePendingRevertButton"] {
     display: none !important;
-  }
-  .x-btn .x-btn-inner {
-    display: block;
-    text-transform: lowercase;
-    &::first-letter {
-      text-transform: uppercase;
-    }
   }
   .x-btn:has(.x-btn-icon-el) {
     padding-left: 12px !important;
@@ -256,7 +250,7 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     box-shadow: inset 0 0 0 1px var(--hairline);
     overflow: hidden;
   }
-  > .x-panel-body > .x-grid-view {
+  > .x-panel-body > :is(.x-grid-view, .x-tree-view) {
     position: relative !important;
     width: auto !important;
     height: auto !important;
@@ -326,22 +320,6 @@ $hw-grid: '#{$grid}:is([id^="PVE-qemu-HardwareView"], [id^="pveLxcRessourceView"
     }
     .x-grid-cell-inner {
       padding-left: 44px !important;
-      text-transform: lowercase;
-      &::first-letter {
-        text-transform: uppercase;
-      }
-    }
-    &:is(:has(.fa-microchip), .pve-itype-icon-memory, .pve-itype-icon-cpu)
-      .x-grid-cell-inner {
-      text-transform: none;
-    }
-    &:has(.fa-database) .x-grid-cell-inner {
-      font-size: 0;
-      &::after {
-        content: "SCSI controller";
-        font-size: 14px;
-        text-transform: none;
-      }
     }
     .pve-grid-fa,
     .fa {
@@ -502,4 +480,12 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
   > [id^="proxmoxButton"]:has(.fa-undo, .fa-power-off) {
   visibility: visible;
   transition: none;
+}
+
+// The page behind the cards is the canvas, as in the userscript; only tables are white.
+#{$cards} > .x-panel {
+  background: var(--canvas) !important;
+  > .x-panel-bodyWrap > .x-panel-body:not(.x-grid-body) {
+    background: transparent;
+  }
 }

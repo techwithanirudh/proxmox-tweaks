@@ -156,6 +156,7 @@ $item: 33px;
 
   // "More": the tool strip Ext keeps for its collapsed mode draws the tab.
   .x-treelist-toolstrip {
+    background: none;
     display: flex !important;
     align-items: center;
     gap: 4px;
@@ -398,9 +399,12 @@ $item: 33px;
   > .x-treelist-row
   .x-treelist-item-text {
   font-size: 0 !important;
+  line-height: 0 !important;
   &::before {
     content: "Network";
-    display: block;
+    display: inline-block;
+    vertical-align: top;
     font-size: 14px;
+    line-height: 21px;
   }
 }

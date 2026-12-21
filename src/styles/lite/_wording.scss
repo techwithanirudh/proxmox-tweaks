@@ -1,0 +1,25 @@
+// The userscript's wording: sentence case (ss19) and its renames (ss20) are features of the
+// lite style's Inter, so they reach only the labels that turn them on, never names or values.
+// The font shorthand resets font-feature-settings, and many rules here set font with
+// !important, so this outranks them all: an id selector inside :is() counts even when it
+// matches nothing.
+$outrank: ":is(html, #pt#pt#pt#pt#pt)";
+#{$outrank}
+  :is(
+    .x-column-header-text-inner,
+    .x-btn-inner,
+    .x-treelist-item-text,
+    .x-menu-item-text,
+    .x-form-item-label-text,
+    .x-form-cb-label,
+    .x-window-header-text,
+    .x-window-header-title,
+    .x-tab-inner,
+    .x-fieldset-header-text,
+    .x-grid-header-hidden .x-grid-cell:first-child .x-grid-cell-inner
+  ) {
+  font-feature-settings: "ss19", "ss20" !important;
+}
+#{$outrank} .x-grid-header-hidden .x-grid-cell:nth-child(2) .x-grid-cell-inner {
+  font-feature-settings: "ss18" !important;
+}

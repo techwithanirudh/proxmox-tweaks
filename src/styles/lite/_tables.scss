@@ -89,8 +89,8 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 // for a hidden column), with 0 for a column the userscript hides.
 @mixin columns($id, $heads, $cells) {
   $at: "#{$cards} > [id^='#{$id}']";
-  @each $w in $heads {
-    $i: list.index($heads, $w);
+  @for $i from 1 through list.length($heads) {
+    $w: list.nth($heads, $i);
     #{$at} .x-grid-header-ct .x-column-header:nth-child(#{$i}) {
       @if $w == 0 {
         display: none !important;
@@ -99,8 +99,8 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
       }
     }
   }
-  @each $w in $cells {
-    $i: list.index($cells, $w);
+  @for $i from 1 through list.length($cells) {
+    $w: list.nth($cells, $i);
     #{$at} .x-grid-item td:nth-child(#{$i}) {
       @if $w == 0 {
         display: none !important;
@@ -172,22 +172,24 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   }
 }
 
-// A count after the title, counted from the rows: the rows come after the title in the page,
-// so the last row's place in the view shows the count, fixed beside the title.
+// A count after the title. The rows come after the title in the page, and the view that holds
+// them scrolls and clips, so a counter cannot reach the title: the table instead learns its
+// row count from which row is last, and the title bar shows it.
 #{$cards} > [id^="pveStorageView"] {
-  .x-grid-item-container {
-    counter-reset: rows;
+  @for $n from 1 through 99 {
+    &:has(.x-grid-item:nth-child(#{$n}):last-child) {
+      --rows: "#{$n}";
+    }
   }
-  .x-grid-item {
-    counter-increment: rows;
-  }
-  .x-grid-item-container::after {
-    content: counter(rows) !important;
-    position: fixed;
-    left: 260px + 24px + 60.5px + 8px;
-    top: 146px;
-    display: block !important;
+  > .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner::before {
+    content: var(--rows, "");
+    order: 99;
+    margin-right: auto;
     color: var(--subtle);
     font: 400 14px / 21px $sans;
+  }
+  > .x-panel-bodyWrap > .x-toolbar.x-docked-top::before {
+    order: 100;
+    margin-right: 0;
   }
 }

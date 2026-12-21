@@ -595,6 +595,13 @@ $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
     position: absolute;
     inset: 0;
   }
+  // The task list is a line of text here, not a card.
+  :is(.x-panel, .x-panel-body, .x-grid-body, .x-grid-view, .x-tabpanel-child) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: none !important;
+  }
   .x-tab-bar {
     position: absolute !important;
     left: 24px !important;

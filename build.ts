@@ -55,6 +55,12 @@ const buildIcons = () =>
       .map((name) => [name, iconPath(name)])
   );
 
+// The lite style's Inter also knows the userscript's wording: see tools/lite-font.py.
+const liteFont = () =>
+  readFileSync(join(root, "src/styles/lite/inter-lite.woff2")).toString(
+    "base64"
+  );
+
 const interFont = () =>
   readFileSync(
     join(
@@ -115,7 +121,7 @@ const buildLite = () => {
 @license      MIT
 @preprocessor default
 ==/UserStyle== */`;
-  const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${interFont()}) format("woff2")}${blankFaces()}:root{${icons}}${css}`;
+  const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${liteFont()}) format("woff2")}${blankFaces()}:root{${icons}}${css}`;
   writeFileSync(
     join(root, `dist/${liteName}`),
     `${header}\n@-moz-document regexp("https://[^/]+:8006/.*") {\n${body}\n}\n`
