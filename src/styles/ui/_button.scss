@@ -27,7 +27,7 @@
     height: 36px;
   }
   &.primary {
-    @include raised(var(--brand));
+    @include raised(var(--brand), var(--on-brand));
   }
   &.ghost {
     background: none;

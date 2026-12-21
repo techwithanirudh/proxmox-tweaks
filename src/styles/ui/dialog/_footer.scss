@@ -50,7 +50,7 @@
     }
   }
   .x-btn.pt-dlg-primary {
-    @include raised(var(--brand));
+    @include raised(var(--brand), var(--on-brand));
   }
   .x-btn.pt-dlg-danger {
     @include raised(var(--danger));
