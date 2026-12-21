@@ -296,6 +296,7 @@ $item: 33px;
       > .x-treelist-container {
         position: static !important;
         display: block !important;
+        width: auto !important; // so a subpage's hover spans the card
         height: auto !important;
         min-width: 0 !important;
         padding: 0 !important;

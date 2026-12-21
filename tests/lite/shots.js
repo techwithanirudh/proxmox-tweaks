@@ -396,17 +396,54 @@ const SHOTS_BY_NAME = {
   "storage-summary": () => go("storage/pt-test/local", "summary"),
   // Proxmox remembers the bottom tab and renders the task list only once its tab opens: boot
   // with the cluster log open, shoot, and open the task list again for the shots after.
+  // The task bar, clicked open, then with the cluster log chosen.
+  "tasks-open": async () => {
+    await go("root", "options");
+    const height = await run(() => innerHeight);
+    await m.mouse.click(300, height - 24);
+    await sleep(900);
+    await run(() => {
+      const e = document.activeElement;
+      window.__focus = `${e.tagName}#${e.id}.${e.className}`;
+    });
+    await shoot("tasks-open");
+    const spot = await run(() =>
+      [...document.querySelectorAll(".pt-tab, .x-tab-inner")]
+        .find(
+          (e) =>
+            /cluster log/i.test(e.textContent) &&
+            e.getBoundingClientRect().width
+        )
+        ?.getBoundingClientRect()
+        .toJSON()
+    );
+    if (spot) {
+      await m.mouse.click(spot.left + 8, spot.top + spot.height / 2);
+      await sleep(900);
+      await shoot("tasks-open-log");
+    }
+    await m.mouse.click(700, 300);
+    await sleep(600);
+    await shoot("tasks-closed-log");
+    await run(() => {
+      Ext.ComponentQuery.query("pveStatusPanel")[0].setActiveTab(0);
+    });
+    return "shot";
+  },
+  // The bottom panel with the cluster log as its open tab, as Proxmox restores it when that
+  // was the last one open. The task list is put back for the shots after.
   "status-log": async () => {
-    const tab = (value) =>
-      run(
-        (v) => Ext.state.Manager.getProvider().set("ltab", { value: v }),
-        value
-      );
-    await tab("clog");
-    await boot(true, hashOf("root", "options"));
-    await settle();
+    await go("root", "options");
+    const tab = (n) =>
+      run((i) => {
+        const panel = Ext.ComponentQuery.query("pveStatusPanel")[0];
+        panel.setActiveTab(i);
+      }, n);
+    await tab(1);
+    await sleep(800);
     await shoot("status-log");
-    await tab("tasks");
+    await tab(0);
+    await sleep(300);
     return "shot";
   },
 };

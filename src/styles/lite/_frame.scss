@@ -3,6 +3,7 @@
 // left, a 58px title bar and the page tabs sit above the page, and the task list folds into a
 // one-line status bar. Ext still sizes what is inside each region, so the rules below hold on
 // to widths it computes and only stretch heights.
+@use "sass:list";
 @use "../theme/mixins" as *;
 
 $side: 260px;
@@ -580,8 +581,12 @@ $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
   }
 }
 
-// The status bar: the task list folds to its newest task, as "Tasks • Description 16:23".
+// The status bar, folded: the open tab's name and its newest line, as "Tasks • Shell 16:23".
+// Clicking it focuses the line or the name, which opens it: the tabs as a small segmented
+// control over the whole table, 274px tall over the page. It folds again once focus leaves.
+$open: 274px;
 #{$south} {
+  z-index: 20;
   border: 0 !important;
   border-top: 1px solid var(--line) !important;
   box-sizing: border-box;
@@ -595,13 +600,20 @@ $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
     width: 12px;
     height: 12px;
     background: var(--subtle);
+    pointer-events: none;
     @include glyph(caret-up, 12px);
+  }
+  &:focus-within {
+    height: $open !important;
+    &::after {
+      @include glyph(caret-down, 12px);
+    }
   }
   > .x-panel-bodyWrap {
     position: absolute;
     inset: 0;
   }
-  // The task list is a line of text here, not a card.
+  // The tables are lines of text here, not cards.
   :is(.x-panel, .x-panel-body, .x-grid-body, .x-grid-view, .x-tabpanel-child) {
     border: 0 !important;
     border-radius: 0 !important;
@@ -623,15 +635,12 @@ $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
       height: 47px !important;
       width: auto !important;
       padding: 0;
+      overflow: visible !important;
     }
-    .x-tab-bar-strip,
-    .x-tab + .x-tab {
+    .x-tab-bar-strip {
       display: none !important;
     }
     .x-tab {
-      position: absolute !important;
-      left: 0 !important;
-      top: 14.5px !important;
       padding: 0;
       border: 0;
       background: none !important;
@@ -642,22 +651,48 @@ $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
       font: 500 13px / 18.5714px $sans !important;
     }
   }
-  .x-panel-body:has(> [id^="pveClusterTasks"]) {
+  // The tables' box covers the tab names: clicks go through it to them.
+  .x-panel-body:has(> .x-tabpanel-child) {
     position: absolute !important;
     inset: 0 !important;
     width: auto !important;
     height: auto !important;
     border: 0;
     background: none;
+    pointer-events: none;
+    > * {
+      pointer-events: auto;
+    }
   }
-  [id^="pveClusterTasks"].x-panel {
-    border: 0 !important;
+  // Ext keeps the closed tab's table far above the page.
+  .x-tabpanel-child.x-hidden-offsets {
+    display: none !important;
+  }
+  // No table card here: no frame around the rows, no outline on the header.
+  .x-grid-item-container::after {
+    content: none !important;
+  }
+  .x-grid-header-ct {
+    border-radius: 0;
+    outline: 0;
+  }
+}
+#{$south}:not(:focus-within) {
+  .x-tab-bar .x-tab {
+    position: absolute !important;
+    left: 0 !important;
+    top: 14.5px !important;
+    &:not(.x-tab-active) {
+      display: none !important;
+    }
+  }
+  .x-tabpanel-child {
     position: absolute !important;
     left: 72px !important;
     top: 0 !important;
-    width: calc(100% - 132px) !important;
+    width: calc(100% - 72px) !important;
     height: 47px !important;
-    background: none;
+    cursor: pointer;
     .x-grid-header-ct {
       display: none !important;
     }
@@ -675,6 +710,13 @@ $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
       transform: none !important;
       width: 100% !important;
     }
+  }
+  // "Cluster log" is longer than "Tasks".
+  [id^="pveClusterLog"].x-tabpanel-child {
+    left: 106px !important;
+    width: calc(100% - 106px) !important;
+  }
+  [id^="pveClusterTasks"].x-panel {
     .x-grid-item {
       width: 100% !important;
       border: 0;
@@ -743,6 +785,237 @@ $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
         white-space: normal;
         word-spacing: 100px;
         text-overflow: clip;
+      }
+    }
+  }
+  // The log's newest line: its message, then the time.
+  [id^="pveClusterLog"].x-panel .x-grid-item {
+    width: 100% !important;
+    border: 0;
+    background: none !important;
+    &:not(:first-child) {
+      display: none;
+    }
+    tbody {
+      display: block;
+    }
+    tr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 47px;
+    }
+    td {
+      display: none;
+      width: auto !important;
+      background: none !important;
+    }
+    td:first-child,
+    td:nth-child(7) {
+      display: block;
+    }
+    td:nth-child(7) {
+      min-width: 0;
+      .x-grid-cell-inner {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+    .x-grid-cell-inner {
+      padding: 0;
+      color: var(--subtle);
+      font: 400 13px / 18.5714px $sans;
+      font-variant-numeric: tabular-nums;
+    }
+    td:first-child {
+      order: 2;
+      height: 18.5714px;
+      overflow: hidden;
+      .x-grid-cell-inner {
+        width: calc(4ch + 0.3em);
+        margin-top: -37.1428px;
+        overflow: hidden;
+        white-space: normal;
+        word-spacing: 100px;
+        text-overflow: clip;
+      }
+    }
+  }
+}
+// Open: the tabs in a 45px row, the table under it.
+#{$south}:focus-within {
+  // The task table's columns as the userscript sizes them, the description taking the rest,
+  // in the text colour, and the status after a dot in its colour.
+  [id^="pveClusterTasks"] {
+    $widths: (152px, 144px, 96px, 104px, auto, 336px);
+    @for $i from 1 through 6 {
+      $w: list.nth($widths, $i);
+      .x-grid-header-ct .x-column-header:nth-child(#{$i}),
+      .x-grid-item td:nth-child(#{$i}) {
+        @if $w == auto {
+          width: auto !important;
+          flex: 1 1 0 !important;
+          min-width: 0;
+        } @else {
+          width: $w !important;
+          flex: none !important;
+        }
+      }
+    }
+    .x-grid-header-ct .x-box-inner,
+    .x-grid-item-container {
+      width: 100% !important;
+    }
+    .x-grid-header-ct .x-box-target,
+    .x-grid-item tr {
+      display: flex !important;
+      width: 100% !important;
+    }
+    .x-grid-header-ct .x-column-header {
+      position: relative !important;
+      left: auto !important;
+    }
+    .x-grid-item {
+      width: 100% !important;
+      tbody {
+        display: block;
+      }
+      td {
+        display: flex;
+        align-items: center;
+      }
+      td:nth-child(5) .x-grid-cell-inner {
+        color: var(--text);
+      }
+    }
+  }
+  .x-tab-bar {
+    height: 45px !important;
+    .x-tab-bar-body,
+    .x-box-inner {
+      height: 45px !important;
+    }
+    .x-box-target {
+      display: flex !important;
+      align-items: center;
+      height: 45px !important;
+    }
+    .x-box-target {
+      > .x-tab {
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        display: flex !important;
+        align-items: center;
+        height: 22px !important;
+        margin: 0 !important;
+        padding: 0 8px !important;
+        border-radius: 4px !important;
+        background: var(--recessed) !important;
+        box-shadow: 0 0 0 1px
+          color-mix(in oklab, var(--hairline), transparent 30%) !important;
+        &:first-child {
+          border-radius: 4px 0 0 4px !important;
+        }
+        &:last-child {
+          border-radius: 0 4px 4px 0 !important;
+        }
+        &.x-tab-active {
+          z-index: 2;
+          border-radius: 4px !important;
+          background: var(--base) !important;
+          box-shadow:
+            var(--ring),
+            var(--lift-tab),
+            0 0 0 2px var(--recessed) !important;
+        }
+      }
+    }
+    .x-tab-inner {
+      color: var(--subtle) !important;
+      font: 500 12px / 16px $sans !important;
+    }
+    .x-tab-active .x-tab-inner {
+      color: var(--text) !important;
+    }
+  }
+  .x-panel-body:has(> .x-tabpanel-child) {
+    top: 45px !important;
+  }
+  .x-tabpanel-child {
+    position: absolute !important;
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    background: var(--base) !important;
+    // The userscript's table: a grey header row, 32px rows 13px high, 24px in at the edges.
+    > .x-panel-bodyWrap > .x-grid-header-ct {
+      display: block !important;
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      height: 39px !important;
+      border: 0 !important;
+      background: var(--elevated) !important;
+      box-shadow:
+        inset 0 1px var(--hairline),
+        inset 0 -1px var(--hairline);
+      > .x-box-inner {
+        height: 39px !important;
+      }
+      .x-column-header {
+        height: 39px !important;
+        border: 0 !important;
+        background: none !important;
+      }
+      .x-column-header-inner {
+        padding: 10px 12px 9px !important;
+      }
+      .x-column-header:first-child .x-column-header-inner {
+        padding-left: 24px !important;
+      }
+      .x-column-header-text-inner {
+        color: var(--subtle);
+        font: 500 13px / 19px $sans;
+      }
+    }
+    .x-grid-item {
+      border: 0;
+      border-bottom: 1px solid var(--hairline);
+      font: 400 13px / 19px $sans;
+    }
+    .x-grid-cell {
+      height: 31px;
+      vertical-align: middle;
+      > .x-grid-cell-inner {
+        width: 100%;
+      }
+    }
+    .x-grid-cell-inner {
+      padding: 0 12px;
+      overflow: hidden;
+      color: var(--subtle);
+      font-weight: 400;
+      line-height: 19px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .x-grid-cell:first-child .x-grid-cell-inner {
+      padding-left: 24px;
+    }
+    > .x-panel-bodyWrap > .x-panel-body {
+      position: absolute !important;
+      left: 0 !important;
+      top: 39px !important;
+      right: 0;
+      bottom: 0;
+      width: auto !important;
+      height: auto !important;
+      > .x-grid-view {
+        width: 100% !important;
+        height: 100% !important;
       }
     }
   }
@@ -876,4 +1149,15 @@ html:has(#content > :is([id^="PVE-node-Config"], [id^="PVE-dc-Config"]))
 html:has(#content > [id^="PVE-dc-Config"]) > head::after,
 html:has(#content > [id^="PVE-dc-Config"]) > head::before {
   content: none;
+}
+
+// The open task table's statuses: a dot before OK, errors and warnings in their colours (ss13).
+// Rules above set font with !important, which resets the features: the id outranks them.
+:is(html, #pt#pt#pt#pt#pt)
+  .x-panel[id^="pveStatusPanel"]:focus-within
+  [id^="pveClusterTasks"]
+  .x-grid-item
+  td:nth-child(6)
+  .x-grid-cell-inner {
+  font-feature-settings: "ss13" !important;
 }

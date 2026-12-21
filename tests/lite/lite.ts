@@ -41,7 +41,7 @@ const SHOTS = [
   ],
   ["dc-backup", "dc-backup-add", "dc-users", "dc-user-add", "dc-permissions"],
   ["dc-user-realm", "dc-user-add-pve"],
-  ["status-log"],
+  ["status-log", "tasks-open"],
   ["dc-ha", "dc-firewall", "firewall-rule-add", "storage-add"],
   [
     "node-network",
