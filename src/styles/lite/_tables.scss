@@ -549,3 +549,125 @@ $hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([style*=
     (11, 9, auto, null, null)
   )
 );
+
+// Updates, as the userscript groups it: each origin is a band with its name, then the column
+// names on the inner card's top edge, so the table's own header goes. Ext's group row has an
+// element for the band, one for its title, and the cell around them: their six pseudo-elements
+// draw the name, the inner card's top and the four column names.
+$apt: "#{$cards} > [id^='proxmoxNodeAPT']";
+#{$apt} > .x-panel-bodyWrap > .x-grid-header-ct {
+  display: none !important;
+}
+#{$apt} > .x-panel-bodyWrap > .x-panel-body {
+  border-radius: 8px !important;
+  background: var(--elevated) !important;
+  clip-path: none !important;
+}
+#{$apt},
+#{$apt} > .x-panel-bodyWrap {
+  overflow: visible !important;
+}
+#{$apt} .x-grid-item {
+  display: block;
+  background: none !important;
+  > tbody,
+  > tbody > tr:not(.x-grid-row-body-hidden),
+  .x-group-hd-container {
+    display: block;
+  }
+}
+#{$apt} .x-grid-item tr.x-grid-row {
+  display: flex !important;
+  background: var(--base);
+  > td {
+    flex: none;
+  }
+  > td:nth-child(1) {
+    width: 240px !important;
+  }
+  > td:nth-child(2),
+  > td:nth-child(3) {
+    width: 180px !important;
+    .x-grid-cell-inner {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  > td:nth-child(3) .x-grid-cell-inner {
+    color: var(--text);
+  }
+  > td:nth-child(4) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+#{$apt} .x-group-hd-container {
+  position: relative;
+  padding: 0 !important;
+  &::before,
+  &::after {
+    position: absolute;
+    z-index: 2;
+    top: 45px;
+    color: var(--subtle);
+    font: 500 13px / 18.5714px $sans;
+  }
+  &::before {
+    content: "New";
+    left: 432px;
+  }
+  &::after {
+    content: "Description";
+    left: 612px;
+  }
+}
+#{$apt} .x-grid-group-hd {
+  position: relative;
+  box-sizing: border-box;
+  height: 73px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  &::before {
+    content: attr(data-groupname);
+    position: absolute;
+    left: 20px;
+    top: 8px;
+    color: var(--subtle);
+    font: 500 14px / 21px $sans;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 37px 0 0;
+    border-radius: 8px 8px 0 0;
+    background: var(--elevated);
+    box-shadow:
+      inset 0 -1px var(--fill),
+      0 0 0 1px var(--fill);
+    clip-path: inset(-1px -1px 0);
+  }
+  .x-grid-group-title {
+    position: absolute;
+    z-index: 1;
+    inset: 37px 0 0;
+    padding: 0 !important;
+    background: none !important;
+    font-size: 0 !important;
+    &::before,
+    &::after {
+      position: absolute;
+      top: 8px;
+      color: var(--subtle);
+      font: 500 13px / 18.5714px $sans;
+    }
+    &::before {
+      content: "Package";
+      left: 20px;
+    }
+    &::after {
+      content: "Current";
+      left: 252px;
+    }
+  }
+}

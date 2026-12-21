@@ -738,3 +738,14 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
     }
   }
 }
+
+// Updates: Upgrade goes last, after Refresh, as in the userscript.
+#{$cards}
+  > [id^="proxmoxNodeAPT"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target
+  > [id^="pveConsoleButton"] {
+  order: -1;
+}
