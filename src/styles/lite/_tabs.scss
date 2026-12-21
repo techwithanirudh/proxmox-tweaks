@@ -92,3 +92,65 @@ $track:
   outline: 2px solid var(--brand);
   outline-offset: -2px;
 }
+
+// In a window the open tab's plate slides to the tab you pick, as in the userscript. The track
+// is one shape from the first tab to the last, the plate a second one, both placed by anchor
+// positioning, which takes only anchors laid out before the shape: the track hangs off the bar,
+// the plate off the row of tabs, and the tabs, clear, sit above both.
+@supports (anchor-name: --tab) {
+  .x-window .x-tab-bar {
+    anchor-scope: --window-first, --window-last;
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: calc(anchor(--window-first top) - 5px);
+      left: calc(anchor(--window-first left) - 5px);
+      right: calc(anchor(--window-last right) - 5px);
+      height: calc(anchor-size(--window-first height) + 10px);
+      border-radius: 8px;
+      background: var(--recessed);
+      pointer-events: none;
+    }
+    .x-box-target {
+      anchor-scope: --window-tab;
+      // A tab can carry more than one name: the open tab may be the first or the last.
+      > a.x-tab.x-tab-active {
+        anchor-name: --window-tab;
+      }
+      > a.x-tab:first-of-type {
+        anchor-name: --window-first;
+        &.x-tab-active {
+          anchor-name: --window-first, --window-tab;
+        }
+      }
+      > a.x-tab:last-of-type {
+        anchor-name: --window-last;
+        &.x-tab-active {
+          anchor-name: --window-last, --window-tab;
+        }
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        top: anchor(--window-tab top);
+        left: anchor(--window-tab left);
+        width: anchor-size(--window-tab width);
+        height: anchor-size(--window-tab height);
+        border-radius: 5px;
+        background: var(--base);
+        box-shadow: var(--ring), var(--lift-tab);
+        pointer-events: none;
+        transition:
+          left 0.2s var(--ease),
+          width 0.2s var(--ease);
+      }
+      > .x-tab.x-tab-default {
+        z-index: 2;
+        background: none !important;
+        box-shadow: none !important;
+      }
+    }
+  }
+}
