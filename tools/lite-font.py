@@ -535,8 +535,22 @@ def main():
         f"@W = [{' '.join(word)}];",
         f"@D = [{' '.join(digits)}];",
         f"@P = [{' '.join(marks)}];",
+        # The userscript renames a label only when the phrase is all of it, so a phrase here
+        # stands alone in its run: "Shutdown" becomes "Shut down", "Shutdown timeout" stays. A
+        # run that follows a colon starts with its space.
+        f"@ANY_GLYPH = [{' '.join(sorted(set(glyph.values())))}];",
+        f"@INK = [{' '.join(sorted(set(glyph.values()) - {space}))}];",
         "lookup COLLAPSE {",
-        *(f"  sub {seq(k)} by {p};" for (k, _), p in zip(pairs, added)),
+        *(
+            rule
+            for (k, _), p in zip(pairs, added)
+            for rule in (
+                f"  ignore sub {primed(k)} @ANY_GLYPH;",
+                f"  ignore sub @INK {primed(k)};",
+                f"  ignore sub @ANY_GLYPH {space} {primed(k)};",
+                f"  sub {primed(k)} by {p};",
+            )
+        ),
         "} COLLAPSE;",
         f"@AN = [{' '.join(glyph[c] for c in upper + lower)} {' '.join(digits)}];",
         "lookup VCOLLAPSE {",
