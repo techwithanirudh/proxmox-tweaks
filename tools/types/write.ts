@@ -54,6 +54,34 @@ function memberText(name: string, text: string) {
     : text;
 }
 
+const IS_METHOD = /^[\w$"]+[(<]/;
+
+const ownText = (info: ClassInfo, name: string) =>
+  info.members.get(name)?.text ??
+  info.mixins
+    .map((mixin) => classNamed(mixin))
+    .map((other) => other && mixedIn(other).get(name)?.text)
+    .find(Boolean);
+
+// A subclass must stay assignable to its parent: an override keeps the parent's
+// signatures as overloads, and a property keeps the parent's type.
+function linesFor(info: ClassInfo, name: string, own = ownText(info, name)) {
+  const parent =
+    info.name === "Ext.Base"
+      ? undefined
+      : classNamed(info.parent ?? "Ext.Base");
+  const base: string[] = parent ? linesFor(parent, name) : [];
+  if (!own || base.includes(own)) {
+    return base;
+  }
+  if (!base.length) {
+    return [own];
+  }
+  return IS_METHOD.test(own) && base.every((line) => IS_METHOD.test(line))
+    ? [own, ...base]
+    : base;
+}
+
 function membersOf(info: ClassInfo) {
   const all: Members = new Map(info.members);
   for (const mixin of info.mixins) {
@@ -65,7 +93,11 @@ function membersOf(info: ClassInfo) {
   return [...all]
     .filter(([name, { documented }]) => documented || !inherits(info, name))
     .filter(([name]) => name !== "constructor")
-    .map(([name, { text }]) => memberText(name, text))
+    .flatMap(([name, { text }]) => [
+      ...new Set(
+        linesFor(info, name, text).map((line) => memberText(name, line))
+      ),
+    ])
     .toSorted();
 }
 
