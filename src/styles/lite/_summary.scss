@@ -397,7 +397,9 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
     @include fact(90px);
   }
 }
-#{cell(2)} .right-aligned {
+// Load average, and KSM sharing, which reads a bare "0" when nothing is shared.
+#{cell(2)} .right-aligned,
+#{cell(4, 2)} .right-aligned {
   font-feature-settings: "ss12" !important;
 }
 // Swap, once some is in use. Proxmox draws no swap at all ("N/A") and unused swap alike.
