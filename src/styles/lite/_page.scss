@@ -534,3 +534,45 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
     background: transparent;
   }
 }
+
+// Backups: the userscript keeps the storage, Restore, Edit notes, Remove and Back up now, in
+// that order, and leaves out the search, the VMID filter and the storage label. Ext's order
+// is Back up now, Restore, File restore, Show configuration, Edit notes, Change protection,
+// Remove, the storage, the filter and the search.
+#{$cards}
+  > [id^="pveBackupView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  > .x-box-inner > .x-box-target {
+    > :nth-child(1) {
+      order: -4;
+    }
+    > :nth-child(9) {
+      order: -3;
+    }
+    > :nth-child(6) {
+      order: -2;
+    }
+    > :nth-child(3) {
+      order: -1;
+    }
+    > :nth-child(11) {
+      order: 0;
+    }
+    > :is(:nth-child(5), :nth-child(7)) {
+      order: 1;
+    }
+    > :is(:nth-child(13), :nth-child(14)) {
+      display: none !important;
+    }
+    > :nth-child(11) {
+      width: 128px !important;
+      .x-form-item-label {
+        display: none !important;
+      }
+      .x-form-item-body {
+        width: 100% !important;
+      }
+    }
+  }
+}

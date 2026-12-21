@@ -227,6 +227,9 @@
 .x-form-trigger-default.x-form-trigger-over::after {
   background: var(--text);
 }
+.x-form-date-trigger.x-form-trigger-default {
+  background: none !important;
+}
 .x-form-date-trigger.x-form-trigger-default::after {
   @include glyph(calendar-blank, 16px);
 }

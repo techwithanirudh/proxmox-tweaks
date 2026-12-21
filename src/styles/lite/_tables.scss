@@ -171,3 +171,135 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     }
   }
 }
+
+// An empty table becomes the userscript's card: an icon, a title and a note in place of the
+// header and the blank body. The words come from the userscript's own list.
+$empty: (
+  "pveBackupView": (
+    file,
+    "No backups yet",
+    "Back up now, or add a schedule under Datacenter.",
+  ),
+  "pveFirewallRules": (
+    shield,
+    "No rules yet",
+    "Traffic follows the default policy until you add one.",
+  ),
+  "pveDcBackupView": (
+    clock-clockwise,
+    "No backup jobs",
+    "Add a job to back up guests on a schedule.",
+  ),
+  "pveReplicaView": (
+    arrows-left-right,
+    "No replication jobs",
+    "Replication copies this guest to another node. It needs a cluster and ZFS storage.",
+  ),
+  "pveACLView": (
+    user,
+    "No permissions",
+    "Add one to give a user or group access.",
+  ),
+  "pveFirewallAliases": (
+    tag,
+    "No aliases",
+    "An alias gives an address or network a name to use in rules.",
+  ),
+  "pveIPSetList": (
+    tray,
+    "No IP sets",
+    "An IP set groups addresses to use in rules.",
+  ),
+  "pveSecurityGroupList": (
+    shield,
+    "No security groups",
+    "A group holds rules to reuse on many guests.",
+  ),
+  "pveDirectoryList": (
+    folder,
+    "No directories",
+    "Create one to store files on an unused disk.",
+  ),
+  "pveZFSList": (
+    hard-drives,
+    "No ZFS pools",
+    "Create one from unused disks.",
+  ),
+  "pveLVMThinList": (
+    hard-drives,
+    "No thin pools",
+    "Create one on an unused disk.",
+  ),
+  "pveDcPCIMapView": (
+    cpu,
+    "No PCI mappings",
+    "A mapping gives a device one name on every node, so guests can move.",
+  ),
+  "pveDcUSBMapView": (
+    usb,
+    "No USB mappings",
+    "A mapping gives a device one name on every node, so guests can move.",
+  ),
+  "pveDcDirMapView": (
+    folder,
+    "No directory mappings",
+    "A mapping shares a folder of the node with VMs through Virtiofs.",
+  ),
+  "pmxTfaView": (
+    key,
+    "No second factors",
+    "Add one to ask for more than a password at sign-in.",
+  ),
+  "proxmoxNodeAPT": (
+    check-circle,
+    "Everything is up to date",
+    "Refresh to check again.",
+  ),
+);
+$hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([style*='none'])))";
+@each $id, $card in $empty {
+  #{$hollow}[id^="#{$id}"] {
+    > .x-panel-bodyWrap > .x-grid-header-ct {
+      display: none !important;
+    }
+    > .x-panel-bodyWrap > .x-panel-body {
+      flex: none !important;
+      align-items: center;
+      gap: 24px;
+      padding: 65px 41px;
+      border-radius: 12px !important;
+      box-shadow: inset 0 0 0 1px var(--fill) !important;
+      &::before {
+        content: "";
+        width: 40px;
+        height: 40px;
+        background: var(--inactive);
+        -webkit-mask: var(--i-#{list.nth($card, 1)}) center / contain no-repeat;
+        mask: var(--i-#{list.nth($card, 1)}) center / contain no-repeat;
+      }
+      > .x-grid-view {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        overflow: visible !important;
+        text-align: center;
+        > * {
+          display: none;
+        }
+        &::before {
+          content: "#{list.nth($card, 2)}";
+          color: var(--text);
+          font: 600 20px / 28px $sans;
+        }
+        &::after {
+          content: "#{list.nth($card, 3)}";
+          max-width: 560px;
+          color: var(--subtle);
+          font: 400 14px / 21px $sans;
+          text-wrap: pretty;
+        }
+      }
+    }
+  }
+}

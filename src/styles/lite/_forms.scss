@@ -1,0 +1,214 @@
+// Forms laid out as the userscript lays them out: labels above their fields, the fields in a
+// two-column grid, checkboxes in a row of their own and named groups under a title. Ext still
+// builds its columns and rows; every box between the form and its fields gives up its own box
+// (display: contents), so the fields become items of one grid that CSS orders. The window then
+// takes its height from the grid, and sits in the middle of the page by itself.
+@use "../theme/mixins" as *;
+
+$dlg: '.x-window[id^="pveDcUserEdit"]';
+$form: "#{$dlg} > .x-window-bodyWrap > .x-window-body .x-panel[id^='inputpanel'] > .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target";
+$wrappers: ".x-container, .x-panel, .x-panel-bodyWrap, .x-panel-body, .x-box-inner, .x-box-target, .x-autocontainer-outerCt, .x-autocontainer-innerCt";
+
+#{$dlg} {
+  display: flex !important;
+  flex-direction: column;
+  width: 576px !important;
+  height: auto !important;
+  left: 50% !important;
+  top: 50% !important;
+  translate: -50% -50%;
+  > .x-window-header {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+  }
+  > .x-window-bodyWrap {
+    position: relative;
+    > .x-window-body {
+      position: relative !important;
+      top: 0 !important;
+      width: auto !important;
+      height: auto !important;
+      padding: 6px 18px 18px !important;
+      // Everything from the body down to the form's own box.
+      :is(
+        .x-autocontainer-outerCt,
+        .x-autocontainer-innerCt,
+        .x-panel,
+        .x-panel-bodyWrap,
+        .x-panel-body,
+        .x-box-inner
+      ):not(#{$form} *, .x-form-item *) {
+        position: relative !important;
+        display: block !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        padding: 0 !important;
+      }
+    }
+  }
+  > .x-window-bodyWrap > .x-toolbar-footer {
+    position: static !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target {
+      position: static !important;
+    }
+  }
+}
+
+#{$form} {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 16px;
+  width: auto !important;
+  height: auto !important;
+  :is(#{$wrappers}):not(.x-form-item *) {
+    display: contents !important;
+  }
+  hr {
+    display: none;
+  }
+  .x-form-item:not(.x-hidden-display, .x-hidden-offsets, [style*="none"]) {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    display: flex !important;
+    flex-direction: column;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+  }
+  .x-form-item-label {
+    display: block !important;
+    width: auto !important;
+    padding: 0 0 8px !important;
+    @include type(14px, 500, 21px);
+    > .x-form-item-label-inner {
+      width: auto !important;
+    }
+  }
+  .x-form-item-body,
+  .x-form-item-body > :is(.x-form-trigger-wrap, .x-form-text-wrap),
+  .x-form-item-body input:not([type="checkbox"]) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  .x-form-display-field:empty::before {
+    content: "–";
+  }
+  .x-form-trigger-wrap-default,
+  .x-form-text-default:not(.x-form-textarea) {
+    height: 36px;
+  }
+  // A checkbox: the box, then its name, on a row of its own.
+  .x-form-item.x-form-type-checkbox:not(
+      .x-hidden-display,
+      .x-hidden-offsets,
+      [style*="none"]
+    ) {
+    grid-column: 1 / -1;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    .x-form-item-label {
+      padding: 0 !important;
+      @include type(14px, 400, 21px);
+    }
+    .x-form-item-body {
+      flex: none;
+      width: 16px !important;
+      min-width: 16px !important;
+    }
+    .x-form-item-label-inner {
+      width: auto !important;
+    }
+  }
+  .x-form-display-field {
+    min-height: 21px;
+  }
+  // Order: the first column, the full-width row, the checkboxes, then each group.
+  > :nth-child(1) .x-panel:nth-child(1) .x-form-item {
+    order: 1;
+  }
+  > :nth-child(2) .x-form-item {
+    order: 2;
+    grid-column: 1 / -1;
+  }
+  > :nth-child(1) .x-panel:nth-child(1) .x-form-type-checkbox {
+    order: 3;
+  }
+  &::before {
+    order: 4;
+    content: "Contact details";
+  }
+  > :nth-child(1) .x-panel:nth-child(2) .x-form-item {
+    order: 5;
+  }
+  > :nth-child(1) .x-panel:nth-child(2) .x-form-item:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  &::after {
+    order: 6;
+    content: "Advanced";
+  }
+  > :nth-child(3) .x-form-item {
+    order: 7;
+    grid-column: 1 / -1;
+  }
+  &::before,
+  &::after {
+    grid-column: 1 / -1;
+    padding-top: 18px;
+    border-top: 1px solid var(--hairline);
+    color: var(--text);
+    @include type(15px, 600, 20px);
+    margin-bottom: -6px;
+  }
+}
+
+// The footer's Advanced box moves up into the form, as the userscript's last row.
+#{$dlg}:has(> .x-window-bodyWrap > .x-toolbar-footer .x-form-type-checkbox)
+  > .x-window-bodyWrap
+  > .x-window-body {
+  padding-bottom: 51px !important;
+}
+#{$dlg}
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  > .x-box-inner
+  > .x-box-target
+  > .x-form-type-checkbox {
+  position: absolute !important;
+  left: 18px !important;
+  top: auto !important;
+  bottom: 61px;
+  .x-form-cb-wrap-inner {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .x-form-cb {
+    order: 1;
+    position: static !important;
+    margin: 0 !important;
+  }
+  .x-form-cb-label {
+    order: 2;
+    margin: 0 !important;
+    font-size: 0 !important;
+    &::after {
+      content: "Show advanced options";
+      @include type(14px, 400, 21px);
+    }
+  }
+}
