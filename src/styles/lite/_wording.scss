@@ -23,3 +23,22 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
 #{$outrank} .x-grid-header-hidden .x-grid-cell:nth-child(2) .x-grid-cell-inner {
   font-feature-settings: "ss18" !important;
 }
+// Cells of tables with a header row: the values the userscript's table plans reword (ss17), and
+// the firewall's direction (ss16), which is a plain word anywhere else.
+#{$outrank} .x-grid:not(.x-grid-header-hidden) .x-grid-cell-inner {
+  font-feature-settings: "ss17" !important;
+}
+#{$outrank}
+  [id^="pveFirewallRules"]
+  .x-grid-item
+  td:nth-child(3)
+  .x-grid-cell-inner {
+  font-feature-settings: "ss16", "ss17" !important;
+}
+#{$outrank}
+  [id^="pveFirewallRules"]
+  .x-grid-item
+  td:is(:nth-child(6), :nth-child(7), :nth-child(8), :nth-child(10))
+  .x-grid-cell-inner {
+  font-feature-settings: "ss15" !important;
+}

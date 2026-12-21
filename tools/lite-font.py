@@ -11,6 +11,9 @@ where the userscript rewrites text:
   placeholder glyph, which then expands into the new phrase.
 - ss18, values: the same for the values key-value.ts rewords, only where the phrase
   stands alone, not inside a longer word or number.
+- ss17, cells: the same for the table cells the userscript's table plans reword.
+- ss16, directions: the firewall's in and out, for that one column.
+- ss15, any: an empty firewall address or protocol cell reads Any.
 
 Run it after changing wording.ts, with fontTools and brotli installed:
 
@@ -39,6 +42,31 @@ EXTRA = {
 KEY_VALUE = (ROOT / "src/scripts/tables/key-value.ts").read_text()
 # The value rewrite key-value.ts does with a regular expression.
 VALUE_EXTRA = {"1 sockets": "1 socket", "1 cores": "1 core"}
+# Table cells the userscript's table plans reword (tables/plans/*.ts), for ss17: only a phrase
+# that stands alone, so a name or a sentence that holds one keeps it.
+CELLS = {
+    "NOW": "Now",
+    "You are here!": "You are here",
+    "never": "Never",
+    "true": "Yes",
+    "false": "No",
+    "-- All --": "All guests",
+    "Fallback from storage config": "Set by the storage",
+    "ACCEPT": "Accept",
+    "DROP": "Drop",
+    "REJECT": "Reject",
+    "Network Device": "Network device",
+    "Linux Bridge": "Linux bridge",
+    "Linux Bond": "Linux bond",
+    "Linux VLAN": "Linux VLAN",
+    "OVS Bridge": "OVS bridge",
+    # Ext fills an empty cell with a no-break space; the userscript writes a dash.
+    "\u00a0": "–",
+}
+# The firewall's empty address and protocol cells read Any, for ss15 on those columns.
+ANY = {"\u00a0": "Any"}
+# The firewall's direction, for ss16 on that column alone: a bare "in" elsewhere is a word.
+DIRECTIONS = {"in": "In", "out": "Out", "group": "Group"}
 # Longest context a capital is checked against, in characters after it.
 REACH = 16
 
@@ -153,8 +181,15 @@ def main():
     kept = [(k, v) for k, v in values().items() if drawable(k) and drawable(v)]
     kept.sort(key=lambda kv: -len(kv[0]))
     held = [f"pt.value{i}" for i in range(len(kept))]
-    font.setGlyphOrder(font.getGlyphOrder() + added + held)
-    for name in added + held:
+    cells = sorted(CELLS.items(), key=lambda kv: -len(kv[0]))
+    celled = [f"pt.cell{i}" for i in range(len(cells))]
+    ways = sorted(DIRECTIONS.items(), key=lambda kv: -len(kv[0]))
+    wayed = [f"pt.way{i}" for i in range(len(ways))]
+    anys = list(ANY.items())
+    anyed = [f"pt.any{i}" for i in range(len(anys))]
+    extra = celled + wayed + anyed
+    font.setGlyphOrder(font.getGlyphOrder() + added + held + extra)
+    for name in added + held + extra:
         font["glyf"].glyphs[name] = Glyph()
         font["hmtx"].metrics[name] = (0, 0)
         font["gvar"].variations[name] = []
@@ -176,14 +211,35 @@ def main():
         *(f"  ignore sub {primed(k)} @AN;" for k, _ in kept),
         *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(kept, held)),
         "} VCOLLAPSE;",
+        "lookup CCOLLAPSE {",
+        *(f"  ignore sub @AN {primed(k)};" for k, _ in cells),
+        *(f"  ignore sub {primed(k)} @AN;" for k, _ in cells),
+        *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(cells, celled)),
+        "} CCOLLAPSE;",
+        "lookup WCOLLAPSE {",
+        *(f"  ignore sub @AN {primed(k)};" for k, _ in ways),
+        *(f"  ignore sub {primed(k)} @AN;" for k, _ in ways),
+        *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(ways, wayed)),
+        "} WCOLLAPSE;",
+        "lookup ACOLLAPSE {",
+        *(f"  ignore sub @AN {primed(k)};" for k, _ in anys),
+        *(f"  ignore sub {primed(k)} @AN;" for k, _ in anys),
+        *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(anys, anyed)),
+        "} ACOLLAPSE;",
         "lookup EXPAND {",
-        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(pairs + kept, added + held)),
+        *(
+            f"  sub {p} by {seq(v)};"
+            for (_, v), p in zip(pairs + kept + cells + ways + anys, added + held + extra)
+        ),
         "} EXPAND;",
         "lookup LOWER {",
         *(f"  sub {glyph[u]} by {glyph[l]};" for u, l in zip(upper, lower)),
         "} LOWER;",
         "feature ss20 { lookup COLLAPSE; lookup EXPAND; } ss20;",
         "feature ss18 { lookup VCOLLAPSE; lookup EXPAND; } ss18;",
+        "feature ss17 { lookup CCOLLAPSE; lookup EXPAND; } ss17;",
+        "feature ss16 { lookup WCOLLAPSE; lookup EXPAND; } ss16;",
+        "feature ss15 { lookup ACOLLAPSE; lookup EXPAND; } ss15;",
         "feature ss19 {",
     ]
     for n in range(REACH):

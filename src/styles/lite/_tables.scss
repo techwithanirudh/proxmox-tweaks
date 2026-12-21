@@ -111,6 +111,138 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   }
 }
 
+// One table laid out as the userscript plans it. Each column is (header position, cell position,
+// width, place, new name): Ext draws no cell for a hidden column, so the two positions can
+// differ. A width of 0 hides the column, auto takes the room left, a place reorders the row
+// (header and cells are both rows of flex boxes), and a new name replaces the header's words.
+@mixin plan($at, $columns) {
+  #{$at} .x-grid-item tr {
+    display: flex;
+    > td {
+      flex: none;
+    }
+  }
+  @each $head, $cell, $width, $place, $name in $columns {
+    $h: "#{$at} .x-grid-header-ct .x-column-header:nth-child(#{$head})";
+    $c: "#{$at} .x-grid-item td:nth-child(#{$cell})";
+    #{$h},
+    #{$c} {
+      @if $width == 0 {
+        display: none !important;
+      } @else if $width == auto {
+        flex: 1 1 0 !important;
+        width: auto !important;
+        min-width: 0;
+      } @else {
+        flex: none !important;
+        width: $width !important;
+      }
+      @if $place != null {
+        order: $place;
+      }
+    }
+    @if $name != null {
+      #{$h} .x-column-header-text-inner {
+        font-size: 0 !important;
+        &::before {
+          content: "#{$name}";
+          font-size: 13px;
+        }
+      }
+    }
+  }
+}
+
+@include plan(
+  "#{$cards} > [id^='pveGuestSnapshotTree']",
+  (
+    (1, 1, 320px, null, null),
+    (2, 2, 100px, null, null),
+    (3, 3, 190px, null, "Date"),
+    (4, 4, auto, null, null)
+  )
+);
+@include plan(
+  "#{$cards} > [id^='pveDcBackupView']",
+  (
+    (1, 1, 100px, 7, null),
+    (3, 2, 0, null, null),
+    (4, 3, 170px, 1, null),
+    (5, 4, 170px, 2, null),
+    (6, 5, 120px, 4, null),
+    (7, 6, 170px, 6, null),
+    (8, 7, 200px, 5, null),
+    (9, 8, auto, 3, null)
+  )
+);
+@include plan(
+  "#{$cards} > [id^='pveUserView']",
+  (
+    (1, 1, 292px, 1, null),
+    (2, 2, 130px, 2, null),
+    (3, 3, auto, 7, null),
+    (4, 4, 130px, 6, "Expires"),
+    (5, 5, 180px, 3, null),
+    (6, 6, 130px, 5, "Two factor"),
+    (7, 7, 160px, 4, null),
+    (8, 8, 0, null, null)
+  )
+);
+@include plan(
+  "#{$cards} > [id^='pveACLView']",
+  (
+    (1, 1, 344px, null, null),
+    (2, 2, 344px, null, null),
+    (3, 3, 344px, null, null),
+    (4, 4, auto, null, null)
+  )
+);
+@include plan(
+  "#{$cards} > [id^='pveFirewallRules']",
+  (
+    (1, 1, 0, null, null),
+    (2, 2, 72px, null, null),
+    (3, 3, 90px, null, "Direction"),
+    (4, 4, 110px, null, null),
+    (5, 5, 90px, null, null),
+    (6, 6, 100px, null, null),
+    (7, 7, 90px, null, null),
+    (8, 8, 150px, null, null),
+    (9, 9, 0, null, null),
+    (10, 10, 130px, null, null),
+    (11, 11, 80px, null, "Port"),
+    (12, 12, 0, null, null),
+    (13, 13, auto, null, null)
+  )
+);
+@include plan(
+  "#{$cards} > [id^='proxmoxNodeNetworkView']",
+  (
+    (1, 1, 170px, null, null),
+    (2, 2, 0, null, null),
+    (3, 3, 150px, null, null),
+    (4, 4, 90px, null, null),
+    (5, 5, 100px, null, null),
+    (6, 6, 110px, null, null),
+    (7, 7, 110px, null, "Ports"),
+    (8, 8, 0, null, null),
+    (12, 9, 160px, null, null),
+    (13, 10, 130px, null, null),
+    (17, 11, auto, null, null)
+  )
+);
+@include plan(
+  "#{$cards} > [id^='proxmoxNodeTasks']",
+  (
+    (1, 1, 160px, null, null),
+    (2, 2, 160px, null, null),
+    (4, 3, 150px, null, "User"),
+    (5, 4, auto, null, null),
+    (6, 5, 320px, null, null),
+    (7, 6, 0, null, null)
+  )
+);
+
 // Storage: ID, type, content, path, shared, enabled; no bandwidth limit.
 @include columns(
   "pveStorageView",
@@ -302,4 +434,58 @@ $hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([style*=
       }
     }
   }
+}
+
+// Snapshots: no tree lines, a camera before each, and the current state as a green dot.
+#{$cards} > [id^="pveGuestSnapshotTree"] .x-grid-item td:first-child {
+  .x-tree-elbow-img {
+    background: none !important;
+  }
+  .x-tree-icon.fa-history::before {
+    -webkit-mask-image: var(--i-camera);
+    mask-image: var(--i-camera);
+  }
+  .x-tree-icon.fa-history {
+    color: var(--subtle);
+  }
+  .x-tree-icon.fa-desktop {
+    position: relative;
+    &::before {
+      content: "" !important;
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      -webkit-mask: none;
+      mask: none;
+    }
+  }
+}
+
+// Users: a person before each name.
+#{$cards} > [id^="pveUserView"] .x-grid-item td:first-child .x-grid-cell-inner {
+  position: relative;
+  padding-left: 44px !important;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 12px;
+    width: 16px;
+    height: 16px;
+    background: var(--subtle);
+    @include glyph(user);
+  }
+}
+
+// A check column outside a selection, such as a firewall rule's On, is a switch.
+.x-grid-item td:not(.x-selmodel-column) .x-grid-checkcolumn {
+  @include switch(32px, 16px);
+  cursor: pointer;
+}
+.x-grid-item td:not(.x-selmodel-column) .x-grid-checkcolumn-checked {
+  @include switch-on(16px);
 }
