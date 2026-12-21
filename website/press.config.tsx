@@ -40,14 +40,7 @@ export default app.config({
   },
   ui: {
     layoutProps: {
-      links: [
-        { active: "url", text: "Changelog", url: "/changelog" },
-        {
-          text: "Install script",
-          type: "button",
-          url: asset("proxmox-tweaks.user.js"),
-        },
-      ],
+      links: [{ active: "url", text: "Changelog", url: "/changelog" }],
       nav: { title: <Logo /> },
     },
     renderRoot: ({ head, children }) => (

@@ -95,10 +95,9 @@
   }
 }
 
-/* The primary button is a raised brand fill. The "Install script" link in the header and the
-   mobile menu is one too, though Fumadocs draws it as a plain link in its docs layouts. */
+/* The primary button is a raised brand fill, like the Overview's "Install script". */
 .bg-fd-primary.text-fd-primary-foreground,
-a[href$="proxmox-tweaks.user.js"]:not(.prose *) {
+.pt-primary {
   height: 32px;
   padding: 6px 12px;
   border-radius: 8px;
@@ -214,4 +213,14 @@ a[href$="proxmox-tweaks.user.js"]:not(.prose *) {
     width: 16px;
     height: 16px;
   }
+}
+
+/* Fumadocs caps the notebook layout at 97rem; let it fill the window. Page text keeps its own measure. */
+#nd-notebook-layout {
+  --fd-layout-width: 100vw;
+}
+
+#nd-page > * {
+  width: 100%;
+  margin-inline: auto;
 }
