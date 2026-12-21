@@ -804,7 +804,8 @@ $no-bar: ':has(.x-progress[style*="display: none"])';
   }
 }
 
-// A storage: its usage, type and contents as tiles, and whether it is on and reachable.
+// A storage: its usage, type and contents as three tiles, as in the userscript; whether it is
+// on and reachable stays out, as there.
 $storage-wrap: "#{page.$page}[id^='pveStorageSummary'] > .x-panel-bodyWrap";
 $storage: "#{$storage-wrap} .x-panel[id^='pveStorageStatusView']";
 #{$storage-wrap} {
@@ -812,21 +813,13 @@ $storage: "#{$storage-wrap} .x-panel[id^='pveStorageStatusView']";
 }
 #{$storage} {
   display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: $tile-height;
   column-gap: 20px;
   height: $tile-height !important;
   border: 0 !important;
   background: none !important;
   overflow: visible !important;
-  &::before {
-    content: "";
-    grid-row: 1;
-    grid-column: 4;
-    border-radius: 8px;
-    background: var(--base);
-    box-shadow: var(--ring), var(--lift);
-  }
   > .x-panel-header {
     display: none !important;
   }
@@ -850,13 +843,7 @@ $storage: "#{$storage-wrap} .x-panel[id^='pveStorageStatusView']";
     }
     > :nth-child(2),
     > :nth-child(3) {
-      grid-column: 4;
-      align-self: start;
-      padding: 29px 20px 0 !important;
-      @include fact(60px);
-    }
-    > :nth-child(3) {
-      padding-top: 58px !important;
+      display: none !important;
     }
     > :nth-child(4),
     > :nth-child(5),
@@ -872,9 +859,10 @@ $storage: "#{$storage-wrap} .x-panel[id^='pveStorageStatusView']";
       grid-column: 3;
       @include plain;
       .right-aligned {
-        height: 54px;
+        overflow: hidden;
         color: var(--subtle);
-        white-space: normal;
+        white-space: nowrap;
+        text-overflow: ellipsis;
         @include type(13px, 400, 18px);
         &::first-line {
           color: var(--subtle);
