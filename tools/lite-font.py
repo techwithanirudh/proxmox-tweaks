@@ -89,6 +89,8 @@ SUMMARY = {
     "Proxmox VE updates ": "",
     "Non production-ready repository enabled!": "Non production-ready repository",
 }
+# The summary's time range, as summary/range-bar.ts names it, for ss06.
+RANGES = {w: f"Last {w.lower()}" for w in ("Hour", "Day", "Week", "Month", "Year")}
 # The value rewrite key-value.ts does with a regular expression.
 VALUE_EXTRA = {"1 sockets": "1 socket", "1 cores": "1 core"}
 # Table cells the userscript's table plans reword (tables/plans/*.ts), for ss17: only a phrase
@@ -473,9 +475,11 @@ def main():
     typed = [f"pt.type{i}" for i in range(len(types))]
     sums = sorted(SUMMARY.items(), key=lambda kv: -len(kv[0]))
     summed = [f"pt.sum{i}" for i in range(len(sums))]
+    spans = sorted(RANGES.items(), key=lambda kv: -len(kv[0]))
+    spanned = [f"pt.range{i}" for i in range(len(spans))]
     sched = [f"pt.day.{d}" for d in DAYS] + ["pt.to", "pt.daily"]
     sched += [f"pt.month{m}" for m in range(1, 13)]
-    extra = celled + wayed + anyed + typed + summed + sched + ["pt.uptime", "pt.none"]
+    extra = celled + wayed + anyed + typed + summed + spanned + sched + ["pt.uptime", "pt.none"]
     drawn = [f"pt.icon.{n}" for n in (TREE, ARROWS)]
     font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn + ["pt.ok", "pt.warnings"])
     for name in added + held + extra + ["pt.ok", "pt.warnings"]:
@@ -596,6 +600,17 @@ def main():
         *(f"  ignore sub {primed(k)} @AN;" for k, _ in types),
         *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(types, typed)),
         "} TCOLLAPSE;",
+        "lookup RCOLLAPSE {",
+        *(
+            rule
+            for (k, _), p in zip(spans, spanned)
+            for rule in (
+                f"  ignore sub {primed(k)} @ANY_GLYPH;",
+                f"  ignore sub @ANY_GLYPH {primed(k)};",
+                f"  sub {primed(k)} by {p};",
+            )
+        ),
+        "} RCOLLAPSE;",
         "lookup SCOLLAPSE {",
         *(f"  sub {seq(k)} by {p};" for (k, _), p in zip(sums, summed)),
         "} SCOLLAPSE;",
@@ -618,6 +633,7 @@ def main():
             for (_, v), p in zip(pairs + kept + ways + anys, added + held + wayed + anyed)
         ),
         *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(sums, summed) if v),
+        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(spans, spanned)),
         *(f"  sub {p} by {painted(v)};" for (_, v), p in zip(cells, celled)),
         *(f"  sub {p} by pt.icon.{i} {seq(v)};" for (_, (i, v)), p in zip(types, typed)),
         "} EXPAND;",
@@ -628,6 +644,7 @@ def main():
         "feature ss18 { lookup VCOLLAPSE; lookup EXPAND; } ss18;",
         "feature ss17 { lookup CCOLLAPSE; lookup LONESPACE; lookup EXPAND; } ss17;",
         "feature ss07 { lookup CKEEP; lookup EXPAND; } ss07;",
+        "feature ss06 { lookup RCOLLAPSE; lookup EXPAND; } ss06;",
         "feature ss16 { lookup WCOLLAPSE; lookup EXPAND; } ss16;",
         "feature ss15 { lookup ACOLLAPSE; lookup EXPAND; } ss15;",
         "feature ss14 { lookup TCOLLAPSE; lookup EXPAND; } ss14;",

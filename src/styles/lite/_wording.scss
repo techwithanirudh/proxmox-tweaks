@@ -46,6 +46,10 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
   .x-grid-cell-inner {
   font-feature-settings: "ss15" !important;
 }
+// The summary's time range reads "Last year" (ss06).
+#{$outrank} [id^="proxmoxRRDTypeSelector"] input {
+  font-feature-settings: "ss06" !important;
+}
 // Snapshots: empty cells stay blank (ss07), and the date drops its year (ss08).
 #{$outrank} [id^="pveGuestSnapshotTree"] .x-grid-item {
   .x-grid-cell-inner {
