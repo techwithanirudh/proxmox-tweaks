@@ -55,5 +55,7 @@ export const addClass = (config: Config, cls: string) => {
 export const listOf = <T>(items: T | T[] | null | undefined): T[] =>
   ([] as T[]).concat(items ?? []).filter(Boolean);
 
-export const isCheckbox = (item: Config | Ext.Component) =>
+export const isCheckbox = (
+  item: Config | Ext.Component
+): item is Ext.form.field.Checkbox =>
   /checkbox/i.test(item.xtype ?? "") || !!item.isXType?.("checkboxfield");

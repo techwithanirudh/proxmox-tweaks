@@ -1,6 +1,7 @@
 import { bone } from "../lib/blocks.ts";
 import { strip } from "../lib/dom.ts";
 import { wrap } from "../lib/ext.ts";
+import type { Resource } from "../lib/resources.ts";
 import { clearSkeleton, textSkeleton } from "../lib/skeleton.ts";
 import { say } from "../lib/wording.ts";
 import { dressHistory } from "./apt-history.ts";
@@ -17,7 +18,7 @@ function listed(names: string[]) {
 }
 
 /** Proxmox says the node is alone before it knows. */
-function clusterInfo(page: any) {
+function clusterInfo(page: Ext.panel.Panel) {
   const info = page.items.first();
   const alone = info.items.last();
   const words = alone.value;
@@ -30,7 +31,7 @@ function clusterInfo(page: any) {
   info.store.on("load", known, null, { single: true });
 }
 
-function warnOfMissingBackups(page: any, guests: any[]) {
+function warnOfMissingBackups(page: Ext.panel.Panel, guests: Resource[]) {
   if (!guests.length) {
     removeBanner(page);
     return;
@@ -44,11 +45,15 @@ function warnOfMissingBackups(page: any, guests: any[]) {
   );
 }
 
-function backupJobs(page: any) {
+function backupJobs(page: Ext.panel.Panel) {
   page.mon(
     Ext.Ajax,
     "requestcomplete",
-    (_: unknown, { responseText }: any, { url }: any) => {
+    (
+      _: unknown,
+      { responseText }: XMLHttpRequest,
+      { url }: { url: string }
+    ) => {
       if (url.endsWith("/cluster/backup-info/not-backed-up")) {
         warnOfMissingBackups(page, JSON.parse(responseText).data);
       }
@@ -61,7 +66,7 @@ function showChanges(diff: string) {
     bodyPadding: "2 18 18 18",
     buttons: [
       {
-        handler: (button: any) => button.up("window").close(),
+        handler: (button: Ext.button.Button) => button.up("window").close(),
         text: gettext("Close"),
       },
     ],
@@ -100,7 +105,7 @@ function changesNote(added: string[], removed: string[]) {
     : `${what} removed. Apply the configuration to finish.`;
 }
 
-function networkChanges(page: any) {
+function networkChanges(page: Ext.panel.Panel) {
   const panel = page.down("#changes");
   const grid = page.down("tablepanel");
   if (!panel) {
@@ -127,7 +132,13 @@ function networkChanges(page: any) {
   };
 }
 
-function repositoryWarnings(page: any) {
+/** A problem the repository check reports. */
+interface Problem {
+  message: string;
+  status: string;
+}
+
+function repositoryWarnings(page: Ext.panel.Panel) {
   const errors = page.down("proxmoxNodeAPTRepositoriesErrors");
   if (!errors) {
     return;
@@ -139,10 +150,10 @@ function repositoryWarnings(page: any) {
     const bad = errors
       .getStore()
       .getRange()
-      .map(({ data }: any) => data)
-      .filter(({ status }: any) => !/good|ok/i.test(status));
+      .map(({ data }) => data)
+      .filter(({ status }: Problem) => !/good|ok/i.test(status));
     const worst =
-      bad.find(({ status }: any) => /critical/.test(status)) ?? bad[0];
+      bad.find(({ status }: Problem) => /critical/.test(status)) ?? bad[0];
     if (!worst) {
       removeBanner(page);
     } else if (/no-subscription/.test(strip(worst.message))) {
@@ -163,7 +174,7 @@ function repositoryWarnings(page: any) {
   watch();
 }
 
-function monitor(page: any) {
+function monitor(page: Ext.panel.Panel) {
   page.addCls("pt-monitor");
   const command = page.down("[name=cmd]");
   if (command) {
@@ -173,15 +184,15 @@ function monitor(page: any) {
   }
 }
 
-function hosts(page: any) {
+function hosts(page: Proxmox.node.HostsView) {
   page.on("afterrender", () => textSkeleton(page.body.dom));
   page.store.on("load", () => clearSkeleton(page.body.dom));
 }
 
-function poolSummary(page: any) {
+function poolSummary(page: Ext.panel.Panel) {
   page.setScrollable(false);
   page.setBodyStyle({ overflow: "visible", padding: 0 });
-  page.items.each((part: any) => {
+  page.items.each((part: Ext.panel.Panel) => {
     part.width = undefined;
     part.header = false;
     part.title = null;
@@ -190,14 +201,14 @@ function poolSummary(page: any) {
   });
 }
 
-function textPage(page: any) {
+function textPage(page: Ext.panel.Panel) {
   page.addCls("pt-text-page");
   dressErrors(page);
   page.bodyPadding = "16 20";
   page.html = waitingText;
 }
 
-function notes(page: any) {
+function notes(page: Proxmox.panel.NotesView) {
   textPage(page);
   const none = `<p class="pt-sub">${say("No notes yet.", gettext("None"))}</p>`;
   wrap(page, "setNotes", (stock, text) =>
@@ -205,15 +216,18 @@ function notes(page: any) {
   );
 }
 
-export const BEFORE: Record<string, (page: any) => void> = {
+type Dress = (page: Ext.panel.Panel) => void;
+
+// Each function takes the class its xtype names.
+export const BEFORE = {
   pmxNotesView: notes,
   proxmoxNodeAPTHistory: dressHistory,
   proxmoxNodeHostsView: hosts,
   pveDcSupport: textPage,
   pvePoolSummary: poolSummary,
   pveQemuMonitor: monitor,
-};
-export const AFTER: Record<string, (page: any) => void> = {
+} as unknown as Record<string, Dress>;
+export const AFTER: Record<string, Dress> = {
   proxmoxNodeAPTRepositories: repositoryWarnings,
   proxmoxNodeNetworkView: networkChanges,
   pveClusterAdministration: clusterInfo,

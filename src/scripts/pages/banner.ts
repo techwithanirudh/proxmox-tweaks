@@ -6,15 +6,15 @@ interface Action {
   run: () => void;
 }
 
-const banners = new WeakMap<object, { cmp: any; text: string }>();
+const banners = new WeakMap<object, { cmp: Ext.Component; text: string }>();
 
-const setBarHeight = (page: any, height: number) =>
+const setBarHeight = (page: Ext.panel.Panel, height: number) =>
   [page, ...page.query("panel")]
     .flatMap((panel) => panel.getDockedItems?.("toolbar") ?? [])
     .find((toolbar) => toolbar.hasCls("pt-pagebar"))
     ?.setHeight(height);
 
-export function removeBanner(page: any) {
+export function removeBanner(page: Ext.panel.Panel) {
   const banner = banners.get(page);
   if (banner) {
     banner.cmp.destroy();
@@ -25,7 +25,7 @@ export function removeBanner(page: any) {
 }
 
 export function showBanner(
-  page: any,
+  page: Ext.panel.Panel,
   title: string,
   note: string,
   action?: Action

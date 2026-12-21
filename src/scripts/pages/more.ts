@@ -5,10 +5,11 @@ import { menuItems, press, textOf } from "../shell/commands.ts";
 import { openMenu } from "../shell/menu.ts";
 import type { MenuItem } from "../shell/menu.ts";
 import { isRemove } from "./controls.ts";
+import type { Item } from "./controls.ts";
 
 const MENU_NAMES: Record<string, string> = { In: "Mark in", Out: "Mark out" };
 
-function menuEntries(item: any): MenuItem[] {
+function menuEntries(item: Item): MenuItem[] {
   if (item.menu) {
     return menuItems(item).map((entry) => ({
       danger: isRemove(entry),
@@ -49,11 +50,14 @@ function menuEntries(item: any): MenuItem[] {
 }
 
 export interface Hidden {
-  item: any;
+  item: Item;
   apart: boolean;
 }
 
-function moreMenu(hidden: Hidden[], consoles: any[]): (MenuItem | "-")[] {
+function moreMenu(
+  hidden: Hidden[],
+  consoles: Ext.button.Button[]
+): (MenuItem | "-")[] {
   const entries = hidden
     .filter(({ item }) => !item.hidden)
     .flatMap(({ item, apart }) => [
@@ -73,7 +77,7 @@ function moreMenu(hidden: Hidden[], consoles: any[]): (MenuItem | "-")[] {
   return [...entries, ...viewers];
 }
 
-export function moreButton(hidden: Hidden[], consoles: any[]) {
+export function moreButton(hidden: Hidden[], consoles: Ext.button.Button[]) {
   const more = block(
     "pt-page-more",
     `<button type="button" class="pt-btn square" aria-label="More actions" data-qtip="More actions">${icon("ph:dots-three-bold", 14)}</button>`

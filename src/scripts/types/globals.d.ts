@@ -55,6 +55,11 @@ declare namespace Ext {
     [flag: `pt${string}`]: any;
   }
   interface Component {
+    /** Narrows a component of unknown kind to the class its xtype names. */
+    isXType<X extends keyof Widgets>(
+      xtype: X,
+      shallow?: boolean
+    ): this is this & Widgets[X];
     alignTo(
       element: Ext.Component | Ext.dom.Element | HTMLElement | string,
       position?: string,
@@ -78,6 +83,9 @@ declare namespace Ext {
   }
   namespace panel {
     interface Panel {
+      split?: boolean;
+      title?: string | null;
+      getTitle(): string | null | undefined;
       setBodyStyle(style: string, value: string | number): this;
       getDockedItems<S extends string>(
         selector: S,
@@ -102,12 +110,13 @@ declare namespace Ext {
     }
     /** It mixes in Observable, so components can listen to it with mon. */
     interface AbstractStore extends Ext.util.Observable {
-      getRange(): Ext.data.Model[];
+      /** A tree store's records are TreeModels. */
+      getRange<R extends Ext.data.Model = Ext.data.Model>(): R[];
     }
     /** It mixes in Observable, so components can listen to it with mon. */
     interface Connection extends Ext.util.Observable {}
     interface Store {
-      getRange(): Ext.data.Model[];
+      getRange<R extends Ext.data.Model = Ext.data.Model>(): R[];
     }
   }
 
@@ -139,9 +148,14 @@ declare namespace Proxmox {
       updateView(...args: unknown[]): void;
     }
     /** LogView or JournalView: the log code handles both. */
-    type Log = LogView & Partial<JournalView>;
+    type Log = (LogView | JournalView) &
+      Partial<Pick<LogView, "log_select_timespan"> & Pick<JournalView, "unit">>;
     interface LogView {
       log_select_timespan?: boolean;
+      url: string;
+    }
+    /** Set on each instance, like LogView's; the load request reads it. */
+    interface JournalView {
       url: string;
     }
     interface StatusView {
