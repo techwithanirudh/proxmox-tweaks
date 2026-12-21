@@ -6,10 +6,15 @@ import { readQuestion } from "./question.ts";
 import { inset } from "./spacing.ts";
 import { readableTitle } from "./titles.ts";
 
+type Box = Ext.window.MessageBox;
+// Short, so the lines that use them keep their length.
+type Btn = Ext.button.Button;
+type Cmp = Ext.Component;
+
 const RISKY =
   /\b(stop|remove|destroy|delete|erase|wipe|rollback|data loss|permanently|reset)\b/i;
 
-function dressBox(box: any) {
+function dressBox(box: Box) {
   box.addCls("pt-dlg pt-msg");
   box.padding = 6;
   box.bodyPadding = inset(18);
@@ -20,7 +25,7 @@ function dressBox(box: any) {
   }
 }
 
-function optionsFor(config: any) {
+function optionsFor(config?: Config) {
   if (!Ext.isObject(config)) {
     return config;
   }
@@ -33,7 +38,7 @@ function optionsFor(config: any) {
   return options;
 }
 
-function nameBox(box: any, question: ReturnType<typeof readQuestion>) {
+function nameBox(box: Box, question: ReturnType<typeof readQuestion>) {
   const unnamed = strip(box.title) === strip(gettext("Confirm"));
   if (question?.title && unnamed) {
     box.setTitle(question.title);
@@ -47,7 +52,7 @@ function nameBox(box: any, question: ReturnType<typeof readQuestion>) {
   }
 }
 
-function showProgress(box: any, wait: boolean) {
+function showProgress(box: Box, wait: boolean) {
   const bar = box.progressBar;
   const busy = !!bar && !bar.hidden;
   if (busy) {
@@ -58,7 +63,11 @@ function showProgress(box: any, wait: boolean) {
   box.toggleCls("pt-msg-wait", busy && wait);
 }
 
-function nameButton(button: any, verb: string | undefined, danger: boolean) {
+function nameButton(
+  button: Ext.button.Button,
+  verb: string | undefined,
+  danger: boolean
+) {
   const yes = button.itemId === "yes";
   const stock = sentence(strip(button.text));
   const ours = yes && verb ? sentence(verb) : gettext("Cancel");
@@ -72,16 +81,16 @@ function nameButton(button: any, verb: string | undefined, danger: boolean) {
   }
 }
 
-const messageOf = (box: any, config: any) =>
+const messageOf = (box: Box, config?: Config) =>
   String(
     box.msg?.value ?? box.msg?.html ?? config?.msg ?? config?.message ?? ""
   ).trim();
 
-function arrangeBox(box: any, config: any) {
+function arrangeBox(box: Box, config?: Config) {
   const html = messageOf(box, config);
-  const buttons = (box.msgButtons ?? []).filter((b: any) => !b.hidden);
+  const buttons = (box.msgButtons ?? []).filter((b: Btn) => !b.hidden);
   const yesNo =
-    buttons.length === 2 && buttons.every((b: any) => /yes|no/.test(b.itemId));
+    buttons.length === 2 && buttons.every((b: Btn) => /yes|no/.test(b.itemId));
   const question = yesNo ? readQuestion(html) : null;
   const danger = RISKY.test(strip(html)) || config?.icon === Ext.Msg.WARNING;
 
@@ -90,7 +99,7 @@ function arrangeBox(box: any, config: any) {
   showProgress(box, !!config?.wait);
   box.toggleCls(
     "pt-msg-bare",
-    !!box.promptContainer?.items.items.every((item: any) => item.hidden)
+    !!box.promptContainer?.items.items.every((item: Cmp) => item.hidden)
   );
   box.updateLayout();
   for (const button of buttons) {

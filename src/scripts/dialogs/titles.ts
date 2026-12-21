@@ -100,7 +100,7 @@ export const wordsFor = (win: any): Words | undefined => WORDS[win.$className];
 
 const PROPER = /^(Active|Linux|Ceph|Let|Debian|Proxmox|Intel)/;
 
-export const readableTitle = (stock: string) => {
+export const readableTitle = (stock?: string | null) => {
   const text = strip(stock);
   const [, verb, subject] =
     text.match(/^(Create|Add|Edit|Remove): (.+)$/) ?? [];

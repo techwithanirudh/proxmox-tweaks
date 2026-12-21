@@ -7,14 +7,14 @@ import { spaceParts, spaceWindow } from "./spacing.ts";
 import { readableTitle, stepNote, titleHtml, wordsFor } from "./titles.ts";
 import { isWizard } from "./wizard.ts";
 
-const isOurs = (win: any) =>
+const isOurs = (win: Ext.window.Window & { isToast?: boolean }) =>
   !(
     win.isToast ||
     win.isXType("messagebox") ||
     /LoginWindow$/.test(win.$className)
   );
 
-function nameWindow(win: any) {
+function nameWindow(win: Ext.window.Window) {
   const words = wordsFor(win);
   if (!win.title && !words) {
     return;
@@ -29,7 +29,7 @@ function nameWindow(win: any) {
   win.iconCls = undefined;
 }
 
-function dressWindow(win: any) {
+function dressWindow(win: Ext.window.Window) {
   if (win.ptDressed || !isOurs(win)) {
     return;
   }
@@ -44,7 +44,7 @@ function dressWindow(win: any) {
   arrangeFooter(win);
 }
 
-function arrangeWindow(win: any) {
+function arrangeWindow(win: Ext.window.Window) {
   if (!win.ptDressed) {
     return;
   }
@@ -52,7 +52,7 @@ function arrangeWindow(win: any) {
   const tables = win
     .query("tablepanel")
     .filter(
-      (table: any) =>
+      (table: Ext.panel.Table) =>
         !table.floating &&
         !table.pickerField &&
         !table.up("[floating]:not(window)")
@@ -64,7 +64,7 @@ function arrangeWindow(win: any) {
   keepInPlace(win);
 }
 
-function nameFields(win: any) {
+function nameFields(win: Ext.window.Window) {
   const words = wordsFor(win);
   if (!words?.fields || !english()) {
     return;

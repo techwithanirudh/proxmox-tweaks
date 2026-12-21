@@ -90,8 +90,15 @@ declare namespace Ext {
       iconEl?: Ext.dom.Element;
     }
   }
+  namespace form.field {
+    /** From the Labelable mixin, which the generator does not merge. */
+    interface Base {
+      afterLabelTextTpl?: string;
+    }
+  }
   namespace panel {
     interface Panel {
+      iconCls?: string;
       split?: boolean;
       title?: string | null;
       getTitle(): string | null | undefined;
