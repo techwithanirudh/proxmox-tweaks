@@ -59,6 +59,8 @@ EXTRA = {
     "Maximal Workers/bulk-action": "Workers per bulk action",
     # sentence() drops the colon after a leading "Create".
     "Create: ": "Create ",
+    # The container wizard's title, which dialogs/titles.ts sets to "Create container".
+    "LXC Container": "Container",
     # The login window, which shell/login.ts rewords.
     "Proxmox VE Login": "Log in",
     "Save User name": "Remember user name",
