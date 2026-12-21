@@ -101,6 +101,39 @@ $item: 33px;
       color: var(--text) !important;
     }
   }
+  // As in the userscript, the white plate is one shape that slides to the open tab, placed by
+  // anchor positioning; the rows sit above it.
+  @supports (anchor-name: --tab) {
+    .x-treelist::after {
+      content: "";
+      position: absolute;
+      top: anchor(--tab top, 0);
+      left: anchor(--tab left, 0);
+      width: anchor-size(--tab width, 0);
+      height: anchor-size(--tab height, 0);
+      border-radius: 6px;
+      background: var(--base);
+      box-shadow: var(--ring), var(--lift-tab);
+      pointer-events: none;
+      transition:
+        left 0.2s var(--ease),
+        width 0.2s var(--ease);
+    }
+    .x-treelist-root-container > .x-treelist-item > .x-treelist-row {
+      position: relative;
+      z-index: 1;
+    }
+    .x-treelist-root-container
+      > :is(
+        .x-treelist-item-selected,
+        .x-treelist-item:has(.x-treelist-item-selected)
+      )
+      > .x-treelist-row {
+      anchor-name: --tab;
+      background: none !important;
+      box-shadow: none;
+    }
+  }
 
   // A page with subpages: a caret, and its subpages as a menu under the tab.
   .x-treelist-root-container
