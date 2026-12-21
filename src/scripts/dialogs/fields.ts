@@ -3,9 +3,14 @@ import { addClass, onCreate, wrap } from "../lib/ext.ts";
 import { renamed, sentence } from "../lib/wording.ts";
 import { arrangeForm } from "./form.ts";
 
+/** A KVComboBox choice: the value, its label, then anything else Proxmox keeps. */
+type Choice = [value: unknown, text: string, ...rest: unknown[]];
+
 const withoutColon = (label: unknown) => String(label).replace(/:$/, "");
 
-const wantsLabelOnTop = (field: any) =>
+const wantsLabelOnTop = (
+  field: Ext.form.field.Base | Ext.form.FieldContainer
+) =>
   (field.labelAlign !== "top" &&
     field.up("window") &&
     !field.up("toolbar") &&
@@ -13,9 +18,11 @@ const wantsLabelOnTop = (field: any) =>
   field.up("toolbar")?.ptFilters;
 
 function installLabels() {
+  // Two classes share these hooks; only a field has a value, which the code checks for.
+  // oxlint-disable-next-line typescript/no-explicit-any
   for (const cls of [Ext.form.field.Base, Ext.form.FieldContainer] as any[]) {
     onCreate(cls, {
-      before(field: any) {
+      before(field: Ext.form.field.Base) {
         if (field.fieldLabel) {
           field.fieldLabel = sentence(withoutColon(field.fieldLabel));
         }
@@ -37,7 +44,7 @@ function installLabels() {
 
 function installCheckboxes() {
   onCreate(Ext.form.field.Checkbox, {
-    before(box: any) {
+    before(box) {
       if (typeof box.boxLabel === "string" && !/[<&]/.test(box.boxLabel)) {
         box.boxLabel = sentence(box.boxLabel);
       }
@@ -69,7 +76,7 @@ function installFieldContainers() {
     after(container) {
       const { items } = container;
       if (container.ptVbox) {
-        items.each((item: any, i: number) => {
+        items.each((item: Ext.Component, i: number) => {
           item.margin = i ? "8 0 0 0" : 0;
           if (item.isXType("fieldcontainer")) {
             item.height = 36;
@@ -83,7 +90,7 @@ function installFieldContainers() {
       if (first?.xtype === "box" && first.flex && !first.html) {
         first.hide();
       }
-      items.each((item: any, i: number) => {
+      items.each((item: Ext.Component, i: number) => {
         const spaced = item.margin && !item.isXType("button");
         if (i && !spaced && !items.getAt(i - 1).hidden) {
           item.margin = "0 0 0 8";
@@ -101,7 +108,7 @@ function installFieldContainers() {
 }
 
 function installPickers() {
-  wrap(Ext.form.field.Picker, "doAlign", function (this: any, stock, ...args) {
+  wrap(Ext.form.field.Picker, "doAlign", function (stock, ...args) {
     stock(...args);
     attempt("list", () => {
       const list = this.picker;
@@ -129,7 +136,7 @@ function installSiblings() {
     ["previousSibling", "prev"],
   ] as const;
   for (const [name, short] of pairs) {
-    wrap(Ext.Component as any, name, function (stock, selector, ...rest) {
+    wrap(Ext.Component, name, function (stock, selector?, ...rest) {
       const moved = () =>
         selector &&
         this.up?.("container[cls~=pt-form-grid]") &&
@@ -157,7 +164,7 @@ export function installFields() {
   onCreate(Proxmox.form.KVComboBox, {
     before(combo) {
       combo.comboItems = combo.comboItems?.map(
-        ([value, text, ...rest]: any[]) => [value, renamed(text), ...rest]
+        ([value, text, ...rest]: Choice) => [value, renamed(text), ...rest]
       );
     },
   });

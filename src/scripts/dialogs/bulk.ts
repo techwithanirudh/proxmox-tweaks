@@ -12,7 +12,7 @@ const FILTERS = [
   "clearBtn",
 ];
 
-const takeOut = (field: any) => {
+const takeOut = (field: Ext.form.field.Base) => {
   field.ownerCt.remove(field, false);
   field.anchor = undefined;
   field.flex = undefined;
@@ -25,7 +25,7 @@ export function installBulkActions() {
   onCreate(PVE.window.BulkAction, {
     after(win) {
       win.height = 760;
-      const form: any = win.formPanel;
+      const form: Ext.form.Panel = win.formPanel;
       const table = win.down("vmselector");
       const box = form.down("#filters");
       const filters = FILTERS.map((id) => box?.down(`#${id}`));
@@ -33,10 +33,10 @@ export function installBulkActions() {
         return;
       }
       const lines = form.query("> fieldcontainer");
-      const all = lines.flatMap((line: any) => line.query("> field"));
-      const warnings = all.filter((f: any) => f.itemId === "lxcwarning");
-      const fields = all.filter((f: any) => !warnings.includes(f));
-      const force = fields.find((f: any) => f.name === "force-stop");
+      const all = lines.flatMap((line) => line.query("> field"));
+      const warnings = all.filter((f) => f.itemId === "lxcwarning");
+      const fields = all.filter((f) => !warnings.includes(f));
+      const force = fields.find((f) => f.name === "force-stop");
       if (force) {
         force.hideLabel = true;
       }

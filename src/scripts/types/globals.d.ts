@@ -95,6 +95,14 @@ declare namespace Ext {
     interface Base {
       afterLabelTextTpl?: string;
     }
+    /** Radio sets it on its prototype. */
+    interface Checkbox {
+      isRadio?: boolean;
+    }
+    /** Made when the field renders. */
+    interface Text {
+      triggerWrap: Ext.dom.Element;
+    }
   }
   namespace panel {
     interface Panel {
