@@ -12,6 +12,7 @@ where the userscript rewrites text:
 - ss18, values: the same for the values key-value.ts rewords, only where the phrase
   stands alone, not inside a longer word or number.
 - ss17, cells: the same for the table cells the userscript's table plans reword.
+  A firewall rule's action gets the userscript's status dot before it.
 - ss16, directions: the firewall's in and out, for that one column.
 - ss15, any: an empty firewall address or protocol cell reads Any.
 - Colour: the userscript writes Yes in the text colour and No and an empty cell's dash dimmed,
@@ -115,6 +116,8 @@ TOKENS = ["text", "subtle", "success", "danger", "text-danger", "warning", "text
 TEXT, SUBTLE, SUCCESS, DANGER, TEXT_DANGER, WARNING, TEXT_WARNING = range(len(TOKENS))
 # The cells' words drawn in a colour of their own.
 COLOURED = {"Yes": TEXT, "No": SUBTLE, "–": SUBTLE}
+# The cells' words with a status dot before them: a firewall rule's action.
+DOTTED = {"Accept": SUCCESS, "Drop": DANGER, "Reject": WARNING}
 # A task's status, for ss13 on the Tasks page's status column: a dot before it, green for OK;
 # an error loses Ext's "Error: " and goes red, dot and words; warnings go amber.
 DOT, DOT_GAP = 6, 8  # px
@@ -378,6 +381,8 @@ def main():
     font["CPAL"] = buildCPAL(palettes())
 
     def painted(text):
+        if text in DOTTED:
+            return f"{dots[DOTTED[text]]} {seq(text)}"
         entry = COLOURED.get(text)
         if entry is None:
             return seq(text)

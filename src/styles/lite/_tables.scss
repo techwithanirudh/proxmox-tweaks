@@ -223,6 +223,14 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     (13, 13, auto, null, null)
   )
 );
+// A rule's action, after its status dot, in the text colour.
+#{$cards}
+  > [id^="pveFirewallRules"]
+  .x-grid-item
+  td:nth-child(4)
+  .x-grid-cell-inner {
+  color: var(--text) !important;
+}
 @include plan(
   "#{$cards} > [id^='proxmoxNodeNetworkView']",
   (
