@@ -85,3 +85,11 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
   .x-grid-cell-inner {
   font-feature-settings: "ss13" !important;
 }
+// The datacenter's nodes table: a standalone node's ID and support level.
+#{$outrank}
+  [id^="pveDcNodeView"]
+  .x-grid-item
+  td:is(:nth-child(2), :nth-child(4))
+  .x-grid-cell-inner {
+  font-feature-settings: "ss04" !important;
+}

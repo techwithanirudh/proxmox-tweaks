@@ -21,6 +21,8 @@ where the userscript rewrites text:
 - Colour: the userscript writes Yes in the text colour and No and an empty cell's dash dimmed,
   whatever the column's colour. The cells' Yes, No and dash are drawn as colour glyphs (COLR),
   in palette 0 for light and palette 1 for dark, which the lite style picks with font-palette.
+- ss04, nodes: the datacenter's nodes table writes ID 0 as a dash and no support level as
+  "No subscription".
 - ss11, uptime: a guest's "(Uptime: 09:12:57)" as "09:12:57", the style writing the label.
 - ss12, summaries: the names on a summary's tiles, the repository warning without the good
   news before it, an uptime without its brackets, and a space after a load average's commas.
@@ -88,9 +90,17 @@ SUMMARY = {
     ")": "",
     "Proxmox VE updates ": "",
     "Non production-ready repository enabled!": "Non production-ready repository",
+    # The datacenter's health, as summary/datacenter.ts words it.
+    "Standalone node - no cluster defined": "standalone node",
+    "Cluster: ": "cluster ",
+    ", Quorate: Yes": "",
+    ", Quorate: No": "",
 }
 # The summary's time range, as summary/range-bar.ts names it, for ss06.
 RANGES = {w: f"Last {w.lower()}" for w in ("Hour", "Day", "Week", "Month", "Year")}
+# The datacenter's nodes table, for ss04: a standalone node's ID 0 and no support level, as
+# summary/datacenter.ts writes them.
+NODECELLS = {"0": "\u2013", "-": "No subscription"}
 # The value rewrite key-value.ts does with a regular expression.
 VALUE_EXTRA = {"1 sockets": "1 socket", "1 cores": "1 core"}
 # Table cells the userscript's table plans reword (tables/plans/*.ts), for ss17: only a phrase
@@ -477,9 +487,11 @@ def main():
     summed = [f"pt.sum{i}" for i in range(len(sums))]
     spans = sorted(RANGES.items(), key=lambda kv: -len(kv[0]))
     spanned = [f"pt.range{i}" for i in range(len(spans))]
+    nodecells = list(NODECELLS.items())
+    noded = [f"pt.node{i}" for i in range(len(nodecells))]
     sched = [f"pt.day.{d}" for d in DAYS] + ["pt.to", "pt.daily"]
     sched += [f"pt.month{m}" for m in range(1, 13)]
-    extra = celled + wayed + anyed + typed + summed + spanned + sched + ["pt.none"]
+    extra = celled + wayed + anyed + typed + summed + spanned + noded + sched + ["pt.none"]
     drawn = [f"pt.icon.{n}" for n in (TREE, ARROWS)]
     font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn + ["pt.ok", "pt.warnings"])
     for name in added + held + extra + ["pt.ok", "pt.warnings"]:
@@ -611,6 +623,17 @@ def main():
             )
         ),
         "} RCOLLAPSE;",
+        "lookup NCOLLAPSE {",
+        *(
+            rule
+            for (k, _), p in zip(nodecells, noded)
+            for rule in (
+                f"  ignore sub {primed(k)} @ANY_GLYPH;",
+                f"  ignore sub @ANY_GLYPH {primed(k)};",
+                f"  sub {primed(k)} by {p};",
+            )
+        ),
+        "} NCOLLAPSE;",
         "lookup SCOLLAPSE {",
         *(f"  sub {seq(k)} by {p};" for (k, _), p in zip(sums, summed)),
         "} SCOLLAPSE;",
@@ -631,6 +654,7 @@ def main():
         ),
         *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(sums, summed) if v),
         *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(spans, spanned)),
+        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(nodecells, noded)),
         *(f"  sub {p} by {painted(v)};" for (_, v), p in zip(cells, celled)),
         *(f"  sub {p} by pt.icon.{i} {seq(v)};" for (_, (i, v)), p in zip(types, typed)),
         "} EXPAND;",
@@ -642,6 +666,7 @@ def main():
         "feature ss17 { lookup CCOLLAPSE; lookup LONESPACE; lookup EXPAND; } ss17;",
         "feature ss07 { lookup CKEEP; lookup EXPAND; } ss07;",
         "feature ss06 { lookup RCOLLAPSE; lookup EXPAND; } ss06;",
+        "feature ss04 { lookup NCOLLAPSE; lookup EXPAND; } ss04;",
         "feature ss16 { lookup WCOLLAPSE; lookup EXPAND; } ss16;",
         "feature ss15 { lookup ACOLLAPSE; lookup EXPAND; } ss15;",
         "feature ss14 { lookup TCOLLAPSE; lookup EXPAND; } ss14;",

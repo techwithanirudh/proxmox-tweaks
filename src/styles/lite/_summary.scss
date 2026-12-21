@@ -971,6 +971,10 @@ $dc-nodes: "#{$dc} > [id^='pveDcNodeView']";
   color: var(--text);
   @include type(16px, 600, 32px);
 }
+// A tile as the userscript's: its name, then a value and a quieter note on one line, as
+// "Healthy standalone node" or "1 online 0 offline". The counts' rows come apart into the
+// tile's flex line, the number before its word.
+$dc-space: 576em / 2048; // Inter's space
 :is(
   #{$dc-health} .x-box-target > .x-component,
   #{$dc-guests} td > .x-component:not(:empty)
@@ -978,85 +982,106 @@ $dc-nodes: "#{$dc} > [id^='pveDcNodeView']";
   position: static !important;
   // Ext keeps the Ceph tile hidden until there is a Ceph cluster.
   &:not([style*="display: none"]) {
-    display: block !important;
+    display: flex !important;
   }
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  justify-content: flex-start !important;
+  align-content: flex-start;
+  align-items: baseline;
+  gap: 4px 8px;
   grid-column: span 3;
   width: auto !important;
-  height: $tile-height !important;
+  height: 81px !important;
   box-sizing: border-box;
   margin: 0 !important;
   padding: 16px 20px !important;
   overflow: hidden;
   color: var(--subtle);
   text-align: left !important;
+  white-space: nowrap;
+  font-feature-settings: "ss12" !important;
   @include card;
-  @include type(13px, 400, 18px);
+  @include type(13px, 400, 18.5714px);
   h3 {
-    margin: 0 0 6px;
+    flex: 0 0 100%;
+    margin: 0;
     color: var(--text);
     font-feature-settings: "ss12" !important;
     @include type(14px, 400, 21px);
   }
-  br {
+  br,
+  .pve-health-widget-hint {
     display: none;
   }
-  // The state's icon, before its text.
+  // The health's icon gives way to its word.
   > i {
-    float: left;
-    margin-right: 6px;
-    font-size: 16px;
-    line-height: 18px;
-  }
-  // Counts: a dot in the state's colour, its name, then the number.
-  > div:has(> .left-aligned) {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 2px 12px;
-    width: auto !important;
-    margin: 0 !important;
-    @include type(14px, 400, 21px);
-    + div {
-      margin-top: 2px !important;
+    color: var(--text);
+    @include type(16px, 600, 24px);
+    &::before {
+      content: "Healthy" !important;
+      display: inline;
+      width: auto;
+      height: auto;
+      background: none;
+      -webkit-mask: none;
+      mask: none;
     }
+    &.warning::before {
+      content: "Degraded" !important;
+    }
+    &.critical::before {
+      content: "No quorum" !important;
+    }
+  }
+  div:has(> .left-aligned) {
+    display: contents;
   }
   .left-aligned,
   .right-aligned {
     float: none;
     text-align: left;
-  }
-  .left-aligned {
-    min-width: 72px;
-    @include type(14px, 400, 21px);
-  }
-  .left-aligned:has(> i) {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    font-variant-numeric: tabular-nums;
     > i {
-      flex: none;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      font-size: 0;
-      &::before {
-        content: none;
-      }
+      display: none;
     }
   }
-  .pve-health-widget-hint {
-    clear: both;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 12px;
+  .left-aligned {
+    text-transform: lowercase;
+    margin-left: calc(#{$dc-space} - 8px);
   }
-  .right-aligned {
+}
+// The first count is the value, the second the note: the nodes' four sit in one box, each
+// guest count in a box of its own.
+@mixin dc-count($n) {
+  &.right-aligned {
+    order: 2 * $n - 1;
+  }
+  &.left-aligned {
+    order: 2 * $n;
+  }
+  @if $n == 1 {
     color: var(--text);
-    font-variant-numeric: tabular-nums;
-    @include type(14px, 600, 21px);
+    @include type(16px, 600, 24px);
+  } @else {
+    color: var(--subtle);
+    @include type(13px, 400, 18.5714px);
+  }
+}
+#{$dc-health} .x-box-target > .x-component > div {
+  > :nth-child(-n + 2) {
+    @include dc-count(1);
+  }
+  > :nth-child(n + 3) {
+    @include dc-count(2);
+  }
+}
+#{$dc-guests} td > .x-component {
+  > div:nth-of-type(1) > * {
+    @include dc-count(1);
+  }
+  > div:nth-of-type(2) > * {
+    @include dc-count(2);
   }
 }
 #{$dc-guests} td > .x-component:empty {
@@ -1191,6 +1216,111 @@ $dc-nodes: "#{$dc} > [id^='pveDcNodeView']";
       padding-left: 20px;
     }
   }
+  // The userscript's columns: the name takes what the others leave, and Online goes, its
+  // state a dot before the name.
+  $cols: (
+    2: 90px,
+    4: 150px,
+    5: 190px,
+    6: 170px,
+    7: 170px,
+    8: 170px,
+  );
+  :is(
+    .x-grid-header-ct,
+    .x-grid-body,
+    .x-grid-view,
+    .x-grid-item-container,
+    table.x-grid-item
+  ),
+  .x-grid-header-ct > .x-box-inner,
+  .x-grid-header-ct > .x-box-inner > .x-box-target {
+    width: 100% !important;
+  }
+  .x-grid-header-ct > .x-box-inner > .x-box-target {
+    display: flex;
+    > .x-column-header {
+      position: relative !important;
+      left: 0 !important;
+      flex: 0 0 auto;
+      &:first-child {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+  }
+  @each $n, $w in $cols {
+    .x-grid-header-ct .x-column-header:nth-child(#{$n}),
+    td.x-grid-cell:nth-child(#{$n}) {
+      width: $w !important;
+    }
+  }
+  .x-grid-header-ct .x-column-header:nth-child(3),
+  td.x-grid-cell:nth-child(3) {
+    display: none !important;
+  }
+  td.x-grid-cell:first-child {
+    width: auto !important;
+  }
+  td.x-grid-cell:nth-child(4) {
+    vertical-align: middle;
+  }
+  // Uptime reads from the left, as every column of the userscript's table.
+  .x-column-header:nth-child(8),
+  td.x-grid-cell:nth-child(8) .x-grid-cell-inner {
+    text-align: left !important;
+  }
+  .x-column-header-last .x-column-header-inner,
+  .x-grid-cell:last-child .x-grid-cell-inner {
+    padding-right: 20px;
+  }
+  .x-grid-item {
+    td:first-child .x-grid-cell-inner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      &::before {
+        content: "";
+        flex: none;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--danger);
+      }
+    }
+    &:has(td:nth-child(3) .good) td:first-child .x-grid-cell-inner::before {
+      background: var(--success);
+    }
+    td:is(:nth-child(2), :nth-child(5), :nth-child(8)) .x-grid-cell-inner {
+      color: var(--subtle);
+      font-variant-numeric: tabular-nums;
+    }
+    // The support level as a badge.
+    td:nth-child(4) .x-grid-cell-inner {
+      display: inline-block;
+      max-width: calc(100% - 24px);
+      box-sizing: border-box;
+      margin: 0 12px;
+      padding: 2px 8px !important;
+      border-radius: 99px;
+      background: var(--badge);
+      color: var(--badge-text);
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      @include type(12px, 500, 16px);
+    }
+    .x-progress .x-progress-text-back {
+      left: 76px;
+      top: -9px;
+      @include type(14px, 400, 21px);
+    }
+  }
+}
+// The userscript says a node has no subscription in its table, with no card for it.
+#{$dc} > .x-panel:last-child:has([id^="pveHealthWidget"]) {
+  display: none !important;
 }
 
 // The subscriptions: one line, its icon before its words.
