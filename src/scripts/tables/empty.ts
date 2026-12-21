@@ -166,7 +166,7 @@ const REPLICATE_ALL: Card = [
 export const card = ([ico, title, note]: Card, cls = "") =>
   `<div class="pt-empty-card ${cls}">${icon(ico, 40)}<div><h2>${esc(title)}</h2>${note ? `<p>${esc(note)}</p>` : ""}</div></div>`;
 
-function nothingIn(grid: any) {
+function nothingIn(grid: Ext.panel.Table) {
   const name = sentence(strip(grid.title));
   if (!name) {
     return say("Nothing here yet", gettext("None"));
@@ -177,8 +177,8 @@ function nothingIn(grid: any) {
   return say(`No ${lower}`, gettext("None"));
 }
 
-export function cardFor(grid: any): Card {
-  const ours = EMPTY[grid.xtype] ?? FILES[grid.content];
+export function cardFor(grid: Ext.panel.Table & { content?: string }): Card {
+  const ours = EMPTY[grid.xtype] ?? FILES[grid.content as string];
   if (grid.xtype === "pveReplicaView" && !grid.pveSelNode?.data.vmid) {
     return REPLICATE_ALL;
   }
@@ -190,10 +190,10 @@ export function cardFor(grid: any): Card {
   return ["ph:tray", sentence(words).replace(/ configured$/, "")];
 }
 
-export const offCard = (grid: any, message: unknown): Card =>
+export const offCard = (grid: Ext.panel.Table, message: unknown): Card =>
   EMPTY[grid.xtype] ?? ["ph:info", strip(message)];
 
-export function setEmptyText(grid: any, html: string) {
+export function setEmptyText(grid: Ext.panel.Table, html: string) {
   grid.emptyText = html;
   grid.viewConfig = {
     ...grid.viewConfig,
@@ -205,10 +205,10 @@ export function setEmptyText(grid: any, html: string) {
 export function installEmptyText() {
   wrap(Ext.panel.Table, "setEmptyText", function (stock, text) {
     const table = tableOf(this);
-    if (!table.card || (this as any).floating) {
+    if (!table.card || this.floating) {
       return stock(text);
     }
-    const isBound = !!(this as any).getBind()?.emptyText;
+    const isBound = !!this.getBind()?.emptyText;
     table.first ??= { card: table.card, text: isBound ? text : undefined };
     table.card =
       !text || text === table.first.text

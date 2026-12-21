@@ -1,3 +1,4 @@
+import type { Config } from "../../lib/ext.ts";
 import type { Plan } from "../plan.ts";
 import { DAEMONS, OSDS, POOLS } from "./ceph.ts";
 import {
@@ -55,9 +56,9 @@ const PLANS: Record<string, Plan> = {
   pveUserView: USERS,
 };
 
-export function planFor(grid: any): Plan | undefined {
+export function planFor(grid: Ext.panel.Table): Plan | undefined {
   const has = (field: string) =>
-    Ext.Array.from<any>(grid.columns).some((c) => c.dataIndex === field);
+    Ext.Array.from<Config>(grid.columns).some((c) => c.dataIndex === field);
   if (PLANS[grid.xtype]) {
     return PLANS[grid.xtype];
   }

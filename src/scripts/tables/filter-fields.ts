@@ -1,11 +1,15 @@
 import { strip } from "../lib/dom.ts";
 import { sentence } from "../lib/wording.ts";
 
-const isField = (item: any) =>
+const isField = (item?: Ext.Component) =>
   item?.isXType("field") || item?.isXType("fieldcontainer");
 
-function renameChoices({ displayField, store }: any) {
-  store.each((record: any) => {
+type Choices = Required<
+  Pick<Ext.form.field.ComboBox, "displayField" | "store">
+>;
+
+function renameChoices({ displayField, store }: Choices) {
+  store.each((record: Ext.data.Model) => {
     const text = String(record.get(displayField));
     if (sentence(text) !== text) {
       record.set(displayField, sentence(text), { silent: true });
@@ -13,7 +17,7 @@ function renameChoices({ displayField, store }: any) {
   });
 }
 
-export function labelFields(toolbar: any) {
+export function labelFields(toolbar: Ext.toolbar.Toolbar) {
   const items = [...toolbar.items.items];
   for (const [i, item] of items.entries()) {
     const text = strip(item.text || item.html || item.autoEl?.cn);

@@ -36,7 +36,9 @@ export function fitHeadings(columns: Config[]) {
   }
 }
 
-export function lacks(grid: any, column: any) {
+type Column = Ext.grid.column.Column;
+
+export function lacks(grid: Ext.panel.Table, column: Column) {
   const cells: Element[] = grid.getView().getHeaderCells(column);
   return Math.max(
     0,
@@ -44,12 +46,15 @@ export function lacks(grid: any, column: any) {
   );
 }
 
-export const setWidth = (column: any, width: number) => {
+/** Null flex hands the width back to the column. */
+type Sized = Pick<Column, "setWidth"> & { flex?: number | null };
+
+export const setWidth = (column: Sized, width: number) => {
   column.flex = null;
   column.setWidth(width);
 };
 
-function withoutSaving(grid: any, change: () => void) {
+function withoutSaving(grid: Ext.panel.Table, change: () => void) {
   const { stateful } = grid;
   grid.stateful = false;
   Ext.defer(() => {
@@ -60,14 +65,14 @@ function withoutSaving(grid: any, change: () => void) {
   Ext.resumeLayouts(true);
 }
 
-export function widen(grid: any) {
+export function widen(grid: Ext.panel.Table) {
   const table = tableOf(grid);
   const room = grid.body.getWidth();
   const drawn = grid.getView().getNodes().length && room && room <= innerWidth;
   if (table.widened || !drawn) {
     return;
   }
-  const columns: any[] = grid.headerCt.getVisibleGridColumns();
+  const columns: Column[] = grid.headerCt.getVisibleGridColumns();
   const total = columns.reduce((sum, column) => sum + column.getWidth(), 0);
   if (total > room + 40) {
     return;

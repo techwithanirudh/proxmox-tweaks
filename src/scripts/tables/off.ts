@@ -3,11 +3,14 @@ import { offCard } from "./empty.ts";
 import { tableOf } from "./state.ts";
 
 const isOff = (cls: unknown) =>
-  Ext.Array.from<any>(cls).includes("pve-static-mask");
+  Ext.Array.from<unknown>(cls).includes("pve-static-mask");
+
+/** The grid around a grid view, once it has one. */
+type Owner = Partial<Pick<Ext.panel.Table, "floating" | "mask">> | undefined;
 
 export function installOffTables() {
-  const stopped = new WeakMap<object, any[]>();
-  wrap(Ext.panel.Table as any, "mask", function (stock, message, cls, ...rest) {
+  const stopped = new WeakMap<object, Ext.button.Button[]>();
+  wrap(Ext.panel.Table, "mask", function (stock, message, cls, ...rest) {
     const table = tableOf(this);
     if (!isOff(cls) || this.floating || this.up("window")) {
       return stock(message, cls, ...rest);
@@ -17,7 +20,7 @@ export function installOffTables() {
     }
     table.off = offCard(this, message);
     const buttons = this.query("toolbar button").filter(
-      (b: any) => !b.disabled
+      (b: Ext.button.Button) => !b.disabled
     );
     for (const button of buttons) {
       button.disable();
@@ -25,7 +28,7 @@ export function installOffTables() {
     stopped.set(this, buttons);
     table.refit?.();
   });
-  wrap(Ext.panel.Table as any, "unmask", function (stock, ...args) {
+  wrap(Ext.panel.Table, "unmask", function (stock, ...args) {
     const table = tableOf(this);
     if (table.off) {
       table.off = undefined;
@@ -38,13 +41,13 @@ export function installOffTables() {
   });
 
   // Cloud-init greys out the rows rather than the table.
-  wrap(Ext.view.Table as any, "mask", function (stock, message, cls, ...rest) {
-    const grid = this.ownerCt;
+  wrap(Ext.view.Table, "mask", function (stock, message, cls, ...rest) {
+    const grid: Owner = this.ownerCt;
     return isOff(cls) && grid?.mask && !grid.floating
       ? grid.mask(message, cls)
       : stock(message, cls, ...rest);
   });
-  wrap(Ext.view.Table as any, "unmask", function (stock, ...args) {
+  wrap(Ext.view.Table, "unmask", function (stock, ...args) {
     if (this.ownerCt && tableOf(this.ownerCt).off) {
       this.ownerCt.unmask();
     }

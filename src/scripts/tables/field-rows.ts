@@ -7,7 +7,7 @@ const isField = ({ xtype, widget }: Config) =>
 const isButton = ({ xtype, widget }: Config) =>
   xtype === "actioncolumn" || /button/i.test(widget?.xtype ?? "");
 
-function followRows(grid: any) {
+function followRows(grid: Ext.panel.Table) {
   const [bar] = grid.getDockedItems("toolbar");
   if (bar?.dock === "top") {
     return;
@@ -34,7 +34,7 @@ function followRows(grid: any) {
   });
 }
 
-export function dressFieldRows(grid: any) {
+export function dressFieldRows(grid: Ext.panel.Table) {
   const columns = listOf(grid.columns?.items ?? grid.columns);
   if (!(columns[0] && isField(columns[0]))) {
     return;

@@ -8,7 +8,11 @@ const NONE: Record<string, string> = {
   vztmpl: "No templates on this storage",
 };
 
-function grow(grid: any) {
+/** A grid that a combo grid field opens as its picker. */
+export type PickerGrid = Ext.panel.Table &
+  Required<Pick<Ext.panel.Table, "pickerField">>;
+
+function grow(grid: PickerGrid) {
   if (grid.destroyed || !grid.rendered || !grid.isVisible()) {
     return;
   }
@@ -34,10 +38,10 @@ function grow(grid: any) {
   }
 }
 
-export function preparePicker(grid: any) {
+export function preparePicker(grid: PickerGrid) {
   const stock = strip(grid.emptyText || grid.viewConfig?.emptyText || "");
   const none =
-    NONE[grid.pickerField.storageContent] ?? "Nothing to choose from";
+    NONE[grid.pickerField.storageContent as string] ?? "Nothing to choose from";
   grid.viewConfig = {
     ...grid.viewConfig,
     deferEmptyText: true,

@@ -1,4 +1,5 @@
 import { esc } from "../lib/dom.ts";
+import type { Config } from "../lib/ext.ts";
 import type { Plan } from "./plan.ts";
 import { tableOf } from "./state.ts";
 
@@ -16,12 +17,16 @@ function headingHtml(plan: Plan) {
   return `<div class="pt-group"><i></i><b>{name:htmlEncode}</b><div class="cols" style="grid-template-columns:${tracks.join(" ")}">${names.join("")}</div></div>`;
 }
 
-const isGrouping = (feature: any) =>
+/** A feature, or the config of one Ext has yet to make. */
+type Feature = (Ext.grid.feature.Feature & { ftype?: string }) | Config;
+type Col = Ext.grid.column.Column;
+
+const isGrouping = (feature: Feature) =>
   feature.ftype === "grouping" || feature instanceof Ext.grid.feature.Grouping;
 
-export function groupCards(grid: any, plan: Plan) {
+export function groupCards(grid: Ext.panel.Table, plan: Plan) {
   const settings = { collapsible: false, groupHeaderTpl: headingHtml(plan) };
-  grid.features = Ext.Array.from<any>(grid.features).map((feature) => {
+  grid.features = Ext.Array.from<Feature>(grid.features).map((feature) => {
     if (!isGrouping(feature)) {
       return feature;
     }
@@ -33,14 +38,14 @@ export function groupCards(grid: any, plan: Plan) {
   tableOf(grid).grouped = true;
 }
 
-const sortBy = (grid: any, field?: string) => {
-  const column = grid.headerCt.items.findBy((c: any) => c.dataIndex === field);
+const sortBy = (grid: Ext.panel.Table, field?: string) => {
+  const column = grid.headerCt.items.findBy((c: Col) => c.dataIndex === field);
   if (field && column?.sortable) {
     column.sort();
   }
 };
 
-export function orderGroups(grid: any) {
+export function orderGroups(grid: Ext.panel.Table) {
   const store = grid.getStore();
   const field = store.getGrouper?.()?.getProperty?.();
   if (!field) {
@@ -48,7 +53,7 @@ export function orderGroups(grid: any) {
   }
   store.setGrouper({
     property: field,
-    sorterFn: (a: any, b: any) => {
+    sorterFn: (a: Ext.data.Model, b: Ext.data.Model) => {
       const [x, y] = [a, b].map((record) => String(record.get(field)));
       return (
         Number(FIRST.test(y)) - Number(FIRST.test(x)) || x.localeCompare(y)
@@ -67,7 +72,7 @@ export function orderGroups(grid: any) {
   );
 }
 
-function pinHeadings(grid: any) {
+function pinHeadings(grid: Ext.panel.Table) {
   const view = grid.getView().el.dom;
   const box = document.createElement("div");
   box.className = "pt-pin";
@@ -111,7 +116,7 @@ function pinHeadings(grid: any) {
   };
 }
 
-export function placeGroups(grid: any, rows: Element | null) {
+export function placeGroups(grid: Ext.panel.Table, rows: Element | null) {
   const groups = [...(rows?.querySelectorAll<HTMLElement>(".pt-group") ?? [])];
   const end = rows?.getBoundingClientRect().bottom ?? 0;
   for (const [i, group] of groups.entries()) {

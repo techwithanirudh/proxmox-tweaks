@@ -13,7 +13,7 @@ const DAEMON: Record<string, [status: string, text: string]> = {
   stopped: ["error", "Stopped"],
   unknown: ["off", "Unknown"],
 };
-function daemonState(value: unknown, { data }: any) {
+function daemonState(value: unknown, { data }: Ext.data.Model) {
   const [status, text] = DAEMON[String(value).replace(/^up:/, "")] ?? [
     "warn",
     value,
@@ -39,12 +39,20 @@ export const DAEMONS: Plan = [
 
 const DISK: Record<string, string> = { hdd: "HDD", nvme: "NVMe", ssd: "SSD" };
 
+/** The fields the OSD cells read off a row. */
+interface Osd {
+  apply_latency_ms: number;
+  commit_latency_ms: number;
+  in: number;
+  type: string;
+}
+
 const osd =
-  (cell: (value: any, data: any) => string) =>
-  (value: any, { data }: any) =>
+  <V>(cell: (value: V, data: Osd) => string) =>
+  (value: V, { data }: Ext.data.Model) =>
     data.type === "osd" ? cell(value, data) : "";
 
-function osdState(value: string, data: any) {
+function osdState(value: string, data: Osd) {
   const down = value === "down";
   const status = data.in ? "on" : "warn";
   return state(
@@ -54,7 +62,7 @@ function osdState(value: string, data: any) {
   );
 }
 
-function osdVersion(this: any, version: string) {
+function osdVersion(this: Ext.panel.Table, version: string) {
   if (!version) {
     return "";
   }
@@ -64,7 +72,7 @@ function osdVersion(this: any, version: string) {
     : num(version);
 }
 
-function latency(_: unknown, data: any) {
+function latency(_: unknown, data: Osd) {
   const { apply_latency_ms: apply, commit_latency_ms: commit } = data;
   return num(apply === commit ? `${apply} ms` : `${apply} / ${commit} ms`);
 }

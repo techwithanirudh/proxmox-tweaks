@@ -60,6 +60,8 @@ declare namespace Ext {
       xtype: X,
       shallow?: boolean
     ): this is this & Widgets[X];
+    /** Null hands the height back to the layout. */
+    setHeight(height: number | string | null): this;
     alignTo(
       element: Ext.Component | Ext.dom.Element | HTMLElement | string,
       position?: string,
@@ -69,7 +71,6 @@ declare namespace Ext {
     pveSelNode?: Ext.data.TreeModel;
     /** Read by the dock layout: the docked item floats over the body. */
     overlay?: boolean;
-    setHeight(height: null): this;
   }
   namespace list {
     interface Tree {
@@ -91,6 +92,15 @@ declare namespace Ext {
         selector: S,
         beforeBody?: boolean
       ): Found<S>[];
+    }
+    interface Table {
+      /** The combo grid field that opens this grid as its picker, if it is one. */
+      pickerField?: Ext.form.field.Picker & { storageContent?: string };
+    }
+  }
+  namespace view {
+    interface AbstractView {
+      getNodes(): HTMLElement[];
     }
   }
   namespace container {
@@ -117,11 +127,16 @@ declare namespace Ext {
     interface Connection extends Ext.util.Observable {}
     interface Store {
       getRange<R extends Ext.data.Model = Ext.data.Model>(): R[];
+      /** Set on Proxmox's DiffStore: the store it copies rows from. */
+      rstore?: Ext.data.Store;
     }
   }
 
   const Array: { from<T>(value: T | T[] | null | undefined): T[] };
-  const Date: { format(date: globalThis.Date, format: string): string };
+  const Date: {
+    dayNames: string[];
+    format(date: globalThis.Date, format: string): string;
+  };
   const Function: {
     createBuffered<F extends (...args: any[]) => any>(
       fn: F,
@@ -184,6 +199,10 @@ declare namespace PVE {
     }
   }
   namespace node {
+    /** Ext.define keeps the class body here; Proxmox's controller is in it. */
+    interface ACME {
+      config: { controller: { onAccountsLoad(...args: unknown[]): void } };
+    }
     interface Summary {
       nodeStatus?: PVE.node.StatusView;
     }
