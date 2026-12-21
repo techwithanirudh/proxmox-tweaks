@@ -143,6 +143,10 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   @include square(dots-three);
 }
 
+// Remove on the hardware lists, which Ext labels by text alone: it comes before Edit on a VM and
+// after it on a container.
+$alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has(+ [id^="proxmoxAltTextButton"]), [id*="RessourceView"] [id^="proxmoxAltTextButton"] + [id^="proxmoxAltTextButton"])';
+
 // The title row of a page: its name on the left, then its actions right to left.
 #{$pagebar} {
   position: relative !important;
@@ -185,17 +189,7 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   }
   .x-btn:has(.fa-trash-o, .fa-trash, .fa-minus-circle) .x-btn-inner,
   .x-btn:is([id^="proxmoxStdRemoveButton"]) .x-btn-inner,
-  [id^="proxmoxAltTextButton"]:has(+ [id^="proxmoxAltTextButton"])
-    .x-btn-inner {
-    color: var(--text-danger) !important;
-  }
-  .x-btn.x-btn-disabled:has(.fa-trash-o, .fa-trash, .fa-minus-circle)
-    .x-btn-inner,
-  .x-btn.x-btn-disabled:is([id^="proxmoxStdRemoveButton"]) .x-btn-inner,
-  [id^="proxmoxAltTextButton"].x-btn-disabled:has(
-      + [id^="proxmoxAltTextButton"]
-    )
-    .x-btn-inner {
+  #{$alt-remove} .x-btn-inner {
     color: var(--text-danger) !important;
   }
   .x-btn .x-btn-icon-el,
@@ -229,6 +223,57 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
       var(--dots) center / 14px no-repeat,
       var(--base);
     box-shadow: var(--ring), var(--lift);
+  }
+  // Actions in the userscript's order: Add at the right, Remove just before it, the rest before
+  // that. The row runs right to left, so a lower order sits further right.
+  > .x-box-inner > .x-box-target {
+    > .x-btn:first-child {
+      order: -20;
+    }
+    > :is([id^="proxmoxStdRemoveButton"], #{$alt-remove}) {
+      order: -10;
+    }
+  }
+}
+// Firewall rules: Copy, Edit, Remove, Insert security group, Add.
+#{$cards}
+  > [id^="pveFirewallRules"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  > .x-box-inner > .x-box-target {
+    > :nth-child(2) {
+      order: 1;
+    }
+    > :nth-child(3) {
+      order: -15;
+    }
+  }
+}
+// Network: Revert first, Apply configuration last, after Create.
+#{$cards}
+  > [id^="proxmoxNodeNetworkView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target {
+  > :nth-child(3) {
+    order: 1;
+  }
+  > :nth-child(7) {
+    order: -30;
+  }
+}
+// Snapshots: Remove sits just before Take snapshot.
+#{$cards}
+  > [id^="pveGuestSnapshotTree"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target
+  > :nth-child(6) {
+  order: -10;
+  .x-btn-inner {
+    color: var(--text-danger) !important;
   }
 }
 
