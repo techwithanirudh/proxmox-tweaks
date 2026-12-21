@@ -20,6 +20,10 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
   ) {
   font-feature-settings: "ss19", "ss20" !important;
 }
+// The tree's view picker reads "Server view".
+#{$outrank} #view input {
+  font-feature-settings: "ss19", "ss20" !important;
+}
 #{$outrank} .x-grid-header-hidden .x-grid-cell:nth-child(2) .x-grid-cell-inner {
   font-feature-settings: "ss18" !important;
 }

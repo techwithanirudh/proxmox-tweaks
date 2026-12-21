@@ -550,6 +550,10 @@ $listed: ();
     color: var(--text);
   }
 }
+// Ext's columns there run 8px past the card, which would show a sideways scrollbar.
+#{$cards} > [id^="proxmoxNodeNetworkView"] .x-grid-view {
+  overflow-x: hidden !important;
+}
 
 // Task history: the description in the text colour, the rest dimmed, the start time not bold;
 // the status gets its dot from the font (ss13, in _wording).
