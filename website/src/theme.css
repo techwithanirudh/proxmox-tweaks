@@ -214,13 +214,3 @@
     height: 16px;
   }
 }
-
-/* Fumadocs caps the notebook layout at 97rem; let it fill the window. Page text keeps its own measure. */
-#nd-notebook-layout {
-  --fd-layout-width: 100vw;
-}
-
-#nd-page > * {
-  width: 100%;
-  margin-inline: auto;
-}
