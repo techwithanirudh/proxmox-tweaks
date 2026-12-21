@@ -121,6 +121,7 @@ const SHOTS_BY_NAME = {
   "dc-options": () => go("root", "options"),
   "ct-summary": () => go("lxc/102", "summary"),
   "vm-hardware": () => go("qemu/200", "hardware"),
+  "vm-summary": () => go("qemu/200", "summary"),
   "node-summary": () => go("node/pt-test", "summary"),
   "node-services": () => go("node/pt-test", "services"),
   "node-disks": () => go("node/pt-test", "lvm"),

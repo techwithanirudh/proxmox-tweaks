@@ -15,6 +15,7 @@ const SHOTS = [
   ["login"],
   ["dc-summary", "dc-storage", "dc-options", "node-summary"],
   ["ct-summary", "vm-hardware", "node-services", "node-disks"],
+  ["vm-summary"],
   ["create-vm", "create-vm-disks", "confirm", "edit-dialog"],
   ["tree-menu", "shell-menu", "tooltip", "task-log", "node-syslog"],
 ];
