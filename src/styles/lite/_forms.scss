@@ -830,3 +830,148 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
   .x-btn {
   @include plain-button;
 }
+
+// The container's Network step keeps Proxmox's two columns, each a stack of fields with their
+// names above, as the userscript lays it out: the device on the left, its addresses on the right.
+$ct-net: "#{$step}[id^='pveLxcNetworkInputPanel'] > .x-panel-bodyWrap > .x-panel-body";
+#{$ct-net} {
+  box-sizing: border-box;
+  height: 100% !important;
+  padding: 20px 8px 0 !important;
+  overflow: hidden auto !important;
+  :is(#{$wrappers})#{$shown}:not(#{$whole}, :is(#{$whole}) *) {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  :is(#{$wrappers})#{$hidden}:not(.x-form-item *),
+  hr {
+    display: none !important;
+  }
+  #{$pair} {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+  }
+  #{$item} {
+    position: static !important;
+    display: flex !important;
+    flex-direction: column;
+    width: auto !important;
+    margin: 0 0 20px !important;
+  }
+  .x-form-item-label {
+    display: block !important;
+    width: auto !important;
+    padding: 0 0 8px !important;
+    @include type(14px, 500, 21px);
+    > .x-form-item-label-inner {
+      width: auto !important;
+    }
+  }
+  .x-form-item-body,
+  .x-form-item-body > :is(.x-form-trigger-wrap, .x-form-text-wrap),
+  .x-form-item-body input:not([type="checkbox"], [type="radio"]) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  .x-form-trigger-wrap-default,
+  .x-form-text-default {
+    height: 36px;
+  }
+  // A checkbox: the box, then its name.
+  #{$item}.x-form-type-checkbox {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    > .x-form-item-label {
+      padding: 0 !important;
+      @include type(14px, 400, 21px);
+    }
+    > .x-form-item-body {
+      flex: none;
+      width: 16px !important;
+      min-width: 16px !important;
+      height: 21px;
+      min-height: 0;
+    }
+    .x-form-cb {
+      margin-top: 3px;
+    }
+  }
+  // A line of radios after its name, such as "IPv4: Static DHCP".
+  .x-box-inner > .x-box-target.x-box-target:has(> .x-form-type-radio) {
+    display: flex !important;
+    align-items: center;
+    gap: 16px;
+    margin: 0 0 20px !important;
+    > * {
+      position: static !important;
+      width: auto !important;
+      margin: 0 !important;
+    }
+    > .x-component:not(.x-form-item) {
+      color: var(--subtle);
+      @include type(14px, 400, 21px);
+    }
+    > .x-form-type-radio {
+      flex-direction: row;
+      > .x-form-item-label {
+        display: none !important;
+      }
+      > .x-form-item-body {
+        width: auto !important;
+        height: 21px;
+      }
+      .x-form-cb-wrap-inner {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 21px;
+        > .x-form-cb {
+          position: static !important;
+          margin: 0 !important;
+        }
+        > .x-form-cb-label {
+          margin: 0 !important;
+          padding: 0 !important;
+          line-height: 21px;
+        }
+      }
+    }
+  }
+  // The advanced options in one grid: the rate and MTU, then the two boxes.
+  #{$advanced} .x-box-target.x-box-target#{$pair} {
+    > .x-panel,
+    > .x-panel :is(#{$wrappers})#{$shown}:not(#{$whole}, :is(#{$whole}) *) {
+      display: contents !important;
+    }
+    #{$item}:has([name="rate"]) {
+      order: 1;
+    }
+    #{$item}:has([name="mtu"]) {
+      order: 2;
+    }
+    > .x-panel:nth-child(1) #{$item}.x-form-type-checkbox {
+      order: 3;
+    }
+    > .x-panel:nth-child(2) #{$item}.x-form-type-checkbox {
+      order: 4;
+    }
+  }
+  // The advanced options under their title, after a rule.
+  #{$advanced}#{$shown}::before {
+    content: "Advanced";
+    display: block;
+    margin-bottom: 14px;
+    padding-top: 18px;
+    border-top: 1px solid var(--hairline);
+    color: var(--text);
+    @include type(15px, 600, 20px);
+  }
+}
