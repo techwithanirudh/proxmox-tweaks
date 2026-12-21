@@ -360,6 +360,25 @@ const SHOTS_BY_NAME = {
     await go("root", "users");
     await click("Add");
   },
+  // A required field left empty, hovered: its error tip.
+  "required-tip": async () => {
+    await go("root", "users");
+    await click("Add");
+    const spot = await run(() =>
+      document
+        .querySelector(
+          ".x-window input[name=userid], .x-window input[name=username]"
+        )
+        ?.getBoundingClientRect()
+        .toJSON()
+    );
+    if (!spot) throw new Error("no user name field");
+    await m.mouse.click(spot.left + 20, spot.top + spot.height / 2);
+    await m.keyboard.press("Tab");
+    await sleep(300);
+    await m.mouse.move(spot.left + 40, spot.top + spot.height / 2);
+    await sleep(1500);
+  },
   "dc-user-realm": async () => {
     await go("root", "users");
     await click("Add");

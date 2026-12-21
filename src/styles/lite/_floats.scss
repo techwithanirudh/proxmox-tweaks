@@ -232,8 +232,27 @@ $tools: (
 .x-tip-header-title-default {
   color: var(--text);
 }
+// A field's error, as the userscript shows it: the words alone in a card, no icon. Ext sizes
+// the tip for its icon, so the card takes its width from the words instead.
+.x-tip-form-invalid {
+  width: auto !important;
+  padding: 6px 10px;
+  box-shadow: var(--ring), var(--float) !important;
+}
 .x-tip-body-form-invalid {
-  color: var(--text-danger);
+  width: auto !important;
+  height: auto !important;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: 400 14px / 24px $sans;
+  white-space: nowrap;
+  ul,
+  li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 }
 .x-tip-anchor {
   display: none;
