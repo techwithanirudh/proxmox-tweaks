@@ -1199,6 +1199,12 @@ $dc-space: 576em / 2048; // Inter's space
         .x-progress-text {
           display: none;
         }
+        // Orange from 80%, as in the userscript.
+        @for $i from 80 through 100 {
+          &:is([style*="width:#{$i}"], [style*="width: #{$i}"]) {
+            background: var(--warning);
+          }
+        }
       }
       .x-progress-text-back {
         position: absolute;
