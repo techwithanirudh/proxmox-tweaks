@@ -222,6 +222,41 @@ const SHOTS_BY_NAME = {
     });
     await sleep(1200);
   },
+  // The container wizard: its first steps.
+  "create-ct": async () => {
+    await go("node/pt-test", "summary");
+    await run(async () => {
+      const wizard = Ext.create("PVE.lxc.CreateWizard", {});
+      wizard.show();
+      await CR.w(600);
+      for (const item of wizard.down("#wizcontent").items.items) item.enable();
+    });
+    await sleep(1000);
+    await shoot("create-ct");
+    await run(() => {
+      for (const body of document.querySelectorAll(
+        ".x-window .x-tabpanel-child > .x-panel-bodyWrap > .x-panel-body"
+      ))
+        body.scrollTop = 99_999;
+    });
+    await sleep(400);
+    await shoot("create-ct-end");
+    for (const [step, name] of [
+      [2, "create-ct-disk"],
+      [5, "create-ct-network"],
+      [6, "create-ct-dns"],
+    ]) {
+      await run((i) => {
+        Ext.ComponentQuery.query("window")
+          .find((w) => w.isVisible() && w.down("#wizcontent"))
+          .down("#wizcontent")
+          .setActiveTab(i);
+      }, step);
+      await sleep(900);
+      await shoot(name);
+    }
+    return "shot";
+  },
   // Every other step of the wizard, one after another.
   "create-vm-steps": async () => {
     await go("node/pt-test", "summary");

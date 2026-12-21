@@ -23,7 +23,7 @@ const SHOTS = [
     "confirm",
     "edit-dialog",
   ],
-  ["create-vm-steps"],
+  ["create-vm-steps", "create-ct"],
   [
     "tree-menu",
     "shell-menu",
