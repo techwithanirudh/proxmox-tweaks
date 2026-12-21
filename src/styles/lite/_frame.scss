@@ -1105,6 +1105,21 @@ html > head {
     @include glyph(caret-right, 14px);
   }
 }
+// The status dot after a guest's or a node's name, as the userscript's: the font draws the
+// closing bracket or quote as the dot, in the colour of the tree's selected row.
+$selected: "[id^='pveResourceTree'] .x-grid-item-selected .x-tree-icon";
+$crumb-states: (
+  ss01: ":is(.fa-desktop, .fa-cube).stopped",
+  ss02: ":is(:is(.fa-desktop, .fa-cube).running, .fa-building.online)",
+  ss03: ":is(.fa-desktop, .fa-cube):is(.paused, .unknown)",
+  ss05: ".fa-building:is(.offline, .unknown)",
+);
+@each $tag, $state in $crumb-states {
+  :root:has(#{$selected}#{$state}) #{$title} {
+    font-family: $sans !important;
+    font-feature-settings: "#{$tag}" !important;
+  }
+}
 // Which line names the page, by kind: VM, container and storage name the node last.
 @mixin crumb-line($n) {
   top: 18px - 21px * ($n - 1) !important;

@@ -53,7 +53,7 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   .x-column-header-inner {
     box-sizing: border-box;
     height: 36px !important;
-    padding: 9px 12px !important;
+    padding: 8px 12px 10px !important; // the userscript's 8px and its header's 1px rule
     background: none !important;
   }
   .x-column-header:first-child .x-column-header-inner {

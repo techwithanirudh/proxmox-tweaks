@@ -129,8 +129,17 @@ CELLS = {
 }
 # The palette's entries, in order: theme tokens, read from theme/_tokens.scss for light (palette
 # 0) and dark (palette 1).
-TOKENS = ["text", "subtle", "success", "danger", "text-danger", "warning", "text-warning"]
-TEXT, SUBTLE, SUCCESS, DANGER, TEXT_DANGER, WARNING, TEXT_WARNING = range(len(TOKENS))
+TOKENS = [
+    "text",
+    "subtle",
+    "success",
+    "danger",
+    "text-danger",
+    "warning",
+    "text-warning",
+    "interact",
+]
+TEXT, SUBTLE, SUCCESS, DANGER, TEXT_DANGER, WARNING, TEXT_WARNING, INTERACT = range(len(TOKENS))
 # The cells' words drawn in a colour of their own.
 COLOURED = {"Yes": TEXT, "No": SUBTLE, "–": SUBTLE}
 # The cells' words with a status dot before them: a firewall rule's action.
@@ -138,6 +147,11 @@ DOTTED = {"Accept": SUCCESS, "Drop": DANGER, "Reject": WARNING}
 # A task's status, for ss13 on the Tasks page's status column: a dot before it, green for OK;
 # an error loses Ext's "Error: " and goes red, dot and words; warnings go amber.
 DOT, DOT_GAP = 6, 8  # px
+# The breadcrumb's status dot, as shell/title-bar.ts draws it 10px after the page's name, for
+# ss01 to ss03 and ss05 on the title: its brackets or quotes go, the closing one a dot, grey for
+# stopped, green for running or online, amber for paused, red for offline.
+CRUMB_GAP = 10  # px
+CRUMBS = {"ss01": INTERACT, "ss02": SUCCESS, "ss03": WARNING, "ss05": DANGER}
 # Backup jobs, as tables/values.ts's schedule() words them, for ss10 on the Schedule column:
 # "sun 01:00" reads "Sunday at 01:00", "mon..fri 1:00" "Mon to Fri at 01:00", a bare time or
 # mon..sun "Daily at", and "*/30" "Every 30 minutes".
@@ -527,6 +541,18 @@ def main():
     font["hmtx"].metrics["pt.dot"] = (advance, disc.xMin)
     font["gvar"].variations["pt.dot"] = []
     dots = {entry: tint("pt.dot", entry) for entry in (SUCCESS, DANGER, WARNING)}
+    unit = font["head"].unitsPerEm / FONT_SIZE
+    shifted = Glyph()
+    shifted.numberOfContours = -1
+    part = GlyphComponent()
+    part.glyphName, part.x, part.y, part.flags = "pt.dot", round(CRUMB_GAP * unit), 0, 0
+    shifted.components = [part]
+    font.setGlyphOrder(font.getGlyphOrder() + ["pt.crumb"])
+    font["glyf"].glyphs["pt.crumb"] = shifted
+    font["hmtx"].metrics["pt.crumb"] = (round((CRUMB_GAP + DOT) * unit), round(CRUMB_GAP * unit))
+    font["gvar"].variations["pt.crumb"] = []
+    crumbs = {tag: tint("pt.crumb", entry) for tag, entry in CRUMBS.items()}
+    quote = glyph["'"]
     printable = [glyph[chr(c)] for c in range(32, 127) if chr(c) in glyph]
     red = [tint(g, TEXT_DANGER) for g in printable]
     amber = [tint(g, TEXT_WARNING) for g in printable]
@@ -658,6 +684,25 @@ def main():
         *(f"  sub {p} by {painted(v)};" for (_, v), p in zip(cells, celled)),
         *(f"  sub {p} by pt.icon.{i} {seq(v)};" for (_, (i, v)), p in zip(types, typed)),
         "} EXPAND;",
+        "lookup UNWRAP {",
+        f"  sub [{glyph['(']} {quote}] by pt.none;",
+        "} UNWRAP;",
+        *(
+            line
+            for tag, name in crumbs.items()
+            for line in (
+                f"lookup DOT_{tag} {{",
+                f"  sub [{glyph[')']} {quote}] by {name};",
+                f"}} DOT_{tag};",
+                f"lookup CRUMB_{tag} {{",
+                f"  sub {glyph['(']}' lookup UNWRAP;",
+                f"  sub {quote}' lookup UNWRAP @INK;",
+                f"  sub {glyph[')']}' lookup DOT_{tag};",
+                f"  sub @INK {quote}' lookup DOT_{tag};",
+                f"}} CRUMB_{tag};",
+                f"feature {tag} {{ lookup CRUMB_{tag}; }} {tag};",
+            )
+        ),
         "lookup LOWER {",
         *(f"  sub {glyph[u]} by {glyph[l]};" for u, l in zip(upper, lower)),
         "} LOWER;",
