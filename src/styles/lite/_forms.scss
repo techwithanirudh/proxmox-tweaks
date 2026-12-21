@@ -278,7 +278,8 @@ $groups: (
   .x-form-text-default:not(.x-form-textarea) {
     height: 36px;
   }
-  :is(.x-form-trigger-wrap-default, .x-form-text-wrap-default):has(textarea) {
+  :is(.x-form-trigger-wrap-default, .x-form-text-wrap-default):has(textarea),
+  .x-form-item-body:has(textarea) {
     height: auto !important;
   }
   textarea.x-form-text-default {
