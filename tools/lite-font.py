@@ -50,6 +50,8 @@ WORDING = (ROOT / "src/scripts/lib/wording.ts").read_text()
 EXTRA = {
     "Path/Target": "Path or target",
     "Maximal Workers/bulk-action": "Workers per bulk action",
+    # sentence() drops the colon after a leading "Create".
+    "Create: ": "Create ",
 }
 KEY_VALUE = (ROOT / "src/scripts/tables/key-value.ts").read_text()
 # The value rewrite key-value.ts does with a regular expression.

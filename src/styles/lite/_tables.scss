@@ -397,50 +397,79 @@ $empty: (
   ),
 );
 $hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([style*='none'])))";
+// An empty table is a card: its icon, a title and a note, with no header.
+@mixin hollow($icon) {
+  > .x-panel-bodyWrap > .x-grid-header-ct {
+    display: none !important;
+  }
+  > .x-panel-bodyWrap > .x-panel-body {
+    flex: none !important;
+    align-items: center;
+    gap: 24px;
+    padding: 65px 41px;
+    border-radius: 12px !important;
+    box-shadow: inset 0 0 0 1px var(--fill) !important;
+    &::before {
+      content: "";
+      width: 40px;
+      height: 40px;
+      background: var(--inactive);
+      -webkit-mask: var(--i-#{$icon}) center / contain no-repeat;
+      mask: var(--i-#{$icon}) center / contain no-repeat;
+    }
+    > :is(.x-grid-view, .x-tree-view) {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      overflow: visible !important;
+      text-align: center;
+      > * {
+        display: none;
+      }
+    }
+  }
+}
 @each $id, $card in $empty {
   #{$hollow}[id^="#{$id}"] {
-    > .x-panel-bodyWrap > .x-grid-header-ct {
-      display: none !important;
-    }
-    > .x-panel-bodyWrap > .x-panel-body {
-      flex: none !important;
-      align-items: center;
-      gap: 24px;
-      padding: 65px 41px;
-      border-radius: 12px !important;
-      box-shadow: inset 0 0 0 1px var(--fill) !important;
+    @include hollow(list.nth($card, 1));
+    > .x-panel-bodyWrap > .x-panel-body > :is(.x-grid-view, .x-tree-view) {
       &::before {
-        content: "";
-        width: 40px;
-        height: 40px;
-        background: var(--inactive);
-        -webkit-mask: var(--i-#{list.nth($card, 1)}) center / contain no-repeat;
-        mask: var(--i-#{list.nth($card, 1)}) center / contain no-repeat;
+        content: "#{list.nth($card, 2)}";
+        color: var(--text);
+        font: 600 20px / 28px $sans;
       }
-      > .x-grid-view {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        overflow: visible !important;
-        text-align: center;
-        > * {
-          display: none;
-        }
-        &::before {
-          content: "#{list.nth($card, 2)}";
-          color: var(--text);
-          font: 600 20px / 28px $sans;
-        }
-        &::after {
-          content: "#{list.nth($card, 3)}";
-          max-width: 560px;
-          color: var(--subtle);
-          font: 400 14px / 21px $sans;
-          text-wrap: pretty;
-        }
+      &::after {
+        content: "#{list.nth($card, 3)}";
+        max-width: 560px;
+        color: var(--subtle);
+        font: 400 14px / 21px $sans;
+        text-wrap: pretty;
       }
     }
+  }
+}
+// Any other empty table with Ext's empty text: a tray, and that text as the title.
+$listed: ();
+@each $id, $card in $empty {
+  $listed: list.append($listed, '[id^="#{$id}"]', $separator: comma);
+}
+#{$hollow}:not(#{$listed}):has(.x-grid-empty) {
+  @include hollow(tray);
+  > .x-panel-bodyWrap
+    > .x-panel-body
+    > :is(.x-grid-view, .x-tree-view)
+    > .x-grid-empty,
+  > .x-panel-bodyWrap
+    > .x-panel-body
+    > :is(.x-grid-view, .x-tree-view)
+    > .x-grid-empty
+    * {
+    display: block;
+    padding: 0 !important;
+    background: none !important;
+    color: var(--text) !important;
+    font: 600 20px / 28px $sans !important;
   }
 }
 

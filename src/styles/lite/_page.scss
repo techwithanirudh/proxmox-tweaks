@@ -381,6 +381,10 @@ $titles: (
   "proxmoxNodeAPT": "Available updates",
   "proxmoxNodeTasks": "Task history",
   "pveHAStatus": "High availability",
+  "pveLVMList": "LVM",
+  "pveLVMThinList": "LVM-Thin",
+  "pveDirectoryList": "Directory",
+  "pveZFSList": "ZFS",
 );
 $counted: (
   "pveBackupView",
@@ -748,4 +752,22 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
   > .x-box-target
   > [id^="pveConsoleButton"] {
   order: -1;
+}
+
+// LVM: Reload, More, then Create volume group, without the "No volume group selected" note.
+#{$cards}
+  > [id^="pveLVMList"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target {
+  > :nth-child(2) {
+    order: -2;
+  }
+  > :nth-child(5) {
+    order: -1;
+  }
+  > .x-toolbar-text {
+    display: none !important;
+  }
 }
