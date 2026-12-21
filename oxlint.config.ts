@@ -12,7 +12,14 @@ export default defineConfig({
   ],
   overrides: [
     {
-      files: ["src/scripts/**", "tools/**"],
+      // Still to type. The generated .d.ts files are ignored above.
+      files: [
+        "src/scripts/dialogs/**",
+        "src/scripts/lib/ext.ts",
+        "src/scripts/tables/**",
+        "src/scripts/types/**",
+        "tools/**",
+      ],
       rules: { "typescript/no-explicit-any": "off" },
     },
     {
