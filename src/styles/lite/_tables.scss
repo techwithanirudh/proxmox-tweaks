@@ -183,6 +183,45 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     (9, 8, auto, 3, null)
   )
 );
+// A job's Enabled reads Yes or No, at the right, as in the userscript, not a tick.
+#{$cards}
+  > [id^="pveDcBackupView"]
+  .x-column-header:first-child
+  :is(
+    .x-column-header-inner,
+    .x-column-header-text-container,
+    .x-column-header-text
+  ) {
+  text-align: right !important;
+}
+#{$cards}
+  > [id^="pveDcBackupView"]
+  .x-grid-item
+  td:first-child
+  .x-grid-cell-inner {
+  text-align: right !important;
+  font-weight: 400 !important;
+  .fa {
+    font: inherit !important;
+    color: var(--subtle);
+    display: inline;
+    &::before {
+      content: "No" !important;
+      display: inline;
+      width: auto;
+      height: auto;
+      background: none;
+      -webkit-mask: none;
+      mask: none;
+    }
+  }
+  .fa-check {
+    color: var(--text);
+    &::before {
+      content: "Yes" !important;
+    }
+  }
+}
 @include plan(
   "#{$cards} > [id^='pveUserView']",
   (
