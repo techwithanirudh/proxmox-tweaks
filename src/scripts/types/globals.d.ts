@@ -74,6 +74,12 @@ declare namespace Ext {
     /** Read by the dock layout: the docked item floats over the body. */
     overlay?: boolean;
   }
+  namespace tab {
+    /** Its tabs are panels. */
+    interface Panel {
+      getActiveTab(): Ext.panel.Panel;
+    }
+  }
   namespace list {
     interface Tree {
       getSelection(): Ext.data.TreeModel;

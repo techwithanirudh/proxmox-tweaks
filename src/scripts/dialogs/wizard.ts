@@ -3,42 +3,44 @@ import { listOf, onCreate, wrap } from "../lib/ext.ts";
 import { say, sentence } from "../lib/wording.ts";
 import { readableTitle, stepNote, titleHtml, wordsFor } from "./titles.ts";
 
+type Flow = "createPlainFlow" | "createSanFlow";
+
 const WIDTH = 672;
 const TABLE_STEP_HEIGHT = 600;
-const isMulti = (step: any) => /^pveMulti/.test(step.xtype ?? "");
+const isMulti = (step: Ext.Component) => /^pveMulti/.test(step.xtype ?? "");
 
-export const isWizard = (win: any) =>
+export const isWizard = (win: object) =>
   win instanceof PVE.window.Wizard ||
   (!!PVE.storage?.AddWizard && win instanceof PVE.storage.AddWizard);
 
 const CONTENT =
   "field,fieldcontainer,fieldset,tablepanel,button,component[cls~=pmx-hint]";
-const bottomOf = (root: any) =>
+const bottomOf = (root: Ext.container.Container) =>
   Math.max(
     ...root
       .query(CONTENT)
       .filter(
-        (c: any) =>
+        (c: Ext.Component) =>
           c.rendered &&
           !c.floating &&
           c.isVisible(true) &&
           !c.el.dom.parentElement.closest(".x-grid-view")
       )
-      .map((c: any) => c.el.dom.getBoundingClientRect().bottom)
+      .map((c: Ext.Component) => c.el.dom.getBoundingClientRect().bottom)
   );
 
-const fillsWithTable = (step: any) =>
+const fillsWithTable = (step: Ext.container.Container) =>
   step
     .query("tablepanel")
     .some(
-      (table: any) =>
+      (table: Ext.panel.Table) =>
         !table.floating &&
         !table.pickerField &&
         table.isVisible(true) &&
         (table.ownerCt === step || table.flex)
     );
 
-function nameStep(win: any, tabs: any) {
+function nameStep(win: Ext.window.Window, tabs: Ext.tab.Panel) {
   const words = wordsFor(win);
   if (words?.steps) {
     const at = tabs.items.indexOf(tabs.getActiveTab());
@@ -47,7 +49,11 @@ function nameStep(win: any, tabs: any) {
   }
 }
 
-function heightFor(win: any, step: any, form: any) {
+function heightFor(
+  win: Ext.window.Window,
+  step: Ext.panel.Panel,
+  form?: Ext.panel.Panel
+) {
   const top =
     step.el.dom.getBoundingClientRect().top - (step.body?.dom.scrollTop ?? 0);
   const around = win.el.dom.offsetHeight - step.el.dom.offsetHeight;
@@ -57,14 +63,14 @@ function heightFor(win: any, step: any, form: any) {
   return Math.round(bottomOf(form ?? step) - top + 18 + advanced + around);
 }
 
-function fitStep(win: any, tabs: any) {
+function fitStep(win: Ext.window.Window, tabs: Ext.tab.Panel) {
   if (win.destroyed || !tabs.rendered) {
     return;
   }
   const step = tabs.getActiveTab();
   const multi = isMulti(step);
   const form = multi
-    ? step.query("inputpanel").find((p: any) => p.isVisible(true))
+    ? step.query("inputpanel").find((p: Ext.panel.Panel) => p.isVisible(true))
     : step;
   win.toggleCls("pt-no-adv", !!step.down("> grid"));
   nameStep(win, tabs);
@@ -87,7 +93,7 @@ function fitStep(win: any, tabs: any) {
   }
 }
 
-function followSteps(win: any) {
+function followSteps(win: Ext.window.Window) {
   const tabs = win.down("#wizcontent");
   tabs.getTabBar().addCls("pt-steps");
   const fit = () => attempt("wizard", () => fitStep(win, tabs));
@@ -119,14 +125,14 @@ function followSteps(win: any) {
   }
   win
     .query("checkbox")
-    .find((box: any) => box.hasCls("pt-dlg-adv"))
+    .find((box: Ext.Component) => box.hasCls("pt-dlg-adv"))
     ?.on("change", () => {
       requestAnimationFrame(fit);
       setTimeout(fit, 170);
     });
 }
 
-function arrangeAddStorage(win: any) {
+function arrangeAddStorage(win: PVE.storage.AddWizard) {
   win.width = 760;
   win.height = 600;
   const { setTitle } = win;
@@ -159,12 +165,12 @@ export function installWizards() {
 
   const AddStorage = PVE.storage?.AddWizard;
   onCreate(AddStorage, { after: arrangeAddStorage });
-  const eachStep = (method: string, change: (step: any) => void) =>
-    wrap(AddStorage as any, method, (stock, ...args) => {
+  const eachStep = (method: Flow, change: (step: Ext.panel.Panel) => void) =>
+    wrap(AddStorage, method, (stock, ...args) => {
       const steps = stock(...args);
       attempt("add storage", () =>
-        steps?.items.forEach((step: any) => {
-          step.title = sentence(step.title);
+        steps?.items.forEach((step: Ext.panel.Panel) => {
+          step.title = sentence(step.title as string);
           change(step);
         })
       );

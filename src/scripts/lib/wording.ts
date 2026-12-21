@@ -113,5 +113,5 @@ export const sentence = (s: string) => {
     )
     .join(" ");
 };
-export const say = (ours: string, stock?: string) =>
+export const say = (ours: string, stock?: string | null) =>
   english() || !stock ? ours : stock;
