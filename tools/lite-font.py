@@ -173,7 +173,10 @@ def between(start, end):
 
 
 def names():
-    return re.findall(r'"([^"]+)"', between("const NAMES = new Set([", "]);"))
+    # "Hard" stays capital in the userscript only so a title it builds itself can read
+    # "Add hard disk"; the lite style sees Ext's "Add: Hard Disk", where it must go lower case.
+    found = re.findall(r'"([^"]+)"', between("const NAMES = new Set([", "]);"))
+    return [n for n in found if n != "Hard"]
 
 
 def renames():
