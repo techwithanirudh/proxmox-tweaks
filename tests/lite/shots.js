@@ -221,6 +221,18 @@ const SHOTS_BY_NAME = {
     if (spot) await m.mouse.click(spot.right - 6, spot.top + spot.height / 2);
     await sleep(700);
   },
+  // The System tab's pages open as a menu while the pointer is over the tab.
+  "tab-menu": async () => {
+    await go("node/pt-test", "summary");
+    const spot = await run(() =>
+      [...document.querySelectorAll(".x-treelist-item-text")]
+        .find((e) => e.textContent.trim() === "System")
+        ?.getBoundingClientRect()
+        .toJSON()
+    );
+    if (spot) await m.mouse.move(spot.left + 10, spot.top + spot.height / 2);
+    await sleep(700);
+  },
   tooltip: async () => {
     await go("lxc/102", "summary");
     const spot = await treeNode("lxc/102");
@@ -304,6 +316,21 @@ const SHOTS_BY_NAME = {
   "node-updates": () => go("node/pt-test", "apt"),
   "node-tasks": () => go("node/pt-test", "tasks"),
   "storage-summary": () => go("storage/pt-test/local", "summary"),
+  // Proxmox remembers the bottom tab and renders the task list only once its tab opens: boot
+  // with the cluster log open, shoot, and open the task list again for the shots after.
+  "status-log": async () => {
+    const tab = (value) =>
+      run(
+        (v) => Ext.state.Manager.getProvider().set("ltab", { value: v }),
+        value
+      );
+    await tab("clog");
+    await boot(true, hashOf("root", "options"));
+    await settle();
+    await shoot("status-log");
+    await tab("tasks");
+    return "shot";
+  },
 };
 
 const failed = [];
@@ -317,9 +344,10 @@ for (const name of SHOTS) {
     continue;
   }
   try {
-    await SHOTS_BY_NAME[name]();
-    await settle();
-    await shoot(name);
+    if ((await SHOTS_BY_NAME[name]()) !== "shot") {
+      await settle();
+      await shoot(name);
+    }
   } catch (error) {
     failed.push(`${name}: ${String(error).slice(0, 200)}`);
   }

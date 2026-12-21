@@ -17,7 +17,7 @@ const SHOTS = [
   ["ct-summary", "vm-hardware", "node-services", "node-disks"],
   ["vm-summary"],
   ["create-vm", "create-vm-disks", "confirm", "edit-dialog"],
-  ["tree-menu", "shell-menu", "tooltip", "task-log", "node-syslog"],
+  ["tree-menu", "shell-menu", "tab-menu", "tooltip", "task-log", "node-syslog"],
   [
     "vm-snapshots",
     "vm-take-snapshot",
@@ -27,6 +27,7 @@ const SHOTS = [
   ],
   ["dc-backup", "dc-backup-add", "dc-users", "dc-user-add", "dc-permissions"],
   ["dc-user-realm", "dc-user-add-pve"],
+  ["status-log"],
   ["dc-ha", "dc-firewall", "firewall-rule-add", "storage-add"],
   [
     "node-network",
