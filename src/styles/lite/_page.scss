@@ -152,6 +152,13 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   padding: 24px 0 16px !important;
   display: flex !important;
   flex-direction: row-reverse;
+  // A second bar that Ext keeps hidden, such as the task filters, stays hidden, untitled.
+  &[style*="display: none"] {
+    display: none !important;
+  }
+  & ~ .x-toolbar.x-docked-top::before {
+    content: none !important;
+  }
   align-items: center;
   gap: 8px;
   border: 0 !important;
@@ -425,9 +432,9 @@ $counted: (
   }
 }
 
-// Services keeps the stock order: the title, the filter, then the actions left to right.
+// Services and Task history keep the stock order: the title, then the actions left to right.
 #{$cards}
-  > [id^="proxmoxNodeServiceView"]
+  > :is([id^="proxmoxNodeServiceView"], [id^="proxmoxNodeTasks"])
   > .x-panel-bodyWrap
   > .x-toolbar.x-docked-top {
   flex-direction: row;
@@ -590,5 +597,25 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
   > .x-grid {
     width: 100% !important;
     background: none !important;
+  }
+}
+
+// A checkbox in a title row (Services' "Show only installed services") has its box first.
+#{$pagebar} .x-form-cb-wrap-inner:has(> .x-form-cb-label-before) {
+  display: flex !important;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+  > .x-form-cb-label {
+    flex: none;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--text);
+    font: 500 14px / 20px $sans;
+  }
+  > .x-form-checkbox {
+    position: static !important;
+    flex: none;
   }
 }

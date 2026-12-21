@@ -51,3 +51,11 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
     font-feature-settings: normal !important;
   }
 }
+// Task history: a dot before each status, and errors and warnings in their colours (ss13).
+#{$outrank}
+  [id^="proxmoxNodeTasks"]
+  .x-grid-item
+  td:nth-child(5)
+  .x-grid-cell-inner {
+  font-feature-settings: "ss13" !important;
+}

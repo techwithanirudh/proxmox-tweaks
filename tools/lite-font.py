@@ -17,6 +17,7 @@ where the userscript rewrites text:
 - Colour: the userscript writes Yes in the text colour and No and an empty cell's dash dimmed,
   whatever the column's colour. The cells' Yes, No and dash are drawn as colour glyphs (COLR),
   in palette 0 for light and palette 1 for dark, which the lite style picks with font-palette.
+- ss13, task status: a coloured dot before OK, an error and warnings, which go red and amber.
 - ss14, interface types: the node's Network type column, reworded, with the userscript's
   icon for the type drawn far to the left of the word, in front of the interface's name.
 
@@ -27,6 +28,7 @@ Run it after changing wording.ts, with fontTools and brotli installed:
 It writes src/styles/lite/inter-lite.woff2, which build.ts embeds in the lite style.
 """
 
+import math
 import re
 from pathlib import Path
 
@@ -76,10 +78,15 @@ CELLS = {
     "Yes": "Yes",
     "No": "No",
 }
-# The cells' words drawn in a colour of their own, as a palette entry: 0 the text, 1 dimmed.
-COLOURED = {"Yes": 0, "No": 1, "–": 1}
-# The palettes, light then dark: --text and --subtle from theme/_tokens.scss, as sRGB.
-PALETTES = [["oklch(0.205 0 0)", "oklch(0.556 0 0)"], ["oklch(0.97 0 0)", "oklch(0.708 0 0)"]]
+# The palette's entries, in order: theme tokens, read from theme/_tokens.scss for light (palette
+# 0) and dark (palette 1).
+TOKENS = ["text", "subtle", "success", "danger", "text-danger", "warning", "text-warning"]
+TEXT, SUBTLE, SUCCESS, DANGER, TEXT_DANGER, WARNING, TEXT_WARNING = range(len(TOKENS))
+# The cells' words drawn in a colour of their own.
+COLOURED = {"Yes": TEXT, "No": SUBTLE, "–": SUBTLE}
+# A task's status, for ss13 on the Tasks page's status column: a dot before it, green for OK;
+# an error loses Ext's "Error: " and goes red, dot and words; warnings go amber.
+DOT, DOT_GAP = 6, 8  # px
 # The firewall's empty address and protocol cells read Any, for ss15 on those columns.
 ANY = {"\u00a0": "Any"}
 # The firewall's direction, for ss16 on that column alone: a bare "in" elsewhere is a word.
@@ -190,11 +197,53 @@ def chain_rules(sub):
     return rules
 
 
-def grey(oklch):
-    """An achromatic oklch() as sRGB in 0..1: its lightness cubed is the linear light."""
-    light = float(re.match(r"oklch\(([\d.]+) 0 0\)", oklch)[1]) ** 3
-    value = 12.92 * light if light <= 0.0031308 else 1.055 * light ** (1 / 2.4) - 0.055
-    return (value, value, value, 1.0)
+def srgb(oklch):
+    """An oklch() colour as sRGB in 0..1, through OKLab's own matrices."""
+    lightness, chroma, hue = (float(n) for n in re.findall(r"[\d.]+", oklch)[:3])
+    a = chroma * math.cos(math.radians(hue))
+    b = chroma * math.sin(math.radians(hue))
+    l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s = (lightness - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    linear = (
+        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+    )
+
+    def encode(v):
+        v = min(max(v, 0.0), 1.0)
+        return 12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
+
+    return (*(encode(v) for v in linear), 1.0)
+
+
+def palettes():
+    """The light and dark palettes: each mode's TOKENS, from its mixin in _tokens.scss."""
+    tokens = (ROOT / "src/styles/theme/_tokens.scss").read_text()
+    found = []
+    for mode in ("light", "dark"):
+        at = tokens.index(f"@mixin {mode} {{")
+        body = tokens[at : tokens.index("\n}", at)]
+        found.append([srgb(re.search(rf"--{t}: (oklch\([^)]*\));", body)[1]) for t in TOKENS])
+    return found
+
+
+def dot(font):
+    """A DOT-wide disc on the middle of a cell's line, with DOT_GAP after it."""
+    unit = font["head"].unitsPerEm / FONT_SIZE
+    ascent, descent = font["hhea"].ascent, -font["hhea"].descent
+    r, cy = DOT * unit / 2, (ascent - descent) / 2
+    k = 0.5523 * r
+    pen = TTGlyphPen(font.getGlyphSet())
+    flat = Cu2QuPen(pen, max_err=1)
+    flat.moveTo((2 * r, cy))
+    flat.curveTo((2 * r, cy + k), (r + k, cy + r), (r, cy + r))
+    flat.curveTo((r - k, cy + r), (0, cy + k), (0, cy))
+    flat.curveTo((0, cy - k), (r - k, cy - r), (r, cy - r))
+    flat.curveTo((r + k, cy - r), (2 * r, cy - k), (2 * r, cy))
+    flat.closePath()
+    return pen.glyph(), round((DOT + DOT_GAP) * unit)
 
 
 def icon(font, name):
@@ -255,31 +304,45 @@ def main():
     typed = [f"pt.type{i}" for i in range(len(types))]
     extra = celled + wayed + anyed + typed
     drawn = [f"pt.icon.{n}" for n in (TREE, ARROWS)]
-    font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn)
-    for name in added + held + extra:
+    font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn + ["pt.ok", "pt.warnings"])
+    for name in added + held + extra + ["pt.ok", "pt.warnings"]:
         font["glyf"].glyphs[name] = Glyph()
         font["hmtx"].metrics[name] = (0, 0)
         font["gvar"].variations[name] = []
     # A coloured copy of each letter the coloured words use: a composite of the letter, with
     # its advance, whose COLR layer is the letter in its palette entry.
     paint = {}
-    for phrase, entry in COLOURED.items():
-        for c in phrase:
-            name = f"pt.colour{entry}.{glyph[c]}"
-            if name in paint:
-                continue
-            paint[name] = (glyph[c], entry)
+
+    def tint(base, entry):
+        name = f"pt.colour{entry}.{base}"
+        if name not in paint:
+            paint[name] = (base, entry)
             letter = Glyph()
             letter.numberOfContours = -1
             part = GlyphComponent()
-            part.glyphName, part.x, part.y, part.flags = glyph[c], 0, 0, 0
+            part.glyphName, part.x, part.y, part.flags = base, 0, 0, 0
             letter.components = [part]
             font.setGlyphOrder(font.getGlyphOrder() + [name])
             font["glyf"].glyphs[name] = letter
-            font["hmtx"].metrics[name] = font["hmtx"].metrics[glyph[c]]
+            font["hmtx"].metrics[name] = font["hmtx"].metrics[base]
             font["gvar"].variations[name] = []
+        return name
+
+    for phrase, entry in COLOURED.items():
+        for c in phrase:
+            tint(glyph[c], entry)
+    disc, advance = dot(font)
+    font.setGlyphOrder(font.getGlyphOrder() + ["pt.dot"])
+    font["glyf"].glyphs["pt.dot"] = disc
+    disc.recalcBounds(font["glyf"])
+    font["hmtx"].metrics["pt.dot"] = (advance, disc.xMin)
+    font["gvar"].variations["pt.dot"] = []
+    dots = {entry: tint("pt.dot", entry) for entry in (SUCCESS, DANGER, WARNING)}
+    printable = [glyph[chr(c)] for c in range(32, 127) if chr(c) in glyph]
+    red = [tint(g, TEXT_DANGER) for g in printable]
+    amber = [tint(g, TEXT_WARNING) for g in printable]
     font["COLR"] = buildCOLR({n: [(base, entry)] for n, (base, entry) in paint.items()}, version=0)
-    font["CPAL"] = buildCPAL([[grey(c) for c in palette] for palette in PALETTES])
+    font["CPAL"] = buildCPAL(palettes())
 
     def painted(text):
         entry = COLOURED.get(text)
@@ -348,6 +411,25 @@ def main():
         "feature ss16 { lookup WCOLLAPSE; lookup EXPAND; } ss16;",
         "feature ss15 { lookup ACOLLAPSE; lookup EXPAND; } ss15;",
         "feature ss14 { lookup TCOLLAPSE; lookup EXPAND; } ss14;",
+        f"@PLAIN = [{' '.join(printable)}];",
+        f"@RED = [{' '.join(red)}];",
+        f"@AMBER = [{' '.join(amber)}];",
+        "lookup REDDEN { sub @PLAIN by @RED; } REDDEN;",
+        "lookup AMBER { sub @PLAIN by @AMBER; } AMBER;",
+        "lookup STATUS {",
+        f"  sub {seq('Error: ')} by {dots[DANGER]};",
+        f"  sub {seq('OK')} by pt.ok;",
+        f"  sub {seq('WARNINGS')} by pt.warnings;",
+        "} STATUS;",
+        "lookup MARK {",
+        f"  sub pt.ok by {dots[SUCCESS]} {seq('OK')};",
+        f"  sub pt.warnings by {dots[WARNING]} {seq('WARNINGS')};",
+        "} MARK;",
+        "lookup SPREAD {",
+        f"  sub [{dots[DANGER]} @RED] @PLAIN' lookup REDDEN;",
+        f"  sub [{dots[WARNING]} @AMBER] @PLAIN' lookup AMBER;",
+        "} SPREAD;",
+        "feature ss13 { lookup STATUS; lookup MARK; lookup SPREAD; } ss13;",
         "feature ss19 {",
     ]
     for n in range(REACH):

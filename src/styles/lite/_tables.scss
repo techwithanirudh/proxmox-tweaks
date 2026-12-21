@@ -511,3 +511,15 @@ $hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([style*=
     color: var(--text);
   }
 }
+
+// Task history: the description in the text colour, the rest dimmed, the start time not bold;
+// the status gets its dot from the font (ss13, in _wording).
+#{$cards} > [id^="proxmoxNodeTasks"] .x-grid-item {
+  td .x-grid-cell-inner {
+    color: var(--subtle) !important;
+    font-weight: 400 !important;
+  }
+  td:nth-child(4) .x-grid-cell-inner {
+    color: var(--text) !important;
+  }
+}
