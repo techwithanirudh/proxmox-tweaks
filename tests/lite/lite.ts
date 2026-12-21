@@ -37,6 +37,7 @@ const SHOTS = [
     "more-pick",
     "tooltip",
     "task-log",
+    "task-output",
     "node-syslog",
   ],
   [

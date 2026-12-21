@@ -403,6 +403,12 @@ const SHOTS_BY_NAME = {
     });
     await sleep(1500);
   },
+  // The same task's output.
+  "task-output": async () => {
+    await SHOTS_BY_NAME["task-log"]();
+    await run(() => CR.win()?.down("tabpanel")?.setActiveTab(0) && undefined);
+    await sleep(800);
+  },
   "node-syslog": () => go("node/pt-test", "syslog"),
   "edit-dialog": async () => {
     await go("qemu/200", "options");

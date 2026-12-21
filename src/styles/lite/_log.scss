@@ -45,3 +45,75 @@ $bar: "#{$journal} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     color: var(--text-danger);
   }
 }
+
+// The task viewer: Stop and Download on the tab row at the right, the status as rows 33px
+// tall, and the output as the same card of lines as the system log.
+$viewer: ".x-window[id^='proxmoxTaskViewer']";
+$panes: "#{$viewer} .x-tabpanel-child";
+#{$viewer} .x-panel-body:has(> .x-tabpanel-child) {
+  overflow: visible !important;
+}
+#{$panes} {
+  overflow: visible !important;
+  > .x-panel-bodyWrap {
+    overflow: visible !important;
+  }
+  > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    left: auto !important;
+    right: 8px !important;
+    top: -39px !important;
+    width: auto !important;
+    height: 39px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target {
+      position: static !important;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: auto !important;
+      height: 39px !important;
+      overflow: visible;
+    }
+    .x-box-item {
+      position: static !important;
+      margin: 0 !important;
+    }
+    .x-btn {
+      @include page.button;
+    }
+    [id^="tbfill"] {
+      display: none !important;
+    }
+  }
+  > .x-panel-bodyWrap > .x-panel-body {
+    top: 0 !important;
+    height: 100% !important;
+  }
+}
+#{$panes}.x-grid .x-grid-item .x-grid-cell-inner {
+  padding: 6px 16px;
+  color: var(--subtle);
+  @include type(14px, 400, 21px);
+}
+#{$panes}.x-grid .x-grid-item .x-grid-cell:first-child .x-grid-cell-inner {
+  color: var(--text);
+  font-weight: 500;
+}
+#{$panes}.x-grid .x-grid-item-alt {
+  background: none;
+}
+#{$panes}:not(.x-grid) > .x-panel-bodyWrap > .x-panel-body {
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow: var(--ring);
+  .x-autocontainer-innerCt {
+    padding: 12px 16px !important;
+  }
+  .x-component {
+    color: var(--text);
+    font: 13px / 24px $mono !important;
+  }
+}
