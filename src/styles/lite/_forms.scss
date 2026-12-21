@@ -628,3 +628,12 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
     }
   }
 }
+
+// The VM's System step: the "Firmware" heading and its blank partner go, so Machine sits
+// beside BIOS, as in the userscript.
+#{$step}:has([id^="pveQemuBiosSelector"])
+  > .x-panel-bodyWrap
+  > .x-panel-body
+  #{$item}:has(> .x-form-item-body > .x-form-display-field) {
+  display: none !important;
+}
