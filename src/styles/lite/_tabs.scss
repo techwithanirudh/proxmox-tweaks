@@ -154,3 +154,7 @@ $track:
     }
   }
 }
+// In a window the tabs start under the title.
+.x-window .x-tab-bar-body {
+  padding-left: 10px;
+}

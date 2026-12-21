@@ -109,6 +109,10 @@ $groups: (
         top: 0 !important;
       }
     }
+    // The tabs start under the title, as the fields do.
+    > .x-window-body.x-border-layout-ct .x-tab-bar-body {
+      padding-left: 18px !important;
+    }
     > .x-toolbar-footer {
       position: static !important;
       left: 0 !important;
@@ -178,6 +182,7 @@ $groups: (
         position: relative !important;
         width: auto !important;
         height: auto !important;
+        margin: 0 !important; // Ext's room for scroll arrows, which are hidden
         overflow: visible !important;
         > .x-box-target {
           position: relative !important;
