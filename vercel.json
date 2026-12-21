@@ -7,13 +7,63 @@
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- package.json",
   "redirects": [
     {
-      "source": "/docs",
-      "destination": "/",
+      "source": "/install",
+      "destination": "/docs/install",
       "permanent": true
     },
     {
-      "source": "/docs/:path*",
-      "destination": "/:path*",
+      "source": "/update",
+      "destination": "/docs/update",
+      "permanent": true
+    },
+    {
+      "source": "/troubleshooting",
+      "destination": "/docs/troubleshooting",
+      "permanent": true
+    },
+    {
+      "source": "/how-it-works",
+      "destination": "/docs/how-it-works",
+      "permanent": true
+    },
+    {
+      "source": "/contributing",
+      "destination": "/docs/contributing",
+      "permanent": true
+    },
+    {
+      "source": "/changelog",
+      "destination": "/docs/changelog",
+      "permanent": true
+    },
+    {
+      "source": "/install.md",
+      "destination": "/docs/install.md",
+      "permanent": true
+    },
+    {
+      "source": "/update.md",
+      "destination": "/docs/update.md",
+      "permanent": true
+    },
+    {
+      "source": "/troubleshooting.md",
+      "destination": "/docs/troubleshooting.md",
+      "permanent": true
+    },
+    {
+      "source": "/how-it-works.md",
+      "destination": "/docs/how-it-works.md",
+      "permanent": true
+    },
+    {
+      "source": "/contributing.md",
+      "destination": "/docs/contributing.md",
+      "permanent": true
+    },
+    {
+      "source": "/changelog.md",
+      "destination": "/docs/changelog.md",
       "permanent": true
     }
   ]

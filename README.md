@@ -38,7 +38,7 @@ bun run build   # writes dist/proxmox-tweaks.user.js
 bun run website # runs the site
 ```
 
-[How it works](https://proxmox-tweaks.vercel.app/how-it-works) explains the code, and [Contributing](https://proxmox-tweaks.vercel.app/contributing) explains tests and releases.
+[How it works](https://proxmox-tweaks.vercel.app/docs/how-it-works) explains the code, and [Contributing](https://proxmox-tweaks.vercel.app/docs/contributing) explains tests and releases.
 
 ## License
 
