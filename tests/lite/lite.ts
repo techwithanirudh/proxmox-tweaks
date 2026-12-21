@@ -1,0 +1,78 @@
+import { mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
+
+import { pool, runInBrowser } from "../browser/run.ts";
+
+interface Line {
+  done: number;
+  failed: string[];
+  errors: string[];
+  probe?: unknown;
+}
+
+const SHOTS = [
+  ["login"],
+  ["dc-summary", "dc-storage", "dc-options", "node-summary"],
+  ["ct-summary", "vm-hardware", "node-services", "node-disks"],
+  ["create-vm", "create-vm-disks", "confirm", "edit-dialog"],
+  ["tree-menu", "shell-menu", "tooltip", "task-log", "node-syslog"],
+];
+const BUILDS: Record<string, string> = {
+  lite: "dist/proxmox-tweaks-lite.user.css",
+  script: "dist/proxmox-tweaks.user.js",
+};
+
+const { values } = parseArgs({
+  options: {
+    modes: { default: "light,dark", type: "string" },
+    only: { default: "", type: "string" },
+    probe: { default: "", type: "string" },
+    variants: { default: "stock,lite,script", type: "string" },
+    workers: { default: "3", type: "string" },
+  },
+});
+const here = import.meta.dirname;
+const out = resolve(process.env.LITE_OUT ?? join(here, "out"));
+const only = new RegExp(values.only);
+const root = join(here, "../..");
+
+const jobs = values.variants.split(",").flatMap((variant) =>
+  values.modes.split(",").flatMap((mode) =>
+    SHOTS.map((shots) => shots.filter((shot) => only.test(shot)))
+      .filter((shots) => shots.length)
+      .map((shots) => ({ mode, shots, variant }))
+  )
+);
+
+await pool(jobs, Number(values.workers), async ({ mode, shots, variant }) => {
+  const folder = join(out, `${variant}-${mode}`);
+  mkdirSync(folder, { recursive: true });
+  const build = BUILDS[variant];
+  const { output, said } = await runInBrowser<Line>({
+    code: [join(here, "shots.js")],
+    constants: {
+      LIMIT: 110_000,
+      MODE: mode,
+      PROBE: values.probe,
+      SHOTS: shots,
+      VARIANT: variant,
+      WIDE: 1440,
+    },
+    files: build ? { build: join(root, build) } : {},
+    save: (name, body) => Bun.write(join(folder, name), body),
+    title: "Proxmox Tweaks lite screenshots",
+  });
+  const [result] = said;
+  if (result?.probe !== undefined) {
+    await Bun.write(
+      join(folder, `probe-${shots[0]}.json`),
+      JSON.stringify(result.probe, null, 1)
+    );
+    delete result.probe;
+  }
+  console.log(
+    `${variant}-${mode} ${shots.join(" ")}:`,
+    result ? JSON.stringify(result) : output.slice(-600)
+  );
+});

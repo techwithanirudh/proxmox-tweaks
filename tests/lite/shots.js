@@ -1,0 +1,230 @@
+// Runs in Aside after tests/browser/session.js: boots Proxmox with VARIANT and screenshots SHOTS.
+const forget = () =>
+  run(() => {
+    document.cookie = "PVEAuthCookie=; path=/; max-age=0";
+  });
+const theme = (name) =>
+  run((value) => {
+    document.cookie = `PVEThemeCookie=${value}; path=/; secure; samesite=lax`;
+  }, name);
+
+const scripts = async () => {
+  if (VARIANT === "stock") return [];
+  const code = await read("build");
+  if (VARIANT === "script") return [code];
+  // Stylus reads the @-moz-document section itself and injects only what is inside it.
+  const css = code
+    .replace(/^[\s\S]*?@-moz-document[^{]*\{/, "")
+    .replace(/\}\s*$/, "");
+  return [
+    `(() => { const s = document.createElement("style"); s.id = "pt-lite"; s.textContent = ${JSON.stringify(css)}; document.documentElement.append(s); })()`,
+  ];
+};
+
+const TABS = { lxc: 8, node: 3, qemu: 7, root: 9, storage: 4 };
+const hashOf = (rid, tab) => {
+  const parts = [
+    "v1",
+    "0",
+    `=${encodeURIComponent(rid)}`,
+    "4",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+  ];
+  parts[TABS[rid.split("/")[0]] + 1] = `=${tab}`;
+  return `#${parts.join(":")}`;
+};
+
+const boot = async (signedIn, hash) => {
+  await run(
+    ([code, args]) => (0, eval)(code)(args),
+    [await read("boot"), [hash, MODE, ...(await scripts())]]
+  );
+  for (let i = 0; i < 60; i++) {
+    await sleep(250);
+    const ready = await run(
+      (want) =>
+        want
+          ? !!window.Ext?.ComponentQuery?.query("pveResourceTree")[0]
+              ?.getStore()
+              .getRoot().childNodes.length
+          : !!document.querySelector(".x-window input[name=password]"),
+      signedIn
+    ).catch(() => false);
+    if (ready) break;
+  }
+  await run(
+    ([helpers, given]) => (0, eval)(helpers)(given),
+    [await read("page"), { free: false }]
+  );
+  await sleep(VARIANT === "script" ? 3500 : 1500);
+};
+
+const settle = () => run(() => CR.settle(3000));
+const empty = () =>
+  run(
+    () =>
+      !Proxmox.UserName ||
+      !(document.querySelector("#content")?.innerText.trim().length > 20)
+  ).catch(() => true);
+const go = async (rid, tab) => {
+  await run(() => CR.shut());
+  const hash = hashOf(rid, tab);
+  if ((await run(() => location.hash)) !== hash) {
+    await run((h) => {
+      location.hash = h;
+    }, hash);
+    await sleep(900);
+  }
+  await m.mouse.move(2, 2);
+  await settle();
+  // The test server sometimes leaves the page blank after a hash change: start over there.
+  if (await empty()) {
+    await boot(true, hash);
+    await settle();
+  }
+};
+const button = (text, scope = "#content") =>
+  run(
+    ([t, s]) => {
+      const root = document.querySelector(s) ?? document.body;
+      const found = [...root.querySelectorAll("a.x-btn, .x-btn, button")]
+        .filter(CR.shown)
+        .find((e) => e.innerText.trim() === t);
+      return found ? found.getBoundingClientRect().toJSON() : null;
+    },
+    [text, scope]
+  );
+const treeNode = (rid) =>
+  run((id) => {
+    const tree = CR.q("pveResourceTree")[0];
+    let found;
+    tree
+      .getStore()
+      .getRoot()
+      .cascade((r) => {
+        if (r.data.id === id) found = r;
+      });
+    found.parentNode?.bubble((x) => x.expand());
+    return tree.getView().getNode(found)?.getBoundingClientRect().toJSON();
+  }, rid);
+
+const SHOTS_BY_NAME = {
+  login: async () => {},
+  "dc-summary": () => go("root", "summary"),
+  "dc-storage": () => go("root", "storage"),
+  "dc-options": () => go("root", "options"),
+  "ct-summary": () => go("lxc/102", "summary"),
+  "vm-hardware": () => go("qemu/200", "hardware"),
+  "node-summary": () => go("node/pt-test", "summary"),
+  "node-services": () => go("node/pt-test", "services"),
+  "node-disks": () => go("node/pt-test", "lvm"),
+  "create-vm": async () => {
+    await go("node/pt-test", "summary");
+    await run(() => {
+      Ext.create("PVE.qemu.CreateWizard", {}).show();
+    });
+    await sleep(1200);
+  },
+  "create-vm-disks": async () => {
+    await go("node/pt-test", "summary");
+    await run(async () => {
+      const wizard = Ext.create("PVE.qemu.CreateWizard", {});
+      wizard.show();
+      await CR.w(600);
+      const tabs = wizard.down("#wizcontent");
+      for (const item of tabs.items.items) item.enable();
+      tabs.setActiveTab(4);
+    });
+    await sleep(1200);
+  },
+  confirm: async () => {
+    await go("qemu/200", "summary");
+    await run(() => {
+      Ext.Msg.show({
+        title: gettext("Confirm"),
+        icon: Ext.Msg.WARNING,
+        message: "Remove VM 200 and all its disks? This cannot be undone.",
+        buttons: Ext.Msg.YESNO,
+      });
+    });
+    await sleep(700);
+  },
+  "tree-menu": async () => {
+    await go("lxc/102", "summary");
+    const spot = await treeNode("lxc/102");
+    await m.mouse.click(spot.left + 60, spot.top + spot.height / 2, {
+      button: "right",
+    });
+    await sleep(700);
+  },
+  "shell-menu": async () => {
+    await go("node/pt-test", "summary");
+    const spot = await run(() => {
+      const shell = CR.q("pveNodeShellButton, button[text=Shell]")
+        .concat(
+          CR.q("button").filter((b) => /Shell/.test(b.text ?? "") && b.menu)
+        )
+        .find((b) => b.isVisible(true));
+      const el = shell?.el.dom.querySelector(".x-btn-arrow-right, .x-btn-wrap");
+      return (el ?? shell?.el.dom)?.getBoundingClientRect().toJSON();
+    });
+    if (spot) await m.mouse.click(spot.right - 6, spot.top + spot.height / 2);
+    await sleep(700);
+  },
+  tooltip: async () => {
+    await go("lxc/102", "summary");
+    const spot = await treeNode("lxc/102");
+    await m.mouse.move(spot.left + 60, spot.top + spot.height / 2);
+    await sleep(2200);
+  },
+  "task-log": async () => {
+    await go("node/pt-test", "summary");
+    await run(async () => {
+      const store = CR.q("pveClusterTasks")[0]?.getStore();
+      const upid = store?.getAt(0)?.data.upid;
+      if (upid) Ext.create("Proxmox.window.TaskViewer", { upid }).show();
+      await CR.w(400);
+      const tabs = CR.win()?.down("tabpanel");
+      tabs?.setActiveTab(1);
+    });
+    await sleep(1500);
+  },
+  "node-syslog": () => go("node/pt-test", "syslog"),
+  "edit-dialog": async () => {
+    await go("qemu/200", "options");
+    await run(() => {
+      const grid = CR.grids()[0];
+      grid.getSelectionModel().select(grid.getStore().findExact("key", "name"));
+      grid.run_editor?.();
+    });
+    await sleep(900);
+  },
+};
+
+const failed = [];
+const signedIn = !SHOTS.includes("login");
+await theme(MODE === "dark" ? "proxmox-dark" : "crisp");
+if (!signedIn) await forget();
+await boot(signedIn, hashOf("root", "summary"));
+for (const name of SHOTS) {
+  if (left() < 9000) {
+    failed.push(`${name}: out of time`);
+    continue;
+  }
+  try {
+    await SHOTS_BY_NAME[name]();
+    await settle();
+    await shoot(name);
+  } catch (error) {
+    failed.push(`${name}: ${String(error).slice(0, 200)}`);
+  }
+}
+const errors = await run(() => window.__errs ?? []);
+const probe = PROBE ? await run((code) => (0, eval)(code), PROBE) : undefined;
+say({ done: SHOTS.length - failed.length, failed, errors, probe });
