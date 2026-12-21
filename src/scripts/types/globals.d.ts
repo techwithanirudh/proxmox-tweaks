@@ -25,6 +25,8 @@ type Found<S extends string> = S extends `${string}${" " | ">"}${infer Last}`
 type Widget<Type extends string> = Type extends keyof Widgets
   ? Widgets[Type]
   : any;
+/** One config or a list of them, as Ext takes items. */
+type Items = import("../lib/ext.ts").Config | import("../lib/ext.ts").Config[];
 
 declare namespace Ext {
   function callback(
@@ -153,6 +155,14 @@ declare namespace Proxmox {
   const defaultLang: string | undefined;
 
   namespace panel {
+    /** Field configs, as Proxmox's input panels take them, before Ext makes them. */
+    interface InputPanel {
+      column1?: Items;
+      column2?: Items;
+      column4?: Items;
+      columnB?: Items;
+      columnT?: Items;
+    }
     /** The view controller that LogView and JournalView define inline. */
     interface LogController extends Ext.app.ViewController {
       running: boolean;

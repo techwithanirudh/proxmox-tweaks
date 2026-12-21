@@ -7,18 +7,27 @@ export const inset = (bottom: number) => `2 18 ${bottom} 18`;
 
 const LEAST_WIDTH = 460;
 
-function spaceForm(win: any, form: any, tables: any[]) {
+/** A dialog's form: an Ext form panel or a Proxmox input panel. */
+type Form = Ext.form.Panel | Proxmox.panel.InputPanel;
+/** A part of a dialog: any component, maybe holding more. */
+type Part = Ext.container.Container;
+
+function spaceForm(
+  win: Ext.window.Window,
+  form: Form,
+  tables: Ext.panel.Table[]
+) {
   if (form.bodyPadding) {
     form.bodyPadding = inset(0);
   }
   if (!tables.length) {
     win.height = undefined;
-    if (form.width > 0) {
+    if ((form.width as number) > 0) {
       form.width = undefined;
     }
   }
   const endsInField = win.down("> form")?.items.last()?.isXType("field");
-  win.items.each((part: any) => {
+  win.items.each((part: Part) => {
     if (part.isXType("tablepanel")) {
       part.margin = "0 18 18 18";
     } else if (part.userCls === "pmx-hint") {
@@ -28,19 +37,19 @@ function spaceForm(win: any, form: any, tables: any[]) {
   });
 }
 
-function spaceFreeParts(win: any) {
-  const parts = win.items.items.filter((part: any) => !part.hidden);
+function spaceFreeParts(win: Ext.window.Window) {
+  const parts = win.items.items.filter((part: Part) => !part.hidden);
   const endsInField = parts.at(-1)?.items?.last?.()?.isXType("field");
   win.bodyPadding = inset(endsInField ? 0 : 18);
-  parts.forEach((part: any, i: number) => {
-    if (/^\d+ 10 \d+ 10$/.test(part.padding)) {
+  parts.forEach((part: Part, i: number) => {
+    if (/^\d+ 10 \d+ 10$/.test(part.padding as string)) {
       const text = part.html && !part.userCls && i < parts.length - 1;
       part.padding = text ? "0 0 16 0" : undefined;
     }
   });
 }
 
-function sizeFields(win: any) {
+function sizeFields(win: Ext.window.Window) {
   for (const area of win.query("textarea[grow=true]")) {
     area.grow = false;
     area.height = 108 + 29;
@@ -55,7 +64,11 @@ function sizeFields(win: any) {
   }
 }
 
-export function spaceWindow(win: any, form: any, tables: any[]) {
+export function spaceWindow(
+  win: Ext.window.Window,
+  form: Form | undefined,
+  tables: Ext.panel.Table[]
+) {
   if (form) {
     spaceForm(win, form, tables);
   } else {
@@ -65,21 +78,25 @@ export function spaceWindow(win: any, form: any, tables: any[]) {
   if (win.maxHeight) {
     win.maxHeight = Math.max(win.maxHeight, 560);
   }
-  if (!tables.length && !(win.width >= LEAST_WIDTH) && win.down("field")) {
+  if (
+    !tables.length &&
+    !((win.width as number) >= LEAST_WIDTH) &&
+    win.down("field")
+  ) {
     win.width = LEAST_WIDTH;
   }
   if (form?.layout?.type === "hbox") {
     arrangeSides(form);
     return;
   }
-  win.items.each((part: any) => {
+  win.items.each((part: Part) => {
     if (part.isXType("field")) {
       part.width = "100%";
     }
   });
 }
 
-const lastParts = (part: any): any[] => {
+const lastParts = (part: Part): any[] => {
   if (
     part.isXType("tablepanel") ||
     !part.items?.getCount ||
@@ -88,7 +105,7 @@ const lastParts = (part: any): any[] => {
     return [part];
   }
   const shown = part.items.items.filter(
-    (item: any) => !item.hidden && !/hidden/.test(item.xtype ?? "")
+    (item: Part) => !item.hidden && !/hidden/.test(item.xtype ?? "")
   );
   if (part.isXType("tabpanel")) {
     return shown.flatMap(lastParts);
@@ -96,7 +113,7 @@ const lastParts = (part: any): any[] => {
   return shown.length ? lastParts(shown.at(-1)) : [];
 };
 
-function dropFieldMargins(win: any) {
+function dropFieldMargins(win: Ext.window.Window) {
   for (const field of win.query("field,fieldcontainer")) {
     if (
       !field.rendered &&
@@ -108,8 +125,8 @@ function dropFieldMargins(win: any) {
   }
 }
 
-function dressPlainText(win: any) {
-  win.items.each((part: any) => {
+function dressPlainText(win: Ext.window.Window) {
+  win.items.each((part: Part) => {
     if (part.style?.["font-family"] === "monospace") {
       part.style = { ...part.style, "font-family": null, padding: null };
       part.addCls("pt-plain-text");
@@ -117,17 +134,17 @@ function dressPlainText(win: any) {
   });
 }
 
-function dressLogs(win: any) {
+function dressLogs(win: Ext.window.Window) {
   for (const log of win.query("proxmoxJournalView, proxmoxLogView")) {
-    win.width = Math.max(win.width, 880);
-    win.height = Math.max(win.height, 500);
+    win.width = Math.max(win.width as number, 880);
+    win.height = Math.max(win.height as number, 500);
     win.minWidth = 640;
     win.minHeight = 320;
     mountLog(log, undefined, log.isXType("proxmoxLogView"));
   }
 }
 
-function nameButtons(win: any) {
+function nameButtons(win: Ext.window.Window) {
   for (const button of win.query("button")) {
     const inFooter = button.up("toolbar[cls~=pt-dlg-foot]");
     if (!inFooter && button.text && typeof button.text === "string") {
@@ -136,9 +153,9 @@ function nameButtons(win: any) {
   }
 }
 
-function spaceTabs(win: any) {
+function spaceTabs(win: Ext.window.Window) {
   for (const tabs of win.query("tabpanel")) {
-    const hasTable = tabs.items.items.some((tab: any) =>
+    const hasTable = tabs.items.items.some((tab: Ext.Component) =>
       tab.isXType("tablepanel")
     );
     if (!tabs.bodyPadding && hasTable) {
@@ -147,7 +164,11 @@ function spaceTabs(win: any) {
   }
 }
 
-export function spaceParts(win: any, form: any, tables: any[]) {
+export function spaceParts(
+  win: Ext.window.Window,
+  form: Form | undefined,
+  tables: Ext.panel.Table[]
+) {
   const wizard = isWizard(win);
   if (form && !form.bodyPadding && win.bodyPadding === 10) {
     win.bodyPadding = inset(0);
