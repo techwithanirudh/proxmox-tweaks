@@ -16,7 +16,7 @@ const asDate = (value: unknown) => {
     ? new Date(value * 1000)
     : new Date(String(value).replace(" ", "T"));
 };
-export function when(value: any): string {
+function when(value: any): string {
   const date = value ? asDate(value) : undefined;
   return date && !Number.isNaN(+date)
     ? Ext.Date.format(date, "M d H:i:s")

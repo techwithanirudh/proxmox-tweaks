@@ -54,8 +54,5 @@ export const addClass = (config: Config, cls: string) => {
 export const listOf = (items: any): any[] =>
   [].concat(items ?? []).filter(Boolean);
 
-export const dockedToolbars = (panel: any, dock: string): any[] =>
-  panel.getDockedItems?.(`toolbar[dock="${dock}"]`) ?? [];
-
 export const isCheckbox = (item: any) =>
   /checkbox/i.test(item.xtype ?? "") || !!item.isXType?.("checkboxfield");
