@@ -80,6 +80,10 @@ $any: ".x-window:not(.x-toast)";
     mask: var(--i-arrow-counter-clockwise) center / 16px no-repeat;
   }
 }
+// Ext insets forms by 10px; 8px more lines them up with the title.
+#{$window} > .x-window-bodyWrap > .x-window-body {
+  padding-inline: 8px !important;
+}
 #{$any} > .x-window-bodyWrap > .x-window-body {
   border: 0;
   border-radius: 0 0 8px 8px;
@@ -92,10 +96,17 @@ $any: ".x-window:not(.x-toast)";
     -0.7px 0.7px 0 var(--fill),
     0 1px 0 var(--fill);
   @include type(14px);
-  .x-panel-body,
+  // Inside the card, panels are just groups: no edges of their own, as in the userscript.
+  .x-panel-body:not(.x-grid-body),
   .x-toolbar:not(.x-grid-header-ct, .x-docked-bottom) {
-    border-color: var(--hairline);
+    border-color: transparent;
     background: none;
+  }
+  // Ext lets a tab bar scroll inside a box only as tall as the tabs, which shaves the ring off
+  // the chosen one. Dialog tabs fit, so the box can clip further out instead.
+  .x-tab-bar .x-box-scroller-body-horizontal {
+    overflow: clip !important;
+    overflow-clip-margin: 3px;
   }
   .x-panel-default {
     border-color: transparent;
@@ -223,6 +234,10 @@ $any: ".x-window:not(.x-toast)";
 // Message boxes: no icon, the answer that backs out at the left, the main one at the right,
 // red when the question warns.
 #{$box} {
+  // The text sits 20px in, past the empty icon slot: the title moves to meet it.
+  > .x-window-header {
+    padding: 16px 20px 6px;
+  }
   .x-message-box-icon {
     display: none !important;
   }

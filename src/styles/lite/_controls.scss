@@ -119,32 +119,35 @@
   }
 }
 
-// Segmented buttons, like Maximum and Average over the charts: a grey track, a white face.
-.x-segmented-button-item.x-btn-default-small,
-.x-segmented-button-item.x-btn.x-btn-default-small {
-  border-color: transparent;
-  border-radius: 0;
+// Segmented buttons, like Maximum and Average over the charts or Off, Default and On for CPU
+// flags: a grey track, and a white plate under the chosen one.
+.x-segmented-button {
+  border-radius: 6px;
   background: var(--recessed);
-  box-shadow: inset 0 0 0 1px var(--hairline);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%);
+}
+.x-segmented-button-item.x-btn-default-small,
+.x-segmented-button-item.x-btn.x-btn-default-small,
+.x-segmented-button-item.x-btn.x-segmented-button-first,
+.x-segmented-button-item.x-btn.x-segmented-button-last {
+  border-color: transparent;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
   .x-btn-inner {
     color: var(--subtle);
+    font-weight: 500;
   }
-  &.x-btn-over {
-    background: var(--fill);
+  &.x-btn-over .x-btn-inner {
+    color: var(--text);
   }
   &.x-btn-pressed {
     background: var(--base);
-    box-shadow: var(--ring), var(--lift);
+    box-shadow: var(--ring), var(--lift-tab);
     .x-btn-inner {
       color: var(--text);
     }
   }
-}
-.x-segmented-button-first.x-btn {
-  border-radius: 6px 0 0 6px;
-}
-.x-segmented-button-last.x-btn {
-  border-radius: 0 6px 6px 0;
 }
 
 // Fields: a rounded box drawn with a ring, 32px tall as the userscript has them. Ext measures fields when it lays a form out, so the rows grow with them.

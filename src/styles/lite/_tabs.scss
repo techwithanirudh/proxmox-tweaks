@@ -13,8 +13,11 @@
   background-color: transparent;
 }
 // Ext spaces the tabs 10px apart and the box behind them spans the whole bar, so the grey track
-// is each tab's own face, grown 5px on every side by a shadow until the faces meet.
-$track: 0 0 0 5px var(--recessed);
+// is each tab's own face, grown by a shadow until the faces meet. Neighbours overlap by a pixel
+// on each side, so no seam shows where a tab sits at a fractional position.
+$track:
+  -1px 0 0 5px var(--recessed),
+  1px 0 0 5px var(--recessed);
 .x-tab.x-tab-default,
 .x-tab.x-tab-default-top,
 .x-tab.x-tab-default-bottom {
