@@ -11,23 +11,23 @@ const toolbar = () => [
   {
     handler: "addLine",
     listeners: {
-      boxready: (button: any) =>
+      boxready: (button: Ext.button.Button) =>
         requestAnimationFrame(() => !button.destroyed && button.updateLayout()),
     },
     text: gettext("Add"),
   },
 ];
 
-const removeColumn = (grid: any) => ({
+const removeColumn = (grid: PVE.form.TagColorGrid) => ({
   items: [
     {
       handler: (
-        _view: any,
+        _view: Ext.view.Table,
         _row: number,
         _column: number,
-        _item: any,
-        _event: any,
-        record: any
+        _item: unknown,
+        _event: Ext.event.Event,
+        record: Ext.data.Model
       ) => {
         grid.getStore().remove(record);
         grid.checkChange();

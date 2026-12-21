@@ -1,7 +1,7 @@
 import { addClass, listOf, onCreate } from "../lib/ext.ts";
 import { say } from "../lib/wording.ts";
 
-function asField(tags: any) {
+function asField(tags: PVE.panel.TagEditContainer) {
   tags.addCls("pt-tag-box");
   tags.lookupReference("noTagsField")?.setHtml("");
   const add = tags.down("button[handler=addTagClick]");
@@ -29,8 +29,9 @@ export function installTags() {
   });
 }
 
-export function editTags(stock: any) {
-  const list = (c: any) => c.getTags().filter(Boolean).join(",");
+export function editTags(stock: PVE.panel.TagEditContainer) {
+  const list = (c: PVE.panel.TagEditContainer) =>
+    c.getTags().filter(Boolean).join(",");
   const before = list(stock);
   const tags = Ext.create("PVE.panel.TagEditContainer", {
     tags: before,
@@ -59,7 +60,7 @@ export function editTags(stock: any) {
   win.show();
   win.el.dom.addEventListener(
     "keydown",
-    (e: any) => {
+    (e: KeyboardEvent & { target: HTMLElement }) => {
       if (e.key === "Enter" && e.target.isContentEditable) {
         e.preventDefault();
         e.stopPropagation();
