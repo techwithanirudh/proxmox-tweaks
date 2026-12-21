@@ -222,6 +222,45 @@ const SHOTS_BY_NAME = {
     });
     await sleep(1200);
   },
+  // Every other step of the wizard, one after another.
+  "create-vm-steps": async () => {
+    await go("node/pt-test", "summary");
+    await run(async () => {
+      const wizard = Ext.create("PVE.qemu.CreateWizard", {});
+      wizard.show();
+      await CR.w(600);
+      for (const item of wizard.down("#wizcontent").items.items) item.enable();
+    });
+    for (const [step, name] of [
+      [1, "create-vm-os"],
+      [2, "create-vm-system"],
+      [3, "create-vm-disk"],
+      [5, "create-vm-memory"],
+      [6, "create-vm-network"],
+    ]) {
+      await run((i) => {
+        Ext.ComponentQuery.query("pveQemuCreateWizard")[0]
+          .down("#wizcontent")
+          .setActiveTab(i);
+      }, step);
+      await sleep(900);
+      await shoot(name);
+    }
+    return "shot";
+  },
+  // The same step, scrolled to its end: the advanced options and the CPU flags.
+  "create-vm-cpu-end": async () => {
+    await SHOTS_BY_NAME["create-vm-disks"]();
+    await run(() => {
+      for (const body of document.querySelectorAll(
+        ".x-window .x-tabpanel-child > .x-panel-bodyWrap > .x-panel-body"
+      ))
+        body.scrollTop = 99_999;
+      for (const window of document.querySelectorAll(".x-window-body"))
+        window.scrollTop = 99_999;
+    });
+    await sleep(500);
+  },
   confirm: async () => {
     await go("qemu/200", "summary");
     await run(() => {

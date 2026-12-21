@@ -16,7 +16,14 @@ const SHOTS = [
   ["dc-summary", "dc-storage", "dc-options", "node-summary"],
   ["ct-summary", "vm-hardware", "node-services", "node-disks"],
   ["vm-summary"],
-  ["create-vm", "create-vm-disks", "confirm", "edit-dialog"],
+  [
+    "create-vm",
+    "create-vm-disks",
+    "create-vm-cpu-end",
+    "confirm",
+    "edit-dialog",
+  ],
+  ["create-vm-steps"],
   [
     "tree-menu",
     "shell-menu",
