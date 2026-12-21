@@ -224,3 +224,10 @@
   width: 100%;
   margin-inline: auto;
 }
+
+/* More room between the top bar's links, GitHub and the theme switch than Fumadocs' 8px. */
+@media (width >= 768px) {
+  div:has(> a[aria-label="GitHub"]) {
+    gap: 16px;
+  }
+}

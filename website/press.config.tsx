@@ -40,7 +40,6 @@ export default app.config({
   },
   ui: {
     layoutProps: {
-      links: [{ active: "url", text: "Changelog", url: "/changelog" }],
       nav: { title: <Logo /> },
     },
     renderRoot: ({ head, children }) => (
