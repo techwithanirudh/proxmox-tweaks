@@ -1,0 +1,76 @@
+// Tab bars become segmented controls: grey track, a raised white face for the open tab.
+.x-tab-bar-default,
+.x-tab-bar-default-top,
+.x-tab-bar-default-bottom {
+  border-color: var(--line);
+  background-color: var(--canvas);
+}
+.x-window .x-tab-bar-default {
+  background-color: var(--base);
+}
+.x-tab-bar-strip-default {
+  border-color: transparent;
+  background-color: transparent;
+}
+// Ext spaces the tabs 10px apart and the box behind them spans the whole bar, so the grey track
+// is each tab's own face, grown 5px on every side by a shadow until the faces meet.
+$track: 0 0 0 5px var(--recessed);
+.x-tab.x-tab-default,
+.x-tab.x-tab-default-top,
+.x-tab.x-tab-default-bottom {
+  border-color: transparent;
+  border-radius: 0;
+  background: var(--recessed);
+  box-shadow: $track;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+  &:first-child {
+    border-radius: 3px 0 0 3px;
+  }
+  &:last-child {
+    border-radius: 0 3px 3px 0;
+  }
+  &:first-child:last-child {
+    border-radius: 3px;
+  }
+}
+.x-tab.x-tab-default.x-tab-over {
+  border-color: transparent;
+  background: var(--recessed);
+}
+.x-tab.x-tab-active.x-tab-default,
+.x-tab.x-tab-active.x-tab-default.x-tab-over,
+.x-tab.x-tab-active.x-tab-default:first-child,
+.x-tab.x-tab-active.x-tab-default:last-child {
+  border-color: transparent;
+  border-radius: 5px;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift-tab), $track;
+}
+.x-tab.x-tab-default.x-tab-disabled {
+  border-color: transparent;
+  background: var(--recessed);
+}
+.x-tab-inner-default,
+.x-tab-icon-el-default {
+  color: var(--subtle);
+  font-weight: 500;
+}
+.x-tab.x-tab-over.x-tab-default .x-tab-inner-default,
+.x-tab.x-tab-active.x-tab-default .x-tab-inner-default,
+.x-tab.x-tab-active.x-tab-default .x-tab-icon-el {
+  color: var(--text);
+}
+// The wizard keeps its later steps disabled; they read as plain steps, as in the userscript.
+.x-tab.x-tab-disabled.x-tab-default .x-tab-inner-default,
+.x-tab.x-tab-disabled.x-tab-default .x-tab-icon-el {
+  color: var(--subtle);
+  opacity: 0.7;
+}
+.x-keyboard-mode .x-tab-default.x-tab-focus,
+.x-keyboard-mode .x-tab-default.x-tab-focus.x-tab-over,
+.x-keyboard-mode .x-tab-default.x-tab-focus.x-tab-active {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}

@@ -1,0 +1,131 @@
+@use "../theme/tokens";
+@use "../theme/mixins" as *;
+
+// Proxmox picks the theme on the server: "crisp" has no dark stylesheet, "proxmox-dark" links
+// it, and "auto" links it with a prefers-color-scheme media query.
+$dark-sheet: 'link[href*="theme-proxmox-dark"]';
+@mixin dark {
+  @include tokens.dark;
+  color-scheme: dark;
+  --check: var(--i-check-bold);
+  --popover: var(--control);
+  // Proxmox draws charts and gauges from these, and parses them itself: plain hex only.
+  --pwt-panel-background: #0f0f0f;
+  --pwt-text-color: #a1a1a1;
+  --pwt-chart-primary: #045ede;
+  --pwt-chart-grid-stroke: #262626;
+  --pwt-gauge-default: #045ede;
+  --pwt-gauge-back: #262626;
+  --pwt-gauge-warn: #db6809;
+  --pwt-gauge-crit: #e7000b;
+}
+:root {
+  --check: var(--w-check-bold);
+  --popover: var(--base);
+  --pwt-panel-background: #ffffff;
+  --pwt-text-color: #737373;
+  --pwt-chart-primary: #056dff;
+  --pwt-chart-grid-stroke: #e9e9e9;
+  --pwt-gauge-default: #056dff;
+  --pwt-gauge-back: #e5e5e5;
+  --pwt-gauge-warn: #fa8900;
+  --pwt-gauge-crit: #fb2c36;
+}
+:root:has(> head > #{$dark-sheet}:not([media])) {
+  @include dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:has(> head > #{$dark-sheet}[media]) {
+    @include dark;
+  }
+}
+
+// A browser fetches a font only once some text needs it, and Ext measures text as soon as it
+// renders: without this, the first layout measures the fallback font and clips Inter.
+:root::before {
+  content: "Ag";
+  position: fixed;
+  top: 0;
+  left: 0;
+  font: 400 1px $sans;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// Every rule in the stock themes that names Helvetica, so Inter replaces it at the same
+// specificity. Weight 300 becomes 400: Inter is already light enough.
+$stock-text: (
+  ".x-body",
+  ".x-mask-msg-inner",
+  ".x-progress-default .x-progress-text",
+  ".x-btn-inner-default-small",
+  ".x-btn-inner-default-medium",
+  ".x-btn-inner-default-large",
+  ".x-btn-inner-default-toolbar-small",
+  ".x-btn-inner-default-toolbar-medium",
+  ".x-btn-inner-default-toolbar-large",
+  ".x-toolbar-text-default",
+  ".x-toolbar-text-footer",
+  ".x-dd-drag-proxy",
+  ".x-panel-header-title-default",
+  ".x-panel-body-default",
+  ".x-panel-header-title-default-framed",
+  ".x-panel-body-default-framed",
+  ".x-btn-group-header-title-default",
+  ".x-btn-group-header-title-default-framed",
+  ".x-window-body-default",
+  ".x-window-header-title-default",
+  ".x-form-item-label-default",
+  ".x-form-invalid-under-default",
+  ".x-form-text-default",
+  ".x-form-cb-label-default",
+  ".x-fieldset-header-default > .x-fieldset-header-text",
+  ".x-boundlist-item",
+  ".x-datepicker-column-header",
+  ".x-datepicker-date",
+  ".x-monthpicker-item",
+  ".x-form-display-field-default",
+  ".x-html-editor-wrap textarea",
+  ".x-grid-empty",
+  ".x-grid-item",
+  ".x-column-header",
+  ".x-btn-inner-grid-cell-small",
+  ".x-grid-group-title",
+  ".x-grid-rowbody",
+  ".x-grid-row-summary .x-grid-cell",
+  ".x-grid-row-summary .x-grid-rowwrap",
+  ".x-grid-row-summary .x-grid-cell-rowbody",
+  ".x-menu-item-text-default",
+  ".x-menu-item-text-default-menubar",
+  ".x-accordion-hd .x-panel-header-title",
+  ".x-tab-inner-default",
+  ".x-btn-inner-plain-toolbar-small",
+  ".x-btn-inner-plain-toolbar-medium",
+  ".x-btn-inner-plain-toolbar-large",
+  ".x-panel-header-title-light",
+  ".x-panel-body-light",
+  ".x-panel-header-title-light-framed",
+  ".x-panel-body-light-framed",
+  ".x-menu-header"
+);
+#{$stock-text} {
+  font-family: $sans;
+  font-weight: 400;
+}
+.x-body {
+  color: var(--text);
+  background: var(--canvas);
+  font-feature-settings: "calt", "cv02", "cv03", "cv04";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  ::selection {
+    background: color-mix(in oklab, var(--brand), transparent 72%);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--interact) transparent;
+  }
+  a {
+    color: var(--link);
+  }
+}

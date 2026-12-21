@@ -1,0 +1,239 @@
+// Everything that floats over the page: windows, menus, lists, tooltips and masks.
+@mixin card($radius, $background: var(--popover)) {
+  border-color: var(--line);
+  border-radius: $radius;
+  background: $background;
+  box-shadow: var(--float);
+  overflow: clip;
+}
+
+// Ext draws a separate shadow element under floating boxes with an inline shadow.
+.x-css-shadow {
+  border-radius: 12px;
+  box-shadow: none !important;
+}
+
+.x-window-default,
+.x-window-default-framed,
+.x-message-box {
+  @include card(12px, var(--base));
+}
+.x-window-header-default,
+.x-window-header-default-top {
+  border-color: transparent;
+  background: var(--base);
+}
+.x-window-header-title-default,
+.x-window-header-title-default .x-title-text {
+  color: var(--text);
+  font-weight: 500;
+}
+.x-window-body-default,
+.x-window-body-plain {
+  border-color: var(--line);
+  background: var(--base);
+  color: var(--text);
+}
+.x-window-default .x-toolbar-footer,
+.x-window-default .x-toolbar-default.x-docked-bottom {
+  border-color: var(--line);
+  background: var(--elevated);
+}
+.x-message-box .x-window-body {
+  background: var(--base);
+}
+.x-window hr,
+.x-window .pmx-horizontal-separator {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+}
+.x-message-box-icon {
+  background: var(--subtle);
+  -webkit-mask: var(--i-info) center / 32px no-repeat;
+  mask: var(--i-info) center / 32px no-repeat;
+}
+.x-message-box-warning {
+  background: var(--warning);
+  -webkit-mask-image: var(--i-warning);
+  mask-image: var(--i-warning);
+}
+.x-message-box-question {
+  background: var(--brand);
+  -webkit-mask-image: var(--i-question);
+  mask-image: var(--i-question);
+}
+.x-message-box-error {
+  background: var(--danger);
+  -webkit-mask-image: var(--i-warning-circle);
+  mask-image: var(--i-warning-circle);
+}
+
+// Tools: the small buttons in window and panel headers.
+// Sprite tools become masks; tools with a Font Awesome glyph keep it, recoloured.
+.x-tool-img {
+  background: var(--subtle);
+  -webkit-mask: var(--i-x) center / 14px no-repeat;
+  mask: var(--i-x) center / 14px no-repeat;
+}
+.x-tool-over .x-tool-img {
+  background: var(--text);
+}
+.x-tool-tool-el,
+.x-panel-header-default .x-tool-tool-el {
+  background-color: transparent;
+  color: var(--subtle);
+}
+.x-tool-over .x-tool-tool-el {
+  color: var(--text);
+}
+$tools: (
+  close: x,
+  minimize: minus,
+  maximize: corners-out,
+  restore: corners-in,
+  refresh: arrows-clockwise,
+  help: question,
+  gear: gear,
+  plus: plus,
+  minus: minus,
+  search: magnifying-glass,
+  print: printer,
+  save: floppy-disk,
+  pin: push-pin,
+  unpin: push-pin-slash,
+  collapse: caret-up,
+  expand: caret-down,
+  collapse-top: caret-up,
+  collapse-bottom: caret-down,
+  expand-top: caret-up,
+  expand-bottom: caret-down,
+  collapse-left: caret-left,
+  collapse-right: caret-right,
+  expand-left: caret-left,
+  expand-right: caret-right,
+  up: caret-up,
+  down: caret-down,
+  left: caret-left,
+  right: caret-right,
+  next: caret-right,
+  prev: caret-left,
+  toggle: caret-down,
+);
+@each $tool, $icon in $tools {
+  .x-tool-img.x-tool-#{$tool} {
+    -webkit-mask-image: var(--i-#{$icon});
+    mask-image: var(--i-#{$icon});
+  }
+}
+
+// Menus: a rounded card, and an inset highlight drawn behind the item.
+.x-menu-default {
+  @include card(8px);
+}
+.x-menu-body-default {
+  background: var(--popover);
+}
+.x-menu-item-default {
+  border-color: transparent;
+  isolation: isolate;
+}
+.x-menu-item-default.x-menu-item-focus,
+.x-menu-item-default.x-menu-item-active {
+  border-color: transparent;
+  background: transparent;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 1px 4px;
+    border-radius: 5px;
+    background: var(--tint);
+  }
+}
+.x-menu-item-text-default,
+.x-menu-item-default.x-menu-item-active .x-menu-item-text-default,
+.x-menu-item-default.x-menu-item-focus .x-menu-item-text-default {
+  color: var(--text);
+}
+.x-menu-item-icon-default,
+.x-menu-item-default.x-menu-item-active .x-menu-item-icon-default,
+.x-menu-item-arrow-default {
+  color: var(--subtle);
+}
+.x-menu-item-default.x-menu-item-separator,
+.x-menu-item-separator {
+  border-color: transparent;
+  background: transparent;
+}
+.x-menu-item-separator .x-menu-item-icon-separator,
+.x-menu-icon-separator-default,
+.x-menu-default .x-menu-icon-separator {
+  border-color: transparent;
+  background: transparent;
+}
+.x-menu-item-default.x-menu-item-separator .x-menu-item-separator-default,
+.x-menu-item-separator .x-menu-item-separator-default {
+  border-color: var(--hairline);
+  background: var(--hairline);
+}
+.x-menu-header {
+  border-color: var(--hairline);
+  background: var(--popover);
+  color: var(--subtle);
+  font-weight: 500;
+}
+.x-menu-item-disabled .x-menu-item-text-default,
+.x-menu-item-disabled .x-menu-item-icon-default {
+  color: var(--placeholder);
+}
+
+// Dropdown lists under combo boxes.
+.x-boundlist,
+.x-boundlist-floating {
+  @include card(8px);
+}
+.x-boundlist-item {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text);
+}
+.x-boundlist-item-over {
+  border-color: transparent;
+  background: var(--tint);
+}
+.x-boundlist-selected,
+.x-boundlist-selected.x-boundlist-item-over {
+  border-color: transparent;
+  background: var(--row-on);
+}
+
+// Tooltips.
+.x-tip-default,
+.x-tip-form-invalid {
+  @include card(6px);
+}
+.x-tip-body-default,
+.x-tip-header-title-default {
+  color: var(--text);
+}
+.x-tip-body-form-invalid {
+  color: var(--text-danger);
+}
+.x-tip-anchor {
+  display: none;
+}
+
+// Masks over busy or blocked parts.
+.x-mask {
+  background: var(--mask);
+}
+.x-mask-msg {
+  @include card(8px);
+}
+.x-mask-msg-inner {
+  background: transparent;
+  color: var(--subtle);
+}
+.x-mask-msg-text {
+  color: var(--subtle);
+}

@@ -1,0 +1,260 @@
+// Buttons, fields, triggers, checkboxes and radios.
+@use "../theme/mixins" as *;
+
+@mixin glyph($name, $size: 14px) {
+  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
+  mask: var(--i-#{$name}) center / $size no-repeat;
+}
+
+// Toolbar buttons: an outlined face, drawn with a shadow so the 1px border keeps its width.
+.x-btn-default-toolbar-small,
+.x-btn-default-toolbar-medium,
+.x-btn-default-toolbar-small.x-btn-focus,
+.x-btn.x-btn-default-toolbar-small {
+  border-color: transparent;
+  @include squircle;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  transition: background-color 0.12s;
+}
+.x-btn-default-toolbar-small.x-btn-over,
+.x-btn.x-btn-default-toolbar-small.x-btn-over,
+.x-keyboard-mode .x-btn-default-toolbar-small.x-btn-focus {
+  border-color: transparent;
+  background: var(--tint);
+}
+.x-btn-default-toolbar-small.x-btn.x-btn-pressed,
+.x-btn-default-toolbar-small.x-btn.x-btn-menu-active {
+  border-color: transparent;
+  background: var(--fill);
+}
+.x-btn-default-toolbar-small.x-btn.x-btn-disabled {
+  border-color: transparent;
+  background: var(--base);
+}
+.x-btn-default-toolbar-small .x-btn-inner-default-toolbar-small,
+.x-btn-inner-default-toolbar-small {
+  color: var(--text);
+  font-weight: 500;
+}
+.x-btn-default-toolbar-small .x-btn-icon-el-default-toolbar-small,
+.x-btn-icon-el-default-toolbar-small {
+  color: var(--subtle);
+}
+.x-btn-arrow-right::after,
+.x-btn-split-right::after {
+  background: none;
+}
+.x-btn-default-toolbar-small .x-btn-arrow-right::after,
+.x-btn-default-toolbar-small .x-btn-split-right::after,
+.x-btn-default-small .x-btn-arrow-right::after,
+.x-btn-default-small .x-btn-split-right::after {
+  content: "";
+  background: currentColor;
+  @include glyph(caret-down, 10px);
+}
+.x-btn-default-toolbar-small .x-btn-split-right::after {
+  border-left: 1px solid var(--line);
+}
+
+// Plain buttons in dialogs: Ext gives every one the same blue face, so it stays for the
+// primary action, as Kumo's blue button.
+.x-btn-default-small,
+.x-btn.x-btn-default-small {
+  border-color: transparent;
+  @include squircle;
+  @include raised(var(--brand));
+}
+.x-btn-default-small.x-btn-over,
+.x-keyboard-mode .x-btn-default-small.x-btn-focus {
+  border-color: transparent;
+}
+.x-btn-default-small.x-btn.x-btn-pressed {
+  border-color: transparent;
+  background: var(--brand);
+}
+.x-btn-default-small.x-btn.x-btn-disabled {
+  border-color: transparent;
+  opacity: 0.5;
+}
+.x-btn-inner-default-small,
+.x-btn-default-small .x-btn-icon-el-default-small {
+  color: #fff;
+  font-weight: 500;
+}
+
+// Ext adds the blue face to header buttons that ask for the toolbar look, and to the user menu.
+.x-btn.x-btn-default-small.x-btn-default-toolbar-small,
+.x-btn.x-btn-default-small#userinfo {
+  border-color: transparent;
+  background: var(--base) !important; // the user menu has an inline dark face
+  box-shadow: var(--ring), var(--lift);
+  .x-btn-inner,
+  .x-btn-icon-el {
+    color: var(--text);
+  }
+  .x-btn-icon-el {
+    color: var(--subtle);
+  }
+  &.x-btn-over {
+    background: var(--tint);
+  }
+  &.x-btn-pressed,
+  &.x-btn-menu-active {
+    background: var(--fill);
+  }
+}
+
+// A message box puts its answers in a row, the main one first (OK, Yes): the rest go plain.
+.x-message-box
+  .x-btn:not(.x-hidden-display, [style*="none"])
+  ~ .x-btn.x-btn-default-small {
+  background: transparent;
+  box-shadow: none;
+  .x-btn-inner {
+    color: var(--text);
+  }
+  &.x-btn-over {
+    background: var(--tint);
+  }
+}
+
+// Segmented buttons, like Maximum and Average over the charts: a grey track, a white face.
+.x-segmented-button-item.x-btn-default-small,
+.x-segmented-button-item.x-btn.x-btn-default-small {
+  border-color: transparent;
+  border-radius: 0;
+  background: var(--recessed);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  .x-btn-inner {
+    color: var(--subtle);
+  }
+  &.x-btn-over {
+    background: var(--fill);
+  }
+  &.x-btn-pressed {
+    background: var(--base);
+    box-shadow: var(--ring), var(--lift);
+    .x-btn-inner {
+      color: var(--text);
+    }
+  }
+}
+.x-segmented-button-first.x-btn {
+  border-radius: 6px 0 0 6px;
+}
+.x-segmented-button-last.x-btn {
+  border-radius: 0 6px 6px 0;
+}
+
+// Fields: a rounded box with a quiet edge and a focus ring.
+.x-form-trigger-wrap-default,
+.x-form-text-wrap-default {
+  border-color: var(--line);
+  @include squircle;
+  background: var(--control);
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+.x-form-trigger-wrap-default {
+  overflow: clip;
+}
+.x-form-trigger-wrap-default.x-form-trigger-wrap-focus,
+.x-form-text-wrap-default.x-form-text-wrap-focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand), transparent 80%);
+}
+.x-form-trigger-wrap-default.x-form-trigger-wrap-invalid,
+.x-form-text-wrap-default.x-form-text-wrap-invalid {
+  border-color: var(--danger);
+}
+.x-form-text-default,
+.x-form-text-default.x-form-textarea,
+.x-form-trigger-wrap-default .x-form-text-default {
+  background: transparent;
+  color: var(--text);
+}
+.x-form-text-default::placeholder,
+.x-form-empty-field-default {
+  color: var(--placeholder);
+}
+.x-form-readonly .x-form-trigger-wrap-default,
+.x-item-disabled .x-form-trigger-wrap-default {
+  background: var(--recessed);
+}
+.x-form-invalid-under-default {
+  color: var(--text-danger);
+}
+
+// Triggers: the element itself becomes the icon, so its size never changes.
+.x-form-trigger-default,
+.x-form-trigger-default.x-form-trigger-over,
+.x-form-trigger-default.x-form-trigger-focus {
+  background: var(--subtle);
+  @include glyph(caret-up-down);
+}
+.x-form-trigger-default.x-form-trigger-over {
+  background: var(--text);
+}
+.x-form-date-trigger.x-form-trigger-default {
+  @include glyph(calendar-blank);
+}
+.x-form-clear-trigger.x-form-trigger-default {
+  @include glyph(x, 12px);
+}
+.x-form-search-trigger.x-form-trigger-default {
+  @include glyph(magnifying-glass);
+}
+.x-form-spinner-default,
+.x-form-spinner-default.x-form-spinner-over {
+  background: var(--subtle);
+}
+.x-form-spinner-up-default {
+  -webkit-mask: var(--i-caret-up) center bottom / 10px no-repeat;
+  mask: var(--i-caret-up) center bottom / 10px no-repeat;
+}
+.x-form-spinner-down-default {
+  -webkit-mask: var(--i-caret-down) center top / 10px no-repeat;
+  mask: var(--i-caret-down) center top / 10px no-repeat;
+}
+.x-form-spinner-default.x-form-spinner-over {
+  background: var(--text);
+}
+
+// Checkboxes and radios: 15px boxes, drawn in place of the sprite. Checked ones fill with
+// --contrast, so the tick takes the opposite colour: --check flips with the theme.
+.x-form-checkbox-default,
+.x-form-radio-default,
+.x-grid-checkcolumn::after,
+.x-column-header-checkbox .x-column-header-checkbox::after,
+.x-tree-checkbox {
+  border-radius: 4px;
+  background: var(--base);
+  box-shadow: var(--ring);
+  filter: none;
+}
+.x-form-radio-default {
+  border-radius: 50%;
+}
+.x-form-cb-checked .x-form-checkbox-default,
+.x-grid-checkcolumn-checked::after,
+.x-grid-item-selected .x-selmodel-column .x-grid-checkcolumn::after,
+.x-grid-hd-checker-on .x-column-header-checkbox::after,
+.x-tree-checkbox-checked {
+  background:
+    var(--check) center / 11px no-repeat,
+    var(--contrast);
+  box-shadow: 0 0 0 1px var(--contrast);
+}
+.x-form-cb-checked .x-form-radio-default {
+  background:
+    radial-gradient(var(--on-contrast) 0 3px, transparent 3.5px),
+    var(--contrast);
+  box-shadow: 0 0 0 1px var(--contrast);
+}
+.x-keyboard-mode .x-form-checkbox-focus.x-form-checkbox-default,
+.x-keyboard-mode .x-form-checkbox-focus.x-form-radio-default {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}

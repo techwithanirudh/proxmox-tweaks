@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, watch, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { context } from "esbuild";
@@ -11,6 +11,7 @@ const root = import.meta.dirname;
 const version = process.env.VERSION ?? packageVersion;
 const site = "https://proxmox-tweaks.vercel.app";
 const scriptName = "proxmox-tweaks.user.js";
+const liteName = "proxmox-tweaks-lite.user.css";
 const modules = join(root, "node_modules");
 
 const iconPath = (name: string) => {
@@ -53,6 +54,56 @@ const buildIcons = () =>
       .map((name) => [name, iconPath(name)])
   );
 
+const interFont = () =>
+  readFileSync(
+    join(
+      modules,
+      "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
+    )
+  ).toString("base64");
+
+// Only the characters a data URI in CSS must escape: a third smaller than encodeURIComponent.
+const liteMask = (name: string, fill = "black") => {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='${fill}'><path d='${iconPath(name)}'/></svg>`;
+  return `url("data:image/svg+xml,${svg.replaceAll(/[%#<>"]/gu, encodeURIComponent)}")`;
+};
+
+const buildLite = () => {
+  const { css } = compile(join(root, "src/styles/lite/main.scss"), {
+    style: "compressed",
+    charset: false,
+  });
+  const unknown = names(css, /var\(--(?![iw]-)([a-z0-9-]+)/gu).filter(
+    (name) => !css.includes(`--${name}:`)
+  );
+  if (unknown.length) {
+    throw new Error(`Undefined in the lite style: --${unknown.join(", --")}`);
+  }
+  // --i-name is a mask, --w-name the same icon drawn white, for a background image.
+  const icons = [
+    ...names(css, /var\(--i-([a-z0-9-]+)\)/gu).map(
+      (name) => `--i-${name}:${liteMask(name)}`
+    ),
+    ...names(css, /var\(--w-([a-z0-9-]+)\)/gu).map(
+      (name) => `--w-${name}:${liteMask(name, "white")}`
+    ),
+  ].join(";");
+  const header = `/* ==UserStyle==
+@name         Proxmox Tweaks Lite
+@namespace    proxmox-tweaks
+@version      ${version}
+@description  Restyles the Proxmox VE web interface with CSS alone, in light and dark
+@homepageURL  ${site}/
+@license      MIT
+@preprocessor default
+==/UserStyle== */`;
+  const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${interFont()}) format("woff2")}:root{${icons}}${css}`;
+  writeFileSync(
+    join(root, `dist/${liteName}`),
+    `${header}\n@-moz-document regexp("https://[^/]+:8006/.*") {\n${body}\n}\n`
+  );
+};
+
 const buildCss = () => {
   const { css } = compile(join(root, "src/styles/main.scss"), {
     style: "compressed",
@@ -67,13 +118,7 @@ const buildCss = () => {
   const icons = names(css, /var\(--i-([a-z0-9-]+)\)/gu)
     .map((name) => `--i-${name}:${mask(name)}`)
     .join(";");
-  const font = readFileSync(
-    join(
-      modules,
-      "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
-    )
-  ).toString("base64");
-  return `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${font}) format("woff2")}:root{${icons}}${css}`;
+  return `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${interFont()}) format("woff2")}:root{${icons}}${css}`;
 };
 
 const watchDirs = ["src/scripts", "src/styles"].flatMap((dir) => [
@@ -147,7 +192,9 @@ const bundle = await context({
 });
 if (process.argv.includes("--watch")) {
   await bundle.watch();
+  watch(join(root, "src/styles"), { recursive: true }, buildLite);
 } else {
   await bundle.rebuild();
   await bundle.dispose();
 }
+buildLite();
