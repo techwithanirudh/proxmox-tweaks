@@ -68,6 +68,7 @@ $row: 34px;
     height: $row;
     margin: 0;
     background: none;
+    filter: none; // the dark theme inverts its elbow sprites, which would turn the line white
     &::after {
       content: "";
       position: absolute;
