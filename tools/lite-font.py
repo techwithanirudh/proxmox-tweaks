@@ -52,6 +52,10 @@ EXTRA = {
     "Maximal Workers/bulk-action": "Workers per bulk action",
     # sentence() drops the colon after a leading "Create".
     "Create: ": "Create ",
+    # The login window, which shell/login.ts rewords.
+    "Proxmox VE Login": "Log in",
+    "Save User name": "Remember user name",
+    "Login": "Log in",
 }
 KEY_VALUE = (ROOT / "src/scripts/tables/key-value.ts").read_text()
 # The value rewrite key-value.ts does with a regular expression.

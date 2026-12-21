@@ -280,6 +280,7 @@ $groups: (
     align-items: center;
     gap: 8px;
     .x-form-item-label {
+      min-height: 0;
       padding: 0 !important;
       @include type(14px, 400, 21px);
     }
@@ -290,6 +291,12 @@ $groups: (
       flex: none;
       width: 16px !important;
       min-width: 16px !important;
+      height: 21px;
+      min-height: 0;
+    }
+    // Ext's row is 24px with the box 5px down; the userscript's is the label's 21px.
+    .x-form-cb {
+      margin-top: 3px;
     }
   }
   // The two columns, woven together: the first field of each, then the second, and so on.
