@@ -8,6 +8,7 @@ $dark-sheet: 'link[href*="theme-proxmox-dark"]';
   @include tokens.dark;
   color-scheme: dark;
   --check: var(--i-check-bold);
+  --dots: var(--w-dots-three);
   --popover: var(--control);
   // Proxmox draws charts and gauges from these, and parses them itself: plain hex only.
   --pwt-panel-background: #0f0f0f;
@@ -21,6 +22,7 @@ $dark-sheet: 'link[href*="theme-proxmox-dark"]';
 }
 :root {
   --check: var(--w-check-bold);
+  --dots: var(--i-dots-three);
   --popover: var(--base);
   --pwt-panel-background: #ffffff;
   --pwt-text-color: #737373;

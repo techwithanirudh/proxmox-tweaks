@@ -1,0 +1,866 @@
+// The frame of the userscript, built from stock parts. Ext places each region with inline left,
+// top, width and height; !important takes that over. The sidebar runs the full height on the
+// left, a 58px title bar and the page tabs sit above the page, and the task list folds into a
+// one-line status bar. Ext still sizes what is inside each region, so the rules below hold on
+// to widths it computes and only stretch heights.
+@use "../theme/mixins" as *;
+
+$side: 260px;
+$bar: 58px;
+$foot: 48px;
+$ws: ".x-viewport > .x-body";
+$north: "#{$ws} > .x-border-item:has([id^='proxmoxLogoSvg'])";
+$west: "#{$ws} > .x-border-item:has([id^='pveResourceTree'])";
+$south: "#{$ws} > [id^='pveStatusPanel']";
+$kids: "#{$north} > .x-plain-bodyWrap > .x-plain-body > .x-box-inner > .x-box-target";
+$config: "#content > .x-panel";
+$config-bar: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
+$nav: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
+$cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
+
+@mixin glyph($name, $size: 16px) {
+  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
+  mask: var(--i-#{$name}) center / $size no-repeat;
+}
+@mixin ghost-sm {
+  height: 26px !important;
+  padding: 0 8px !important;
+  border-radius: 6px;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--subtle);
+  font: 500 13px / 18.5714px $sans;
+  &:hover {
+    background: var(--tint) !important;
+    color: var(--text);
+  }
+}
+
+// Regions.
+#{$ws} > .x-splitter {
+  display: none !important;
+}
+#{$ws}::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto $side;
+  height: $bar;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--line);
+  background: var(--canvas);
+}
+#{$west} {
+  left: 0 !important;
+  top: 0 !important;
+  width: $side !important;
+  height: 100% !important;
+  box-sizing: border-box;
+  padding: 116px 0 $foot;
+  display: flex !important;
+  flex-direction: column;
+  background:
+    linear-gradient(var(--line), var(--line)) 0 $bar - 1px / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 calc(100% - #{$foot}) / 100% 1px
+      no-repeat,
+    var(--canvas);
+  box-shadow: inset -1px 0 var(--line);
+  > .x-box-inner {
+    position: relative !important;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible;
+  }
+  > .x-box-inner > .x-box-target {
+    display: contents;
+  }
+  > .x-box-inner > .x-box-target > .x-box-item {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    margin: 0 !important;
+    flex: none;
+  }
+}
+#content {
+  left: $side !important;
+  top: $bar !important;
+  width: calc(100% - #{$side}) !important;
+  height: calc(100% - #{$bar + $foot}) !important;
+  overflow: visible !important;
+}
+#{$south} {
+  left: $side !important;
+  top: auto !important;
+  bottom: 0;
+  width: calc(100% - #{$side}) !important;
+  height: $foot !important;
+}
+
+// The top bar's parts move into the sidebar and the title bar.
+#{$north},
+#{$north} > .x-plain-bodyWrap,
+#{$north} > .x-plain-bodyWrap > .x-plain-body,
+#{$north} > .x-plain-bodyWrap > .x-plain-body > .x-box-inner,
+#{$kids} {
+  position: static !important;
+  background: none;
+}
+#{$kids} > * {
+  position: absolute !important;
+  z-index: 10;
+  margin: 0 !important;
+}
+#{$kids} > [id^="proxmoxLogoSvg"] {
+  left: 20px !important;
+  top: 20.5px !important;
+  width: auto !important;
+  height: 16px !important;
+  img {
+    display: block;
+    height: 16px;
+  }
+}
+// "Virtual Environment 9.3.1": one word a line, and only the last line shows.
+#versioninfo {
+  left: 20px !important;
+  top: 20.5px !important;
+  width: 220px !important;
+  height: 16px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  color: var(--subtle);
+  font: 400 12px / 16px $sans !important;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: normal !important;
+  word-spacing: 999px;
+  background: none !important;
+  * {
+    position: static !important;
+    display: block !important;
+    white-space: normal !important;
+    color: inherit !important;
+    width: auto !important;
+    height: auto !important;
+  }
+  > .x-plain-bodyWrap {
+    margin-top: -32px;
+  }
+}
+#{$kids} > [id^="pveGlobalSearchField"] {
+  left: 11px !important;
+  top: 70px !important;
+  width: 238px !important;
+  height: 36px !important;
+  .x-form-item-body,
+  .x-form-trigger-wrap {
+    width: 100% !important;
+  }
+  .x-form-text-wrap {
+    position: relative;
+    height: 36px;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 9px;
+      width: 18px;
+      height: 18px;
+      background: var(--subtle);
+      @include glyph(magnifying-glass, 18px);
+      pointer-events: none;
+    }
+    &:has(input:placeholder-shown)::after {
+      content: "Quick search…";
+      position: absolute;
+      left: 34px;
+      top: 7.5px;
+      color: var(--placeholder);
+      font: 400 14px / 21px $sans;
+      pointer-events: none;
+    }
+  }
+  input {
+    height: 36px !important;
+    padding: 0 12px 0 34px !important;
+    font: 400 14px / 21px $sans;
+    &::placeholder {
+      color: transparent;
+    }
+  }
+  .x-form-trigger {
+    display: none;
+  }
+}
+#{$kids} > [id^="proxmoxHelpButton"] {
+  left: 217px !important;
+  top: auto !important;
+  bottom: 11px;
+  width: 32px !important;
+  @include ghost-sm;
+  padding: 0 !important;
+  .x-btn-wrap,
+  .x-btn-button {
+    height: 100%;
+  }
+  .x-btn-inner {
+    display: none;
+  }
+  .x-btn-icon-el {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: var(--subtle);
+    @include glyph(book-open, 12px);
+    &::before {
+      content: none;
+    }
+  }
+}
+#{$kids} > #userinfo {
+  border-color: transparent !important;
+  left: 11px !important;
+  top: auto !important;
+  bottom: 11px;
+  max-width: 190px;
+  @include ghost-sm;
+  .x-btn-wrap {
+    height: 100%;
+  }
+  .x-btn-button {
+    height: 100%;
+    gap: 4px;
+    display: flex;
+    align-items: center;
+  }
+  .x-btn-icon-el {
+    position: static;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    background: var(--subtle) !important;
+    @include glyph(user, 14px);
+    &::before {
+      content: none;
+    }
+  }
+  .x-btn-inner {
+    padding: 0;
+    color: var(--subtle) !important;
+    font: 500 13px / 18.5714px $sans !important;
+  }
+  .x-btn-arrow-right::after {
+    width: 12px;
+    padding: 0;
+    background: var(--subtle);
+    @include glyph(caret-up-down, 12px);
+  }
+}
+
+// "Create": the spacer after the search box draws the button, and the two real buttons open
+// below it as a menu while the pointer is over it.
+$create-vm: "#{$kids} > a.x-btn:has(.fa-desktop)";
+$create-ct: "#{$kids} > a.x-btn:has(.fa-cube)";
+$trigger: "#{$kids} > [id^='pveGlobalSearchField'] + [id^='panel-']";
+$tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
+#{$trigger} {
+  left: auto !important;
+  right: 24px;
+  top: 12.5px !important;
+  width: 104.6px !important;
+  height: 32px !important;
+  border-radius: 8px;
+  @include raised(var(--brand));
+  background-image:
+    var(--w-caret-down),
+    linear-gradient(color-mix(in oklab, var(--brand), #fff 15%), var(--brand)) !important;
+  background-position:
+    right 12px center,
+    0 0 !important;
+  background-size: 12px, 100% !important;
+  background-repeat: no-repeat !important;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 9px;
+    width: 14px;
+    height: 14px;
+    background: #fff;
+    @include glyph(plus, 14px);
+  }
+  &::after {
+    content: "Create";
+    position: absolute;
+    left: 30px;
+    top: 6px;
+    color: #fff;
+    font: 500 14px / 20px $sans;
+  }
+}
+#{$tray},
+#{$create-vm},
+#{$create-ct} {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.12s,
+    visibility 0.12s;
+}
+#{$kids}:has(
+  > [id^="pveGlobalSearchField"] + [id^="panel-"]:hover,
+  > a.x-btn:is(:has(.fa-desktop), :has(.fa-cube)):hover,
+  > [id^="panel-"]:has(+ [id^="pveGlobalSearchField"]):hover
+) {
+  > [id^="panel-"]:has(+ [id^="pveGlobalSearchField"]),
+  > a.x-btn:is(:has(.fa-desktop), :has(.fa-cube)) {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+#{$tray} {
+  left: auto !important;
+  right: 24px;
+  top: 44.5px !important;
+  width: 180px !important;
+  height: 82px !important;
+  border-top: 4px solid transparent;
+  background: var(--popover) padding-box;
+  border-radius: 12px;
+  box-shadow: var(--ring), var(--lift);
+}
+#{$create-vm},
+#{$create-ct} {
+  left: auto !important;
+  right: 28px;
+  width: 172px !important;
+  height: 34px !important;
+  z-index: 11;
+  border-radius: 8px;
+  background: none !important;
+  box-shadow: none !important;
+  .x-btn-wrap,
+  .x-btn-button {
+    height: 100%;
+    justify-content: flex-start;
+  }
+  .x-btn-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+  }
+  .x-btn-icon-el {
+    position: static;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    background: var(--subtle);
+    &::before {
+      content: none;
+    }
+  }
+  .x-btn-inner {
+    padding: 0;
+    font-size: 0 !important;
+    &::before {
+      color: var(--text);
+      font: 400 14px / 20px $sans;
+    }
+  }
+  &.x-btn-over {
+    background: var(--row-over) !important;
+  }
+}
+#{$create-vm} {
+  top: 53px !important;
+  .x-btn-icon-el {
+    @include glyph(desktop, 16px);
+  }
+  .x-btn-inner::before {
+    content: "Virtual machine";
+  }
+}
+#{$create-ct} {
+  top: 87px !important;
+  .x-btn-icon-el {
+    @include glyph(cube, 16px);
+  }
+  .x-btn-inner::before {
+    content: "Container";
+  }
+}
+
+// The server view row under the search box: the picker reads as a quiet button.
+#{$west} > .x-box-inner > .x-box-target > :first-child {
+  height: 38px !important;
+  width: auto !important;
+  padding: 7px 11px 0 !important;
+  box-sizing: border-box;
+  > .x-box-inner {
+    width: 100% !important;
+    height: 26px !important;
+  }
+  > .x-box-inner > .x-box-target {
+    width: 100% !important;
+  }
+  #view {
+    left: 0 !important;
+    width: auto !important;
+    height: 26px !important;
+    .x-form-item-body,
+    .x-form-trigger-wrap {
+      width: auto !important;
+      height: 26px;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .x-form-trigger-wrap {
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      gap: 4px;
+      border-radius: 6px;
+      &:hover {
+        background: var(--tint);
+      }
+    }
+    .x-form-text-wrap {
+      width: auto;
+      flex: none;
+    }
+    input {
+      field-sizing: content;
+      width: auto;
+      min-width: 0;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--subtle);
+      font: 500 13px / 18.5714px $sans;
+      cursor: pointer;
+    }
+    .x-form-trigger {
+      width: 12px !important;
+      height: 26px;
+      background: var(--subtle);
+      @include glyph(caret-up-down, 12px);
+    }
+  }
+  .x-btn {
+    left: auto !important;
+    right: 0;
+    width: 32px !important;
+    height: 26px !important;
+    border-radius: 6px;
+    background: none !important;
+    box-shadow: none !important;
+    .x-btn-icon-el {
+      width: 100%;
+      height: 26px;
+      margin: 0;
+      background: var(--subtle);
+      @include glyph(sliders-horizontal, 12px);
+      &::before {
+        content: none;
+      }
+    }
+    &.x-btn-over {
+      background: var(--tint) !important;
+    }
+  }
+}
+
+// The resource tree fills the sidebar between the view row and the account row.
+#{$west} > .x-box-inner > .x-box-target > [id^="pveResourceTree"].x-panel {
+  background: var(--canvas) !important;
+  flex: 1 !important;
+  min-height: 0;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 11px 12px !important;
+  > .x-panel-bodyWrap {
+    position: absolute;
+    inset: 0;
+  }
+  > .x-panel-bodyWrap > .x-panel-body,
+  .x-tree-view {
+    position: absolute !important;
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    border: 0;
+  }
+}
+
+// The page: its title row becomes the tabs and actions row; the title becomes the breadcrumb
+// in the title bar above.
+#{$config} {
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible !important;
+  background: var(--canvas);
+  > .x-panel-bodyWrap {
+    overflow: visible !important;
+    height: 100%;
+  }
+}
+#{$config-bar} {
+  top: 0 !important;
+  width: 100% !important;
+  height: $bar !important;
+  box-sizing: border-box;
+  padding: 0 24px !important;
+  overflow: visible !important;
+  border-bottom: 1px solid var(--line) !important;
+  background: var(--canvas) !important;
+  > .x-box-scroller {
+    display: none !important;
+  }
+  > .x-box-inner {
+    position: static !important;
+    overflow: visible !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  > .x-box-inner > .x-box-target {
+    position: static !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  > .x-box-inner > .x-box-target > .x-box-item {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    flex: none;
+  }
+
+  > .x-box-inner
+    > .x-box-target
+    > :is(
+      .x-toolbar-text,
+      [id^="pveTagEditContainer"],
+      .x-component:not(.x-btn)
+    ) {
+    display: none;
+  }
+}
+#{$cards} {
+  left: 0 !important;
+  top: $bar !important;
+  width: 100% !important;
+  height: calc(100% - #{$bar}) !important;
+  border: 0 !important;
+  background: var(--canvas) !important;
+  overflow: visible !important;
+  > .x-panel,
+  > .x-container,
+  > .x-component {
+    position: absolute !important;
+    left: 24px !important;
+    top: 0 !important;
+    width: calc(100% - 48px) !important;
+    height: calc(100% - 24px) !important;
+  }
+}
+
+// The status bar: the task list folds to its newest task, as "Tasks • Description 16:23".
+#{$south} {
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  box-sizing: border-box;
+  background: var(--canvas) !important;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    right: 24px;
+    top: 17px;
+    width: 12px;
+    height: 12px;
+    background: var(--subtle);
+    @include glyph(caret-up, 12px);
+  }
+  > .x-panel-bodyWrap {
+    position: absolute;
+    inset: 0;
+  }
+  .x-tab-bar {
+    position: absolute !important;
+    left: 24px !important;
+    top: 0 !important;
+    width: auto !important;
+    height: 47px !important;
+    border: 0;
+    background: none !important;
+    .x-tab-bar-body,
+    .x-box-inner,
+    .x-box-target {
+      position: static !important;
+      height: 47px !important;
+      width: auto !important;
+      padding: 0;
+    }
+    .x-tab-bar-strip,
+    .x-tab + .x-tab {
+      display: none !important;
+    }
+    .x-tab {
+      position: absolute !important;
+      left: 0 !important;
+      top: 14.5px !important;
+      padding: 0;
+      border: 0;
+      background: none !important;
+      box-shadow: none !important;
+    }
+    .x-tab-inner {
+      color: var(--text) !important;
+      font: 500 13px / 18.5714px $sans !important;
+    }
+  }
+  .x-panel-body:has(> [id^="pveClusterTasks"]) {
+    position: absolute !important;
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    border: 0;
+    background: none;
+  }
+  [id^="pveClusterTasks"].x-panel {
+    border: 0 !important;
+    position: absolute !important;
+    left: 72px !important;
+    top: 0 !important;
+    width: calc(100% - 132px) !important;
+    height: 47px !important;
+    background: none;
+    .x-grid-header-ct {
+      display: none !important;
+    }
+    .x-panel-body,
+    .x-grid-view {
+      position: absolute !important;
+      inset: 0 !important;
+      width: auto !important;
+      height: auto !important;
+      border: 0;
+      background: none;
+      overflow: hidden !important;
+    }
+    .x-grid-item-container {
+      transform: none !important;
+      width: 100% !important;
+    }
+    .x-grid-item {
+      width: 100% !important;
+      border: 0;
+      background: none !important;
+      &:not(:first-child) {
+        display: none;
+      }
+      tbody {
+        display: block;
+      }
+      tr {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 47px;
+      }
+      td {
+        display: block;
+        width: auto !important;
+        background: none !important;
+      }
+      td:nth-child(2),
+      td:nth-child(3),
+      td:nth-child(4),
+      td:nth-child(n + 7) {
+        display: none;
+      }
+      .x-grid-cell-inner {
+        padding: 0;
+        color: var(--subtle);
+        font: 400 13px / 18.5714px $sans;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+    // The dot: green, red after a failure, blue while running.
+    td:nth-child(6) {
+      order: -1;
+      width: 6px !important;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success) !important;
+      .x-grid-cell-inner {
+        display: none;
+      }
+    }
+    .proxmox-invalid-row td:nth-child(6),
+    .x-grid-row:has(.x-grid-cell-inner[style*="red"]) td:nth-child(6) {
+      background: var(--danger) !important;
+    }
+    .x-grid-row:has(td:nth-child(2) > .x-grid-cell-inner:empty)
+      td:nth-child(6) {
+      background: var(--brand) !important;
+    }
+    .proxmox-invalid-row td:nth-child(5) .x-grid-cell-inner::after {
+      content: " failed";
+    }
+    // "Dec 21 16:23:02": one word a line, the third line shows, and its seconds are cut off.
+    td:first-child {
+      order: 2;
+      height: 18.5714px;
+      overflow: hidden;
+      .x-grid-cell-inner {
+        width: calc(4ch + 0.3em);
+        margin-top: -37.1428px;
+        overflow: hidden;
+        white-space: normal;
+        word-spacing: 100px;
+        text-overflow: clip;
+      }
+    }
+  }
+}
+
+// The breadcrumb. Stock titles read "Virtual Machine 200 (builder) on node 'pt-test'": one word
+// a line, 21px apart, and a clip-path shows the line that names the page. The node comes from
+// the document title, "pt-test - Proxmox Virtual Environment", drawn in the title bar with only
+// its first line at full size; the page's name is anchored to its end.
+$title: "#{$config-bar} > .x-box-inner > .x-box-target > .x-panel-header-text";
+html > head {
+  display: block !important;
+  position: fixed;
+  z-index: 10;
+  left: $side + 24px;
+  top: 18px;
+  width: 600px;
+  height: 21px;
+  padding-left: 96.8px;
+  box-sizing: border-box;
+  color: var(--subtle);
+  font: 400 0 / 21px $sans;
+  word-spacing: 999px;
+  white-space: normal;
+  pointer-events: none;
+  &::first-line {
+    font-size: 14px;
+  }
+  // The building and "Datacenter".
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2.5px;
+    width: 16px;
+    height: 16px;
+    background: var(--subtle);
+    @include glyph(buildings, 16px);
+  }
+  &::after {
+    content: "Datacenter";
+    position: absolute;
+    left: 20px;
+    top: 0;
+    font-size: 14px;
+    word-spacing: 0;
+  }
+  > title {
+    display: inline !important;
+    font-family: "Blank Quote", $sans;
+    anchor-name: --node;
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 24px;
+      height: 21px;
+      margin-right: 4px;
+      vertical-align: top;
+      background: var(--inactive);
+      @include glyph(caret-right, 14px);
+    }
+  }
+}
+#{$title} {
+  position: fixed !important;
+  z-index: 10;
+  top: 18px - 63px !important;
+  left: calc(anchor(--node right) + 4px) !important;
+  width: 400px !important;
+  padding-left: 28px;
+  clip-path: inset(63px -10px 63px 0);
+  color: var(--text);
+  font:
+    500 14px / 21px "Blank Brackets",
+    "Blank Quote",
+    $sans !important;
+  word-spacing: 999px;
+  white-space: normal !important;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 63px;
+    width: 24px;
+    height: 21px;
+    background: var(--inactive);
+    @include glyph(caret-right, 14px);
+  }
+}
+// Which line names the page, by kind: VM, container and storage name the node last.
+@mixin crumb-line($n) {
+  top: 18px - 21px * ($n - 1) !important;
+  clip-path: inset(21px * ($n - 1) -10px auto 0);
+  height: 21px * $n !important;
+  overflow: hidden;
+  &::before {
+    top: 21px * ($n - 1);
+  }
+}
+#content > [id^="PVE-qemu-Config"] #{$title} {
+  @include crumb-line(4);
+}
+#content > [id^="pveLXCConfig"] #{$title} {
+  @include crumb-line(3);
+}
+#content > [id^="PVE-storage-Browser"] #{$title} {
+  @include crumb-line(2);
+}
+// A node's own page and the datacenter: the stock title alone, without the document title.
+html:has(#content > :is([id^="PVE-node-Config"], [id^="PVE-dc-Config"]))
+  > head
+  > title {
+  display: none !important;
+}
+#content > [id^="PVE-node-Config"] #{$title} {
+  @include crumb-line(2);
+  left: $side + 24px + 96.8px - 28px !important;
+}
+#content > [id^="PVE-dc-Config"] #{$title} {
+  @include crumb-line(1);
+  left: $side + 24px !important;
+  padding-left: 20px;
+  &::before {
+    width: 16px;
+    top: 2.5px;
+    height: 16px;
+    background: var(--subtle);
+    @include glyph(buildings, 16px);
+  }
+}
+html:has(#content > [id^="PVE-dc-Config"]) > head::after,
+html:has(#content > [id^="PVE-dc-Config"]) > head::before {
+  content: none;
+}

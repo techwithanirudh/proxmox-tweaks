@@ -1,0 +1,344 @@
+// The page menu becomes the userscript's row of tabs: a grey track with a white plate under
+// the open page. Pages the userscript keeps out of the row open from "More", and a page with
+// subpages opens them as a menu. The treelist turns into a grid: tabs fill the first row, and
+// the pages of a menu stack in rows under it, shown while the pointer is over the menu.
+@use "sass:list";
+@use "../theme/mixins" as *;
+
+$nav: "#content > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
+$item: 33px;
+
+@mixin glyph($name, $size: 16px) {
+  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
+  mask: var(--i-#{$name}) center / $size no-repeat;
+}
+@mixin card {
+  background: var(--popover);
+  border-radius: 8px;
+  box-shadow: var(--ring), var(--float);
+}
+
+#{$nav} {
+  top: 0 !important;
+  left: 0 !important;
+  width: 0 !important;
+  height: 58px !important;
+  z-index: 3;
+  overflow: visible !important;
+  border: 0 !important;
+  background: none !important;
+  > .x-box-inner,
+  > .x-box-inner > .x-box-target {
+    overflow: visible !important;
+  }
+  .x-treelist {
+    left: 24px !important;
+    top: 12.5px !important;
+    display: grid;
+    grid-template-rows: 32px;
+    grid-auto-rows: $item;
+    grid-auto-columns: max-content;
+    width: 0 !important;
+    overflow: visible;
+    background: none;
+    &::before {
+      content: "";
+      grid-row: 1;
+      border-radius: 6px;
+      background: var(--recessed);
+      box-shadow: 0 0 0 1px
+        color-mix(in oklab, var(--hairline), transparent 30%);
+    }
+  }
+  .x-treelist-root-container {
+    display: contents;
+  }
+  .x-treelist-root-container > .x-treelist-item {
+    grid-row: 1;
+  }
+  .x-treelist-row {
+    margin: 0 !important;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background: none !important;
+    cursor: pointer;
+  }
+  .x-treelist-item-wrap {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .x-treelist-item-icon,
+  .x-treelist-item-expander {
+    display: none;
+  }
+  .x-treelist-item-text {
+    margin: 0;
+    padding: 0;
+    color: var(--subtle) !important;
+    font: 500 14px / 21px $sans !important;
+    white-space: nowrap;
+  }
+  .x-treelist-row-over .x-treelist-item-text {
+    color: var(--text) !important;
+  }
+  .x-treelist-root-container > .x-treelist-item-selected > .x-treelist-row {
+    background: var(--base) !important;
+    box-shadow: var(--ring), var(--lift-tab);
+    .x-treelist-item-text {
+      color: var(--text) !important;
+    }
+  }
+
+  // A page with subpages: a caret, and its subpages as a menu under the tab.
+  .x-treelist-root-container
+    > .x-treelist-item:has(> .x-treelist-container > *) {
+    position: relative;
+    > .x-treelist-row .x-treelist-item-wrap::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background: currentColor;
+      color: var(--subtle);
+      opacity: 0.5;
+      @include glyph(caret-down, 12px);
+    }
+    > .x-treelist-container {
+      position: absolute;
+      top: 32px;
+      left: 0;
+      z-index: 20;
+      display: block !important;
+      min-width: 180px;
+      height: auto !important;
+      padding: 6px;
+      border-top: 4px solid transparent;
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        opacity 0.12s,
+        visibility 0.12s;
+      background: var(--popover) padding-box;
+      @include card;
+    }
+    &:hover > .x-treelist-container {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+  // Menu rows: the subpages, and the pages under "More".
+  .x-treelist-container .x-treelist-row,
+  .pt-more .x-treelist-row {
+    height: $item;
+    padding: 0 8px;
+    .x-treelist-item-text {
+      color: var(--text) !important;
+      font: 400 14px / #{$item} $sans !important;
+    }
+  }
+  .x-treelist-container .x-treelist-row-over,
+  .x-treelist-container .x-treelist-item-selected > .x-treelist-row {
+    background: var(--tint) !important;
+  }
+  .x-treelist-container .x-treelist-item-wrap {
+    margin: 0 !important;
+  }
+
+  // "More": the tool strip Ext keeps for its collapsed mode draws the tab.
+  .x-treelist-toolstrip {
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+    grid-row: 1;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    color: var(--subtle);
+    font: 500 14px / 21px $sans;
+    cursor: default;
+    > * {
+      display: none !important;
+    }
+    &::before {
+      content: "More";
+    }
+    &::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background: currentColor;
+      opacity: 0.5;
+      @include glyph(caret-down, 12px);
+    }
+    &:hover {
+      color: var(--text);
+    }
+  }
+}
+
+// One page type: $tabs in order, then "More" holding $more, in a menu $menu-height tall.
+@mixin row($config, $tabs, $more) {
+  $all: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
+  $list: "#{$all} .x-treelist-root-container";
+  @each $icon in $tabs {
+    $i: list.index($tabs, $icon);
+    #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
+      grid-column: $i;
+    }
+  }
+  $column: list.length($tabs) + 1;
+  #{$all} .x-treelist-toolstrip {
+    grid-column: $column;
+  }
+  #{$all} .x-treelist::before {
+    grid-column: 1 / span $column;
+  }
+  @each $icon in $more {
+    #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
+      grid-column: $column;
+      grid-row: auto;
+      width: 0;
+      z-index: 20;
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        opacity 0.12s,
+        visibility 0.12s;
+      > .x-treelist-row {
+        width: 168px;
+        height: $item;
+        margin-left: 6px;
+        padding: 0 8px;
+        .x-treelist-item-text {
+          color: var(--text) !important;
+          font: 400 14px / #{$item} $sans !important;
+        }
+        &.x-treelist-row-over {
+          background: var(--tint) !important;
+        }
+      }
+      &:nth-child(1 of :has(> .x-treelist-row .#{$icon})) {
+        margin-top: 10px;
+      }
+      > .x-treelist-container {
+        display: block !important;
+        height: auto !important;
+        margin-left: 6px;
+        width: 168px;
+      }
+      > .x-treelist-container .x-treelist-row {
+        padding-left: 20px;
+      }
+    }
+  }
+  $first: list.nth($more, 1);
+  #{$list}
+    > .x-treelist-item:has(> .x-treelist-row .#{$first})
+    > .x-treelist-row {
+    margin-top: 10px;
+  }
+  // The menu card, drawn by the tab behind its rows.
+  #{$all} .x-treelist-toolstrip {
+    position: relative;
+  }
+  #{$all}
+    .x-treelist:has(
+      .x-treelist-toolstrip:hover,
+      :is(#{join-icons($more)}):hover
+    ) {
+    .x-treelist-toolstrip {
+      color: var(--text);
+    }
+    #{$list} > .x-treelist-item:is(#{join-icons($more)}) {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+  #{$all}
+    .x-treelist:has(
+      #{$list} > .x-treelist-item-selected:is(#{join-icons($more)})
+    )
+    .x-treelist-toolstrip {
+    background: var(--base);
+    box-shadow: var(--ring), var(--lift-tab);
+    color: var(--text);
+  }
+}
+
+@function join-icons($icons) {
+  $out: ();
+  @each $icon in $icons {
+    $out: list.append($out, ":has(> .x-treelist-row .#{$icon})", comma);
+  }
+  @return $out;
+}
+
+@include row(
+  "#content > [id^='PVE-qemu-Config']",
+  (
+    fa-book,
+    fa-terminal,
+    fa-desktop,
+    fa-cloud,
+    fa-gear,
+    fa-floppy-o,
+    fa-history
+  ),
+  (fa-list-alt, fa-eye, fa-retweet, fa-shield, fa-unlock)
+);
+@include row(
+  "#content > [id^='pveLXCConfig']",
+  (
+    fa-book,
+    fa-terminal,
+    fa-cube,
+    fa-exchange,
+    fa-globe,
+    fa-gear,
+    fa-floppy-o,
+    fa-history
+  ),
+  (fa-list-alt, fa-retweet, fa-shield, fa-unlock)
+);
+@include row(
+  "#content > [id^='PVE-node-Config']",
+  (fa-book, fa-terminal, fa-cogs, fa-refresh, fa-shield, fa-hdd-o),
+  (
+    fa-search,
+    fa-sticky-note-o,
+    fa-cubes,
+    fa-ceph,
+    fa-retweet,
+    fa-list-alt,
+    fa-support
+  )
+);
+@include row(
+  "#content > [id^='PVE-dc-Config']",
+  (
+    fa-book,
+    fa-search,
+    fa-database,
+    fa-floppy-o,
+    fa-unlock,
+    fa-sdn,
+    fa-shield,
+    fa-server
+  ),
+  (
+    fa-sticky-note-o,
+    fa-gear,
+    fa-cubes,
+    fa-certificate,
+    fa-bar-chart,
+    fa-folder-o,
+    fa-folder,
+    fa-microchip,
+    fa-bell-o,
+    fa-comments-o
+  )
+);
