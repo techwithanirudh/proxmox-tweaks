@@ -232,3 +232,18 @@
 .x-progress-default .x-progress-text-back {
   color: var(--text);
 }
+
+// Ext hides overflow on every panel and box, which shaves the one-pixel ring off a button or a
+// card that sits flush against the edge. Clipping a few pixels further out keeps the ring.
+:is(#content, .x-window)
+  :is(
+    .x-panel,
+    .x-panel-bodyWrap,
+    .x-panel-body:not(.x-scroller, .x-grid-body),
+    .x-box-inner:not(.x-scroller),
+    .x-box-layout-ct,
+    .x-toolbar
+  ) {
+  overflow: clip;
+  overflow-clip-margin: 3px;
+}
