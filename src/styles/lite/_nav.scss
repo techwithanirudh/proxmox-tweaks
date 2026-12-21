@@ -42,9 +42,16 @@ $item: 33px;
     width: 0 !important;
     overflow: visible;
     background: none;
+    // The track, from the first tab to the last. Page types with a "More" tab span their
+    // columns instead.
     &::before {
       content: "";
       grid-row: 1;
+      position: absolute;
+      top: 0;
+      left: anchor(--first left, 0);
+      right: anchor(--last right, 0);
+      height: 32px;
       border-radius: 6px;
       background: var(--recessed);
       box-shadow: 0 0 0 1px
@@ -59,6 +66,12 @@ $item: 33px;
     grid-row: 1;
     overflow: visible;
     background: none; // the dark theme's grey squares would cover the track's corners
+  }
+  .x-treelist-root-container > .x-treelist-item:first-child {
+    anchor-name: --first;
+  }
+  .x-treelist-root-container > .x-treelist-item:last-child {
+    anchor-name: --last;
   }
   .x-treelist-row {
     margin: 0 !important;
@@ -193,7 +206,7 @@ $item: 33px;
   // "More": the tool strip Ext keeps for its collapsed mode draws the tab.
   .x-treelist-toolstrip {
     background: none;
-    display: flex !important;
+    display: none !important; // shown by the page types that have one
     align-items: center;
     gap: 4px;
     grid-row: 1;
@@ -360,11 +373,13 @@ $item: 33px;
   }
   $column: list.length($tabs) + 1;
   #{$all} .x-treelist-toolstrip {
+    display: flex !important;
     grid-column: $column;
     position: relative;
     z-index: 1;
   }
   #{$all} .x-treelist::before {
+    position: static;
     grid-column: 1 / span $column;
   }
   @include menu-items($list, $column, $more, $more-width);

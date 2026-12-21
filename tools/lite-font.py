@@ -17,6 +17,8 @@ where the userscript rewrites text:
 - Colour: the userscript writes Yes in the text colour and No and an empty cell's dash dimmed,
   whatever the column's colour. The cells' Yes, No and dash are drawn as colour glyphs (COLR),
   in palette 0 for light and palette 1 for dark, which the lite style picks with font-palette.
+- ss12, summaries: the names on a summary's tiles, the repository warning without the good
+  news before it, an uptime without its brackets, and a space after a load average's commas.
 - ss13, task status: a coloured dot before OK, an error and warnings, which go red and amber.
 - ss14, interface types: the node's Network type column, reworded, with the userscript's
   icon for the type drawn far to the left of the word, in front of the interface's name.
@@ -58,6 +60,20 @@ EXTRA = {
     "Login": "Log in",
 }
 KEY_VALUE = (ROOT / "src/scripts/tables/key-value.ts").read_text()
+# The summary pages' names and notes, for ss12. An empty string hides the phrase.
+SUMMARY = {
+    "CPU usage": "CPU",
+    "RAM usage": "Memory",
+    "Memory usage": "Memory",
+    "SWAP usage": "Swap",
+    "/ HD space": "Root disk",
+    "Bootdisk size": "Boot disk",
+    "(Uptime: ": "",
+    "(": "",
+    ")": "",
+    "Proxmox VE updates ": "",
+    "Non production-ready repository enabled!": "Non production-ready repository",
+}
 # The value rewrite key-value.ts does with a regular expression.
 VALUE_EXTRA = {"1 sockets": "1 socket", "1 cores": "1 core"}
 # Table cells the userscript's table plans reword (tables/plans/*.ts), for ss17: only a phrase
@@ -308,7 +324,9 @@ def main():
     anyed = [f"pt.any{i}" for i in range(len(anys))]
     types = sorted(TYPES.items(), key=lambda kv: -len(kv[0]))
     typed = [f"pt.type{i}" for i in range(len(types))]
-    extra = celled + wayed + anyed + typed
+    sums = sorted(SUMMARY.items(), key=lambda kv: -len(kv[0]))
+    summed = [f"pt.sum{i}" for i in range(len(sums))]
+    extra = celled + wayed + anyed + typed + summed
     drawn = [f"pt.icon.{n}" for n in (TREE, ARROWS)]
     font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn + ["pt.ok", "pt.warnings"])
     for name in added + held + extra + ["pt.ok", "pt.warnings"]:
@@ -400,11 +418,21 @@ def main():
         *(f"  ignore sub {primed(k)} @AN;" for k, _ in types),
         *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(types, typed)),
         "} TCOLLAPSE;",
+        "lookup SCOLLAPSE {",
+        *(f"  sub {seq(k)} by {p};" for (k, _), p in zip(sums, summed)),
+        "} SCOLLAPSE;",
+        "lookup COMMA {",
+        f"  sub {glyph[',']} by {glyph[',']} {space};",
+        "} COMMA;",
+        "lookup LOADS {",
+        f"  sub {glyph[',']}' lookup COMMA @D;",
+        "} LOADS;",
         "lookup EXPAND {",
         *(
             f"  sub {p} by {seq(v)};"
             for (_, v), p in zip(pairs + kept + ways + anys, added + held + wayed + anyed)
         ),
+        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(sums, summed) if v),
         *(f"  sub {p} by {painted(v)};" for (_, v), p in zip(cells, celled)),
         *(f"  sub {p} by pt.icon.{i} {seq(v)};" for (_, (i, v)), p in zip(types, typed)),
         "} EXPAND;",
@@ -417,6 +445,7 @@ def main():
         "feature ss16 { lookup WCOLLAPSE; lookup EXPAND; } ss16;",
         "feature ss15 { lookup ACOLLAPSE; lookup EXPAND; } ss15;",
         "feature ss14 { lookup TCOLLAPSE; lookup EXPAND; } ss14;",
+        "feature ss12 { lookup SCOLLAPSE; lookup LOADS; lookup EXPAND; } ss12;",
         f"@PLAIN = [{' '.join(printable)}];",
         f"@RED = [{' '.join(red)}];",
         f"@AMBER = [{' '.join(amber)}];",
