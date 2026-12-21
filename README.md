@@ -3,7 +3,7 @@
 A userscript that restyles the Proxmox VE web interface.
 
 > [!NOTE]
-> This is a personal project and not affiliated with Proxmox Server Solutions GmbH. Read the code before you install it on a server you care about.
+> This is a personal project and not affiliated with Proxmox Server Solutions GmbH.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="website/public/shots/after-dark.jpg">
