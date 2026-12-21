@@ -51,6 +51,21 @@ $track:
   background: var(--base);
   box-shadow: var(--ring), var(--lift-tab), $track;
 }
+// The open tab's own track follows its rounded corners, which leaves notches beside the plate.
+// It sits above its neighbours, whose track reaches in under it to fill them.
+.x-tab.x-tab-active.x-tab-default {
+  z-index: 2; // Ext stacks every tab at 1
+}
+.x-tab.x-tab-default:has(+ .x-tab-active) {
+  box-shadow:
+    -1px 0 0 5px var(--recessed),
+    12px 0 0 5px var(--recessed);
+}
+.x-tab.x-tab-active + .x-tab.x-tab-default {
+  box-shadow:
+    -12px 0 0 5px var(--recessed),
+    1px 0 0 5px var(--recessed);
+}
 .x-tab.x-tab-default.x-tab-disabled {
   border-color: transparent;
   background: var(--recessed);

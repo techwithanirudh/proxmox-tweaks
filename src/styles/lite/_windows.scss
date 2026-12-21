@@ -103,10 +103,11 @@ $any: ".x-window:not(.x-toast)";
     background: none;
   }
   // Ext lets a tab bar scroll inside a box only as tall as the tabs, which shaves the ring off
-  // the chosen one. Dialog tabs fit, so the box can clip further out instead.
+  // the chosen one and squares the track's corners. Dialog tabs fit, so the box clips further
+  // out, past the 6px the track reaches.
   .x-tab-bar .x-box-scroller-body-horizontal {
     overflow: clip !important;
-    overflow-clip-margin: 3px;
+    overflow-clip-margin: 8px;
   }
   .x-panel-default {
     border-color: transparent;
