@@ -6,6 +6,7 @@ import type { Plugin } from "esbuild";
 import { compile } from "sass";
 
 import { version as packageVersion } from "./package.json";
+import { blankFont } from "./tools/blank-font.ts";
 
 const root = import.meta.dirname;
 const version = process.env.VERSION ?? packageVersion;
@@ -68,6 +69,23 @@ const liteMask = (name: string, fill = "black") => {
   return `url("data:image/svg+xml,${svg.replaceAll(/[%#<>"]/gu, encodeURIComponent)}")`;
 };
 
+// Each family deletes only the characters in its range, so one font serves them all.
+const blankFaces = () => {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+  const src = `url(data:font/ttf;base64,${blankFont(` '():;${letters}`)}) format("truetype")`;
+  return Object.entries({
+    "Blank Brackets": "U+28-29",
+    "Blank Colon": "U+3A",
+    "Blank Letters": "U+20,U+3A-3B,U+41-5A,U+61-7A",
+    "Blank Quote": "U+27",
+  })
+    .map(
+      ([family, range]) =>
+        `@font-face{font-family:"${family}";src:${src};unicode-range:${range}}`
+    )
+    .join("");
+};
+
 const buildLite = () => {
   const { css } = compile(join(root, "src/styles/lite/main.scss"), {
     style: "compressed",
@@ -97,7 +115,7 @@ const buildLite = () => {
 @license      MIT
 @preprocessor default
 ==/UserStyle== */`;
-  const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${interFont()}) format("woff2")}:root{${icons}}${css}`;
+  const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${interFont()}) format("woff2")}${blankFaces()}:root{${icons}}${css}`;
   writeFileSync(
     join(root, `dist/${liteName}`),
     `${header}\n@-moz-document regexp("https://[^/]+:8006/.*") {\n${body}\n}\n`
