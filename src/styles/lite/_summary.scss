@@ -1097,6 +1097,53 @@ $dc-nodes: "#{$dc} > [id^='pveDcNodeView']";
     .x-grid-cell-inner {
       padding-block: 12px;
     }
+    // Online: a dot, green or red, rather than a tick.
+    .x-grid-item td:nth-child(3) .x-grid-cell-inner > i {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--danger);
+      font-size: 0;
+      vertical-align: middle;
+      &.good {
+        background: var(--success);
+      }
+      &::before,
+      > i {
+        display: none;
+      }
+    }
+    // Usage: a thin meter with the share after it.
+    .x-progress {
+      position: relative;
+      width: 64px !important;
+      height: 4px;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 99px;
+      background: var(--fill);
+      overflow: visible;
+      .x-progress-bar {
+        height: 100%;
+        border-radius: 99px;
+        background: var(--brand);
+        overflow: hidden;
+        .x-progress-text {
+          display: none;
+        }
+      }
+      .x-progress-text-back {
+        position: absolute;
+        left: 72px;
+        top: -8px;
+        width: auto !important;
+        color: var(--subtle);
+        text-align: left;
+        font-variant-numeric: tabular-nums;
+        @include type(13px, 400, 20px);
+      }
+    }
     .x-column-header-first .x-column-header-inner,
     .x-grid-cell:first-child .x-grid-cell-inner {
       padding-left: 20px;
