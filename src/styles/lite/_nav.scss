@@ -38,6 +38,7 @@ $item: 33px;
     grid-template-rows: 32px;
     grid-auto-rows: $item;
     grid-auto-columns: max-content;
+    grid-auto-flow: row dense;
     width: 0 !important;
     overflow: visible;
     background: none;
@@ -86,7 +87,12 @@ $item: 33px;
   .x-treelist-row-over .x-treelist-item-text {
     color: var(--text) !important;
   }
-  .x-treelist-root-container > .x-treelist-item-selected > .x-treelist-row {
+  .x-treelist-root-container
+    > :is(
+      .x-treelist-item-selected,
+      .x-treelist-item:has(.x-treelist-item-selected)
+    )
+    > .x-treelist-row {
     background: var(--base) !important;
     box-shadow: var(--ring), var(--lift-tab);
     .x-treelist-item-text {
@@ -180,24 +186,11 @@ $item: 33px;
   }
 }
 
-// One page type: $tabs in order, then "More" holding $more, in a menu $menu-height tall.
-@mixin row($config, $tabs, $more) {
-  $all: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
-  $list: "#{$all} .x-treelist-root-container";
-  @each $icon in $tabs {
-    $i: list.index($tabs, $icon);
-    #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
-      grid-column: $i;
-    }
-  }
-  $column: list.length($tabs) + 1;
-  #{$all} .x-treelist-toolstrip {
-    grid-column: $column;
-  }
-  #{$all} .x-treelist::before {
-    grid-column: 1 / span $column;
-  }
-  @each $icon in $more {
+// One page type: $tabs in order, then "More" holding $more. $groups maps a tab's icon to the
+// pages its menu holds, as the userscript's Cluster tab does. Menu pages stack in their tab's
+// column, under the first row; the grid packs them densely so each menu starts at row 2.
+@mixin menu-items($list, $column, $icons) {
+  @each $icon in $icons {
     #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
       grid-column: $column;
       grid-row: auto;
@@ -211,8 +204,10 @@ $item: 33px;
       > .x-treelist-row {
         width: 168px;
         height: $item;
-        margin-left: 6px;
+        margin-left: 6px !important;
         padding: 0 8px;
+        background: var(--popover) !important;
+        box-shadow: none !important;
         .x-treelist-item-text {
           color: var(--text) !important;
           font: 400 14px / #{$item} $sans !important;
@@ -220,9 +215,6 @@ $item: 33px;
         &.x-treelist-row-over {
           background: var(--tint) !important;
         }
-      }
-      &:nth-child(1 of :has(> .x-treelist-row .#{$icon})) {
-        margin-top: 10px;
       }
       > .x-treelist-container {
         display: block !important;
@@ -235,37 +227,83 @@ $item: 33px;
       }
     }
   }
-  $first: list.nth($more, 1);
+  $first: list.nth($icons, 1);
   #{$list}
     > .x-treelist-item:has(> .x-treelist-row .#{$first})
     > .x-treelist-row {
-    margin-top: 10px;
+    margin-top: 10px !important;
   }
-  // The menu card, drawn by the tab behind its rows.
-  #{$all} .x-treelist-toolstrip {
-    position: relative;
+}
+
+// Inside :has() a selector is relative and cannot hold another :has(), so these test the
+// icon in each root item's row: hovered, or selected.
+@function rows-of($icons, $state) {
+  $out: ();
+  @each $icon in $icons {
+    $out: list.append(
+      $out,
+      ".x-treelist-root-container > .x-treelist-item#{$state} > .x-treelist-row .#{$icon}",
+      comma
+    );
+  }
+  @return $out;
+}
+@mixin menu-open($all, $trigger, $hover, $icons) {
+  $items: ".x-treelist-root-container > .x-treelist-item:is(#{join-icons($icons)})";
+  #{$all} .x-treelist:has(#{$hover}, #{rows-of($icons, ":hover")}) #{$items} {
+    visibility: visible;
+    opacity: 1;
   }
   #{$all}
-    .x-treelist:has(
-      .x-treelist-toolstrip:hover,
-      :is(#{join-icons($more)}):hover
-    ) {
-    .x-treelist-toolstrip {
-      color: var(--text);
-    }
-    #{$list} > .x-treelist-item:is(#{join-icons($more)}) {
-      visibility: visible;
-      opacity: 1;
-    }
-  }
-  #{$all}
-    .x-treelist:has(
-      #{$list} > .x-treelist-item-selected:is(#{join-icons($more)})
-    )
-    .x-treelist-toolstrip {
-    background: var(--base);
+    .x-treelist:has(#{rows-of($icons, ".x-treelist-item-selected")})
+    #{$trigger} {
+    background: var(--base) !important;
     box-shadow: var(--ring), var(--lift-tab);
     color: var(--text);
+    .x-treelist-item-text {
+      color: var(--text) !important;
+    }
+  }
+}
+
+@mixin row($config, $tabs, $more, $groups: ()) {
+  $all: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
+  $list: "#{$all} .x-treelist-root-container";
+  @each $icon in $tabs {
+    $i: list.index($tabs, $icon);
+    #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
+      grid-column: $i;
+    }
+  }
+  $column: list.length($tabs) + 1;
+  #{$all} .x-treelist-toolstrip {
+    grid-column: $column;
+    position: relative;
+  }
+  #{$all} .x-treelist::before {
+    grid-column: 1 / span $column;
+  }
+  @include menu-items($list, $column, $more);
+  @include menu-open(
+    $all,
+    ".x-treelist-toolstrip",
+    ".x-treelist-toolstrip:hover",
+    $more
+  );
+  @each $anchor, $members in $groups {
+    $at: list.index($tabs, $anchor);
+    $trigger: ".x-treelist-root-container > .x-treelist-item:has(> .x-treelist-row .#{$anchor}) > .x-treelist-row";
+    @include menu-items($list, $at, $members);
+    @include menu-open($all, $trigger, rows-of(($anchor,), ":hover"), $members);
+    #{$all} #{$trigger} .x-treelist-item-wrap::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background: currentColor;
+      color: var(--subtle);
+      opacity: 0.5;
+      @include glyph(caret-down, 12px);
+    }
   }
 }
 
@@ -340,5 +378,29 @@ $item: 33px;
     fa-microchip,
     fa-bell-o,
     fa-comments-o
+  ),
+  (
+    fa-server: (
+      fa-ceph,
+      fa-heartbeat,
+      fa-retweet,
+    ),
   )
 );
+
+// The userscript's names for tabs whose stock names differ.
+#content
+  > [id^="PVE-dc-Config"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-left
+  .x-treelist-root-container
+  > .x-treelist-item:has(> .x-treelist-row .fa-sdn)
+  > .x-treelist-row
+  .x-treelist-item-text {
+  font-size: 0 !important;
+  &::before {
+    content: "Network";
+    display: block;
+    font-size: 14px;
+  }
+}

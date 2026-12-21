@@ -172,12 +172,18 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     @include button;
   }
   .x-btn:has(.fa-trash-o, .fa-trash, .fa-minus-circle) .x-btn-inner,
-  .x-btn:is([id^="proxmoxStdRemoveButton"]) .x-btn-inner {
+  .x-btn:is([id^="proxmoxStdRemoveButton"]) .x-btn-inner,
+  [id^="proxmoxAltTextButton"]:has(+ [id^="proxmoxAltTextButton"])
+    .x-btn-inner {
     color: var(--text-danger) !important;
   }
   .x-btn.x-btn-disabled:has(.fa-trash-o, .fa-trash, .fa-minus-circle)
     .x-btn-inner,
-  .x-btn.x-btn-disabled:is([id^="proxmoxStdRemoveButton"]) .x-btn-inner {
+  .x-btn.x-btn-disabled:is([id^="proxmoxStdRemoveButton"]) .x-btn-inner,
+  [id^="proxmoxAltTextButton"].x-btn-disabled:has(
+      + [id^="proxmoxAltTextButton"]
+    )
+    .x-btn-inner {
     color: color-mix(in oklab, var(--text-danger), transparent 55%) !important;
   }
   .x-btn .x-btn-icon-el,
@@ -207,7 +213,7 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     font: 600 16px / 24px $sans;
     white-space: nowrap;
   }
-  &::after {
+  &:has([id^="pvePendingRevertButton"])::after {
     content: "";
     order: 98;
     flex: none;
@@ -378,6 +384,9 @@ $titles: (
   "pveBackupView": "Backups",
   "PVE-grid-BackupView": "Backups",
   "PVE-dc-OptionView": "Options",
+  "pveDcOptionView": "Options",
+  "pveStorageView": "Storage",
+  "proxmoxNodeServiceView": "Services",
   "PVE-dc-StorageView": "Storage",
   "PVE-node-ServiceView": "Services",
   "pveNodeServiceView": "Services",
@@ -389,4 +398,108 @@ $titles: (
     > .x-toolbar.x-docked-top::before {
     content: "#{$title}";
   }
+}
+
+// Services keeps the stock order: the title, the filter, then the actions left to right.
+#{$cards}
+  > [id^="proxmoxNodeServiceView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  flex-direction: row;
+  &::before {
+    order: -2;
+  }
+  [id^="checkbox"] {
+    order: -1;
+  }
+}
+
+// A node's Reboot and Shutdown fold into the userscript's "Power" menu. The trigger is the
+// toolbar's empty fill, so hovering it opens the menu and clicking it does nothing. The two
+// buttons make the card between them, and stay a moment after the pointer leaves so it can
+// cross the gap from the trigger.
+$power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [id^='proxmoxButton'] .fa-power-off)";
+#{$power} {
+  > [id^="tbfill"] {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 12px 0 10px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: var(--base);
+    box-shadow: var(--ring), var(--lift);
+    color: var(--text);
+    font: 500 14px / 20px $sans;
+    cursor: default;
+    &::before {
+      content: "Power";
+      padding-left: 20px;
+      background: var(--power) 0 50% / 14px no-repeat;
+    }
+    &::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background: var(--subtle);
+      opacity: 0.5;
+      -webkit-mask: var(--i-caret-down) center / 12px no-repeat;
+      mask: var(--i-caret-down) center / 12px no-repeat;
+    }
+    &:hover {
+      background: var(--tint);
+    }
+  }
+  > [id^="proxmoxButton"]:has(.fa-undo, .fa-power-off) {
+    position: absolute !important;
+    left: auto !important;
+    right: 24px + 40px;
+    z-index: 30;
+    box-sizing: border-box;
+    width: 180px !important;
+    height: 39px !important;
+    padding: 0 8px !important;
+    border: 6px solid var(--popover) !important;
+    border-radius: 8px !important;
+    background: var(--popover) !important;
+    box-shadow: var(--ring), var(--float) !important;
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+    .x-btn-wrap,
+    .x-btn-button {
+      justify-content: flex-start;
+    }
+    .x-btn-inner {
+      color: var(--text) !important;
+      font: 400 14px / 27px $sans !important;
+    }
+    .x-btn-icon-el {
+      display: none !important;
+    }
+    &.x-btn-over {
+      background: var(--tint) !important;
+    }
+  }
+  > [id^="proxmoxButton"]:has(.fa-undo) {
+    top: 12.5px + 32px + 4px;
+    border-bottom-width: 0 !important;
+    border-radius: 8px 8px 0 0 !important;
+    clip-path: inset(-40px -40px 0 -40px);
+  }
+  > [id^="proxmoxButton"]:has(.fa-power-off) {
+    top: 12.5px + 32px + 4px + 39px;
+    border-top-width: 0 !important;
+    border-radius: 0 0 8px 8px !important;
+    clip-path: inset(0 -40px -40px -40px);
+  }
+}
+#{$power}:has(> [id^="tbfill"]:hover, > [id^="proxmoxButton"]:hover)
+  > [id^="proxmoxButton"]:has(.fa-undo, .fa-power-off) {
+  visibility: visible;
+  transition: none;
 }
