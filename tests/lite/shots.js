@@ -114,6 +114,35 @@ const treeNode = (rid) =>
     return tree.getView().getNode(found)?.getBoundingClientRect().toJSON();
   }, rid);
 
+// Clicks a visible button, then a menu item, by their text: the userscript rewords some in
+// sentence case, so the match ignores case.
+const spotOf = (selector, text, scope) =>
+  run(
+    ([sel, t, sc]) => {
+      const root = document.querySelector(sc) ?? document.body;
+      const found = [...root.querySelectorAll(sel)]
+        .filter(CR.shown)
+        .find((e) => e.innerText.trim().toLowerCase() === t.toLowerCase());
+      return found ? found.getBoundingClientRect().toJSON() : null;
+    },
+    [selector, text, scope]
+  );
+const click = async (
+  text,
+  scope = "#content",
+  selector = "a.x-btn, .x-btn"
+) => {
+  const spot = await spotOf(selector, text, scope);
+  if (!spot) throw new Error(`nothing reads "${text}"`);
+  await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
+  await sleep(700);
+};
+const pick = async (button, item, scope = "#content") => {
+  await click(button, scope);
+  await click(item, "body", ".x-menu-item");
+  await sleep(500);
+};
+
 const SHOTS_BY_NAME = {
   login: async () => {},
   "dc-summary": () => go("root", "summary"),
@@ -206,6 +235,46 @@ const SHOTS_BY_NAME = {
     });
     await sleep(900);
   },
+  "vm-snapshots": () => go("qemu/200", "snapshot"),
+  "vm-take-snapshot": async () => {
+    await go("qemu/200", "snapshot");
+    await click("Take Snapshot");
+  },
+  "vm-add-disk": async () => {
+    await go("qemu/200", "hardware");
+    await pick("Add", "Hard Disk");
+  },
+  "vm-backup": () => go("qemu/200", "backup"),
+  "ct-resources": () => go("lxc/102", "resources"),
+  "dc-backup": () => go("root", "backup"),
+  "dc-backup-add": async () => {
+    await go("root", "backup");
+    await click("Add");
+  },
+  "dc-users": () => go("root", "users"),
+  "dc-user-add": async () => {
+    await go("root", "users");
+    await click("Add");
+  },
+  "dc-permissions": () => go("root", "permissions"),
+  "dc-ha": () => go("root", "ha"),
+  "dc-firewall": () => go("root", "firewall"),
+  "firewall-rule-add": async () => {
+    await go("root", "firewall");
+    await click("Add");
+  },
+  "storage-add": async () => {
+    await go("root", "storage");
+    await pick("Add", "Directory");
+  },
+  "node-network": () => go("node/pt-test", "network"),
+  "network-create": async () => {
+    await go("node/pt-test", "network");
+    await pick("Create", "Linux Bridge");
+  },
+  "node-updates": () => go("node/pt-test", "apt"),
+  "node-tasks": () => go("node/pt-test", "tasks"),
+  "storage-summary": () => go("storage/pt-test/local", "summary"),
 };
 
 const failed = [];

@@ -18,6 +18,22 @@ const SHOTS = [
   ["vm-summary"],
   ["create-vm", "create-vm-disks", "confirm", "edit-dialog"],
   ["tree-menu", "shell-menu", "tooltip", "task-log", "node-syslog"],
+  [
+    "vm-snapshots",
+    "vm-take-snapshot",
+    "vm-add-disk",
+    "vm-backup",
+    "ct-resources",
+  ],
+  ["dc-backup", "dc-backup-add", "dc-users", "dc-user-add", "dc-permissions"],
+  ["dc-ha", "dc-firewall", "firewall-rule-add", "storage-add"],
+  [
+    "node-network",
+    "network-create",
+    "node-updates",
+    "node-tasks",
+    "storage-summary",
+  ],
 ];
 const BUILDS: Record<string, string> = {
   lite: "dist/proxmox-tweaks-lite.user.css",

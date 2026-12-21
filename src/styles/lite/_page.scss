@@ -201,7 +201,7 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   }
   // The title, and "…" for what the userscript tucks away.
   &::before {
-    order: 99;
+    order: 100;
     margin-right: auto;
     color: var(--text);
     font: 600 16px / 24px $sans;
@@ -350,24 +350,35 @@ $hardware: (
   }
 }
 
-// Titles, by page.
+// Titles, by page, and which of them count their rows after the title.
 $titles: (
   "PVE-qemu-HardwareView": "Hardware",
   "PVE-qemu-Options": "Options",
   "PVE-lxc-Options": "Options",
-  "PVE-lxc-RessourceView": "Resources",
+  "pveLxcRessourceView": "Resources",
   "PVE-qemu-CloudInit": "Cloud-Init",
   "pveGuestSnapshotTree": "Snapshots",
-  "PVE-guest-SnapshotTree": "Snapshots",
   "pveBackupView": "Backups",
-  "PVE-grid-BackupView": "Backups",
-  "PVE-dc-OptionView": "Options",
   "pveDcOptionView": "Options",
   "pveStorageView": "Storage",
   "proxmoxNodeServiceView": "Services",
-  "PVE-dc-StorageView": "Storage",
-  "PVE-node-ServiceView": "Services",
-  "pveNodeServiceView": "Services",
+  "pveDcBackupView": "Backup jobs",
+  "pveUserView": "Users",
+  "pveACLView": "Permissions",
+  "pveFirewallRules": "Rules",
+  "proxmoxNodeNetworkView": "Network",
+  "proxmoxNodeAPT": "Available updates",
+  "proxmoxNodeTasks": "Task history",
+  "pveHAStatus": "High availability",
+);
+$counted: (
+  "pveBackupView",
+  "pveStorageView",
+  "pveDcBackupView",
+  "pveUserView",
+  "pveFirewallRules",
+  "proxmoxNodeNetworkView",
+  "proxmoxNodeAPT"
 );
 @each $id, $title in $titles {
   #{$cards}
@@ -375,6 +386,40 @@ $titles: (
     > .x-panel-bodyWrap
     > .x-toolbar.x-docked-top::before {
     content: "#{$title}";
+  }
+}
+
+// A count after the title. The rows come after the title in the page, and the view that holds
+// them scrolls and clips, so a counter cannot reach the title: the page instead learns its row
+// count from which row is last, and the title bar shows it. Snapshots leave out "Now".
+#{$page} {
+  @for $n from 1 through 99 {
+    &:has(.x-grid-item:nth-child(#{$n}):last-child) {
+      --rows: "#{$n}";
+      --snapshots: "#{$n - 1}";
+    }
+  }
+}
+@each $id in list.append($counted, "pveGuestSnapshotTree") {
+  #{$cards} > [id^="#{$id}"] > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    > .x-box-inner::before {
+      content: var(--rows, "0");
+      order: 99;
+      margin-right: auto;
+      color: var(--subtle);
+      font: 400 14px / 21px $sans;
+    }
+    &::before {
+      margin-right: 0;
+    }
+  }
+}
+#{$cards}
+  > [id^="pveGuestSnapshotTree"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  > .x-box-inner::before {
+    content: var(--snapshots, "0");
   }
 }
 

@@ -171,25 +171,3 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     }
   }
 }
-
-// A count after the title. The rows come after the title in the page, and the view that holds
-// them scrolls and clips, so a counter cannot reach the title: the table instead learns its
-// row count from which row is last, and the title bar shows it.
-#{$cards} > [id^="pveStorageView"] {
-  @for $n from 1 through 99 {
-    &:has(.x-grid-item:nth-child(#{$n}):last-child) {
-      --rows: "#{$n}";
-    }
-  }
-  > .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner::before {
-    content: var(--rows, "");
-    order: 99;
-    margin-right: auto;
-    color: var(--subtle);
-    font: 400 14px / 21px $sans;
-  }
-  > .x-panel-bodyWrap > .x-toolbar.x-docked-top::before {
-    order: 100;
-    margin-right: 0;
-  }
-}
