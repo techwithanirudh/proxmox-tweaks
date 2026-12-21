@@ -8,20 +8,18 @@ import { Step, Steps } from "fumadocs-ui/components/steps";
 
 import { Compare } from "../../src/components/compare";
 
-Proxmox Tweaks changes how the Proxmox VE web interface looks and how its pages are laid out. It runs in your browser and installs nothing on the server. Drag the line to compare it with the stock interface.
+Proxmox Tweaks redesigns the Proxmox VE web interface. It runs in your browser and installs nothing on the server.
 
 <Compare />
 
 ## Install
-
-This is an unofficial, personal project, not affiliated with Proxmox Server Solutions GmbH.
 
 <Steps>
 <Step>
 
 ### Add a userscript manager
 
-Install [Tampermonkey](https://www.tampermonkey.net) or [Violentmonkey](https://violentmonkey.github.io) in your browser.
+[Tampermonkey](https://www.tampermonkey.net) or [Violentmonkey](https://violentmonkey.github.io).
 
 </Step>
 <Step>
@@ -35,7 +33,7 @@ Open [proxmox-tweaks.user.js](https://proxmox-tweaks.vercel.app/proxmox-tweaks.u
 
 ### Reload Proxmox
 
-The script runs on any `https://…:8006` address. For another port, a domain or a Chromium browser, read [Install](/docs/install).
+It runs on any `https://…:8006` address. For anything else, see [Install](/docs/install).
 
 </Step>
 </Steps>
@@ -44,15 +42,17 @@ The script runs on any `https://…:8006` address. For another port, a domain or
 
 <Cards>
   <Card title="Install" href="/docs/install">
-    Use another port or a domain, and see what it works with.
+    Other ports, domains and browsers.
   </Card>
   <Card title="Update and remove" href="/docs/update">
-    Check for a new version, or go back to the stock interface.
+    New versions, and going back to stock.
   </Card>
   <Card title="Troubleshooting" href="/docs/troubleshooting">
-    What to check when the page looks stock, broken or slow.
+    When the page looks stock or broken.
   </Card>
   <Card title="How it works" href="/docs/how-it-works">
-    What the script changes, and what it leaves alone.
+    What the script changes.
   </Card>
 </Cards>
+
+Not affiliated with Proxmox Server Solutions GmbH.
