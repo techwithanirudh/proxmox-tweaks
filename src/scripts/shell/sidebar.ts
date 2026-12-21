@@ -13,6 +13,7 @@ import { say, sentence } from "../lib/wording.ts";
 import { isShown, press } from "./commands.ts";
 import { openMenu } from "./menu.ts";
 import type { MenuItem } from "./menu.ts";
+import { openTweaks } from "./tweaks.ts";
 import {
   lookForUpdate,
   newVersion,
@@ -121,9 +122,9 @@ function accountMenu(user: any) {
     };
   });
   entries.splice(entries.lastIndexOf("-"), 0, "-", {
-    icon: "ph:download-simple",
-    label: "Update Proxmox Tweaks",
-    run: openUpdate,
+    icon: "ph:palette",
+    label: "Tweaks settings",
+    run: openTweaks,
   });
   return entries;
 }
