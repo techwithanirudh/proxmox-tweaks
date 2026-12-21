@@ -1,81 +1,199 @@
-/* A Fumadocs theme with the colors of Cloudflare's Kumo, the same ones the userscript uses. */
+/*
+ * Cloudflare Kumo on Fumadocs: the userscript's tokens (src/styles/theme/_tokens.scss) mapped onto
+ * Fumadocs' colors, and its controls restyled to the userscript's button recipe.
+ */
 @theme {
   --default-font-family: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-brand: oklch(57.72% 0.2324 260);
-  --color-brand-line: oklch(51.95% 0.209 260);
-  --color-line: oklch(14.5% 0 0 / 0.1);
+  --color-brand: var(--brand);
+  --color-line: var(--line);
 }
 
 :root {
   color-scheme: light;
-  --color-fd-background: oklch(98.75% 0 0);
-  --color-fd-foreground: oklch(20.5% 0 0);
-  --color-fd-muted: oklch(96% 0 0);
-  --color-fd-muted-foreground: oklch(55.6% 0 0);
-  --color-fd-popover: #fff;
-  --color-fd-popover-foreground: oklch(20.5% 0 0);
-  --color-fd-card: #fff;
-  --color-fd-card-foreground: oklch(20.5% 0 0);
-  --color-fd-border: oklch(93.5% 0 0);
-  --color-fd-primary: oklch(42.4% 0.199 265.6);
+  --canvas: oklch(0.9875 0 0);
+  --recessed: oklch(0.965 0 0);
+  --base: #fff;
+  --tint: oklch(0.97 0 0);
+  --row-over: oklch(0.98 0 0);
+  --row-on: oklch(0.955 0 0);
+  --control: #fff;
+  --line: oklch(0.145 0 0 / 0.1);
+  --hairline: oklch(0.935 0 0);
+  --brand: oklch(0.5772 0.2324 260);
+  --text: oklch(0.205 0 0);
+  --subtle: oklch(0.556 0 0);
+  --link: oklch(0.424 0.199 265.638);
+  --badge: oklch(0.965 0 0);
+  --badge-text: oklch(0.269 0 0);
+  --lift: 0 1px 2px rgb(0 0 0 / 0.05);
+  --lift-tab: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ring: 0 0 0 1px var(--line);
+
+  --color-fd-background: var(--canvas);
+  --color-fd-foreground: var(--text);
+  --color-fd-muted: var(--recessed);
+  --color-fd-muted-foreground: var(--subtle);
+  --color-fd-popover: var(--base);
+  --color-fd-popover-foreground: var(--text);
+  --color-fd-card: var(--base);
+  --color-fd-card-foreground: var(--text);
+  --color-fd-border: var(--hairline);
+  --color-fd-primary: var(--link);
   --color-fd-primary-foreground: #fff;
-  --color-fd-secondary: #fff;
-  --color-fd-secondary-foreground: oklch(20.5% 0 0);
-  --color-fd-accent: oklch(97% 0 0);
-  --color-fd-accent-foreground: oklch(20.5% 0 0);
-  --color-fd-ring: var(--color-brand);
+  --color-fd-secondary: var(--control);
+  --color-fd-secondary-foreground: var(--text);
+  --color-fd-accent: var(--tint);
+  --color-fd-accent-foreground: var(--text);
+  --color-fd-ring: var(--brand);
 }
 
 .dark {
   color-scheme: dark;
-  --color-brand: oklch(51.95% 0.2324 260);
-  --color-brand-line: oklch(46.75% 0.209 260);
-  --color-line: oklch(32% 0 0);
-  --color-fd-background: oklch(10% 0 0);
-  --color-fd-foreground: oklch(97% 0 0);
-  --color-fd-muted: oklch(15% 0 0);
-  --color-fd-muted-foreground: oklch(70.8% 0 0);
-  --color-fd-popover: oklch(17% 0 0);
-  --color-fd-popover-foreground: oklch(97% 0 0);
-  --color-fd-card: oklch(17% 0 0);
-  --color-fd-card-foreground: oklch(97% 0 0);
-  --color-fd-border: oklch(26.9% 0 0);
-  --color-fd-primary: oklch(70.7% 0.165 254.6);
-  --color-fd-secondary: oklch(20.5% 0 0);
-  --color-fd-secondary-foreground: oklch(97% 0 0);
-  --color-fd-accent: oklch(26.9% 0 0);
-  --color-fd-accent-foreground: oklch(97% 0 0);
+  --canvas: oklch(0.1 0 0);
+  --recessed: oklch(0.15 0 0);
+  --base: oklch(0.17 0 0);
+  --tint: oklch(0.269 0 0);
+  --row-over: oklch(0.215 0 0);
+  --row-on: oklch(0.269 0 0);
+  --control: oklch(0.205 0 0);
+  --line: oklch(0.32 0 0);
+  --hairline: oklch(0.269 0 0);
+  --brand: oklch(0.51948 0.20916 260);
+  --text: oklch(0.97 0 0);
+  --subtle: oklch(0.708 0 0);
+  --link: oklch(0.707 0.165 254.624);
+  --badge: oklch(0.269 0 0);
+  --badge-text: oklch(0.922 0 0);
 }
 
-/* Links are a readable blue, filled buttons the brand blue. */
-.bg-fd-primary.text-fd-primary-foreground {
-  background: var(--color-brand);
-  box-shadow: 0 0 0 1px var(--color-brand-line);
-  &:hover {
-    background: var(--color-brand-line);
+/* Buttons: 32px tall, 8px corners, a 1px ring and a small lift in place of a border. */
+.border.bg-fd-secondary,
+[data-search-full] {
+  height: 32px;
+  padding: 0 12px;
+  gap: 6px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  transition:
+    transform 0.16s var(--ease),
+    background-color 0.12s;
+
+  &:hover,
+  &[data-popup-open] {
+    background: var(--tint);
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 }
 
-.border.bg-fd-secondary {
-  border-color: var(--color-line);
+/* The primary button is a raised brand fill. The "Install script" link in the header and the
+   mobile menu is one too, though Fumadocs draws it as a plain link in its docs layouts. */
+.bg-fd-primary.text-fd-primary-foreground,
+a[href$="proxmox-tweaks.user.js"]:not(.prose *) {
+  height: 32px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(
+    color-mix(in oklab, var(--brand), #fff 15%),
+    var(--brand)
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--brand), #000 10%),
+    inset 0 1px 0 color-mix(in oklab, var(--brand), #fff 30%),
+    var(--lift);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  transition:
+    transform 0.16s var(--ease),
+    background-color 0.12s;
+
+  &:hover {
+    color: #fff;
+    background: linear-gradient(
+      color-mix(in oklab, var(--brand), #fff 8%),
+      color-mix(in oklab, var(--brand), #000 6%)
+    );
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
 }
 
-#nd-nav a[aria-label="GitHub"] {
-  margin-inline-end: -6px;
+:is(button, a):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 0;
 }
 
+/* Search reads as a field: subtle text, and the shortcut keys as badges. */
+[data-search-full] {
+  padding-inline: 10px 6px;
+  color: var(--subtle);
+  font-weight: 400;
+
+  & kbd {
+    height: 20px;
+    padding-inline: 5px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--badge);
+    color: var(--badge-text);
+    font-size: 12px;
+    line-height: 20px;
+  }
+}
+
+/* The theme switch is a segmented control: a recessed track, the current one raised. */
+[data-theme-toggle] {
+  padding: 2px;
+  gap: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--recessed);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%);
+
+  & > * {
+    border-radius: 6px;
+  }
+
+  & > .bg-fd-accent {
+    background: var(--base);
+    box-shadow: var(--ring), var(--lift-tab);
+  }
+}
+
+/* Sidebar rows: the current page on the selected row color, not the link blue. */
 #nd-sidebar {
   background: var(--color-fd-background);
 }
 
-[data-search-full],
-[data-theme-toggle],
-[data-theme-toggle] > * {
+/* :where keeps these under the primary link above */
+:where(#nd-sidebar) a {
   border-radius: 8px;
+
+  &:hover {
+    background: var(--row-over);
+  }
+
+  &[data-active="true"] {
+    background: var(--row-on);
+    color: var(--text);
+    font-weight: 500;
+  }
 }
 
-#nd-sidebar a[data-active="true"] {
-  background: var(--color-fd-accent);
-  color: var(--color-fd-foreground);
-  font-weight: 500;
+#nd-nav a[aria-label="GitHub"] {
+  margin-inline-end: -6px;
 }
