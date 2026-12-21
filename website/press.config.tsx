@@ -1,6 +1,6 @@
 import { applyMdxPreset } from "fumadocs-mdx/config";
 import { defineDocs } from "fumadocs-mdx/macro";
-import { createPress, selectTreeRoot } from "fumapress";
+import { createPress } from "fumapress";
 import { metaSchema, pageSchema } from "fumapress/schema";
 
 import { remarkChangelog } from "./src/changelog";
@@ -38,8 +38,12 @@ export default app.config({
   ui: {
     layoutProps: {
       links: [
-        { active: "url", text: "Docs", url: "/docs" },
-        { active: "url", text: "Changelog", url: "/docs/changelog" },
+        { active: "url", text: "Changelog", url: "/changelog" },
+        {
+          text: "Install script",
+          type: "button",
+          url: asset("proxmox-tweaks.user.js"),
+        },
       ],
       nav: { title: <Logo /> },
     },
@@ -53,10 +57,7 @@ export default app.config({
       </html>
     ),
     renderPage(props) {
-      return props.renderDefault({
-        layout: "notebook",
-        layoutProps: { tree: selectTreeRoot(props.layoutProps.tree, "docs") },
-      });
+      return props.renderDefault({ layout: "notebook" });
     },
   },
 });

@@ -5,8 +5,8 @@ description: A userscript that restyles the Proxmox VE web interface.
 
 import { Step, Steps } from "fumadocs-ui/components/steps";
 
-import { Compare } from "../../src/components/compare";
-import { Features } from "../../src/components/features";
+import { Compare } from "../src/components/compare";
+import { Features } from "../src/components/features";
 
 Proxmox Tweaks changes how the Proxmox VE web interface looks and how its pages are laid out. It runs in your browser and installs nothing on the server. Drag the line to compare it with the stock interface.
 
@@ -14,12 +14,7 @@ Proxmox Tweaks changes how the Proxmox VE web interface looks and how its pages 
 
 ## Install
 
-<Callout title="Read it first">
-  This is an unofficial, personal project, not affiliated with Proxmox Server
-  Solutions GmbH. It runs on the page where you manage your server, so read the
-  [code](https://github.com/techwithanirudh/proxmox-tweaks) before you install
-  it on a server you care about.
-</Callout>
+This is an unofficial, personal project, not affiliated with Proxmox Server Solutions GmbH.
 
 <Steps>
 <Step>
@@ -40,7 +35,7 @@ Open [proxmox-tweaks.user.js](https://proxmox-tweaks.vercel.app/proxmox-tweaks.u
 
 ### Reload Proxmox
 
-The script runs on any `https://…:8006` address. For another port, a domain or a Chromium browser, read [Install](/docs/install).
+The script runs on any `https://…:8006` address. For another port, a domain or a Chromium browser, read [Install](/install).
 
 </Step>
 </Steps>
@@ -54,16 +49,16 @@ Every page, dialog and menu is restyled. These pictures are from a test server r
 ## Next
 
 <Cards>
-  <Card title="Install" href="/docs/install">
+  <Card title="Install" href="/install">
     Use another port or a domain, and see what it works with.
   </Card>
-  <Card title="Update and remove" href="/docs/update">
+  <Card title="Update and remove" href="/update">
     Check for a new version, or go back to the stock interface.
   </Card>
-  <Card title="Troubleshooting" href="/docs/troubleshooting">
+  <Card title="Troubleshooting" href="/troubleshooting">
     What to check when the page looks stock, broken or slow.
   </Card>
-  <Card title="How it works" href="/docs/how-it-works">
+  <Card title="How it works" href="/how-it-works">
     What the script changes, and what it leaves alone.
   </Card>
 </Cards>

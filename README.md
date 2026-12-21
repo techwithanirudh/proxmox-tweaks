@@ -16,7 +16,7 @@ A userscript that restyles the Proxmox VE web interface.
 2. Open [proxmox-tweaks.user.js](https://proxmox-tweaks.vercel.app/proxmox-tweaks.user.js) and confirm.
 3. Reload Proxmox.
 
-The [docs](https://proxmox-tweaks.vercel.app/docs) explain how to use another port or domain, how to update or remove the script, and what to check when something looks wrong.
+The [docs](https://proxmox-tweaks.vercel.app) explain how to use another port or domain, how to update or remove the script, and what to check when something looks wrong.
 
 ## What it changes
 
@@ -38,7 +38,7 @@ bun run build   # writes dist/proxmox-tweaks.user.js
 bun run website # runs the site
 ```
 
-[How it works](https://proxmox-tweaks.vercel.app/docs/how-it-works) explains the code, and [Contributing](https://proxmox-tweaks.vercel.app/docs/contributing) explains tests and releases.
+[How it works](https://proxmox-tweaks.vercel.app/how-it-works) explains the code, and [Contributing](https://proxmox-tweaks.vercel.app/contributing) explains tests and releases.
 
 ## License
 
