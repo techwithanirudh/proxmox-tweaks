@@ -46,6 +46,15 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
   .x-grid-cell-inner {
   font-feature-settings: "ss15" !important;
 }
+// Snapshots: empty cells stay blank (ss07), and the date drops its year (ss08).
+#{$outrank} [id^="pveGuestSnapshotTree"] .x-grid-item {
+  .x-grid-cell-inner {
+    font-feature-settings: "ss07" !important;
+  }
+  td:nth-child(3) .x-grid-cell-inner {
+    font-feature-settings: "ss07", "ss08" !important;
+  }
+}
 // Backup jobs: the schedule in words (ss10), the next run without its year and seconds (ss09).
 #{$outrank} [id^="pveDcBackupView"] .x-grid-item {
   td:nth-child(3) .x-grid-cell-inner {

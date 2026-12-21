@@ -414,8 +414,10 @@ def schedules(glyph, seq):
         "  sub"
         + " @DG' lookup GONE" * 4
         + f" {hyphen}' lookup GONE @DG @DG {hyphen};",
-        f"  sub {colon} @DG @DG {colon}' lookup GONE @DG' lookup GONE @DG' lookup GONE;",
         "} NEXTRUN;",
+        "lookup SECONDS {",
+        f"  sub {colon} @DG @DG {colon}' lookup GONE @DG' lookup GONE @DG' lookup GONE;",
+        "} SECONDS;",
         "lookup NEXTMONTH {",
         f"  sub pt.none [{zero} {glyph['1']}]' lookup MONTH @DG' {hyphen};",
         "} NEXTMONTH;",
@@ -425,7 +427,10 @@ def schedules(glyph, seq):
         "lookup MONTHNAME {",
         *(f"  sub pt.month{m} by {seq(n)};" for m, n in enumerate(MONTHS, 1)),
         "} MONTHNAME;",
-        "feature ss09 { lookup NEXTRUN; lookup NEXTMONTH; lookup NEXTGAP; lookup MONTHNAME; } ss09;",
+        "feature ss09 { lookup NEXTRUN; lookup SECONDS; lookup NEXTMONTH; lookup NEXTGAP;"
+        " lookup MONTHNAME; } ss09;",
+        # A snapshot's date: the same, keeping its seconds.
+        "feature ss08 { lookup NEXTRUN; lookup NEXTMONTH; lookup NEXTGAP; lookup MONTHNAME; } ss08;",
     ]
 
 
@@ -563,6 +568,12 @@ def main():
         *(f"  ignore sub {primed(k)} @AN;" for k, _ in cells),
         *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(cells, celled)),
         "} CCOLLAPSE;",
+        # The same words for a table that leaves an empty cell blank, as the snapshots do.
+        "lookup CKEEP {",
+        *(f"  ignore sub @AN {primed(k)};" for k, _ in cells if k != "\u00a0"),
+        *(f"  ignore sub {primed(k)} @AN;" for k, _ in cells if k != "\u00a0"),
+        *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(cells, celled) if k != "\u00a0"),
+        "} CKEEP;",
         # A cell that is one plain space, as a user's name with neither part, reads as a dimmed dash.
         f"@ALL = [{' '.join(sorted(set(glyph.values())))}];",
         "lookup LONESPACE {",
@@ -616,6 +627,7 @@ def main():
         "feature ss20 { lookup COLLAPSE; lookup EXPAND; } ss20;",
         "feature ss18 { lookup VCOLLAPSE; lookup EXPAND; } ss18;",
         "feature ss17 { lookup CCOLLAPSE; lookup LONESPACE; lookup EXPAND; } ss17;",
+        "feature ss07 { lookup CKEEP; lookup EXPAND; } ss07;",
         "feature ss16 { lookup WCOLLAPSE; lookup EXPAND; } ss16;",
         "feature ss15 { lookup ACOLLAPSE; lookup EXPAND; } ss15;",
         "feature ss14 { lookup TCOLLAPSE; lookup EXPAND; } ss14;",
