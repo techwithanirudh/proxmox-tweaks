@@ -35,3 +35,20 @@ export const phosphorIcons = (): LoaderPlugin => ({
   name: "phosphor-icons",
   transformPageTree: { file: draw, folder: draw, separator: draw },
 });
+
+/** The docs sit in one `docs` folder so their URLs start with /docs; list its pages at the sidebar's top level instead. */
+export const flattenDocs = (): LoaderPlugin => ({
+  name: "flatten-docs",
+  transformPageTree: {
+    root(node) {
+      const [only] = node.children;
+      if (node.children.length !== 1 || only?.type !== "folder") {
+        return node;
+      }
+      return {
+        ...node,
+        children: only.index ? [only.index, ...only.children] : only.children,
+      };
+    },
+  },
+});

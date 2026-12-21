@@ -6,7 +6,7 @@ import { metaSchema, pageSchema } from "fumapress/schema";
 import { remarkChangelog } from "./src/changelog";
 import { asset } from "./src/components/asset";
 import { Logo } from "./src/components/logo";
-import { phosphorIcons } from "./src/icons";
+import { flattenDocs, phosphorIcons } from "./src/icons";
 
 const docs = defineDocs({
   dir: "content/docs",
@@ -22,7 +22,7 @@ const docs = defineDocs({
 const NAME = "Proxmox Tweaks";
 
 export const app = createPress(docs.toFumadocsSource({ baseDir: "docs" }), {
-  loaderPlugins: [phosphorIcons()],
+  loaderPlugins: [phosphorIcons(), flattenDocs()],
 });
 
 export default app.config({
