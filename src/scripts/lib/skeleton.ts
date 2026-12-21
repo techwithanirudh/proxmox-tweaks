@@ -22,8 +22,10 @@ const rows = (cols: Column[], count: number, height: number) =>
         .join("")}</div>`
   ).join("");
 
+type Placed = HTMLElement & { ptHtml?: string };
+
 function place(root: Element, html: string, at = "") {
-  let el: any = root.querySelector(":scope > .pt-skeleton");
+  let el = root.querySelector<Placed>(":scope > .pt-skeleton");
   if (!el) {
     el = document.createElement("div");
     el.className = "pt-skeleton";
@@ -40,12 +42,15 @@ function place(root: Element, html: string, at = "") {
 export const clearSkeleton = (root: Element) =>
   root.querySelector(":scope > .pt-skeleton")?.remove();
 
-const keyOf = (grid: any) => `${grid.xtype} ${grid.itemId ?? ""}`;
+const keyOf = (grid: Ext.panel.Table) => `${grid.xtype} ${grid.itemId ?? ""}`;
 
-export const remember = (grid: any, count: number, height: number) =>
-  seen.set(keyOf(grid), { count, height: height / count });
+export const remember = (
+  grid: Ext.panel.Table,
+  count: number,
+  height: number
+) => seen.set(keyOf(grid), { count, height: height / count });
 
-export function tableSkeleton(grid: any) {
+export function tableSkeleton(grid: Ext.panel.Table) {
   const root = grid.el.dom;
   const box = root.getBoundingClientRect();
   const head = grid.headerCt.el.dom.getBoundingClientRect();

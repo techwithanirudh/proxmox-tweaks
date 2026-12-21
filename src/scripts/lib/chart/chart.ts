@@ -39,7 +39,7 @@ function followPointer(
   });
 }
 
-export function chartCard(chart: any) {
+export function chartCard(chart: Proxmox.widget.RRDChart) {
   const series = seriesOf(chart);
   const id = `pt-g${uid++}`;
   const el = document.createElement("section");

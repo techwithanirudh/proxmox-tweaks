@@ -46,18 +46,19 @@ const niceStep = (span: number) => {
   const [, round] = ROUND.find(([below]) => lead < below) ?? [0, 10];
   return round * power;
 };
-export function seriesOf(chart: any): Series[] {
+export function seriesOf(chart: Proxmox.widget.RRDChart): Series[] {
   const series = chart.fields
-    .map((f: any, index: number) => ({
+    .map((f, index: number) => ({
       field: f.yField ?? f,
       index,
       name: sentence(f.title ?? chart.fieldTitles?.[index] ?? f),
       off: !!f.hidden,
     }))
     .filter(
-      ({ field }: Series) => !CAPACITY.test(field) && typeof field === "string"
+      ({ field }: Pick<Series, "field">) =>
+        !CAPACITY.test(field) && typeof field === "string"
     )
-    .map((s: Series, at: number) => ({
+    .map((s, at: number) => ({
       ...s,
       at,
       color: s.field === "errors" ? ERRORS : COLORS[at % COLORS.length],
@@ -68,7 +69,11 @@ export function seriesOf(chart: any): Series[] {
   return series;
 }
 
-function unitOf(chart: any, series: Series[], max: number): Unit {
+function unitOf(
+  chart: Proxmox.widget.RRDChart,
+  series: Series[],
+  max: number
+): Unit {
   const bytes =
     /^bytes/.test(chart.unit) ||
     /net|disk/.test(String(chart.fields[0]?.yField ?? chart.fields[0]));
@@ -99,11 +104,11 @@ const ticksUpTo = (top: number) => {
   return ticks;
 };
 
-const rowsOf = (chart: any, series: Series[]): Row[] =>
+const rowsOf = (chart: Proxmox.widget.RRDChart, series: Series[]): Row[] =>
   chart
     .getStore()
     .getRange()
-    .map(({ data }: any) => ({
+    .map(({ data }) => ({
       t: +new Date(data.time),
       v: series.map((s) => data[s.field]),
     }))
@@ -114,7 +119,7 @@ export const hasData = (rows: Row[], { at }: Series) =>
   rows.some((row) => row.v[at] != null);
 
 export function viewOf(
-  chart: any,
+  chart: Proxmox.widget.RRDChart,
   series: Series[],
   svg: Element,
   [width, height]: [number, number]

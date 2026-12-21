@@ -79,6 +79,18 @@ declare namespace Proxmox {
   const NodeName: string | undefined;
   const UserName: string | undefined;
   const defaultLang: string | undefined;
+
+  namespace widget {
+    /** Its Ext parent, the Cartesian chart, ships outside ext-all, so these come from there. */
+    interface RRDChart {
+      fieldTitles?: string[];
+      /** Each is a field name or a series config; the code reads yField and title off both. */
+      fields: any[];
+      getStore(): Ext.data.Store;
+      title: string;
+      titleText?: string;
+    }
+  }
 }
 
 declare namespace PVE {
