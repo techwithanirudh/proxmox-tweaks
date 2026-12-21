@@ -45,7 +45,7 @@ export default app.config({
           url: asset("proxmox-tweaks.user.js"),
         },
       ],
-      nav: { title: <Logo /> },
+      nav: { mode: "top", title: <Logo /> },
     },
     renderRoot: ({ head, children }) => (
       <html lang="en" suppressHydrationWarning>
