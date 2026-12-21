@@ -39,31 +39,21 @@ const FEATURES = [
   },
 ];
 
+/** One card per change, each with a screenshot in the reader's theme. */
 export function Features() {
   return (
-    <section className="mt-24">
-      <h2 className="text-2xl/tight font-semibold tracking-[-0.015em]">
-        What changes
-      </h2>
-      <p className="text-fd-muted-foreground mt-2 max-w-[64ch] text-pretty">
-        Every page, dialog and menu is restyled. These pictures are from a test
-        server running Proxmox VE 9.3.
-      </p>
-      <div className="border-line bg-fd-border mt-6 grid gap-px overflow-hidden rounded-lg border shadow-xs sm:grid-cols-2">
-        {FEATURES.map(({ alt, name, shot, text }) => (
-          <div key={shot} className="bg-fd-card flex flex-col">
-            <div className="p-6">
-              <h3 className="font-semibold">{name}</h3>
-              <p className="text-fd-muted-foreground mt-1 text-pretty">
-                {text}
-              </p>
-            </div>
-            <div className="mt-auto ml-6 overflow-hidden rounded-tl-lg border-t border-l">
-              <Shot name={shot} alt={alt} width={1200} height={720} />
-            </div>
+    <div className="not-prose border-line bg-fd-border grid gap-px overflow-hidden rounded-lg border shadow-xs sm:grid-cols-2">
+      {FEATURES.map(({ alt, name, shot, text }) => (
+        <div key={shot} className="bg-fd-card flex flex-col">
+          <div className="p-6">
+            <h3 className="font-semibold">{name}</h3>
+            <p className="text-fd-muted-foreground mt-1 text-pretty">{text}</p>
           </div>
-        ))}
-      </div>
-    </section>
+          <div className="mt-auto ml-6 overflow-hidden rounded-tl-lg border-t border-l">
+            <Shot name={shot} alt={alt} width={1200} height={720} />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

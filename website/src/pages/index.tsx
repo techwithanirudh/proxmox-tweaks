@@ -65,7 +65,16 @@ export default function Home() {
         </LinkButton>
       </div>
       <Compare />
-      <Features />
+      <section className="mt-24">
+        <h2 className="text-2xl/tight font-semibold tracking-[-0.015em]">
+          What changes
+        </h2>
+        <p className="text-fd-muted-foreground mt-2 mb-6 max-w-[64ch] text-pretty">
+          Every page, dialog and menu is restyled. These pictures are from a
+          test server running Proxmox VE 9.3.
+        </p>
+        <Features />
+      </section>
       <section className="mt-24">
         <h2 className="text-2xl/tight font-semibold tracking-[-0.015em]">
           Install
