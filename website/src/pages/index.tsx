@@ -15,7 +15,7 @@ export function getConfig() {
 export default function Home() {
   return (
     <Shell>
-      <main className="mx-auto w-full max-w-[1200px] px-6 py-16">
+      <main className="mx-auto w-full max-w-(--fd-layout-width) px-4 py-16">
         <Hero />
       </main>
     </Shell>
