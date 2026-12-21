@@ -38,7 +38,7 @@ function stockText(scope: Grid, column: Config, args: Args) {
   try {
     const fn =
       typeof renderer === "string"
-        ? (scope.resolveListenerScope?.(scope)?.[renderer] ??
+        ? ((scope.resolveListenerScope?.(scope) as Config)?.[renderer] ??
           ((v: unknown) => v))
         : renderer;
     const owner =

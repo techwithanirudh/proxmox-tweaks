@@ -59,7 +59,7 @@ export function dressKeyValue(grid: Ext.panel.Table) {
   ): string => {
     const fn =
       typeof renderer === "string"
-        ? (grid[renderer] ?? scope?.[renderer])
+        ? ((grid as Config)[renderer] ?? scope?.[renderer])
         : renderer;
     return fn?.apply(grid, args) ?? esc(args[0]);
   };

@@ -1,5 +1,5 @@
 const SHARES = [62, 84, 48, 72, 56, 90, 40];
-const seen = new Map();
+const seen = new Map<string, { count: number; height: number }>();
 
 interface Column {
   at: number;
@@ -23,6 +23,7 @@ const rows = (cols: Column[], count: number, height: number) =>
   ).join("");
 
 type Placed = HTMLElement & { ptHtml?: string };
+type GridColumn = Ext.grid.column.Column;
 
 function place(root: Element, html: string, at = "") {
   let el = root.querySelector<Placed>(":scope > .pt-skeleton");
@@ -64,8 +65,8 @@ export function tableSkeleton(grid: Ext.panel.Table) {
   const count = Math.max(1, Math.min(last.count, fits));
   const cols = grid.headerCt
     .getGridColumns()
-    .filter((c) => !c.hidden && c.el)
-    .map((c, i) => {
+    .filter((c: GridColumn) => !c.hidden && c.el)
+    .map((c: GridColumn, i: number) => {
       const pad = i ? 12 : 20;
       return {
         at: c.el.dom.getBoundingClientRect().left - head.left + pad,
@@ -73,7 +74,7 @@ export function tableSkeleton(grid: Ext.panel.Table) {
         end: /right|end/.test(c.align),
       };
     })
-    .filter((c) => c.room > 12);
+    .filter((c: Column) => c.room > 12);
   place(
     root,
     rows(cols, count, height),

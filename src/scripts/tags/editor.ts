@@ -47,7 +47,7 @@ export function editTags(stock: PVE.panel.TagEditContainer) {
       stock.fireEvent("change", now);
     }
   };
-  const win = Ext.create("Ext.window.Window", {
+  const win: Ext.window.Window = Ext.create("Ext.window.Window", {
     title: say("Edit tags", gettext("Edit Tags")),
     modal: true,
     width: 460,
