@@ -4,5 +4,5 @@
   "installCommand": "bun install --frozen-lockfile",
   "buildCommand": "bun run vercel-build",
   "outputDirectory": "website/dist/public",
-  "ignoreCommand": "[ \"$VERCEL_ENV\" != production ] && exit 1; git diff --quiet HEAD^ HEAD -- package.json"
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- package.json"
 }
