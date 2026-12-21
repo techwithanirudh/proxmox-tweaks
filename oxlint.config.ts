@@ -16,7 +16,7 @@ export default defineConfig({
       files: [
         "src/scripts/dialogs/**",
         "src/scripts/lib/ext.ts",
-        "src/scripts/tables/**",
+
         "src/scripts/types/**",
         "tools/**",
       ],

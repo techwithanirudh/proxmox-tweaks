@@ -12,6 +12,7 @@ type Args = [value: unknown, meta: Meta, ...rest: unknown[]];
 /** Fields hold values of any type, and each cell names the one it reads. */
 type Cell = (
   this: Grid,
+  // oxlint-disable-next-line typescript/no-explicit-any -- see above
   value: any,
   record: Ext.data.Model,
   stock: string
