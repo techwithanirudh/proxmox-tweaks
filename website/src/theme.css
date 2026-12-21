@@ -226,3 +226,18 @@
     scroll-behavior: smooth;
   }
 }
+
+/* The notebook layout caps its header with the content; run its bottom line across the window anyway. */
+#nd-subnav > [data-header-body] {
+  position: relative;
+  border-bottom-color: transparent;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: -100vw;
+    bottom: -1px;
+    height: 1px;
+    background: var(--color-fd-border);
+  }
+}
