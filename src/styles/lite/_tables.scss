@@ -183,6 +183,14 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     (9, 8, auto, 3, null)
   )
 );
+// A job's schedule and selection in the text colour, the rest dimmed.
+#{$cards}
+  > [id^="pveDcBackupView"]
+  .x-grid-item
+  td:is(:nth-child(3), :nth-child(8))
+  .x-grid-cell-inner {
+  color: var(--text) !important;
+}
 // A job's Enabled reads Yes or No, at the right, as in the userscript, not a tick.
 #{$cards}
   > [id^="pveDcBackupView"]

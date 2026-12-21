@@ -46,6 +46,15 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
   .x-grid-cell-inner {
   font-feature-settings: "ss15" !important;
 }
+// Backup jobs: the schedule in words (ss10), the next run without its year and seconds (ss09).
+#{$outrank} [id^="pveDcBackupView"] .x-grid-item {
+  td:nth-child(3) .x-grid-cell-inner {
+    font-feature-settings: "ss10" !important;
+  }
+  td:nth-child(4) .x-grid-cell-inner {
+    font-feature-settings: "ss09" !important;
+  }
+}
 // Network: the type column draws the interface's icon (ss14), and an empty comment stays blank.
 #{$outrank} [id^="proxmoxNodeNetworkView"] .x-grid-item {
   td:nth-child(3) .x-grid-cell-inner {

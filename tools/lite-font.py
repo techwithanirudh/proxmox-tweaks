@@ -14,6 +14,8 @@ where the userscript rewrites text:
 - ss17, cells: the same for the table cells the userscript's table plans reword.
   A firewall rule's action gets the userscript's status dot before it.
 - ss16, directions: the firewall's in and out, for that one column.
+- ss10, schedules: a backup job's schedule in words. ss09, next run: its date without the
+  year and seconds, the month by name.
 - ss15, any: an empty firewall address or protocol cell reads Any.
 - Colour: the userscript writes Yes in the text colour and No and an empty cell's dash dimmed,
   whatever the column's colour. The cells' Yes, No and dash are drawn as colour glyphs (COLR),
@@ -121,6 +123,20 @@ DOTTED = {"Accept": SUCCESS, "Drop": DANGER, "Reject": WARNING}
 # A task's status, for ss13 on the Tasks page's status column: a dot before it, green for OK;
 # an error loses Ext's "Error: " and goes red, dot and words; warnings go amber.
 DOT, DOT_GAP = 6, 8  # px
+# Backup jobs, as tables/values.ts's schedule() words them, for ss10 on the Schedule column:
+# "sun 01:00" reads "Sunday at 01:00", "mon..fri 1:00" "Mon to Fri at 01:00", a bare time or
+# mon..sun "Daily at", and "*/30" "Every 30 minutes".
+DAYS = {
+    "mon": "Monday",
+    "tue": "Tuesday",
+    "wed": "Wednesday",
+    "thu": "Thursday",
+    "fri": "Friday",
+    "sat": "Saturday",
+    "sun": "Sunday",
+}
+# And the next run, for ss09 on its column: "2026-12-27 06:30:00" reads "Dec 27 06:30".
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 # The firewall's empty address and protocol cells read Any, for ss15 on those columns.
 ANY = {"\u00a0": "Any"}
 # The firewall's direction, for ss16 on that column alone: a bare "in" elsewhere is a word.
@@ -299,6 +315,114 @@ def icon(font, name):
     return pen.glyph()
 
 
+def schedules(glyph, seq):
+    """ss10 and ss09: a backup job's schedule and next run, worded as the userscript does."""
+    space, colon, hyphen = glyph[" "], glyph[":"], glyph["-"]
+    digits = [glyph[str(d)] for d in range(10)]
+    zero = glyph["0"]
+    days = [f"pt.day.{d}" for d in DAYS]
+    every = sorted(set(glyph.values()) - {space}) + [space, "pt.none", "pt.to", "pt.daily", *days]
+    return [
+        f"@DAY = [{' '.join(days)}];",
+        f"@ANY = [{' '.join(every)}];",
+        f"@DG = [{' '.join(digits)}];",
+        "lookup DAYNAMES {",
+        *(f"  sub {seq(d)} by pt.day.{d};" for d in DAYS),
+        f"  sub {glyph['.']} {glyph['.']} by pt.to;",
+        "} DAYNAMES;",
+        "lookup EVERYDAY {",
+        "  sub pt.day.mon pt.to pt.day.sun by pt.daily;",
+        "} EVERYDAY;",
+        "lookup FULL {",
+        *(f"  sub pt.day.{d} by {seq(n + ' at')};" for d, n in DAYS.items()),
+        "} FULL;",
+        "lookup SHORTAT {",
+        *(f"  sub pt.day.{d} by {seq(n[:3] + ' at')};" for d, n in DAYS.items()),
+        "} SHORTAT;",
+        "lookup SHORT {",
+        *(f"  sub pt.day.{d} by {seq(n[:3])};" for d, n in DAYS.items()),
+        "} SHORT;",
+        "lookup WORDS {",
+        f"  sub pt.to by {seq(' to ')};",
+        f"  sub pt.daily by {seq('Daily at')};",
+        f"  sub {glyph[',']} by {glyph[',']} {space};",
+        f"  sub {glyph['*']} by {seq('Every ')};",
+        f"  sub {glyph['/']} by pt.none;",
+        "} WORDS;",
+        "lookup LEAD {",
+        *(f"  sub {d} by {seq('Daily at ')} {d};" for d in digits),
+        "} LEAD;",
+        "lookup LEAD0 {",
+        *(f"  sub {d} by {seq('Daily at ')} {zero} {d};" for d in digits),
+        "} LEAD0;",
+        "lookup PAD {",
+        *(f"  sub {d} by {zero} {d};" for d in digits),
+        "} PAD;",
+        "lookup MINUTES {",
+        *(f"  sub {d} by {d} {seq(' minutes')};" for d in digits),
+        "} MINUTES;",
+        # A lookup's "ignore" ends its work on that glyph, so each test is a lookup of its own,
+        # and lookups run in the order they are written, whatever order a feature lists them.
+        "lookup LONEDAY {",
+        f"  ignore sub @ANY @DAY' {space};",
+        f"  sub @DAY' lookup FULL {space};",
+        "} LONEDAY;",
+        "lookup DAYLIST {",
+        f"  sub @DAY' lookup SHORTAT {space};",
+        "  sub @DAY' lookup SHORT;",
+        "  sub [pt.to pt.daily]' lookup WORDS;",
+        f"  sub {glyph[',']}' lookup WORDS;",
+        "} DAYLIST;",
+        "lookup EVERYMIN {",
+        f"  ignore sub {glyph['*']} {glyph['/']} @DG' @DG;",
+        f"  sub {glyph['*']} {glyph['/']} @DG' lookup MINUTES;",
+        f"  sub {glyph['*']} {glyph['/']} @DG @DG' lookup MINUTES;",
+        "} EVERYMIN;",
+        "lookup SLASH {",
+        f"  sub {glyph['*']} {glyph['/']}' lookup WORDS;",
+        "} SLASH;",
+        "lookup EVERY {",
+        f"  ignore sub @ANY {glyph['*']}';",
+        f"  sub {glyph['*']}' lookup WORDS;",
+        "} EVERY;",
+        "lookup HOUR {",
+        f"  sub {space} @DG' lookup PAD {colon};",
+        "} HOUR;",
+        "lookup BARE {",
+        "  ignore sub @ANY @DG';",
+        f"  sub @DG' lookup LEAD0 {colon};",
+        "  sub @DG' lookup LEAD;",
+        "} BARE;",
+        "feature ss10 { lookup DAYNAMES; lookup EVERYDAY; lookup LONEDAY; lookup DAYLIST;"
+        " lookup EVERYMIN; lookup SLASH; lookup EVERY; lookup HOUR; lookup BARE; } ss10;",
+        "lookup GONE {",
+        f"  sub [{' '.join(digits)} {hyphen} {colon}] by pt.none;",
+        "} GONE;",
+        "lookup GAP {",
+        f"  sub {hyphen} by {space};",
+        "} GAP;",
+        "lookup MONTH {",
+        *(f"  sub {seq(f'{m:02d}')} by pt.month{m};" for m in range(1, 13)),
+        "} MONTH;",
+        "lookup NEXTRUN {",
+        "  sub"
+        + " @DG' lookup GONE" * 4
+        + f" {hyphen}' lookup GONE @DG @DG {hyphen};",
+        f"  sub {colon} @DG @DG {colon}' lookup GONE @DG' lookup GONE @DG' lookup GONE;",
+        "} NEXTRUN;",
+        "lookup NEXTMONTH {",
+        f"  sub pt.none [{zero} {glyph['1']}]' lookup MONTH @DG' {hyphen};",
+        "} NEXTMONTH;",
+        "lookup NEXTGAP {",
+        f"  sub [{' '.join(f'pt.month{m}' for m in range(1, 13))}] {hyphen}' lookup GAP;",
+        "} NEXTGAP;",
+        "lookup MONTHNAME {",
+        *(f"  sub pt.month{m} by {seq(n)};" for m, n in enumerate(MONTHS, 1)),
+        "} MONTHNAME;",
+        "feature ss09 { lookup NEXTRUN; lookup NEXTMONTH; lookup NEXTGAP; lookup MONTHNAME; } ss09;",
+    ]
+
+
 def main():
     font = TTFont(SOURCE)
     font.ensureDecompiled()
@@ -338,7 +462,9 @@ def main():
     typed = [f"pt.type{i}" for i in range(len(types))]
     sums = sorted(SUMMARY.items(), key=lambda kv: -len(kv[0]))
     summed = [f"pt.sum{i}" for i in range(len(sums))]
-    extra = celled + wayed + anyed + typed + summed + ["pt.uptime", "pt.none"]
+    sched = [f"pt.day.{d}" for d in DAYS] + ["pt.to", "pt.daily"]
+    sched += [f"pt.month{m}" for m in range(1, 13)]
+    extra = celled + wayed + anyed + typed + summed + sched + ["pt.uptime", "pt.none"]
     drawn = [f"pt.icon.{n}" for n in (TREE, ARROWS)]
     font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn + ["pt.ok", "pt.warnings"])
     for name in added + held + extra + ["pt.ok", "pt.warnings"]:
@@ -487,6 +613,7 @@ def main():
         f"  sub [{dots[WARNING]} @AMBER] @PLAIN' lookup AMBER;",
         "} SPREAD;",
         "feature ss13 { lookup STATUS; lookup MARK; lookup SPREAD; } ss13;",
+        *schedules(glyph, seq),
         "feature ss19 {",
     ]
     for n in range(REACH):
