@@ -406,7 +406,7 @@ $groups: (
 // A wizard's step: the same grid, inside the step, which scrolls in Ext's fixed height. Steps
 // that hold a radio set or show a table keep Proxmox's layout: Ext sizes a table from its box.
 $step: "#{$wizard} > .x-window-bodyWrap > .x-window-body > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-tabpanel-child";
-$step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-grid#{$shown})), [id^='pveQemuOSPanel']) > .x-panel-bodyWrap > .x-panel-body";
+$step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-grid#{$shown})), [id^='pveQemuOSPanel'], [id^='pveQemuProcessorPanel']) > .x-panel-bodyWrap > .x-panel-body";
 #{$step-grid} {
   @include form-grid;
   align-content: flex-start;
@@ -488,6 +488,77 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
     margin: 0 0 8px !important;
     color: var(--text);
     @include type(14px, 500, 21px);
+  }
+  // The CPU flags follow their label. Ext measured the table while its box had no width, so
+  // the columns take their widths here: the description gets what the others leave.
+  .x-grid#{$shown}:not(:is(#{$whole}) *) {
+    order: 790;
+    $cols: (
+      1: 200px,
+      2: 120px,
+      3: auto,
+      4: 100px,
+    );
+    :is(
+      .x-grid-header-ct,
+      .x-grid-body,
+      .x-grid-view,
+      .x-grid-item-container,
+      table.x-grid-item
+    ),
+    .x-grid-header-ct > .x-box-inner,
+    .x-grid-header-ct > .x-box-inner > .x-box-target {
+      width: 100% !important;
+    }
+    .x-grid-header-ct > .x-box-inner > .x-box-target {
+      display: flex;
+      height: auto !important;
+      > .x-column-header {
+        position: relative !important;
+        left: 0 !important;
+        flex: 0 0 auto;
+        &:nth-child(3) {
+          flex: 1 1 0;
+          min-width: 0;
+        }
+      }
+    }
+    @each $n, $w in $cols {
+      .x-grid-header-ct .x-column-header:nth-child(#{$n}),
+      td.x-grid-cell:nth-child(#{$n}) {
+        width: $w !important;
+      }
+    }
+    // A long description stops at three lines, as in the userscript.
+    td.x-grid-cell:nth-child(3) > .x-grid-cell-inner {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      padding-bottom: 0 !important;
+      margin-bottom: 8px;
+    }
+    // Its bottom bar: the supported-only box, then how many flags show, at the end.
+    .x-toolbar,
+    .x-toolbar > .x-box-inner,
+    .x-toolbar > .x-box-inner > .x-box-target {
+      width: 100% !important;
+    }
+    .x-toolbar > .x-box-inner > .x-box-target {
+      display: flex;
+      align-items: center;
+      > * {
+        order: 0 !important;
+        flex: 0 0 auto !important;
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: auto !important;
+      }
+      > .x-toolbar-item:not(.x-field, .x-toolbar-text) {
+        flex-grow: 1 !important;
+      }
+    }
   }
 }
 
