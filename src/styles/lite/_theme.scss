@@ -4,9 +4,16 @@
 // Proxmox picks the theme on the server: "crisp" has no dark stylesheet, "proxmox-dark" links
 // it, and "auto" links it with a prefers-color-scheme media query.
 $dark-sheet: 'link[href*="theme-proxmox-dark"]';
+// The font draws a table's Yes, No and empty dash in colours of its own: palette 0 is light's
+// --text and --subtle, palette 1 dark's (tools/lite-font.py).
+@font-palette-values --pt-dark {
+  font-family: "Inter Variable";
+  base-palette: 1;
+}
 @mixin dark {
   @include tokens.dark;
   color-scheme: dark;
+  font-palette: --pt-dark;
   --check: var(--i-check-bold);
   --dots: var(--w-dots-three);
   --power: var(--w-power);

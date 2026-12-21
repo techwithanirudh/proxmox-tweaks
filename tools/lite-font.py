@@ -14,6 +14,9 @@ where the userscript rewrites text:
 - ss17, cells: the same for the table cells the userscript's table plans reword.
 - ss16, directions: the firewall's in and out, for that one column.
 - ss15, any: an empty firewall address or protocol cell reads Any.
+- Colour: the userscript writes Yes in the text colour and No and an empty cell's dash dimmed,
+  whatever the column's colour. The cells' Yes, No and dash are drawn as colour glyphs (COLR),
+  in palette 0 for light and palette 1 for dark, which the lite style picks with font-palette.
 - ss14, interface types: the node's Network type column, reworded, with the userscript's
   icon for the type drawn far to the left of the word, in front of the interface's name.
 
@@ -27,13 +30,14 @@ It writes src/styles/lite/inter-lite.woff2, which build.ts embeds in the lite st
 import re
 from pathlib import Path
 
+from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.ttLib import TTFont
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.svgLib.path import parse_path
-from fontTools.ttLib.tables._g_l_y_f import Glyph
+from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
@@ -68,7 +72,14 @@ CELLS = {
     "OVS Bridge": "OVS bridge",
     # Ext fills an empty cell with a no-break space; the userscript writes a dash.
     "\u00a0": "–",
+    # Stock words kept, so they take their colour.
+    "Yes": "Yes",
+    "No": "No",
 }
+# The cells' words drawn in a colour of their own, as a palette entry: 0 the text, 1 dimmed.
+COLOURED = {"Yes": 0, "No": 1, "–": 1}
+# The palettes, light then dark: --text and --subtle from theme/_tokens.scss, as sRGB.
+PALETTES = [["oklch(0.205 0 0)", "oklch(0.556 0 0)"], ["oklch(0.97 0 0)", "oklch(0.708 0 0)"]]
 # The firewall's empty address and protocol cells read Any, for ss15 on those columns.
 ANY = {"\u00a0": "Any"}
 # The firewall's direction, for ss16 on that column alone: a bare "in" elsewhere is a word.
@@ -179,6 +190,13 @@ def chain_rules(sub):
     return rules
 
 
+def grey(oklch):
+    """An achromatic oklch() as sRGB in 0..1: its lightness cubed is the linear light."""
+    light = float(re.match(r"oklch\(([\d.]+) 0 0\)", oklch)[1]) ** 3
+    value = 12.92 * light if light <= 0.0031308 else 1.055 * light ** (1 / 2.4) - 0.055
+    return (value, value, value, 1.0)
+
+
 def icon(font, name):
     """A Phosphor icon as a glyph with no advance, drawn ICON_SHIFT to the left of where it
     sits and centred on the middle of a table cell's 21px line."""
@@ -242,6 +260,33 @@ def main():
         font["glyf"].glyphs[name] = Glyph()
         font["hmtx"].metrics[name] = (0, 0)
         font["gvar"].variations[name] = []
+    # A coloured copy of each letter the coloured words use: a composite of the letter, with
+    # its advance, whose COLR layer is the letter in its palette entry.
+    paint = {}
+    for phrase, entry in COLOURED.items():
+        for c in phrase:
+            name = f"pt.colour{entry}.{glyph[c]}"
+            if name in paint:
+                continue
+            paint[name] = (glyph[c], entry)
+            letter = Glyph()
+            letter.numberOfContours = -1
+            part = GlyphComponent()
+            part.glyphName, part.x, part.y, part.flags = glyph[c], 0, 0, 0
+            letter.components = [part]
+            font.setGlyphOrder(font.getGlyphOrder() + [name])
+            font["glyf"].glyphs[name] = letter
+            font["hmtx"].metrics[name] = font["hmtx"].metrics[glyph[c]]
+            font["gvar"].variations[name] = []
+    font["COLR"] = buildCOLR({n: [(base, entry)] for n, (base, entry) in paint.items()}, version=0)
+    font["CPAL"] = buildCPAL([[grey(c) for c in palette] for palette in PALETTES])
+
+    def painted(text):
+        entry = COLOURED.get(text)
+        if entry is None:
+            return seq(text)
+        return " ".join(f"pt.colour{entry}.{glyph[c]}" for c in text)
+
     for name in drawn:
         shape = icon(font, name.removeprefix("pt.icon."))
         shape.recalcBounds(font["glyf"])
@@ -289,8 +334,9 @@ def main():
         "lookup EXPAND {",
         *(
             f"  sub {p} by {seq(v)};"
-            for (_, v), p in zip(pairs + kept + cells + ways + anys, added + held + extra)
+            for (_, v), p in zip(pairs + kept + ways + anys, added + held + wayed + anyed)
         ),
+        *(f"  sub {p} by {painted(v)};" for (_, v), p in zip(cells, celled)),
         *(f"  sub {p} by pt.icon.{i} {seq(v)};" for (_, (i, v)), p in zip(types, typed)),
         "} EXPAND;",
         "lookup LOWER {",
