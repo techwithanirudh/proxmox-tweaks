@@ -11,7 +11,8 @@ where the userscript rewrites text:
   placeholder glyph, which then expands into the new phrase.
 - ss18, values: the same for the values key-value.ts rewords, only where the phrase
   stands alone, not inside a longer word or number.
-- ss17, cells: the same for the table cells the userscript's table plans reword.
+- ss17, cells: the same for the table cells the userscript's table plans reword. A cell of one
+  space (kept with white-space: pre) reads as a dimmed dash.
   A firewall rule's action gets the userscript's status dot before it.
 - ss16, directions: the firewall's in and out, for that one column.
 - ss10, schedules: a backup job's schedule in words. ss09, next run: its date without the
@@ -543,6 +544,13 @@ def main():
         *(f"  ignore sub {primed(k)} @AN;" for k, _ in cells),
         *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(cells, celled)),
         "} CCOLLAPSE;",
+        # A cell that is one plain space, as a user's name with neither part, reads as a dimmed dash.
+        f"@ALL = [{' '.join(sorted(set(glyph.values())))}];",
+        "lookup LONESPACE {",
+        f"  ignore sub @ALL {space}';",
+        f"  ignore sub {space}' @ALL;",
+        f"  sub {space}' by pt.colour{SUBTLE}.{glyph['–']};",
+        "} LONESPACE;",
         "lookup WCOLLAPSE {",
         *(f"  ignore sub @AN {primed(k)};" for k, _ in ways),
         *(f"  ignore sub {primed(k)} @AN;" for k, _ in ways),
@@ -588,7 +596,7 @@ def main():
         "} LOWER;",
         "feature ss20 { lookup COLLAPSE; lookup EXPAND; } ss20;",
         "feature ss18 { lookup VCOLLAPSE; lookup EXPAND; } ss18;",
-        "feature ss17 { lookup CCOLLAPSE; lookup EXPAND; } ss17;",
+        "feature ss17 { lookup CCOLLAPSE; lookup LONESPACE; lookup EXPAND; } ss17;",
         "feature ss16 { lookup WCOLLAPSE; lookup EXPAND; } ss16;",
         "feature ss15 { lookup ACOLLAPSE; lookup EXPAND; } ss15;",
         "feature ss14 { lookup TCOLLAPSE; lookup EXPAND; } ss14;",

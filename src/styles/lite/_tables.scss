@@ -572,6 +572,20 @@ $listed: ();
     @include glyph(user);
   }
 }
+// Name and groups in the text colour, a dimmed dash when there are none. A name with neither
+// part is one space, which the font draws as the dash once white space keeps it.
+#{$cards}
+  > [id^="pveUserView"]
+  .x-grid-item
+  td:is(:nth-child(5), :nth-child(7))
+  .x-grid-cell-inner {
+  color: var(--text) !important;
+  white-space: pre !important;
+  &:empty::before {
+    content: "–";
+    color: var(--subtle);
+  }
+}
 
 // A check column outside a selection, such as a firewall rule's On, is a switch.
 .x-grid-item td:not(.x-selmodel-column) .x-grid-checkcolumn {
