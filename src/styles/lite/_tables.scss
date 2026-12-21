@@ -6,9 +6,11 @@
 
 $config: "#content > .x-panel";
 $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
-// A table is a page of its own, or the one table in a page split into regions (Network). The
-// :not() of an id no element has holds the weight at that of "#{$cards} > .x-grid" (1,4).
-$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *).x-grid:not(#_._._._)";
+// A table is a page of its own, the one table in a page split into regions (Network), or one
+// of the tables a page stacks (High availability). The :not() of an id no element has holds
+// the weight at that of "#{$cards} > .x-grid" (1,4).
+$stacked: "#{$cards} > [id^='pveHAStatus'] > .x-panel-bodyWrap > .x-panel-body";
+$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *).x-grid:not(#_._._._)";
 $headed: "#{$grid}:not(.x-grid-header-hidden)";
 $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
@@ -523,3 +525,27 @@ $hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([style*=
     color: var(--text) !important;
   }
 }
+
+// High availability: every cell in the text colour, at the userscript's column widths.
+#{$cards} > [id^="pveHAStatus"] .x-grid-item td .x-grid-cell-inner {
+  color: var(--text) !important;
+  font-weight: 400 !important;
+}
+@include plan(
+  "#{$cards} > [id^='pveHAStatus'] [id^='pveHAStatusView']",
+  ((1, 1, 85px, null, null), (2, 2, auto, null, null))
+);
+@include plan(
+  "#{$cards} > [id^='pveHAStatus'] [id^='pveHAResourcesView']",
+  (
+    (1, 1, 100px, null, null),
+    (2, 2, 100px, null, null),
+    (3, 3, 100px, null, null),
+    (6, 4, 100px, null, null),
+    (7, 5, 103px, null, null),
+    (8, 6, 113px, null, null),
+    (9, 7, 100px, null, null),
+    (10, 8, 129px, null, null),
+    (11, 9, auto, null, null)
+  )
+);

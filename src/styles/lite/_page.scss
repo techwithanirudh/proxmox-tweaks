@@ -7,9 +7,11 @@ $config: "#content > .x-panel";
 $config-bar: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 $page: "#{$cards} > .x-panel";
-// A table is a page of its own, or the one table in a page split into regions (Network). The
-// :not() of an id no element has holds the weight at that of "#{$cards} > .x-grid" (1,4).
-$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *).x-grid:not(#_._._._)";
+// A table is a page of its own, the one table in a page split into regions (Network), or one
+// of the tables a page stacks (High availability). The :not() of an id no element has holds
+// the weight at that of "#{$cards} > .x-grid" (1,4).
+$stacked: "#{$cards} > [id^='pveHAStatus'] > .x-panel-bodyWrap > .x-panel-body";
+$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *).x-grid:not(#_._._._)";
 $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
 @mixin glyph($name, $size: 16px) {
@@ -432,9 +434,14 @@ $counted: (
   }
 }
 
-// Services and Task history keep the stock order: the title, then the actions left to right.
+// Services, Task history and High availability keep the stock order: the title, then the
+// actions left to right.
 #{$cards}
-  > :is([id^="proxmoxNodeServiceView"], [id^="proxmoxNodeTasks"])
+  > :is(
+    [id^="proxmoxNodeServiceView"],
+    [id^="proxmoxNodeTasks"],
+    [id^="pveHAStatus"]
+  )
   > .x-panel-bodyWrap
   > .x-toolbar.x-docked-top {
   flex-direction: row;
@@ -617,5 +624,117 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
   > .x-form-checkbox {
     position: static !important;
     flex: none;
+  }
+}
+
+// A page of stacked tables (High availability), as the userscript lays it out: each table
+// under a title row of its own, which carries the table's actions on the right.
+#{$stacked} {
+  top: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  padding-top: 24px;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  > .x-box-inner {
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  > .x-box-inner > .x-box-target {
+    position: static !important;
+    display: flex !important;
+    flex-direction: column;
+    gap: 43px;
+    width: 100% !important;
+    height: auto !important;
+  }
+  > .x-box-inner > .x-box-target > .x-grid {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    background: none !important;
+    overflow: visible !important;
+    > .x-panel-header {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: auto !important;
+      height: 32px !important;
+      margin-bottom: 16px;
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+      > .x-box-inner {
+        position: static;
+        width: auto !important;
+        height: 32px !important;
+      }
+      .x-title {
+        position: static !important;
+        width: auto !important;
+        height: 32px !important;
+        display: flex !important;
+        align-items: center;
+      }
+      .x-title-text {
+        color: var(--text) !important;
+        font: 600 16px / 24px $sans !important;
+      }
+      .x-tool {
+        display: none !important;
+      }
+    }
+    > .x-panel-bodyWrap {
+      position: relative !important;
+      inset: auto;
+      overflow: visible !important;
+    }
+    // The table's own actions go up to its title row.
+    > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+      position: absolute !important;
+      left: auto !important;
+      right: 0 !important;
+      top: -48px !important;
+      width: auto !important;
+      height: 32px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+      overflow: visible !important;
+      > .x-box-inner,
+      > .x-box-inner > .x-box-target {
+        position: static !important;
+        display: flex !important;
+        gap: 8px;
+        width: auto !important;
+        height: 32px !important;
+        overflow: visible !important;
+      }
+      .x-box-item {
+        position: relative !important;
+        left: auto !important;
+        top: auto !important;
+        margin: 0 !important;
+      }
+      .x-btn {
+        @include button;
+      }
+      // Add goes last, after Edit and Remove, which reads red even while it waits.
+      .x-btn:first-child {
+        order: 1;
+      }
+      .x-btn:nth-child(3) .x-btn-inner {
+        color: var(--text-danger) !important;
+      }
+      .x-toolbar-separator,
+      .x-component.x-box-item:not(.x-btn) {
+        display: none !important;
+      }
+    }
   }
 }
