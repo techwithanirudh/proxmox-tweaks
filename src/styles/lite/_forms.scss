@@ -406,7 +406,7 @@ $groups: (
 // A wizard's step: the same grid, inside the step, which scrolls in Ext's fixed height. Steps
 // that hold a radio set or show a table keep Proxmox's layout: Ext sizes a table from its box.
 $step: "#{$wizard} > .x-window-bodyWrap > .x-window-body > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-tabpanel-child";
-$step-grid: "#{$step}:not(:has(.x-form-radio-group, .x-form-type-radio, .x-grid#{$shown})) > .x-panel-bodyWrap > .x-panel-body";
+$step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-grid#{$shown})), [id^='pveQemuOSPanel']) > .x-panel-bodyWrap > .x-panel-body";
 #{$step-grid} {
   @include form-grid;
   align-content: flex-start;
@@ -554,5 +554,77 @@ $step-grid: "#{$step}:not(:has(.x-form-radio-group, .x-form-type-radio, .x-grid#
     margin: 0 !important;
     padding: 0 !important;
     line-height: 21px;
+  }
+}
+
+// The VM's OS step, as the userscript lays it out: the image's radio beside "Guest OS", then
+// storage and type, image and version in two columns, the other two radios a row each.
+$os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
+#{$os-step} {
+  $media: ".x-autocontainer-innerCt > #{$item}.x-form-type-radio:first-child";
+  $guest: "#{$item}:has(> .x-form-item-body > .x-form-display-field)";
+  #{$media} {
+    order: 101 !important;
+  }
+  #{$guest} {
+    order: 102 !important;
+    margin-bottom: 16px !important;
+    > .x-form-item-label {
+      display: none !important;
+    }
+    .x-form-display-field {
+      min-height: 0;
+      margin: 0 !important;
+      padding: 0 !important;
+      color: var(--subtle) !important;
+      font:
+        500 14px / 21px "Blank Colon",
+        $sans !important;
+    }
+  }
+  #{$item}[id^="pveStorageSelector"] {
+    order: 103 !important;
+  }
+  [id^="pveQemuOSTypePanel"] #{$item}:nth-child(1) {
+    order: 104 !important;
+  }
+  #{$item}[id^="pveFileSelector"] {
+    order: 105 !important;
+  }
+  [id^="pveQemuOSTypePanel"] #{$item}:nth-child(2) {
+    order: 106 !important;
+  }
+  :is(
+    #{$media},
+    #{$guest},
+    #{$item}[id^="pveStorageSelector"],
+    #{$item}[id^="pveFileSelector"],
+    [id^="pveQemuOSTypePanel"] #{$item}
+  ) {
+    flex-basis: calc(50% - 8px);
+  }
+  .x-form-item-label-right {
+    text-align: left !important;
+  }
+  #{$item}.x-form-type-radio {
+    display: block !important;
+    margin-bottom: 16px !important;
+    > .x-form-item-label {
+      display: none !important;
+    }
+    .x-form-cb-wrap-inner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 21px;
+      > .x-form-cb {
+        position: static !important;
+        margin: 0 !important;
+      }
+      > .x-form-cb-label {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+    }
   }
 }
