@@ -137,6 +137,20 @@ const click = async (
   await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
   await sleep(700);
 };
+// Clicks into a dialog's field by its name, which opens a list's picker.
+const clickField = async (name) => {
+  const spot = await run(
+    (n) =>
+      [...document.querySelectorAll(`.x-window input[name="${n}"]`)]
+        .find(CR.shown)
+        ?.getBoundingClientRect()
+        .toJSON(),
+    name
+  );
+  if (!spot) throw new Error(`no field ${name}`);
+  await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
+  await sleep(700);
+};
 const pick = async (button, item, scope = "#content") => {
   await click(button, scope);
   await click(item, "body", ".x-menu-item");
@@ -255,6 +269,21 @@ const SHOTS_BY_NAME = {
   "dc-user-add": async () => {
     await go("root", "users");
     await click("Add");
+  },
+  "dc-user-realm": async () => {
+    await go("root", "users");
+    await click("Add");
+    await clickField("realm");
+  },
+  "dc-user-add-pve": async () => {
+    await go("root", "users");
+    await click("Add");
+    await clickField("realm");
+    await click(
+      "Proxmox VE authentication server",
+      "body",
+      ".x-boundlist-item"
+    );
   },
   "dc-permissions": () => go("root", "permissions"),
   "dc-ha": () => go("root", "ha"),

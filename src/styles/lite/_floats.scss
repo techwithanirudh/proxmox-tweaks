@@ -1,4 +1,5 @@
 // Everything that floats over the page: windows, menus, lists, tooltips and masks.
+@use "../theme/mixins" as *;
 @mixin card($radius, $background: var(--popover)) {
   border-color: var(--line);
   border-radius: $radius;
@@ -201,24 +202,25 @@ $tools: (
   color: var(--placeholder);
 }
 
-// Dropdown lists under combo boxes.
+// Dropdown lists under combo boxes: the userscript's menu card, rows with rounded hovers.
 .x-boundlist,
 .x-boundlist-floating {
   @include card(8px);
+  padding: 6px;
 }
 .x-boundlist-item {
-  border-color: transparent;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
+  font: 400 14px / 21px $sans;
 }
-.x-boundlist-item-over {
-  border-color: transparent;
-  background: var(--tint);
-}
+.x-boundlist-item-over,
 .x-boundlist-selected,
 .x-boundlist-selected.x-boundlist-item-over {
-  border-color: transparent;
-  background: var(--row-on);
+  border: 0;
+  background: var(--tint);
 }
 
 // Tooltips.

@@ -26,6 +26,7 @@ const SHOTS = [
     "ct-resources",
   ],
   ["dc-backup", "dc-backup-add", "dc-users", "dc-user-add", "dc-permissions"],
+  ["dc-user-realm", "dc-user-add-pve"],
   ["dc-ha", "dc-firewall", "firewall-rule-add", "storage-add"],
   [
     "node-network",

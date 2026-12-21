@@ -91,7 +91,7 @@ $groups: (
       top: 0 !important;
       width: auto !important;
       height: auto !important;
-      padding: 6px 18px 18px !important;
+      padding: 6px 18px 0 !important;
       > .x-autocontainer-outerCt {
         display: block;
       }
@@ -132,7 +132,7 @@ $groups: (
   display: flex !important;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 20px 16px;
+  gap: 0 16px;
   :is(#{$wrappers})#{$shown}:not(#{$whole}, :is(#{$whole}) *) {
     display: contents !important;
   }
@@ -144,7 +144,7 @@ $groups: (
     left: 0 !important;
     top: 0 !important;
     width: auto !important;
-    margin: 0 !important;
+    margin: 0 0 20px !important;
   }
   .x-grid#{$shown}:not(:is(#{$whole}) *) {
     order: 250;
@@ -205,14 +205,14 @@ $groups: (
     }
   }
   // The checkboxes start a line of their own: a box with no height, drawn by a box that gave up
-  // its own, ends the line of fields, and its negative margin takes back the gap it adds.
+  // its own, ends the line of fields. Rows are spaced by the fields' own margins, not a gap, so
+  // the empty line adds no space.
   > .x-panel > .x-panel-bodyWrap::before,
   > .x-panel > .x-panel-bodyWrap::after {
     content: "";
     order: 299;
     flex: 1 1 100%;
     height: 0;
-    margin-top: -20px;
   }
   > .x-panel > .x-panel-bodyWrap::after {
     order: 739;
@@ -232,7 +232,7 @@ $groups: (
     flex-direction: column;
     width: auto !important;
     min-width: 0;
-    margin: 0 !important;
+    margin: 0 0 20px !important;
   }
   // A blank field Proxmox keeps to line its columns up.
   #{$item}:has(.x-form-display-field:empty):not(
@@ -298,7 +298,7 @@ $groups: (
   &::before,
   &::after {
     flex: 1 1 100%;
-    margin-bottom: -6px;
+    margin-bottom: 14px;
     padding-top: 18px;
     border-top: 1px solid var(--hairline);
     color: var(--text);
@@ -341,7 +341,7 @@ $groups: (
 #{$dlg}:has(> .x-window-bodyWrap > .x-toolbar-footer .x-form-type-checkbox)
   > .x-window-bodyWrap
   > .x-window-body {
-  padding-bottom: 51px !important;
+  padding-bottom: 33px !important;
 }
 #{$dlg}
   > .x-window-bodyWrap
