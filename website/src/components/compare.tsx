@@ -50,10 +50,6 @@ export function Compare() {
           className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
         />
       </div>
-      <figcaption className="text-fd-muted-foreground mt-2 flex justify-between text-sm">
-        <span>Stock Proxmox VE 9.3</span>
-        <span>Restyled</span>
-      </figcaption>
     </figure>
   );
 }
