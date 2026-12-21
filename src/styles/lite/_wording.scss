@@ -54,6 +54,14 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
   .x-grid-cell-inner {
   font-feature-settings: "ss15" !important;
 }
+// A rule with no comment leaves the cell blank, as the userscript does.
+#{$outrank}
+  [id^="pveFirewallRules"]
+  .x-grid-item
+  td:last-child
+  .x-grid-cell-inner {
+  font-feature-settings: "ss07" !important;
+}
 // The summary's time range reads "Last year" (ss06).
 #{$outrank} [id^="proxmoxRRDTypeSelector"] input {
   font-feature-settings: "ss06" !important;
