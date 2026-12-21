@@ -1,5 +1,6 @@
 @use "../theme/mixins" as *;
-.pt {
+// The calendar and month picker. A mixin, so the lite style can draw the same ones.
+@mixin pickers {
   .x-datepicker,
   .x-monthpicker {
     width: 276px !important;
@@ -244,4 +245,7 @@
     grid-column: 1 / -1;
     width: auto !important;
   }
+}
+.pt {
+  @include pickers;
 }

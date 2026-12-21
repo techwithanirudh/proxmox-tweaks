@@ -459,6 +459,20 @@ const SHOTS_BY_NAME = {
     await m.mouse.move(spot.left + 40, spot.top + spot.height / 2);
     await sleep(1500);
   },
+  // A date field's calendar, which Ext opens in a menu.
+  "date-menu": async () => {
+    await go("root", "users");
+    await click("Add");
+    const spot = await run(() =>
+      [...document.querySelectorAll(".x-window .x-form-date-trigger")]
+        .find(CR.shown)
+        ?.getBoundingClientRect()
+        .toJSON()
+    );
+    if (!spot) throw new Error("no date field");
+    await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
+    await sleep(800);
+  },
   "dc-user-realm": async () => {
     await go("root", "users");
     await click("Add");

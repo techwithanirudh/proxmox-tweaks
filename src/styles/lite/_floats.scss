@@ -1,5 +1,6 @@
 // Everything that floats over the page: windows, menus, lists, tooltips and masks.
 @use "../theme/mixins" as *;
+@use "../ui/date";
 @mixin card($radius, $background: var(--popover)) {
   border-color: var(--line);
   border-radius: $radius;
@@ -153,9 +154,79 @@ $tools: (
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 1px 4px;
-    border-radius: 5px;
+    inset: 0;
+    border-radius: 6px;
     background: var(--tint);
+  }
+}
+// The userscript's sizes: 6px around, 33px rows of 14px words, the icon 8px before them. Ext
+// stacks the rows at its own offsets in a body of its own height, so they flow here instead,
+// and the menu takes its size from them. The guest's name over its menu goes, as there.
+.x-menu.x-menu-default {
+  width: auto !important;
+  min-width: 180px;
+  height: auto !important;
+  padding: 6px;
+  box-sizing: border-box;
+  > .x-menu-header {
+    display: none !important;
+  }
+  > .x-menu-bodyWrap > .x-menu-body {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    > .x-box-inner {
+      width: auto !important;
+      height: auto !important;
+      overflow: visible;
+    }
+    > .x-box-inner > .x-box-target {
+      position: static !important;
+      display: flex;
+      flex-direction: column;
+      width: auto !important;
+    }
+  }
+  .x-menu-item {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+  .x-menu-item-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 33px;
+    padding: 0 8px;
+    box-sizing: border-box;
+  }
+  .x-menu-item-icon {
+    position: static !important;
+    order: -1;
+    flex: none;
+    width: 16px;
+    margin: 0 !important;
+  }
+  .x-menu-item-text {
+    flex: 1;
+    margin: 0 !important;
+    padding: 0 !important;
+    white-space: nowrap;
+    @include type(14px, 400, 33px);
+  }
+  .x-menu-item-arrow {
+    position: static !important;
+    flex: none;
+  }
+  .x-menu-item-separator {
+    height: 1px !important;
+    margin: 4px -4px !important;
+    > * {
+      display: none;
+    }
+    background: var(--hairline) !important;
   }
 }
 .x-menu-item-text-default,
@@ -271,4 +342,36 @@ $tools: (
 }
 .x-mask-msg-text {
   color: var(--subtle);
+}
+
+// The calendar under a date field: the userscript's own, and its Today as an outlined button.
+@include date.pickers;
+.x-datepicker-footer .x-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--base) !important;
+  box-shadow: var(--ring), var(--lift);
+  .x-btn-inner {
+    color: var(--text) !important;
+    @include type(14px, 500, 32px);
+  }
+  &.x-btn-over {
+    background: var(--tint) !important;
+  }
+}
+// Ext's own rules for these are more specific than the userscript's.
+.x-datepicker-month .x-btn .x-btn-inner {
+  color: var(--text) !important;
+}
+.x-datepicker .x-datepicker-selected .x-datepicker-date {
+  &,
+  &:hover {
+    background: var(--contrast) !important;
+    color: var(--on-contrast) !important;
+    // The lite font draws dark text on this light fill in dark mode near white; the system
+    // font draws it as it should.
+    font-family: system-ui !important;
+  }
 }
