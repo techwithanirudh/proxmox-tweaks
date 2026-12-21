@@ -68,7 +68,7 @@ export function chartCard(chart: any) {
     if (!button || series.length < 2) {
       return;
     }
-    const picked = series[button.dataset.i];
+    const picked = series[button.dataset.i as `${number}`];
     picked.off = !picked.off;
     if (series.every((s) => s.off)) {
       picked.off = false;

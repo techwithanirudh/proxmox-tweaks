@@ -41,6 +41,8 @@ export function installSummary() {
   }
 }
 
+type ActButton = HTMLElement & { dataset: { act: string } };
+
 const section = (html: string) => {
   const el = document.createElement("div");
   el.className = "pt-section";
@@ -150,7 +152,7 @@ export function mountSummary(page: any, type?: string) {
       page.on("destroy", () => Ext.TaskManager.stop(timer));
     }
     on(box, "click", ({ target }) => {
-      const button = target.closest("[data-act]");
+      const button = target.closest<ActButton>("[data-act]");
       if (button) {
         attempt("action", () => spec.acts[button.dataset.act]?.(button));
       }
