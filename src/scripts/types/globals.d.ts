@@ -62,6 +62,7 @@ declare namespace Ext {
       xtype: X,
       shallow?: boolean
     ): this is this & Widgets[X];
+    setY(y: number): this;
     /** Null hands the height back to the layout. */
     setHeight(height: number | string | null): this;
     alignTo(

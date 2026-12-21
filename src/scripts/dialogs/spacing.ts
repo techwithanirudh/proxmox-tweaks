@@ -96,7 +96,7 @@ export function spaceWindow(
   });
 }
 
-const lastParts = (part: Part): any[] => {
+const lastParts = (part: Part): Part[] => {
   if (
     part.isXType("tablepanel") ||
     !part.items?.getCount ||

@@ -1,9 +1,12 @@
 import { esc, q, strip } from "../lib/dom.ts";
 import { sentence } from "../lib/wording.ts";
 
+/** A dialog; the hard disk one carries the disk it edits. */
+type Dialog = Ext.window.Window & { confid?: string };
+
 interface Words {
-  title: string | ((win: any) => string);
-  note?: (win: any) => string;
+  title: string | ((win: Dialog) => string);
+  note?: (win: Dialog) => string;
   steps?: string[];
   submit?: string;
   width?: number;
@@ -96,7 +99,8 @@ const WORDS: Record<string, Words> = {
   },
 };
 
-export const wordsFor = (win: any): Words | undefined => WORDS[win.$className];
+export const wordsFor = (win: Ext.Base): Words | undefined =>
+  WORDS[win.$className];
 
 const PROPER = /^(Active|Linux|Ceph|Let|Debian|Proxmox|Intel)/;
 

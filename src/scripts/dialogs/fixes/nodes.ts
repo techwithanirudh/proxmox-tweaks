@@ -30,7 +30,7 @@ export function fixNodes() {
       const pair = win.down("field[name=hostname]").ownerCt;
       pair.width = undefined;
       pair.margin = "0 0 10 0";
-      pair.items.each((field: any, i: number) => {
+      pair.items.each((field: Ext.Component, i: number) => {
         field.margin = i ? "0 0 20 8" : "0 8 20 0";
       });
     },
@@ -39,7 +39,7 @@ export function fixNodes() {
     after(win) {
       win
         .query("component")
-        .find((c: any) => /pmx-hint/.test(`${c.userCls} ${c.cls}`))
+        .find((c: Ext.Component) => /pmx-hint/.test(`${c.userCls} ${c.cls}`))
         ?.setMargin("12 0 20 0");
       const widths: Record<string, number> = { order: 120, size: 110 };
       for (const column of win.down("grid")?.columns ?? []) {
@@ -70,7 +70,7 @@ export function fixNodes() {
   onCreate(Proxmox.window.AccessLogStats, { after: drawAccessChart });
 }
 
-function drawAccessChart(win: any) {
+function drawAccessChart(win: Proxmox.window.AccessLogStats) {
   const chart = win.down("#histogram");
   const host = block("pt-stats-chart", "<div></div>", {
     height: 260,

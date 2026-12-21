@@ -2,13 +2,16 @@ import { listOf, onCreate, wrap } from "../../lib/ext.ts";
 import { renamed } from "../../lib/wording.ts";
 import { inset } from "../spacing.ts";
 
+// Short, so the line that uses it keeps its length.
+type Cmp = Ext.Component;
+
 export function fixForms() {
   onCreate(Proxmox.window.Edit, {
     after(win) {
-      win.tools?.find((tool: any) => tool.glyph)?.addCls("pt-reset");
+      win.tools?.find((tool: Ext.panel.Tool) => tool.glyph)?.addCls("pt-reset");
       const form = win.formPanel;
       const advanced = !!win.down("#advancedcb");
-      const bottom = win.query("*").some((part: any) => part.height === "100%")
+      const bottom = win.query("*").some((part: Cmp) => part.height === "100%")
         ? 18
         : 0;
       form.bodyPadding = inset(advanced ? 31 : bottom);

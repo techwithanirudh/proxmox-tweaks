@@ -1,10 +1,11 @@
 import { addClass, onCreate, wrap } from "../../lib/ext.ts";
+import type { Config } from "../../lib/ext.ts";
 import { sentence } from "../../lib/wording.ts";
 
 export function fixGuests() {
   onCreate(PVE.qemu.OSPanel, {
     after(panel) {
-      panel.items.each((half: any, i: number) => {
+      panel.items.each((half: Ext.Component, i: number) => {
         half.padding = i ? "0 0 0 8" : "0 8 0 0";
       });
       for (const text of panel.query("displayfield")) {
@@ -38,7 +39,7 @@ export function fixGuests() {
   });
   onCreate(PVE.form.VMCPUFlagSelector, {
     before(grid) {
-      const withTip = (text: string, cell: any) => {
+      const withTip = (text: string, cell: { tdAttr?: string }) => {
         const safe = Ext.htmlEncode(text ?? "");
         if (text) {
           cell.tdAttr = `data-qtip="${Ext.htmlEncode(safe)}"`;
@@ -52,16 +53,16 @@ export function fixGuests() {
         "supported-on": { flex: undefined, text: "Nodes", width: 84 },
       };
       grid.height = 236;
-      grid.columns = grid.columns.map((column: any) => ({
+      grid.columns = grid.columns.map((column: Config) => ({
         ...column,
         ...changes[column.dataIndex],
       }));
     },
   });
   onCreate(Ext.form.Label, {
-    before(label: any) {
+    before(label) {
       if ((label.reference ?? label.itemId) === "cpuFlagsLabel") {
-        label.text = sentence(label.text.replace(/:$/, ""));
+        label.text = sentence((label.text as string).replace(/:$/, ""));
         addClass(label, "pt-label");
       }
     },

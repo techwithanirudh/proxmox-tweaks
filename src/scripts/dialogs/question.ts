@@ -15,7 +15,7 @@ const GUEST_VERB =
 const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 function aboutGuest(name: string, task: string): Question | null {
-  const verb = Object.values<any>(Proxmox.Utils.task_desc_table)
+  const verb = Object.values<unknown>(Proxmox.Utils.task_desc_table)
     .map((entry) => Array.isArray(entry) && entry[1])
     .filter((known) => known && task.startsWith(known))
     .sort((a, b) => b.length - a.length)[0];
