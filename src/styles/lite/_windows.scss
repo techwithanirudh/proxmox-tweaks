@@ -235,9 +235,19 @@ $any: ".x-window:not(.x-toast)";
 // Message boxes: no icon, the answer that backs out at the left, the main one at the right,
 // red when the question warns.
 #{$box} {
-  // The text sits 20px in, past the empty icon slot: the title moves to meet it.
+  // Title and text start 24px in, as in the userscript; buttons fit their words.
   > .x-window-header {
-    padding: 16px 20px 6px;
+    padding: 16px 18px 6px;
+  }
+  > .x-window-bodyWrap
+    > .x-window-body
+    > .x-box-inner
+    > .x-box-target
+    > .x-window-item {
+    padding-left: 8px !important;
+  }
+  > .x-window-bodyWrap > .x-toolbar-footer .x-btn {
+    min-width: 0 !important;
   }
   .x-message-box-icon {
     display: none !important;
