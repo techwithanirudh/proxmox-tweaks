@@ -10,7 +10,7 @@ import {
 
 const NO_DOT = '<i class="pt-dot none"></i>';
 
-function row(record: any) {
+function row(record: Ext.data.TreeModel) {
   const d = record.data;
   const used =
     d.type === "storage" && d.maxdisk > 0
@@ -26,9 +26,9 @@ function row(record: any) {
   return `<span class="pt-node ${statusOf(d)?.name ?? ""}">${icon(resourceIcon(d))}<span class="name">${esc(resourceName(d))}</span>${caret}${tags}${lock}<span class="meta">${isGuest(d) ? d.vmid : used}${statusDot(d) || NO_DOT}</span></span>`;
 }
 
-function unfoldOnlyNode(tree: any) {
-  const nodes: any[] = [];
-  tree.getRootNode().cascade((record: any) => {
+function unfoldOnlyNode(tree: PVE.tree.ResourceTree) {
+  const nodes: Ext.data.TreeModel[] = [];
+  tree.getRootNode().cascade((record) => {
     if (record.data.type === "node") {
       nodes.push(record);
     }
@@ -39,7 +39,7 @@ function unfoldOnlyNode(tree: any) {
   return nodes.length;
 }
 
-export function mountTree(tree: any) {
+export function mountTree(tree: PVE.tree.ResourceTree) {
   const column = tree.headerCt.items.getAt(0);
   wrap(column, "innerRenderer", (stock, value, meta, record, ...rest) =>
     resourceName(record.data)

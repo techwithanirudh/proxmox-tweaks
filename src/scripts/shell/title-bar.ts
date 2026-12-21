@@ -16,9 +16,13 @@ import { openMenu } from "./menu.ts";
 const SEPARATOR =
   '<svg class="pt-i sep" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.75 8.75L14.25 12L10.75 15.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function pathTo(selected: any) {
-  const path: any[] = [];
-  for (let record = selected; record; record = record.parentNode) {
+function pathTo(selected: Ext.data.TreeModel) {
+  const path: Ext.data.TreeModel[] = [];
+  for (
+    let record: Ext.data.TreeModel | null = selected;
+    record;
+    record = record.parentNode
+  ) {
     const { type, groupbyid } = record.data;
     if (
       record.isRoot() ||
@@ -32,12 +36,12 @@ function pathTo(selected: any) {
   return path;
 }
 
-const crumb = (record: any) =>
+const crumb = (record: Ext.data.TreeModel) =>
   record.isRoot()
     ? `<span class="ic">${icon("ph:buildings")}</span><span>${esc(say("Datacenter", strip(record.data.text)))}</span>`
     : `<span>${esc(resourceName(record.data))}</span>`;
 
-function titleHtml(selected: any) {
+function titleHtml(selected: Ext.data.TreeModel) {
   const path = pathTo(selected)
     .map((record) =>
       record === selected
@@ -52,9 +56,13 @@ function titleHtml(selected: any) {
   return `<nav aria-label="Location">${path}${statusDot(selected.data)}</nav>${create}`;
 }
 
-export function titleBar(ws: any, tree: any, create: any[]) {
+export function titleBar(
+  ws: PVE.StdWorkspace,
+  tree: PVE.tree.ResourceTree,
+  create: (Ext.button.Button | undefined)[]
+) {
   const bar = block("pt-titlebar", "<div></div>", { flex: 1, height: 58 });
-  const [vm, ct] = create;
+  const [vm, ct] = create as Ext.button.Button[];
   let drawn = "";
 
   const openCreate = (anchor: HTMLElement) =>

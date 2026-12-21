@@ -11,6 +11,7 @@ import {
 import { wrap } from "../lib/ext.ts";
 import { say, sentence } from "../lib/wording.ts";
 import { isShown, press } from "./commands.ts";
+import type { Command } from "./commands.ts";
 import { openMenu } from "./menu.ts";
 import type { MenuItem } from "./menu.ts";
 import {
@@ -70,7 +71,7 @@ function header() {
   return { head, showVersion };
 }
 
-function viewSwitch(selector: any) {
+function viewSwitch(selector: PVE.form.ViewSelector) {
   const gear = selector.next("button");
   const row = block(
     "pt-side-view",
@@ -88,7 +89,7 @@ function viewSwitch(selector: any) {
       const views = selector.getStore().getRange();
       openMenu(
         button,
-        views.map((view: any) => ({
+        views.map((view) => ({
           label: sentence(view.get("value")),
           on: view.get("key") === selector.getValue(),
           run: () => {
@@ -104,15 +105,15 @@ function viewSwitch(selector: any) {
   return row;
 }
 
-function accountMenu(user: any) {
-  const items: any[] = user?.menu ? user.getMenu().items.items : [];
+function accountMenu(user?: Ext.button.Button) {
+  const items: Command[] = user?.menu ? user.getMenu().items.items : [];
   const entries = items.filter(isShown).map((item, i): MenuItem | "-" => {
     const text = strip(item.text);
     if (item.isXType("menuseparator") || !text) {
       return "-";
     }
     const known =
-      ACCOUNT_ICONS.find(([, name]) => name.test(item.text)) ??
+      ACCOUNT_ICONS.find(([, name]) => name.test(item.text as string)) ??
       ACCOUNT_ICONS[i];
     return {
       icon: known?.[0] ?? "ph:gear-six",
@@ -128,7 +129,7 @@ function accountMenu(user: any) {
   return entries;
 }
 
-function footer(ws: any, north: any) {
+function footer(ws: PVE.StdWorkspace, north: Ext.container.Container) {
   const user = ws.down("#userinfo") ?? Ext.getCmp("userinfo");
   const foot = block(
     "pt-side-foot",
@@ -155,7 +156,7 @@ function footer(ws: any, north: any) {
   return { foot, showAccount };
 }
 
-function searchBox(search: any) {
+function searchBox(search: PVE.form.GlobalSearchField) {
   const box = Ext.create("Ext.container.Container", {
     cls: "pt-side-search",
     height: 58,
@@ -175,7 +176,11 @@ function searchBox(search: any) {
   return box;
 }
 
-export function mountSidebar(ws: any, west: any, north: any) {
+export function mountSidebar(
+  ws: PVE.StdWorkspace,
+  west: Ext.container.Container,
+  north: Ext.container.Container
+) {
   const search = ws.down("pveGlobalSearchField");
   const selector = ws.down("pveViewSelector");
   const { head, showVersion } = header();

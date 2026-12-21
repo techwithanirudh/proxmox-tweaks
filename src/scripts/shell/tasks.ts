@@ -26,7 +26,7 @@ const ENDING: Record<string, () => string> = {
   run: () => say(" running", ""),
 };
 
-function newestHtml(task: any) {
+function newestHtml(task?: Ext.data.Model) {
   if (!task) {
     return `<span>${say("No recent tasks", gettext("No tasks found"))}</span>`;
   }
@@ -39,7 +39,7 @@ function newestHtml(task: any) {
   return `${dot(state === "run" ? "warn" : state)}<span>${esc(name)}${ENDING[state]?.() ?? ""}</span><time>${Ext.Date.format(starttime, "H:i")}</time>`;
 }
 
-function closedBar(south: any, open: () => void) {
+function closedBar(south: PVE.panel.StatusPanel, open: () => void) {
   const bar = block(
     "pt-tasks",
     `<button type="button"><b>${say("Tasks", gettext("Tasks"))}</b><span class="last"></span>${icon("ph:caret-up", 12, "end")}</button>`,
@@ -62,7 +62,7 @@ function closedBar(south: any, open: () => void) {
   return bar;
 }
 
-function openBar(south: any, close: () => void) {
+function openBar(south: PVE.panel.StatusPanel, close: () => void) {
   const bar = block(
     "pt-tasks-head",
     `<div><div class="pt-tabs sm" role="tablist"></div><button type="button" class="pt-btn ghost sm square" aria-label="Collapse" data-qtip="Collapse">${icon("ph:caret-down", 12)}</button></div>`,
@@ -99,7 +99,7 @@ const recentreInstallers = () => {
   }
 };
 
-export function mountTasks(south: any) {
+export function mountTasks(south: PVE.panel.StatusPanel) {
   const show = (opened: boolean) => {
     Ext.suspendLayouts();
     closed.setHidden(opened);

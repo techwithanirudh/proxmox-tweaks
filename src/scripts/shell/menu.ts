@@ -40,7 +40,8 @@ function menuItem(item: MenuItem): Config {
     iconAlign: item.on ? "right" : "left",
     iconCls: glyph && "pt-svg",
     listeners: {
-      render: ({ iconEl }: any) => iconEl?.setHtml(icon(glyph as string)),
+      render: ({ iconEl }: Ext.menu.Item) =>
+        iconEl?.setHtml(icon(glyph as string)),
     },
     text: esc(item.label),
   };
@@ -133,7 +134,7 @@ export function installMenus() {
   wrap(Ext.menu.Item, "setText", (stock, text) =>
     stock(isPlain(text) ? sentence(text) : text)
   );
-  wrap(Ext.menu.Menu, "showBy", function (stock, anchor: any, at, offset) {
+  wrap(Ext.menu.Menu, "showBy", function (stock, anchor, at, offset) {
     if (!at?.startsWith("tl-bl")) {
       return stock(anchor, at, offset);
     }

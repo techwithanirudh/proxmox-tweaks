@@ -50,9 +50,26 @@ declare namespace Ext {
     [flag: `pt${string}`]: any;
   }
   interface Component {
+    alignTo(
+      element: Ext.Component | Ext.dom.Element | HTMLElement | string,
+      position?: string,
+      offsets?: number[]
+    ): this;
+    /** The tree record a Proxmox panel shows, passed down from the resource tree. */
+    pveSelNode?: Ext.data.TreeModel;
     /** Read by the dock layout: the docked item floats over the body. */
     overlay?: boolean;
     setHeight(height: null): this;
+  }
+  namespace list {
+    interface Tree {
+      getSelection(): Ext.data.TreeModel;
+    }
+  }
+  namespace menu {
+    interface Item {
+      iconEl?: Ext.dom.Element;
+    }
   }
   namespace panel {
     interface Panel {
@@ -68,6 +85,18 @@ declare namespace Ext {
     }
   }
   namespace data {
+    /** NodeInterface adds these to tree records at run time, so the generator misses them. */
+    interface TreeModel {
+      childNodes: TreeModel[];
+      parentNode: TreeModel | null;
+      cascade(fn: (node: TreeModel) => void): void;
+      expand(): void;
+      isExpandable(): boolean;
+      isRoot(): boolean;
+    }
+    interface AbstractStore {
+      getRange(): Ext.data.Model[];
+    }
     /** It mixes in Observable, so components can listen to it with mon. */
     interface Connection extends Ext.util.Observable {}
     interface Store {
@@ -124,6 +153,12 @@ declare namespace Proxmox {
 }
 
 declare namespace PVE {
+  namespace panel {
+    interface Config {
+      pveSelNode: Ext.data.TreeModel;
+    }
+  }
+
   const UIOptions: any;
   const VersionInfo: { version?: string } | undefined;
 }

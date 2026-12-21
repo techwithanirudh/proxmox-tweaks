@@ -7,6 +7,7 @@ import {
   strip,
   whenRendered,
 } from "../lib/dom.ts";
+import type { Resource } from "../lib/resources.ts";
 import { say, sentence } from "../lib/wording.ts";
 import { actionButtons } from "./actions.ts";
 import { openMenu } from "./menu.ts";
@@ -15,9 +16,11 @@ import { markTabs } from "./slider.ts";
 
 interface Tab {
   name: string;
-  pages: any[];
+  pages: Ext.data.TreeModel[];
   menu?: boolean;
 }
+
+type NameOf = (page: Ext.data.TreeModel) => string;
 
 const MORE = "More";
 const GAP = 24;
@@ -32,12 +35,12 @@ const moreOf = (tabs: Tab[]): Tab => {
   return more;
 };
 
-const withSubpages = (page: any): any[] => [
+const withSubpages = (page: Ext.data.TreeModel): Ext.data.TreeModel[] => [
   page,
   ...page.childNodes.flatMap(withSubpages),
 ];
 
-function groupPages(top: any[], kind: string, nameOf: (page: any) => string) {
+function groupPages(top: Ext.data.TreeModel[], kind: string, nameOf: NameOf) {
   const left = new Map(top.map((page) => [page.data.id, page]));
   const take = (id: string) => {
     const page = left.get(id);
@@ -70,9 +73,9 @@ const tabHtml = ({ name, menu }: Tab) =>
 function tabRow(
   el: HTMLElement,
   room: () => number,
-  list: any,
+  list: Ext.list.Tree,
   all: Tab[],
-  nameOf: (page: any) => string
+  nameOf: NameOf
 ) {
   let shown: Tab[] = [];
   const buttons = () => [...el.querySelectorAll<HTMLElement>(".pt-tab")];
@@ -118,10 +121,10 @@ function tabRow(
   return { draw, select };
 }
 
-const kindOf = ({ type = "root", id }: any) =>
+const kindOf = ({ type = "root", id }: Partial<Resource>) =>
   !TABS[type] && id === "root" ? "root" : type;
 
-export function mountTabs(panel: any) {
+export function mountTabs(panel: PVE.panel.Config) {
   const list = panel.down("treelist#menu");
   const [stockBar] = panel.getDockedItems('toolbar[dock="top"]');
   const [side] = panel.getDockedItems('toolbar[dock="left"]');
@@ -140,7 +143,7 @@ export function mountTabs(panel: any) {
   Ext.resumeLayouts(true);
 
   const kind = kindOf(panel.pveSelNode.data);
-  const nameOf = ({ data }: any) =>
+  const nameOf = ({ data }: Ext.data.TreeModel) =>
     say(
       ourLabel(kind, data.id) ?? sentence(strip(data.text)),
       strip(data.text)

@@ -1,9 +1,11 @@
 import { icon, q } from "../lib/dom.ts";
 import { isGuest } from "../lib/resources.ts";
+import type { Resource } from "../lib/resources.ts";
 import { say, sentence } from "../lib/wording.ts";
 import { editTags } from "../tags/editor.ts";
 import { button } from "./button.ts";
 import { isShown, menuItems, press, textOf } from "./commands.ts";
+import type { Command } from "./commands.ts";
 import { openMenu } from "./menu.ts";
 import type { MenuItem } from "./menu.ts";
 
@@ -32,20 +34,21 @@ const MORE: [glyph: string, name: RegExp][] = [
   ["ph:terminal-window", /console|shell|xterm|vnc|spice/i],
 ];
 
-const powerRank = ({ text }: any) =>
+const powerRank = ({ text }: Command) =>
   POWER.findIndex(({ names }) =>
     names.some((name) => name === text || gettext(name) === text)
   );
 
-const toItem = (c: any): MenuItem => ({
+const toItem = (c: Command): MenuItem => ({
   icon:
-    MORE.find(([, name]) => name.test(c.text))?.[0] ?? "ph:arrow-square-out",
+    MORE.find(([, name]) => name.test(c.text as string))?.[0] ??
+    "ph:arrow-square-out",
   label: sentence(textOf(c)),
   off: c.disabled,
   run: () => press(c),
 });
 
-function consoleItems(c: any, onNode: boolean): MenuItem[] {
+function consoleItems(c: Command, onNode: boolean): MenuItem[] {
   return [
     {
       icon: "ph:arrow-square-out",
@@ -66,10 +69,10 @@ function consoleItems(c: any, onNode: boolean): MenuItem[] {
   ];
 }
 
-const buttonsOf = (bar: any) =>
+const buttonsOf = (bar: Ext.toolbar.Toolbar) =>
   q("button", bar).filter((b) => b.text && isShown(b));
 
-function powerActions(bar: any, data: any) {
+function powerActions(bar: Ext.toolbar.Toolbar, data: Resource) {
   // Proxmox leaves Reboot and Stop enabled on a stopped guest.
   const stopped =
     isGuest(data) &&
@@ -81,7 +84,7 @@ function powerActions(bar: any, data: any) {
     .sort((a, b) => powerRank(a) - powerRank(b));
 }
 
-function powerItems(bar: any, data: any): MenuItem[] {
+function powerItems(bar: Ext.toolbar.Toolbar, data: Resource): MenuItem[] {
   const onNode = data.type === "node";
   const actions = powerActions(bar, data);
   const last = onNode ? SHUTDOWN : STOP;
@@ -93,7 +96,11 @@ function powerItems(bar: any, data: any): MenuItem[] {
   }));
 }
 
-function moreItems(b: any, anchor: HTMLElement, onNode: boolean): MenuItem[] {
+function moreItems(
+  b: Command,
+  anchor: HTMLElement,
+  onNode: boolean
+): MenuItem[] {
   const children = menuItems(b);
   if (b.isXType("pveConsoleButton")) {
     return consoleItems(b, onNode);
@@ -116,7 +123,11 @@ function moreItems(b: any, anchor: HTMLElement, onNode: boolean): MenuItem[] {
   }));
 }
 
-function openMore(anchor: HTMLElement, panel: any, bar: any) {
+function openMore(
+  anchor: HTMLElement,
+  panel: PVE.panel.Config,
+  bar: Ext.toolbar.Toolbar
+) {
   const all = buttonsOf(bar)
     .filter((b) => powerRank(b) < 0 && !b.isXType("proxmoxHelpButton"))
     .flatMap((b) =>
@@ -143,7 +154,7 @@ function openMore(anchor: HTMLElement, panel: any, bar: any) {
   openMenu(anchor, [...items, "-", ...removal], { align: "end" });
 }
 
-function powerButton(power: any[]) {
+function powerButton(power: Command[]) {
   if (!power.length) {
     return "";
   }
@@ -155,7 +166,11 @@ function powerButton(power: any[]) {
       });
 }
 
-export function actionButtons(el: HTMLElement, panel: any, bar: any) {
+export function actionButtons(
+  el: HTMLElement,
+  panel: PVE.panel.Config,
+  bar: Ext.toolbar.Toolbar
+) {
   const { data } = panel.pveSelNode;
   let drawn: string | undefined;
   return () => {

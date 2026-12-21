@@ -101,7 +101,7 @@ export function restyle(show: () => void) {
       show();
       return;
     }
-    content.on("add", (_: unknown, panel: Ext.container.Container) => {
+    content.on("add", (_: unknown, panel: PVE.panel.Config) => {
       if (panel.down?.("treelist#menu")) {
         attempt("tabs", () => mountTabs(panel));
       }
