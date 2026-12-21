@@ -34,6 +34,9 @@
   background: var(--base);
   color: var(--text);
 }
+.x-window .x-toolbar-default:not(.x-docked-bottom) {
+  background: var(--base);
+}
 .x-window-default .x-toolbar-footer,
 .x-window-default .x-toolbar-default.x-docked-bottom {
   border-color: var(--line);
@@ -41,6 +44,9 @@
 }
 .x-message-box .x-window-body {
   background: var(--base);
+}
+.x-message-box .x-window-text {
+  color: var(--subtle);
 }
 .x-window hr,
 .x-window .pmx-horizontal-separator {
@@ -70,12 +76,13 @@
 
 // Tools: the small buttons in window and panel headers.
 // Sprite tools become masks; tools with a Font Awesome glyph keep it, recoloured.
-.x-tool-img {
+// Ext paints each header's colour into the tool's background, at two classes: one more wins.
+.x-tool .x-tool-img.x-tool-img {
   background: var(--subtle);
   -webkit-mask: var(--i-x) center / 14px no-repeat;
   mask: var(--i-x) center / 14px no-repeat;
 }
-.x-tool-over .x-tool-img {
+.x-tool-over .x-tool-img.x-tool-img {
   background: var(--text);
 }
 .x-tool-tool-el,
@@ -181,6 +188,13 @@ $tools: (
   background: var(--popover);
   color: var(--subtle);
   font-weight: 500;
+}
+// Stop and delete read red, as the userscript marks them; here the icon is the only clue.
+.x-menu-item:has(> .x-menu-item-link > :is(.fa-stop, .fa-trash, .fa-trash-o)) {
+  .x-menu-item-text-default,
+  .x-menu-item-icon-default {
+    color: var(--text-danger);
+  }
 }
 .x-menu-item-disabled .x-menu-item-text-default,
 .x-menu-item-disabled .x-menu-item-icon-default {

@@ -126,15 +126,29 @@
 .x-grid-icon-custom {
   color: var(--subtle);
 }
-.x-tree-icon-custom.running,
-.x-grid-icon-custom.running {
-  color: var(--text);
+// A stopped guest's name goes grey, as in the userscript; the icon stays as it is.
+[id^="pveResourceTree"] :is(.stopped, .offline) ~ .x-tree-node-text {
+  color: var(--subtle);
 }
-.x-tree-icon-custom.stopped,
-.x-grid-icon-custom.stopped,
-.x-tree-icon-custom.offline,
-.x-grid-icon-custom.offline {
-  color: var(--inactive);
+
+// Storage rows carry a tiny vertical usage gauge before the name. The userscript shows the share
+// at the end of the row instead: here it becomes a short bar there, turned on its side.
+[id^="pveResourceTree"] .usage-wrapper {
+  position: absolute;
+  top: calc(50% - 12px);
+  right: 22px;
+  width: 5px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--fill);
+  overflow: hidden;
+  transform: rotate(90deg);
+  .usage {
+    background: var(--subtle);
+  }
 }
 
 // Proxmox stacks a second glyph on the icon for the guest state; a coloured dot says the same.
@@ -209,10 +223,12 @@ $states: (
   border-radius: 8px;
 }
 
-// Headerless grids list settings: the name in bold, the value quieter.
+// The first column names the row, in bold. Headerless grids list settings: the value is quieter.
+.x-grid:not(.x-tree-panel) .x-grid-cell-first .x-grid-cell-inner {
+  font-weight: 500;
+}
 .x-grid-header-hidden .x-grid-cell-first .x-grid-cell-inner {
   color: var(--text);
-  font-weight: 500;
 }
 .x-grid-header-hidden .x-grid-cell:not(.x-grid-cell-first) .x-grid-cell-inner {
   color: var(--subtle);
