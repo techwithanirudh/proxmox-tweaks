@@ -6,7 +6,9 @@
 
 $config: "#content > .x-panel";
 $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
-$grid: "#{$cards} > .x-grid";
+// A table is a page of its own, or the one table in a page split into regions (Network). The
+// :not() of an id no element has holds the weight at that of "#{$cards} > .x-grid" (1,4).
+$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *).x-grid:not(#_._._._)";
 $headed: "#{$grid}:not(.x-grid-header-hidden)";
 $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
@@ -20,8 +22,11 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   z-index: 1;
   border: 0 !important;
   border-radius: 8px 8px 0 0;
-  background: var(--recessed) !important;
+  background: linear-gradient(var(--fill), var(--fill)) bottom / 100% 1px
+    no-repeat var(--elevated) !important;
   box-shadow: 0 0 0 1px var(--hairline);
+  clip-path: inset(-1px -1px 0);
+  outline: 0 !important;
   > .x-box-inner {
     width: 100% !important;
     height: 36px !important;
@@ -76,6 +81,7 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 #{$headed} > .x-panel-bodyWrap > .x-panel-body {
   border-radius: 0 0 8px 8px !important;
   box-shadow: 0 0 0 1px var(--hairline) !important;
+  clip-path: inset(0 -1px -1px);
 }
 #{$headed} .x-grid-item .x-grid-cell-inner {
   color: var(--subtle);
@@ -488,4 +494,20 @@ $hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([style*=
 }
 .x-grid-item td:not(.x-selmodel-column) .x-grid-checkcolumn-checked {
   @include switch-on(16px);
+}
+
+// Network: the type's words draw the interface's icon (a tree for a bridge, bond or VLAN, two
+// arrows otherwise) in front of its name, the font's ss14
+// (in _wording).
+#{$cards} > [id^="proxmoxNodeNetworkView"] .x-grid-item {
+  td:first-child .x-grid-cell-inner {
+    padding-left: 44px !important;
+  }
+  td:nth-child(3),
+  td:nth-child(3) .x-grid-cell-inner {
+    overflow: visible !important;
+  }
+  td:nth-child(7) .x-grid-cell-inner {
+    color: var(--text);
+  }
 }

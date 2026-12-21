@@ -7,7 +7,9 @@ $config: "#content > .x-panel";
 $config-bar: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 $page: "#{$cards} > .x-panel";
-$grid: "#{$cards} > .x-grid";
+// A table is a page of its own, or the one table in a page split into regions (Network). The
+// :not() of an id no element has holds the weight at that of "#{$cards} > .x-grid" (1,4).
+$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *).x-grid:not(#_._._._)";
 $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
 @mixin glyph($name, $size: 16px) {
@@ -574,5 +576,19 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
         width: 100% !important;
       }
     }
+  }
+}
+
+// A page split into regions (Network) keeps its body right under the title row, unframed, so
+// its table is a card like any other.
+#{$pagebar} + .x-panel-body.x-border-layout-ct {
+  top: 0 !important;
+  width: 100% !important;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  > .x-grid {
+    width: 100% !important;
+    background: none !important;
   }
 }

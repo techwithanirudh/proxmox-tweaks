@@ -14,6 +14,8 @@ where the userscript rewrites text:
 - ss17, cells: the same for the table cells the userscript's table plans reword.
 - ss16, directions: the firewall's in and out, for that one column.
 - ss15, any: an empty firewall address or protocol cell reads Any.
+- ss14, interface types: the node's Network type column, reworded, with the userscript's
+  icon for the type drawn far to the left of the word, in front of the interface's name.
 
 Run it after changing wording.ts, with fontTools and brotli installed:
 
@@ -27,6 +29,10 @@ from pathlib import Path
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.ttLib import TTFont
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.svgLib.path import parse_path
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,6 +73,27 @@ CELLS = {
 ANY = {"\u00a0": "Any"}
 # The firewall's direction, for ss16 on that column alone: a bare "in" elsewhere is a word.
 DIRECTIONS = {"in": "In", "out": "Out", "group": "Group"}
+# The node's interface types, for ss14 on the Network page's type column: the userscript puts
+# a tree before a bridge, bond or VLAN and two arrows before anything else. CSS cannot tell the
+# rows apart, so the type's own words draw the icon, ICON_SHIFT to their left, where the name
+# column's text starts (the type column starts 170px in, and both pad their text).
+TREE, ARROWS = "tree-structure", "arrows-left-right"
+TYPES = {
+    "Network Device": (ARROWS, "Network device"),
+    "Linux Bridge": (TREE, "Linux bridge"),
+    "Linux Bond": (TREE, "Linux bond"),
+    "Linux VLAN": (TREE, "Linux VLAN"),
+    "OVS Bridge": (TREE, "OVS bridge"),
+    "OVS Bond": (TREE, "OVS bond"),
+    "OVS Port": (ARROWS, "OVS port"),
+    "OVS IntPort": (ARROWS, "OVS IntPort"),
+    "Alias": (ARROWS, "Alias"),
+    "Unknown": (ARROWS, "Unknown"),
+}
+ICON_SHIFT = 170 - 20 + 12  # px from the name's icon to the type's first letter
+ICON_SIZE = 16  # px
+FONT_SIZE = 14  # px, the size table cells are set in
+ICONS = ROOT / "node_modules/@phosphor-icons/core/assets/regular"
 # Longest context a capital is checked against, in characters after it.
 REACH = 16
 
@@ -152,6 +179,25 @@ def chain_rules(sub):
     return rules
 
 
+def icon(font, name):
+    """A Phosphor icon as a glyph with no advance, drawn ICON_SHIFT to the left of where it
+    sits and centred on the middle of a table cell's 21px line."""
+    upm = font["head"].unitsPerEm
+    unit = upm / FONT_SIZE
+    scale = ICON_SIZE * unit / 256
+    ascent, descent = font["hhea"].ascent, -font["hhea"].descent
+    # The line's middle, above the baseline: half-leading puts the content area in the middle.
+    middle = (ascent - descent) / 2
+    top = middle + ICON_SIZE * unit / 2
+    svg = (ICONS / f"{name}.svg").read_text()
+    pen = TTGlyphPen(font.getGlyphSet())
+    flat = Cu2QuPen(pen, max_err=1, reverse_direction=True)
+    moved = TransformPen(flat, (scale, 0, 0, -scale, -ICON_SHIFT * unit, top))
+    for d in re.findall(r' d="([^"]+)"', svg):
+        parse_path(d, moved)
+    return pen.glyph()
+
+
 def main():
     font = TTFont(SOURCE)
     font.ensureDecompiled()
@@ -187,11 +233,20 @@ def main():
     wayed = [f"pt.way{i}" for i in range(len(ways))]
     anys = list(ANY.items())
     anyed = [f"pt.any{i}" for i in range(len(anys))]
-    extra = celled + wayed + anyed
-    font.setGlyphOrder(font.getGlyphOrder() + added + held + extra)
+    types = sorted(TYPES.items(), key=lambda kv: -len(kv[0]))
+    typed = [f"pt.type{i}" for i in range(len(types))]
+    extra = celled + wayed + anyed + typed
+    drawn = [f"pt.icon.{n}" for n in (TREE, ARROWS)]
+    font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn)
     for name in added + held + extra:
         font["glyf"].glyphs[name] = Glyph()
         font["hmtx"].metrics[name] = (0, 0)
+        font["gvar"].variations[name] = []
+    for name in drawn:
+        shape = icon(font, name.removeprefix("pt.icon."))
+        shape.recalcBounds(font["glyf"])
+        font["glyf"].glyphs[name] = shape
+        font["hmtx"].metrics[name] = (0, shape.xMin)
         font["gvar"].variations[name] = []
     # Advances then come from the glyph outlines' phantom points, which cover new glyphs.
     del font["HVAR"]
@@ -226,11 +281,17 @@ def main():
         *(f"  ignore sub {primed(k)} @AN;" for k, _ in anys),
         *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(anys, anyed)),
         "} ACOLLAPSE;",
+        "lookup TCOLLAPSE {",
+        *(f"  ignore sub @AN {primed(k)};" for k, _ in types),
+        *(f"  ignore sub {primed(k)} @AN;" for k, _ in types),
+        *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(types, typed)),
+        "} TCOLLAPSE;",
         "lookup EXPAND {",
         *(
             f"  sub {p} by {seq(v)};"
             for (_, v), p in zip(pairs + kept + cells + ways + anys, added + held + extra)
         ),
+        *(f"  sub {p} by pt.icon.{i} {seq(v)};" for (_, (i, v)), p in zip(types, typed)),
         "} EXPAND;",
         "lookup LOWER {",
         *(f"  sub {glyph[u]} by {glyph[l]};" for u, l in zip(upper, lower)),
@@ -240,6 +301,7 @@ def main():
         "feature ss17 { lookup CCOLLAPSE; lookup EXPAND; } ss17;",
         "feature ss16 { lookup WCOLLAPSE; lookup EXPAND; } ss16;",
         "feature ss15 { lookup ACOLLAPSE; lookup EXPAND; } ss15;",
+        "feature ss14 { lookup TCOLLAPSE; lookup EXPAND; } ss14;",
         "feature ss19 {",
     ]
     for n in range(REACH):
