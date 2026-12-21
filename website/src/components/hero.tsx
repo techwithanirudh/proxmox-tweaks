@@ -12,7 +12,9 @@ export function Hero() {
         A userscript that redesigns the Proxmox VE web interface. It runs in
         your browser and installs nothing on the server.
       </p>
-      <InstallButtons />
+      <div className="pt-2">
+        <InstallButtons />
+      </div>
       <div className="mt-4">
         <Compare />
       </div>

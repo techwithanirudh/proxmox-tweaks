@@ -219,3 +219,10 @@
 #nd-page:has(.pt-hero) > :not(.prose) {
   display: none;
 }
+
+/* The Overview's Install button glides down to the steps. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
