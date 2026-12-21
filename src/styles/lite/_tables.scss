@@ -270,6 +270,14 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     (13, 13, auto, null, null)
   )
 );
+// Permissions: who and the role in the text colour.
+#{$cards}
+  > [id^="pveACLView"]
+  .x-grid-item
+  td:is(:nth-child(2), :nth-child(3))
+  .x-grid-cell-inner {
+  color: var(--text) !important;
+}
 // A rule's action, after its status dot, in the text colour.
 #{$cards}
   > [id^="pveFirewallRules"]

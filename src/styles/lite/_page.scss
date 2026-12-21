@@ -263,6 +263,17 @@ $alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has
     order: -30;
   }
 }
+// Permissions: Remove, a plain button there, reads red.
+#{$cards}
+  > [id^="pveACLView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target
+  > :nth-child(2)
+  .x-btn-inner {
+  color: var(--text-danger) !important;
+}
 // Snapshots: Remove sits just before Take snapshot.
 #{$cards}
   > [id^="pveGuestSnapshotTree"]
