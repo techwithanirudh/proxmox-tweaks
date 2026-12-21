@@ -496,10 +496,10 @@ $counted: (
   > .x-toolbar.x-docked-top {
   flex-direction: row;
   &::before {
-    order: -2;
+    order: -40;
   }
   [id^="checkbox"] {
-    order: -1;
+    order: -30;
   }
 }
 
@@ -797,7 +797,7 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
   > .x-box-inner
   > .x-box-target
   > [id^="pveConsoleButton"] {
-  order: -1;
+  order: -30;
 }
 
 // LVM: Reload, More, then Create volume group, without the "No volume group selected" note.
@@ -807,6 +807,9 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
   > .x-toolbar.x-docked-top
   > .x-box-inner
   > .x-box-target {
+  > .x-btn:nth-child(1) {
+    order: 0;
+  }
   > :nth-child(2) {
     order: -2;
   }
