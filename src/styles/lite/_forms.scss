@@ -398,6 +398,25 @@ $groups: (
       order: 103 !important;
     }
   }
+  // A network device: the model, then its bridge; the address, then the VLAN; the advanced
+  // rate, MTU and queues in thirds.
+  &:has(#{$item} [name="bridge"]):has(#{$item} [name="model"]) {
+    #{$item}:has([name="model"]) {
+      order: 101 !important;
+    }
+    #{$item}:has([name="bridge"]) {
+      order: 102 !important;
+    }
+    #{$item}:has([name="macaddr"]) {
+      order: 103 !important;
+    }
+    #{$item}:has([name="tag"]) {
+      order: 104 !important;
+    }
+    #{$item}:has(:is([name="rate"], [name="mtu"], [name="queues"])) {
+      flex-basis: calc((100% - 32px) / 3);
+    }
+  }
   // Start and shutdown: the box on a line of its own, the three fields in thirds.
   &:has(#{$item} [name="onboot"]):has(#{$item} [name="order"]) {
     #{$item}:has([name="onboot"]) {
