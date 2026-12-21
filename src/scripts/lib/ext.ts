@@ -1,10 +1,14 @@
 import { attempt } from "./dom.ts";
 
 type Class<T> = abstract new (...args: never[]) => T;
+// A stock method whose types are unknown: unknown or never would reject every call to it.
+// oxlint-disable-next-line typescript/no-explicit-any
 type Method = (...args: any[]) => any;
 type IsAny<T> = 0 extends 1 & T ? true : false;
 type Stock<M> = IsAny<M> extends true ? Method : M extends Method ? M : Method;
 
+/** An Ext config: open-ended, as Ext reads whatever keys a class defines. */
+// oxlint-disable-next-line typescript/no-explicit-any
 export type Config = Record<string, any>;
 
 interface Hooks<T> {
