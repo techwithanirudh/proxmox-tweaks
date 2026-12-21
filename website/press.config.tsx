@@ -6,6 +6,7 @@ import { metaSchema, pageSchema } from "fumapress/schema";
 import { remarkChangelog } from "./src/changelog";
 import { asset } from "./src/components/asset";
 import { Logo } from "./src/components/logo";
+import { phosphorIcons } from "./src/icons";
 
 const docs = defineDocs({
   dir: "content",
@@ -20,7 +21,9 @@ const docs = defineDocs({
 
 const NAME = "Proxmox Tweaks";
 
-export const app = createPress(docs.toFumadocsSource());
+export const app = createPress(docs.toFumadocsSource(), {
+  loaderPlugins: [phosphorIcons()],
+});
 
 export default app.config({
   async head({ page }) {
@@ -45,7 +48,7 @@ export default app.config({
           url: asset("proxmox-tweaks.user.js"),
         },
       ],
-      nav: { mode: "top", title: <Logo /> },
+      nav: { title: <Logo /> },
     },
     renderRoot: ({ head, children }) => (
       <html lang="en" suppressHydrationWarning>
@@ -57,7 +60,13 @@ export default app.config({
       </html>
     ),
     renderPage(props) {
-      return props.renderDefault({ layout: "notebook" });
+      return props.renderDefault({
+        layout: "notebook",
+        layoutProps: {
+          nav: { mode: "top" },
+          sidebar: { collapsible: false },
+        },
+      });
     },
   },
 });

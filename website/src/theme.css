@@ -197,3 +197,21 @@ a[href$="proxmox-tweaks.user.js"]:not(.prose *) {
 #nd-nav a[aria-label="GitHub"] {
   margin-inline-end: -6px;
 }
+
+/* Icon-only buttons stay square, not padded like text buttons. */
+.border.bg-fd-secondary[aria-label] {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* Sidebar icons: Phosphor, 16px, in the item's text color. */
+.pt-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
