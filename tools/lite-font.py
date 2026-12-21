@@ -749,6 +749,18 @@ def main():
             lines.append(f"  ignore sub {space} {glyph[name[0]]}' {seq(name[1:])};")
     lines.append(f"  sub {space} @UC' lookup LOWER @W;")
     lines.append("} ss19;")
+    # "Create: Volume Group" reads "Create volume group", as wording.ts's label() has it.
+    create = seq("Create")
+    lines += [
+        "lookup DROPCOLON {",
+        f"  sub {glyph[':']} by pt.none;",
+        "} DROPCOLON;",
+        "lookup UNCOLON {",
+        f"  ignore sub @ANY_GLYPH {create} {glyph[':']}';",
+        f"  sub {create} {glyph[':']}' lookup DROPCOLON {space};",
+        "} UNCOLON;",
+        "feature ss20 { lookup UNCOLON; } ss20;",
+    ]
 
     merge(font, "\n".join(lines))
     font.flavor = "woff2"
