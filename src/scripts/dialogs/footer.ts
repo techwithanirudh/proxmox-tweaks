@@ -1,5 +1,6 @@
 import { strip } from "../lib/dom.ts";
 import { addClass, isCheckbox, listOf } from "../lib/ext.ts";
+import type { Config } from "../lib/ext.ts";
 import { say, sentence } from "../lib/wording.ts";
 import { wordsFor } from "./titles.ts";
 import { isWizard } from "./wizard.ts";
@@ -15,18 +16,21 @@ const CLEARER: Record<string, string> = {
 };
 const SHOWN = /\.(TokenShow|TfaRecoveryShow|PBSKeyShow|ClusterInfoWindow)$/;
 
-const textOf = (button: any) => strip(button?.text ?? "");
-const isCancel = (button: any) => {
+/** A footer item: a config, or a component Ext has made from one. */
+type Item = Config | Ext.button.Button;
+
+const textOf = (button?: Item) => strip(button?.text ?? "");
+const isCancel = (button?: Item) => {
   const text = textOf(button);
   return CANCEL.some(
     (word) =>
       word.toLowerCase() === text.toLowerCase() || gettext(word) === text
   );
 };
-const is = (item: any, xtype: string) =>
+const is = (item: Item, xtype: keyof Widgets) =>
   item.xtype === xtype || !!item.isXType?.(xtype);
 
-function change(button: any, config: any) {
+function change(button: Item, config: Config) {
   if (!button.isComponent) {
     return { ...button, ...config, cls: `${button.cls ?? ""} ${config.cls}` };
   }
@@ -37,16 +41,16 @@ function change(button: any, config: any) {
   return button;
 }
 
-const takeOwnToolbar = (win: any) => {
+const takeOwnToolbar = (win: Ext.window.Window) => {
   const docked = listOf(win.dockedItems);
   const bar = docked.find((d) => d.dock === "bottom" && !d.isComponent);
   if (bar) {
     win.dockedItems = docked.filter((d) => d !== bar);
-    win.buttons = bar.items.map((b: any) => ({ ...b, margin: undefined }));
+    win.buttons = bar.items.map((b: Config) => ({ ...b, margin: undefined }));
   }
 };
 
-const footerItems = (win: any) =>
+const footerItems = (win: Ext.window.Window) =>
   listOf(win.buttons || win.fbar)
     .flatMap((item) =>
       item.items && !item.isComponent && !item.menu
@@ -55,7 +59,7 @@ const footerItems = (win: any) =>
     )
     .filter((item) => item && !["->", "-", " "].includes(item));
 
-function cancelButton(win: any, stock: any, main: any) {
+function cancelButton(win: Ext.window.Window, stock?: Item, main?: Item) {
   if (stock) {
     return change(stock, {
       cls: "pt-dlg-cancel",
@@ -74,7 +78,7 @@ function cancelButton(win: any, stock: any, main: any) {
   };
 }
 
-function actionButton(win: any, button: any, isMain: boolean) {
+function actionButton(win: Ext.window.Window, button: Item, isMain: boolean) {
   const words = wordsFor(win);
   const text = textOf(button);
   const primary =
@@ -92,7 +96,7 @@ function actionButton(win: any, button: any, isMain: boolean) {
   });
 }
 
-export function arrangeFooter(win: any) {
+export function arrangeFooter(win: Ext.window.Window) {
   if (!win.buttons && !win.fbar) {
     takeOwnToolbar(win);
   }
