@@ -13,7 +13,7 @@ export const COLORS = [
   "ring",
 ] as const;
 
-type Scheme = Record<(typeof COLORS)[number], string>;
+export type Scheme = Record<(typeof COLORS)[number], string>;
 export interface Palette {
   name: string;
   light: Scheme;

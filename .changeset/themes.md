@@ -2,4 +2,4 @@
 "proxmox-tweaks": minor
 ---
 
-The account menu has a new Tweaks settings window. Pick a color theme from twelve presets, or paste a link to any tweakcn theme. Themes cover light and dark, and your choice is saved in this browser. The same window turns the daily update check on or off and checks for a new version on demand.
+My settings has two new tabs. Appearance switches between auto, light and dark without reloading the page, and offers color themes: twelve presets, or any theme from tweakcn added by its link. Themes cover light and dark, and your choice is saved in this browser. The account menu's Color theme item opens this tab. Updates shows your version, checks for a new one on demand, and turns the automatic check off.

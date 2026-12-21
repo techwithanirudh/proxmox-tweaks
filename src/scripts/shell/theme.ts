@@ -2,17 +2,41 @@ import { COLORS, readPalette } from "./palette.ts";
 import type { Palette } from "./palette.ts";
 
 const system = matchMedia("(prefers-color-scheme: dark)");
-const PICKED: Record<string, string> = {
+const COOKIE = "PVEThemeCookie";
+export const MODES = {
+  __default__: "auto",
   crisp: "light",
   "proxmox-dark": "dark",
+} as const;
+export type Mode = keyof typeof MODES;
+
+export const pickedMode = (): Mode => {
+  const [, picked = ""] =
+    document.cookie.match(new RegExp(`${COOKIE}=([^;]*)`)) ?? [];
+  return Object.hasOwn(MODES, picked) ? (picked as Mode) : "__default__";
 };
 
 const mode = () => {
-  const [, picked = ""] = document.cookie.match(/PVEThemeCookie=([^;]*)/) ?? [];
-  return (
-    window.__ptMode || (PICKED[picked] ?? (system.matches ? "dark" : "light"))
-  );
+  const named = MODES[pickedMode()];
+  if (window.__ptMode) {
+    return window.__ptMode;
+  }
+  if (named !== "auto") {
+    return named;
+  }
+  return system.matches ? "dark" : "light";
 };
+
+const showMode = () => {
+  document.documentElement.dataset.mode = mode();
+};
+
+export function chooseMode(picked: Mode) {
+  const expires = new Date();
+  expires.setFullYear(expires.getFullYear() + 10);
+  Ext.util.Cookies.set(COOKIE, picked, expires);
+  showMode();
+}
 
 const dropStockDark = () => {
   for (const link of document.querySelectorAll<HTMLLinkElement>(
@@ -24,11 +48,8 @@ const dropStockDark = () => {
 
 export function applyTheme() {
   const html = document.documentElement;
-  const set = () => {
-    html.dataset.mode = mode();
-  };
-  set();
-  system.addEventListener("change", set);
+  showMode();
+  system.addEventListener("change", showMode);
   showPalette();
   dropStockDark();
   new MutationObserver(dropStockDark).observe(html, {

@@ -1,3 +1,4 @@
+import { openSettings } from "../dialogs/settings.ts";
 import {
   attempt,
   block,
@@ -13,7 +14,6 @@ import { say, sentence } from "../lib/wording.ts";
 import { isShown, press } from "./commands.ts";
 import { openMenu } from "./menu.ts";
 import type { MenuItem } from "./menu.ts";
-import { openTweaks } from "./tweaks.ts";
 import {
   lookForUpdate,
   newVersion,
@@ -107,7 +107,7 @@ function viewSwitch(selector: any) {
 
 function accountMenu(user: any) {
   const items: any[] = user?.menu ? user.getMenu().items.items : [];
-  const entries = items.filter(isShown).map((item, i): MenuItem | "-" => {
+  return items.filter(isShown).map((item, i): MenuItem | "-" => {
     const text = strip(item.text);
     if (item.isXType("menuseparator") || !text) {
       return "-";
@@ -118,15 +118,12 @@ function accountMenu(user: any) {
     return {
       icon: known?.[0] ?? "ph:gear-six",
       label: sentence(text),
-      run: () => press(item),
+      run:
+        text.toLowerCase() === gettext("Color Theme").toLowerCase()
+          ? () => openSettings("appearance")
+          : () => press(item),
     };
   });
-  entries.splice(entries.lastIndexOf("-"), 0, "-", {
-    icon: "ph:palette",
-    label: "Tweaks settings",
-    run: openTweaks,
-  });
-  return entries;
 }
 
 function footer(ws: any, north: any) {
