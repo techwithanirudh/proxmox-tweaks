@@ -389,6 +389,15 @@ $groups: (
       }
     }
   }
+  // A disk: its SCSI controller beside the bus, the cache on the next row.
+  &:has(#{$item} [name="cache"]) {
+    #{$item}:has(> .x-form-item-body > .x-form-display-field) {
+      order: 102 !important;
+    }
+    #{$item}:has([name="cache"]) {
+      order: 103 !important;
+    }
+  }
   // Start and shutdown: the box on a line of its own, the three fields in thirds.
   &:has(#{$item} [name="onboot"]):has(#{$item} [name="order"]) {
     #{$item}:has([name="onboot"]) {
@@ -707,4 +716,34 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
   > .x-panel-body
   #{$item}:has(> .x-form-item-body > .x-form-display-field) {
   display: none !important;
+}
+
+// The VM's Disks step: the list of disks keeps its place on the left; the disk beside it is
+// laid out as a dialog's form, as the userscript does.
+#{$step}[id^="pveMultiHDPanel"]
+  > .x-panel-bodyWrap
+  > .x-panel-body
+  > .x-panel
+  > .x-panel-bodyWrap
+  > .x-panel-body {
+  @include form-grid;
+  align-content: flex-start;
+  box-sizing: border-box;
+  height: 100% !important;
+  padding: 0 8px 0 !important;
+  overflow: hidden auto !important;
+}
+// Its Add and Import buttons are plain, as the userscript draws them.
+#{$step}[id^="pveMultiHDPanel"] > .x-panel-bodyWrap > .x-docked .x-btn {
+  border: 0 !important;
+  border-radius: 8px;
+  background: var(--base) !important;
+  box-shadow: var(--ring), var(--lift) !important;
+  .x-btn-inner,
+  .x-btn-icon-el {
+    color: var(--text) !important;
+  }
+  &.x-btn-over {
+    background: var(--tint) !important;
+  }
 }
