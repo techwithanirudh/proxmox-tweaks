@@ -5,11 +5,12 @@ import { InstallButtons } from "./install";
 export function Hero() {
   return (
     <section className="pt-hero not-prose flex flex-col gap-4 pb-6">
-      <h1 className="text-[1.75em] font-semibold">Proxmox Tweaks</h1>
+      <h1 className="text-[1.75em] leading-normal font-semibold">
+        Proxmox Tweaks
+      </h1>
       <p className="text-fd-muted-foreground text-lg text-pretty">
-        A userscript that gives the Proxmox VE web interface tabs, a quick
-        search that shows status and tidier dialogs. It runs in your browser and
-        installs nothing on the server.
+        A userscript that redesigns the Proxmox VE web interface. It runs in
+        your browser and installs nothing on the server.
       </p>
       <InstallButtons />
       <div className="mt-4">
