@@ -1,0 +1,47 @@
+// The node's system log as the userscript draws it: a "System log" title row with Live or a
+// time span as a choice of two, the dates and Update only for a time span, Filter as a square
+// button, and the journal as a card of 13px lines 24px apart, errors in red.
+@use "../theme/mixins" as *;
+@use "page";
+
+$journal: "#{page.$page}[id^='proxmoxJournalView']";
+$bar: "#{$journal} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
+
+#{$bar} {
+  &:has(.x-segmented-button > .x-btn:first-child.x-btn-pressed)
+    > .x-box-inner
+    > .x-box-target
+    > :is(.x-form-field-date, .x-btn:not(:has(.x-btn-icon))) {
+    display: none !important;
+  }
+  > .x-box-inner > .x-box-target > .x-btn:has(.x-btn-icon) {
+    @include page.square(sliders-horizontal);
+  }
+}
+#{$journal} > .x-panel-bodyWrap > .x-panel-body {
+  top: 0 !important;
+  width: 100% !important;
+  height: calc(100% - 96px) !important;
+  border: 0;
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  .x-autocontainer-innerCt {
+    padding: 16px 20px !important;
+  }
+  .x-component {
+    color: var(--text);
+    font: 13px / 24px $mono !important;
+  }
+  [class^="pmx-journal-prio-"] {
+    color: var(--text);
+  }
+  :is(
+    .pmx-journal-prio-0,
+    .pmx-journal-prio-1,
+    .pmx-journal-prio-2,
+    .pmx-journal-prio-3
+  ) {
+    color: var(--text-danger);
+  }
+}

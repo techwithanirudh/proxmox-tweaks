@@ -59,6 +59,9 @@ EXTRA = {
     "Proxmox VE Login": "Log in",
     "Save User name": "Remember user name",
     "Login": "Log in",
+    # The system log's choice, which log/bar.ts draws as tabs.
+    "Live Mode": "Live",
+    "Select Timespan": "Time span",
 }
 KEY_VALUE = (ROOT / "src/scripts/tables/key-value.ts").read_text()
 # The summary pages' names and notes, for ss12. An empty string hides the phrase.

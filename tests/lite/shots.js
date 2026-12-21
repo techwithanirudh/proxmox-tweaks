@@ -518,8 +518,11 @@ const SHOTS_BY_NAME = {
     await m.mouse.click(700, 300);
     await sleep(600);
     await shoot("tasks-closed-log");
+    // Back to the task list, folded: the userscript remembers an open bar for the shots after.
     await run(() => {
       Ext.ComponentQuery.query("pveStatusPanel")[0].setActiveTab(0);
+      document.querySelector(".pt-tasks-head .pt-btn")?.click();
+      localStorage.removeItem("pt-tasks");
     });
     return "shot";
   },
