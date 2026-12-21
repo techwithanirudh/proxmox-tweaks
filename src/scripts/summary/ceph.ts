@@ -42,13 +42,46 @@ const COLUMNS: [title: string, width: number][] = [
   ["Address", 300],
 ];
 
-const urgency = ({ muted, severity }: any) =>
+interface Check {
+  canMute?: boolean;
+  cephxHelpLabel?: string;
+  cephxHelpLink?: string;
+  cephxMigration?: boolean;
+  detail: string;
+  id: string;
+  muteLabel?: string;
+  muteValue?: string;
+  muted?: boolean;
+  noDetails?: boolean;
+  severity: string;
+  summary: string;
+}
+interface Service {
+  addr: string;
+  health: string;
+  host: string;
+  messages: string[];
+  statuses: string[];
+  title: string;
+  version: string;
+}
+type Services = Record<string, Service> | undefined;
+type Osds = { id: number }[];
+type Rows = Ext.data.Model[];
+type AllServices = Record<"mds" | "mgr" | "mon", Services>;
+interface Group {
+  cls: string;
+  count: number;
+  text: string;
+}
+
+const urgency = ({ muted, severity }: Check) =>
   muted ? 2 : Number(severity !== "HEALTH_ERR");
 
 const split = (...columns: string[]) =>
   `<div class="pt-split even">${columns.join("")}</div>`;
 
-function checkHtml(check: any, open: boolean) {
+function checkHtml(check: Check, open: boolean) {
   const canMute = check.canMute && typeof cephHealthMuteAction === "function";
   const mute = canMute
     ? `<button type="button" class="pt-btn ghost sm" data-act="mute" data-code="${esc(check.id)}" data-mute="${check.muteValue}">${esc(check.muteLabel)}</button>`
@@ -66,7 +99,7 @@ function checkHtml(check: any, open: boolean) {
   return `<div class="check"><div>${state(status, capital(check.summary))}${muted}<span class="act">${details}${mute}</span></div>${open ? `<pre>${esc(check.detail)}</pre>${help}` : ""}</div>`;
 }
 
-function serviceRow(kind: string, service: any) {
+function serviceRow(kind: string, service: Service) {
   const trouble = strip(service.messages.join(" "));
   const role = strip(
     service.statuses.find((s: string) => /<b>|standby/.test(s)) ?? ""
@@ -91,11 +124,11 @@ function serviceRow(kind: string, service: any) {
   };
 }
 
-function recentLoad(page: any) {
-  const points = Ext.create("Ext.data.Store", {
+function recentLoad(page: PVE.node.CephStatus) {
+  const points: Ext.data.Store = Ext.create("Ext.data.Store", {
     fields: ["time", "reads", "writes", "readiops", "writeiops"],
   });
-  page.mon(page.store, "load", (_: unknown, records: any[], ok: boolean) => {
+  page.mon(page.store, "load", (_: unknown, records: Rows, ok: boolean) => {
     const groups = ok && records[0]?.data.pgmap;
     if (!groups) {
       return;
@@ -109,7 +142,7 @@ function recentLoad(page: any) {
       writes: groups.write_bytes_sec || 0,
     });
     points.remove(
-      points.queryBy(({ data }: any) => data.time < time - WINDOW).getRange()
+      points.queryBy(({ data }) => data.time < time - WINDOW).getRange()
     );
   });
   page.on("destroy", () => points.destroy());
@@ -126,10 +159,12 @@ function recentLoad(page: any) {
   ];
 }
 
-const osdFacts = (osd: any) => {
-  const names = (list: any[]) => list.map(({ id }) => `osd.${id}`).join(", ");
+const osdFacts = (
+  osd: Record<string, number> & Record<"ghostOSD" | "oldOSD", Osds>
+) => {
+  const names = (list: Osds) => list.map(({ id }) => `osd.${id}`).join(", ");
   const bad = (count: number) => (count ? state("error", count) : num(0));
-  const listed = (list: any[]) =>
+  const listed = (list: Osds) =>
     list.length ? state("warn", names(list)) : "";
   return facts("OSDs", [
     ["Up and in", num(osd.upin)],
@@ -141,7 +176,9 @@ const osdFacts = (osd: any) => {
   ]);
 };
 
-const groupFacts = (states: any[]) =>
+const groupFacts = (
+  states: { cls: string; count: number; state_name: string }[]
+) =>
   facts(
     "Placement groups",
     states.map(({ state_name, cls, count }) => [
@@ -150,7 +187,7 @@ const groupFacts = (states: any[]) =>
     ])
   );
 
-function recoveryTile(page: any) {
+function recoveryTile(page: PVE.node.CephStatus) {
   if (page.down("#recovery").hidden) {
     return "";
   }
@@ -161,8 +198,8 @@ function recoveryTile(page: any) {
   return `<section class="pt-tile"><p>${esc(say("Recovery", gettext("Recovery")))}</p><p class="v"><b>${percent.toFixed(2)}%</b>${left ? `<span>${esc(left)}</span>` : ""}</p>${meter(percent, "calm")}</section>`;
 }
 
-function serviceTable({ mds, mgr, mon }: any) {
-  const kinds: [string, object | undefined][] = [
+function serviceTable({ mds, mgr, mon }: AllServices) {
+  const kinds: [string, Services][] = [
     ["Monitor", mon],
     ["Manager", mgr],
     ["Metadata server", mds],
@@ -175,7 +212,7 @@ function serviceTable({ mds, mgr, mon }: any) {
     : "";
 }
 
-export function cephPage(page: any): SummaryPage {
+export function cephPage(page: PVE.node.CephStatus): SummaryPage {
   const opened = new Set<string>();
   const detail = page.down("#statusdetail");
   const services = page.down("#services");
@@ -187,10 +224,10 @@ export function cephPage(page: any): SummaryPage {
     const osd = osds();
     const version = strip(page.down("#versioninfo").getValue());
     const unclean = detail.statecategories
-      .filter((group: any) => group.count && group.cls !== "good")
+      .filter((group: Group) => group.count && group.cls !== "good")
       .slice(-2)
       .toReversed()
-      .map(({ count, text }: any) => `${count} ${text.toLowerCase()}`);
+      .map(({ count, text }: Group) => `${count} ${text.toLowerCase()}`);
     return tiles([
       {
         label: "Health",
@@ -217,14 +254,14 @@ export function cephPage(page: any): SummaryPage {
   const checks = () => {
     const rows = warnings
       .getRange()
-      .map(({ data }: any) => data)
-      .sort((a: any, b: any) => urgency(a) - urgency(b));
+      .map(({ data }: Ext.data.Model) => data)
+      .sort((a: Check, b: Check) => urgency(a) - urgency(b));
     return rows.length
       ? card(
           "pt-checks",
           say("Warnings", gettext("Warnings")),
           "",
-          rows.map((d: any) => checkHtml(d, opened.has(d.id))).join("")
+          rows.map((d: Check) => checkHtml(d, opened.has(d.id))).join("")
         )
       : "";
   };

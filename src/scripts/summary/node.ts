@@ -17,7 +17,7 @@ import type { SummaryPage } from "./page.ts";
 const FINE =
   /^\s*$|Getting Information|enabled and valid|production-ready Enterprise repository enabled$/i;
 
-function repositoryNote(status: any) {
+function repositoryNote(status: PVE.node.StatusView) {
   const text = strip(
     status.down("#repositoryStatus")?.el?.dom.textContent
   ).replace(/^.*?Repository Status\s*/i, "");
@@ -32,7 +32,10 @@ function repositoryNote(status: any) {
     .replace(/[\d%!]+$/, "");
 }
 
-const kernel = (current: any, otherwise: string) => {
+const kernel = (
+  current: { release: string; sysname: string; version: string } | undefined,
+  otherwise: string
+) => {
   if (!current) {
     return esc(otherwise);
   }
@@ -41,12 +44,12 @@ const kernel = (current: any, otherwise: string) => {
   return `${esc(sysname)} ${esc(release)}${build ? ` (${esc(build)})` : ""}`;
 };
 
-const bootMode = (boot: any) =>
+const bootMode = (boot?: { mode: string; secureboot?: number }) =>
   boot
     ? `${boot.mode === "efi" ? "EFI" : "Legacy BIOS"}${boot.secureboot ? " (Secure Boot)" : ""}`
     : "";
 
-export function nodePage(page: any): SummaryPage {
+export function nodePage(page: PVE.node.Summary): SummaryPage {
   const status = page.down("pveNodeStatus") ?? page.nodeStatus;
   const value = reader(status.rstore);
   const memory = say("Memory", gettext("Memory"));

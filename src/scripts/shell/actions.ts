@@ -41,8 +41,7 @@ const powerRank = ({ text }: Command) =>
 
 const toItem = (c: Command): MenuItem => ({
   icon:
-    MORE.find(([, name]) => name.test(c.text as string))?.[0] ??
-    "ph:arrow-square-out",
+    MORE.find(([, name]) => name.test(c.text))?.[0] ?? "ph:arrow-square-out",
   label: sentence(textOf(c)),
   off: c.disabled,
   run: () => press(c),

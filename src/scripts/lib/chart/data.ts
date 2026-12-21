@@ -2,6 +2,13 @@ import { say, sentence } from "../wording.ts";
 import { textWidth, tickText } from "./text.ts";
 import type { Unit } from "./text.ts";
 
+/** An RRD chart, or a stand-in made from the parts the cards read. */
+export type Chart = Pick<
+  Proxmox.widget.RRDChart,
+  "fieldTitles" | "fields" | "getStore" | "title" | "titleText" | "unit"
+> &
+  Partial<Pick<Proxmox.widget.RRDChart, "onLegendChange" | "powerOfTwo">>;
+
 export interface Series {
   field: string;
   name: string;
@@ -46,7 +53,7 @@ const niceStep = (span: number) => {
   const [, round] = ROUND.find(([below]) => lead < below) ?? [0, 10];
   return round * power;
 };
-export function seriesOf(chart: Proxmox.widget.RRDChart): Series[] {
+export function seriesOf(chart: Chart): Series[] {
   const series = chart.fields
     .map((f, index: number) => ({
       field: f.yField ?? f,
@@ -69,11 +76,7 @@ export function seriesOf(chart: Proxmox.widget.RRDChart): Series[] {
   return series;
 }
 
-function unitOf(
-  chart: Proxmox.widget.RRDChart,
-  series: Series[],
-  max: number
-): Unit {
+function unitOf(chart: Chart, series: Series[], max: number): Unit {
   const bytes =
     /^bytes/.test(chart.unit) ||
     /net|disk/.test(String(chart.fields[0]?.yField ?? chart.fields[0]));
@@ -104,7 +107,7 @@ const ticksUpTo = (top: number) => {
   return ticks;
 };
 
-const rowsOf = (chart: Proxmox.widget.RRDChart, series: Series[]): Row[] =>
+const rowsOf = (chart: Chart, series: Series[]): Row[] =>
   chart
     .getStore()
     .getRange()
@@ -119,7 +122,7 @@ export const hasData = (rows: Row[], { at }: Series) =>
   rows.some((row) => row.v[at] != null);
 
 export function viewOf(
-  chart: Proxmox.widget.RRDChart,
+  chart: Chart,
   series: Series[],
   svg: Element,
   [width, height]: [number, number]

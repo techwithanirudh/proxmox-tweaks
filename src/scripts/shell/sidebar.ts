@@ -113,7 +113,7 @@ function accountMenu(user?: Ext.button.Button) {
       return "-";
     }
     const known =
-      ACCOUNT_ICONS.find(([, name]) => name.test(item.text as string)) ??
+      ACCOUNT_ICONS.find(([, name]) => name.test(item.text)) ??
       ACCOUNT_ICONS[i];
     return {
       icon: known?.[0] ?? "ph:gear-six",

@@ -11,17 +11,20 @@ import type { SummaryPage } from "./page.ts";
 import { rangeBar } from "./range-bar.ts";
 import { storagePage } from "./storage.ts";
 
-const PAGES: Record<string, (page: any, type?: string) => SummaryPage> = {
+type Summarize = (page: Ext.panel.Panel, type?: string) => SummaryPage;
+
+// Each function takes the class its xtype names.
+const PAGES = {
   pveDcSummary: datacenterPage,
   pveGuestSummary: guestPage,
   pveNodeCephStatus: cephPage,
   pveNodeSummary: nodePage,
   pveStorageSummary: storagePage,
-};
+} as unknown as Record<string, Summarize>;
 
-export const hasSummary = (page: any) => page.xtype in PAGES;
+export const hasSummary = (page: Ext.Component) => page.xtype in PAGES;
 
-function applyColumns(page: any) {
+function applyColumns(page: Ext.panel.Panel) {
   const columns = Number.parseInt(Ext.state.Manager.get("summarycolumns"), 10);
   whenRendered(page.ptRoot, () => {
     const { style } = page.ptRoot.el.dom;
@@ -35,7 +38,7 @@ function applyColumns(page: any) {
 
 export function installSummary() {
   for (const name of ["updateColumnWidth", "updateColumns"] as const) {
-    wrap(Proxmox.Utils as any, name, (stock, page, ...rest) =>
+    wrap(Proxmox.Utils, name, (stock, page?, ...rest) =>
       page.ptRoot ? applyColumns(page) : stock(page, ...rest)
     );
   }
@@ -92,14 +95,14 @@ function addCharts(box: Element, { bar, charts, chartsOn, tall }: SummaryPage) {
   return { draw, show, stop };
 }
 
-export function mountSummary(page: any, type?: string) {
+export function mountSummary(page: Ext.panel.Panel, type?: string) {
   const spec = PAGES[page.xtype](page, type);
   page.addCls("pt-summary-page");
   page.setBodyStyle("padding", 0);
   for (const bar of page.getDockedItems("toolbar")) {
     bar.hide();
   }
-  page.items.each((item: any) => {
+  page.items.each((item: Ext.Component) => {
     item.addCls("pt-off");
     item.hide();
   });

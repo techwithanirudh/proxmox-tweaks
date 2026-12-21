@@ -2,17 +2,28 @@ import { dot, strip } from "./dom.ts";
 
 /** A row of the cluster resource store: a guest, node, storage, pool or folder. */
 export interface Resource {
-  id?: string;
+  cpu: number;
+  disk: number;
+  hastate?: string;
+  id: string;
+  lock?: string;
+  maxcpu: number;
+  maxdisk: number;
+  maxmem: number;
+  mem: number;
   name?: string;
   network?: string;
   node?: string;
   qmpstatus?: string;
   sdn?: string;
+  shared?: number;
   status?: string;
   storage?: string;
+  tags?: string;
   template?: number;
   text?: string;
   type: string;
+  uptime: number;
   vmid?: number;
 }
 

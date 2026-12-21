@@ -10,6 +10,11 @@ interface Window {
   Proxmox?: typeof Proxmox;
 }
 
+interface RegExp {
+  /** It reads a missing text as "undefined", which the code relies on for buttons without one. */
+  test(string?: string): boolean;
+}
+
 interface Widgets extends ExtWidgets, ProxmoxWidgets {}
 
 type Found<S extends string> = S extends `${string}${" " | ">"}${infer Last}`
@@ -73,6 +78,7 @@ declare namespace Ext {
   }
   namespace panel {
     interface Panel {
+      setBodyStyle(style: string, value: string | number): this;
       getDockedItems<S extends string>(
         selector: S,
         beforeBody?: boolean
@@ -94,7 +100,8 @@ declare namespace Ext {
       isExpandable(): boolean;
       isRoot(): boolean;
     }
-    interface AbstractStore {
+    /** It mixes in Observable, so components can listen to it with mon. */
+    interface AbstractStore extends Ext.util.Observable {
       getRange(): Ext.data.Model[];
     }
     /** It mixes in Observable, so components can listen to it with mon. */
@@ -137,6 +144,9 @@ declare namespace Proxmox {
       log_select_timespan?: boolean;
       url: string;
     }
+    interface StatusView {
+      rstore: Proxmox.data.ObjectStore;
+    }
   }
 
   namespace widget {
@@ -153,9 +163,23 @@ declare namespace Proxmox {
 }
 
 declare namespace PVE {
+  namespace guest {
+    interface Summary {
+      pveSelNode: Ext.data.TreeModel;
+      statusStore: Proxmox.data.ObjectStore;
+    }
+  }
+  namespace node {
+    interface Summary {
+      nodeStatus?: PVE.node.StatusView;
+    }
+  }
   namespace panel {
     interface Config {
       pveSelNode: Ext.data.TreeModel;
+    }
+    interface GuestStatusView {
+      ostype?: string;
     }
   }
 
