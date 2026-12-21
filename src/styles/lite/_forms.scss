@@ -302,6 +302,12 @@ $groups: (
   textarea.x-form-text-default {
     height: 84px !important;
   }
+  // SSH keys take one line beside their file button.
+  textarea.x-form-text-default[name="ssh-public-keys"] {
+    height: 36px !important;
+    overflow: hidden;
+    resize: none;
+  }
   .x-form-item:not(.x-form-item-no-label) .x-form-display-field:empty::before {
     content: "–";
   }
@@ -973,5 +979,51 @@ $ct-net: "#{$step}[id^='pveLxcNetworkInputPanel'] > .x-panel-bodyWrap > .x-panel
     border-top: 1px solid var(--hairline);
     color: var(--text);
     @include type(15px, 600, 20px);
+  }
+}
+
+// Tags: their name above a box that reads "+ Add tag" until a tag is set.
+.x-fieldset[id^="pveTagFieldSet"] {
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: visible !important; // the box's ring is drawn outside it
+  > .x-fieldset-header {
+    margin: 0 0 8px !important;
+    padding: 0 !important;
+    > .x-fieldset-header-text {
+      padding: 0 !important;
+      color: var(--text) !important;
+      @include type(14px, 500, 21px);
+    }
+  }
+  > .x-fieldset-body {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 12px !important;
+    border-radius: 8px !important;
+    background: var(--base) !important;
+    box-shadow: var(--ring), var(--lift) !important;
+  }
+  .x-autocontainer-innerCt > .x-component:first-child:not(.x-btn) {
+    display: none !important;
+  }
+  .x-autocontainer-innerCt > .x-btn {
+    width: auto !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    .x-btn-button {
+      gap: 8px;
+    }
+    .x-btn-icon-el {
+      color: var(--subtle) !important;
+    }
+    .x-btn-button::after {
+      content: "Add tag";
+      color: var(--subtle);
+      @include type(14px, 400, 20px);
+    }
   }
 }
