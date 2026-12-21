@@ -21,7 +21,7 @@ where the userscript rewrites text:
 - Colour: the userscript writes Yes in the text colour and No and an empty cell's dash dimmed,
   whatever the column's colour. The cells' Yes, No and dash are drawn as colour glyphs (COLR),
   in palette 0 for light and palette 1 for dark, which the lite style picks with font-palette.
-- ss11, uptime: a guest's "(Uptime: 09:12:57)" as "Uptime 09:12:57".
+- ss11, uptime: a guest's "(Uptime: 09:12:57)" as "09:12:57", the style writing the label.
 - ss12, summaries: the names on a summary's tiles, the repository warning without the good
   news before it, an uptime without its brackets, and a space after a load average's commas.
 - ss13, task status: a coloured dot before OK, an error and warnings, which go red and amber.
@@ -479,7 +479,7 @@ def main():
     spanned = [f"pt.range{i}" for i in range(len(spans))]
     sched = [f"pt.day.{d}" for d in DAYS] + ["pt.to", "pt.daily"]
     sched += [f"pt.month{m}" for m in range(1, 13)]
-    extra = celled + wayed + anyed + typed + summed + spanned + sched + ["pt.uptime", "pt.none"]
+    extra = celled + wayed + anyed + typed + summed + spanned + sched + ["pt.none"]
     drawn = [f"pt.icon.{n}" for n in (TREE, ARROWS)]
     font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn + ["pt.ok", "pt.warnings"])
     for name in added + held + extra + ["pt.ok", "pt.warnings"]:
@@ -615,12 +615,9 @@ def main():
         *(f"  sub {seq(k)} by {p};" for (k, _), p in zip(sums, summed)),
         "} SCOLLAPSE;",
         "lookup UNBRACKET {",
-        f"  sub {seq('(Uptime: ')} by pt.uptime;",
+        f"  sub {seq('(Uptime: ')} by pt.none;",
         f"  sub {glyph[')']} by pt.none;",
         "} UNBRACKET;",
-        "lookup UPTIME {",
-        f"  sub pt.uptime by {seq('Uptime ')};",
-        "} UPTIME;",
         "lookup COMMA {",
         f"  sub {glyph[',']} by {glyph[',']} {space};",
         "} COMMA;",
@@ -648,7 +645,7 @@ def main():
         "feature ss16 { lookup WCOLLAPSE; lookup EXPAND; } ss16;",
         "feature ss15 { lookup ACOLLAPSE; lookup EXPAND; } ss15;",
         "feature ss14 { lookup TCOLLAPSE; lookup EXPAND; } ss14;",
-        "feature ss11 { lookup UNBRACKET; lookup UPTIME; } ss11;",
+        "feature ss11 { lookup UNBRACKET; } ss11;",
         "feature ss12 { lookup SCOLLAPSE; lookup LOADS; lookup EXPAND; } ss12;",
         f"@PLAIN = [{' '.join(printable)}];",
         f"@RED = [{' '.join(red)}];",
