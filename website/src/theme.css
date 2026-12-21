@@ -214,3 +214,8 @@
     height: 16px;
   }
 }
+
+/* The Overview opens with its own hero, so its stock title, description and page actions step aside. */
+#nd-page:has(.pt-hero) > :not(.prose) {
+  display: none;
+}

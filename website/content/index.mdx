@@ -2,19 +2,16 @@
 title: Overview
 description: A userscript that restyles the Proxmox VE web interface.
 icon: book-open
+full: true
 ---
 
 import { Step, Steps } from "fumadocs-ui/components/steps";
 
-import { Compare } from "../src/components/compare";
 import { Features } from "../src/components/features";
+import { Hero } from "../src/components/hero";
 import { InstallButtons } from "../src/components/install";
 
-Proxmox Tweaks changes how the Proxmox VE web interface looks and how its pages are laid out. It runs in your browser and installs nothing on the server. Drag the line to compare it with the stock interface.
-
-<InstallButtons />
-
-<Compare />
+<Hero />
 
 ## Install
 
@@ -66,3 +63,9 @@ Every page, dialog and menu is restyled. These pictures are from a test server r
     What the script changes, and what it leaves alone.
   </Card>
 </Cards>
+
+## Try it
+
+It takes a minute, and removing it brings the stock interface back.
+
+<InstallButtons />
