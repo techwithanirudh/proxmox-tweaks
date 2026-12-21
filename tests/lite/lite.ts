@@ -35,6 +35,7 @@ const SHOTS = [
     "more-menu",
     "more-click",
     "more-pick",
+    "add-menu",
     "tooltip",
     "task-log",
     "task-output",

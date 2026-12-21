@@ -385,6 +385,12 @@ const SHOTS_BY_NAME = {
     await m.mouse.click(spot.left + 10, spot.top + spot.height / 2);
     await sleep(1200);
   },
+  // A button's menu: Add on a VM's hardware.
+  "add-menu": async () => {
+    await go("qemu/200", "hardware");
+    await click("Add");
+    await sleep(500);
+  },
   tooltip: async () => {
     await go("lxc/102", "summary");
     const spot = await treeNode("lxc/102");

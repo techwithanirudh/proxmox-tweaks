@@ -206,8 +206,13 @@ $tools: (
     position: static !important;
     order: -1;
     flex: none;
-    width: 16px;
+    width: 16px !important; // some icons are wider, which would push their words over
+    min-width: 0 !important;
+    box-sizing: border-box;
     margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+    text-align: center;
   }
   .x-menu-item-text {
     flex: 1;
