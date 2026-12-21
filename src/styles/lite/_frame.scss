@@ -151,7 +151,9 @@ $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
     margin-top: -32px;
   }
 }
+// Ext clips the field to its box, which would cut the box's ring.
 #{$kids} > [id^="pveGlobalSearchField"] {
+  overflow: visible !important;
   left: 11px !important;
   top: 70px !important;
   width: 238px !important;

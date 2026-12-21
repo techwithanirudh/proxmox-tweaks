@@ -54,8 +54,10 @@ $item: 33px;
   .x-treelist-root-container {
     display: contents;
   }
+  // Ext clips each item to its row, which would cut the open tab's ring.
   .x-treelist-root-container > .x-treelist-item {
     grid-row: 1;
+    overflow: visible;
   }
   .x-treelist-row {
     margin: 0 !important;
