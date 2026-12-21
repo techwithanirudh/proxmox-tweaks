@@ -22,6 +22,9 @@ export default defineConfig({
         "no-redeclare": "off",
         "typescript/consistent-indexed-object-style": "off",
         "typescript/consistent-type-definitions": "off",
+        // An empty interface that extends a class adds a mixin's members to it.
+        "typescript/no-empty-interface": "off",
+        "typescript/no-empty-object-type": "off",
         "typescript/method-signature-style": "off",
       },
     },

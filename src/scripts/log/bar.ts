@@ -36,15 +36,19 @@ export function logBar(settings: Settings) {
   return bar;
 }
 
-export function wireTabs(el: HTMLElement, page: any, dates: any) {
-  const controller = page.getController();
+export function wireTabs(
+  el: HTMLElement,
+  page: Proxmox.panel.Log,
+  dates: Ext.toolbar.Toolbar
+) {
+  const controller: Proxmox.panel.LogController = page.getController();
   const model = page.getViewModel();
   const [live, span] = el.querySelectorAll<HTMLElement>(".pt-tab");
   const days = dates.query("datefield");
   const idle = span.textContent ?? "";
 
   const range = () => {
-    const chosen = days.map((field: any) => field.getValue());
+    const chosen = days.map((field) => field.getValue());
     if (chosen.length !== 2 || !chosen.every(Boolean)) {
       return idle;
     }
@@ -83,7 +87,11 @@ export function wireTabs(el: HTMLElement, page: any, dates: any) {
   mark();
 }
 
-export function wireFilters(button: HTMLElement, page: any, filters?: any) {
+export function wireFilters(
+  button: HTMLElement,
+  page: Proxmox.panel.Log,
+  filters?: Ext.toolbar.Toolbar
+) {
   if (!filters) {
     button.hidden = true;
     return;
@@ -92,7 +100,7 @@ export function wireFilters(button: HTMLElement, page: any, filters?: any) {
   on(button, "click", () => toggle());
   const fields = filters.query("field");
   const count = () => {
-    const used = fields.filter((field: any) => {
+    const used = fields.filter((field) => {
       const value = field.getValue();
       return value && value !== "__all__" && value !== page.unit;
     }).length;

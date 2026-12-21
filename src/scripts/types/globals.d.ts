@@ -50,7 +50,17 @@ declare namespace Ext {
     [flag: `pt${string}`]: any;
   }
   interface Component {
+    /** Read by the dock layout: the docked item floats over the body. */
+    overlay?: boolean;
     setHeight(height: null): this;
+  }
+  namespace panel {
+    interface Panel {
+      getDockedItems<S extends string>(
+        selector: S,
+        beforeBody?: boolean
+      ): Found<S>[];
+    }
   }
   namespace container {
     interface Container {
@@ -58,6 +68,8 @@ declare namespace Ext {
     }
   }
   namespace data {
+    /** It mixes in Observable, so components can listen to it with mon. */
+    interface Connection extends Ext.util.Observable {}
     interface Store {
       getRange(): Ext.data.Model[];
     }
@@ -79,6 +91,24 @@ declare namespace Proxmox {
   const NodeName: string | undefined;
   const UserName: string | undefined;
   const defaultLang: string | undefined;
+
+  namespace panel {
+    /** The view controller that LogView and JournalView define inline. */
+    interface LogController extends Ext.app.ViewController {
+      running: boolean;
+      onFilterChange(...args: unknown[]): void;
+      onLiveMode(): void;
+      onTimespan(): void;
+      processData(lines: object[]): object;
+      updateView(...args: unknown[]): void;
+    }
+    /** LogView or JournalView: the log code handles both. */
+    type Log = LogView & Partial<JournalView>;
+    interface LogView {
+      log_select_timespan?: boolean;
+      url: string;
+    }
+  }
 
   namespace widget {
     /** Its Ext parent, the Cartesian chart, ships outside ext-all, so these come from there. */

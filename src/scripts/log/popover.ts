@@ -1,4 +1,8 @@
-export function popover(panel: any, anchor: HTMLElement, closed?: () => void) {
+export function popover(
+  panel: Ext.toolbar.Toolbar,
+  anchor: HTMLElement,
+  closed?: () => void
+) {
   const away = ({ target }: PointerEvent) => {
     const el = target as Element;
     const inside =
@@ -18,7 +22,7 @@ export function popover(panel: any, anchor: HTMLElement, closed?: () => void) {
     toggle(false);
     anchor.focus();
   };
-  const listen = (open: boolean) => {
+  const listen = (open?: boolean) => {
     removeEventListener("pointerdown", away, true);
     removeEventListener("keydown", escape, true);
     if (open) {
@@ -26,7 +30,7 @@ export function popover(panel: any, anchor: HTMLElement, closed?: () => void) {
       addEventListener("keydown", escape, true);
     }
   };
-  const toggle = (open: boolean = panel.hidden) => {
+  const toggle = (open = panel.hidden) => {
     if (open === !panel.hidden) {
       return;
     }

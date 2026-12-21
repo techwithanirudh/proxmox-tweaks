@@ -35,7 +35,9 @@ function entryRow(entry: Entry) {
   );
 }
 
-export const drawRows = (controller: any) =>
+export const drawRows = (controller: {
+  processData: (lines: Entry[]) => object;
+}) =>
   wrap(controller, "processData", (stock, lines: Entry[]) => ({
     ...stock(lines),
     html: lines

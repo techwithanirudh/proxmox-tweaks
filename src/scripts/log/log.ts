@@ -4,12 +4,19 @@ import { logBar, wireFilters, wireTabs } from "./bar.ts";
 import { drawRows } from "./lines.ts";
 import { noteRows, noteText } from "./notes.ts";
 
+type LogView = Proxmox.panel.Log;
+type LogController = Proxmox.panel.LogController;
+
 const LINE = 24;
 const STOCK_EMPTY = "nothing logged or no timespan selected";
 
-const unbind = (cmp: any) => cmp.getBind?.()?.hidden?.destroy();
+const unbind = (cmp: Pick<Ext.Component, "getBind">) =>
+  cmp.getBind?.()?.hidden?.destroy();
 
-function hideToolbars(dates: any, toolbars: any[]) {
+function hideToolbars(
+  dates: Ext.toolbar.Toolbar,
+  toolbars: Ext.toolbar.Toolbar[]
+) {
   const replaced = "segmentedbutton,tbfill,button[enableToggle]";
   for (const item of dates.query(replaced)) {
     unbind(item);
@@ -24,7 +31,11 @@ function hideToolbars(dates: any, toolbars: any[]) {
   }
 }
 
-function wireRows(page: any, content: any, input: HTMLInputElement) {
+function wireRows(
+  page: LogView,
+  content: Ext.Component,
+  input: HTMLInputElement
+) {
   const rows = (): HTMLElement[] => {
     const body = page.lookup?.("content")?.el?.dom ?? page.body.dom;
     return [...body.querySelectorAll(".row")];
@@ -53,8 +64,8 @@ function wireRows(page: any, content: any, input: HTMLInputElement) {
   };
 }
 
-export function mountLog(page: any, name?: string, plain?: boolean) {
-  const controller = page.getController();
+export function mountLog(page: LogView, name?: string, plain?: boolean) {
+  const controller: LogController = page.getController();
   const model = page.getViewModel();
   page.addCls(plain ? "pt-log pt-log-plain" : "pt-log");
   page.lineHeight = LINE; // Proxmox works out which lines to load from this

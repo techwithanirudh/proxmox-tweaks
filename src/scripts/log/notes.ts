@@ -2,6 +2,9 @@ import { strip, whenRendered } from "../lib/dom.ts";
 import { clearSkeleton, logSkeleton } from "../lib/skeleton.ts";
 import { say } from "../lib/wording.ts";
 
+type LogView = Proxmox.panel.Log;
+type LogController = Proxmox.panel.LogController;
+
 const late = () =>
   say(
     "Proxmox didn’t answer in time. Trying again…",
@@ -14,7 +17,7 @@ const refused = (message: string) =>
     `${gettext("Error")}: ${strip(message)}`
   );
 
-const onNoAnswer = (page: any, then: () => void) =>
+const onNoAnswer = (page: LogView, then: () => void) =>
   page.mon(
     Ext.Ajax,
     "requestexception",
@@ -25,7 +28,7 @@ const onNoAnswer = (page: any, then: () => void) =>
     }
   );
 
-function noter(page: any, text: (failure: string) => string | undefined) {
+function noter(page: LogView, text: (failure: string) => string | undefined) {
   let failure = "";
   const note = () => {
     if (page.destroyed || !page.rendered) {
@@ -54,7 +57,11 @@ function noter(page: any, text: (failure: string) => string | undefined) {
   return { fail, note };
 }
 
-export function noteText(page: any, controller: any, content: any) {
+export function noteText(
+  page: LogView,
+  controller: LogController,
+  content: Ext.Component
+) {
   let filled = false;
   let none = false;
   const { fail } = noter(page, (failure) =>
@@ -69,7 +76,11 @@ export function noteText(page: any, controller: any, content: any) {
   };
 }
 
-export function noteRows(page: any, controller: any, rows: () => Element[]) {
+export function noteRows(
+  page: LogView,
+  controller: LogController,
+  rows: () => Element[]
+) {
   let answered = false;
   const { fail, note } = noter(page, (failure) => {
     const found = rows();
