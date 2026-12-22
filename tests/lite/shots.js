@@ -222,6 +222,24 @@ const SHOTS_BY_NAME = {
   "vm-cloudinit": () => go("qemu/200", "cloudinit"),
   "vm-tasks": () => go("qemu/200", "tasks"),
   "vm-firewall": () => go("qemu/200", "firewall"),
+  // A guest's console tab, its IP sets, its firewall log, and task history with the filter.
+  "ct-console": async () => {
+    await go("lxc/102", "consolejs");
+    await sleep(1500);
+  },
+  "ct-ipset": () => go("lxc/102", "firewall-ipset"),
+  "ct-fwlog": () => go("lxc/102", "firewall-fwlog"),
+  "ct-fwlog-span": async () => {
+    await go("lxc/102", "firewall-fwlog");
+    await click("Select Timespan").catch(() => click("Time span"));
+    await sleep(500);
+  },
+  "dc-sg": () => go("root", "firewall-sg"),
+  "tasks-filter": async () => {
+    await go("node/pt-test", "tasks");
+    await click("Filter");
+    await sleep(500);
+  },
   "vm-permissions": () => go("qemu/200", "permissions"),
   "vm-replication": () => go("qemu/200", "replication"),
   "ct-network": () => go("lxc/102", "network"),
