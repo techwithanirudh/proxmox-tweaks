@@ -323,7 +323,12 @@
     let { left, top, right, bottom } = r;
     for (let p = e.parentElement; p; p = p.parentElement) {
       const s = getComputedStyle(p);
-      if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+      // A box with display: contents clips nothing and measures 0 by 0.
+      if (
+        s.display === "contents" ||
+        (s.overflowX === "visible" && s.overflowY === "visible")
+      )
+        continue;
       const c = p.getBoundingClientRect();
       left = Math.max(left, c.left);
       right = Math.min(right, c.right);
