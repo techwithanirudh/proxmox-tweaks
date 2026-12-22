@@ -32,9 +32,6 @@
         border-bottom: 1px solid var(--line);
         color: var(--subtle);
         @include type(13px, 500, 20px);
-        .monospaced {
-          font-size: 12px;
-        }
       }
       > div.content {
         padding: 14px 16px;
@@ -46,7 +43,6 @@
       pre {
         width: max-content;
         min-width: 100%;
-        margin: 0;
         padding: 0 24px 0 0;
         color: var(--text);
         font: 13px/22px $mono;
@@ -66,7 +62,6 @@
       place-items: center;
       width: 32px;
       height: 32px;
-      padding: 0;
       border-radius: 6px;
       background: var(--elevated);
       color: var(--subtle);

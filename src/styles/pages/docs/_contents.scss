@@ -27,7 +27,6 @@
         margin-left: -2px;
         padding: 5px 0 5px 16px;
         border-left: 2px solid transparent;
-        border-radius: 0;
         overflow-wrap: anywhere;
         @include quiet;
         &[aria-current] {

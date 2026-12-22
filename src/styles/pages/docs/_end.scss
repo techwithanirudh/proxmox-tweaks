@@ -43,9 +43,6 @@
         width: auto;
         margin: 0 0 16px;
       }
-      &:not(:has(.footnote)) {
-        display: none;
-      }
       .footnote {
         margin-top: 8px;
         font-size: inherit;

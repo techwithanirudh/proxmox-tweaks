@@ -40,7 +40,7 @@
       ),
     top = wins.at(-1);
   const pops = $$(
-    ".pt-menu, .x-menu, .x-boundlist, .x-layer.x-grid, .x-datepicker, .x-tip"
+    ".x-menu, .x-boundlist, .x-layer.x-grid, .x-datepicker, .x-tip"
   ).filter((e) => shown(e) && e.offsetWidth);
   const roots = top
     ? [top, ...pops.filter((p) => !top.contains(p))]
@@ -159,7 +159,7 @@
           }
         }
         const tight = e.closest(
-          ".x-btn, .pt-btn, .x-form-item-label, .x-form-cb-label, .x-column-header, .pt-tab, .pt-menu-item, .x-menu-item, h1, h2, h3, .x-title, .x-boundlist-item, .pt-kv > *"
+          ".x-btn, .pt-btn, .x-form-item-label, .x-form-cb-label, .x-column-header, .pt-tab, .x-menu-item, h1, h2, h3, .x-title, .x-boundlist-item, .pt-kv > *"
         );
         if (tight && !e.closest(".pt-dlg-help"))
           for (let p = e; p && p !== tight.parentElement; p = p.parentElement) {

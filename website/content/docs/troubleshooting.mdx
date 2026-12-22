@@ -1,22 +1,22 @@
 ---
 title: Troubleshooting
-description: What to check when the page looks stock, broken or slow.
+description: When the page looks stock or broken.
+icon: wrench
 ---
 
 ## Nothing changed
 
-- Look at the manager's icon in the toolbar while Proxmox is open. It lists the scripts that run on the page.
-- If Proxmox Tweaks is missing from that list, the address doesn't match. See [Another port or a domain](/docs#another-port-or-a-domain).
-- If it is listed but the page is stock, turn on **Allow User Scripts** for the extension and reload.
+- Open the manager's toolbar icon on the Proxmox page. If Proxmox Tweaks isn't listed, [add your address](/docs/install#another-port-or-a-domain).
+- If it is listed, turn on **Allow User Scripts** and reload.
 
 ## Something looks broken
 
-1. Switch the script off and reload. If the problem stays, it comes from Proxmox.
-2. Delete any older copy, such as Proxmox Restyled. Two copies can't share a page.
-3. Switch off other extensions that change pages, such as Dark Reader.
+1. Switch the script off and reload. If it's still broken, it's Proxmox.
+2. Delete older copies, such as Proxmox Restyled.
+3. Switch off extensions that change pages, such as Dark Reader.
 
-If it still looks wrong, [open an issue](https://github.com/techwithanirudh/proxmox-tweaks/issues/new) with a screenshot, your Proxmox version and the script's version. Remove names and addresses you don't want to share.
+Still wrong? [Open an issue](https://github.com/techwithanirudh/proxmox-tweaks/issues/new) with a screenshot and both versions.
 
 ## The log stays empty
 
-The system log page asks Proxmox for the list of services first. On a server with a large journal that can take longer than Proxmox allows, and the request fails in the stock interface too. Pick a short time span to make the search smaller.
+On a large journal, Proxmox times out loading the system log, stock interface too. Pick a shorter time span.

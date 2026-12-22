@@ -2,7 +2,6 @@
 
 .pt {
   .pmx-md {
-    color: var(--text);
     overflow-wrap: anywhere;
     @include type(14px, 400, 22px);
     > :first-child {
@@ -13,7 +12,6 @@
     }
     :is(h1, h2, h3, h4, h5, h6) {
       margin: 16px 0 8px;
-      color: var(--text);
       @include type(14px, 600, 22px);
     }
     h1 {
@@ -42,7 +40,6 @@
     }
     a {
       color: var(--link);
-      text-decoration: underline;
       text-decoration-thickness: 0.0625em;
       text-underline-offset: 0.15em;
     }
@@ -54,9 +51,6 @@
       margin: 4px 0;
       &::marker {
         color: var(--subtle);
-      }
-      > :is(ul, ol) {
-        margin: 4px 0;
       }
     }
     code {
@@ -100,7 +94,6 @@
     table {
       margin: 16px 1px;
       border-collapse: separate;
-      border-spacing: 0;
       border-radius: 6px;
       box-shadow: 0 0 0 1px var(--hairline);
       overflow: hidden;
@@ -133,7 +126,6 @@
   .pmx-changelog,
   .pmx-apt-history-changelogs-entries {
     padding: 0;
-    color: var(--text);
     @include type(14px, 400, 21px);
   }
   .pmx-changelog-entry {

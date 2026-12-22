@@ -4,7 +4,7 @@ import { say, sentence } from "../lib/wording.ts";
 import { wordsFor } from "./titles.ts";
 import { isWizard } from "./wizard.ts";
 
-const CANCEL = /^(Cancel|No|Close|Abort)$/i;
+const CANCEL = ["Cancel", "No", "Close", "Abort"];
 const DANGER =
   /^(Stop|Remove|Destroy|Delete|Erase|Wipe|Reset|Rollback|Roll back|Force stop)\b/i;
 const DISMISS = /^(Ok|OK|Done|Close)$/;
@@ -16,6 +16,13 @@ const CLEARER: Record<string, string> = {
 const SHOWN = /\.(TokenShow|TfaRecoveryShow|PBSKeyShow|ClusterInfoWindow)$/;
 
 const textOf = (button: any) => strip(button?.text ?? "");
+const isCancel = (button: any) => {
+  const text = textOf(button);
+  return CANCEL.some(
+    (word) =>
+      word.toLowerCase() === text.toLowerCase() || gettext(word) === text
+  );
+};
 const is = (item: any, xtype: string) =>
   item.xtype === xtype || !!item.isXType?.(xtype);
 
@@ -35,7 +42,7 @@ const takeOwnToolbar = (win: any) => {
   const bar = docked.find((d) => d.dock === "bottom" && !d.isComponent);
   if (bar) {
     win.dockedItems = docked.filter((d) => d !== bar);
-    win.buttons = bar.items;
+    win.buttons = bar.items.map((b: any) => ({ ...b, margin: undefined }));
   }
 };
 
@@ -72,9 +79,11 @@ function actionButton(win: any, button: any, isMain: boolean) {
   const text = textOf(button);
   const primary =
     (isMain && !words?.readOnly) || (isWizard(win) && button.itemId === "next");
-  const look = DANGER.test(text) ? "danger" : "primary";
+  const danger =
+    DANGER.test(text) || win instanceof Proxmox.window.ConfirmRemoveDialog;
+  const look = danger ? "pt-dlg-primary pt-dlg-danger" : "pt-dlg-primary";
   return change(button, {
-    cls: `pt-dlg-${primary ? look : "plain"}`,
+    cls: primary ? look : "pt-dlg-plain",
     iconCls: button.isComponent ? undefined : "",
     text:
       isMain && words?.submit
@@ -84,7 +93,7 @@ function actionButton(win: any, button: any, isMain: boolean) {
 }
 
 export function arrangeFooter(win: any) {
-  if (!win.buttons && !win.fbar && SHOWN.test(win.$className)) {
+  if (!win.buttons && !win.fbar) {
     takeOwnToolbar(win);
   }
   if (!win.buttons && !win.fbar) {
@@ -96,7 +105,7 @@ export function arrangeFooter(win: any) {
   const buttons = items.filter(
     (item) => !help.includes(item) && !checks.includes(item)
   );
-  const cancel = buttons.find((b) => CANCEL.test(textOf(b)));
+  const cancel = buttons.find(isCancel);
   const actions = buttons.filter((b) => b !== cancel);
   const main = actions.at(-1);
 

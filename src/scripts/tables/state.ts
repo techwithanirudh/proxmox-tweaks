@@ -3,6 +3,7 @@ import type { Card } from "./empty.ts";
 interface Table {
   born: number;
   card?: Card;
+  first?: { card: Card; text?: string };
   off?: Card;
   detail?: boolean;
   idle?: boolean;

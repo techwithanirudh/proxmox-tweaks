@@ -2,10 +2,7 @@
 
 .pt {
   .x-toolbar-footer {
-    background: none;
-    border: 0;
     padding: 7px 0 0 !important;
-    box-sizing: border-box;
   }
   .pt-dlg-foot,
   .x-window .x-toolbar-footer {
@@ -14,19 +11,14 @@
     .x-box-target > * {
       position: static !important;
     }
-    .x-toolbar-fill,
     .x-component-default:empty {
       flex: 1;
     }
     .x-btn {
       height: 36px;
       width: auto !important;
-      min-width: 0;
       .x-btn-icon-el {
         display: none;
-      }
-      .x-btn-inner {
-        gap: 6px;
       }
     }
   }
@@ -43,7 +35,6 @@
   .x-btn.pt-dlg-help {
     background: none;
     box-shadow: none;
-    width: 36px !important;
     .x-btn-button {
       padding: 0;
     }
@@ -60,18 +51,9 @@
   }
   .x-btn.pt-dlg-primary {
     @include raised(var(--brand));
-    .x-btn-inner {
-      color: #fff;
-    }
-    &.x-btn-disabled {
-      opacity: 0.5;
-    }
   }
   .x-btn.pt-dlg-danger {
     @include raised(var(--danger));
-    .x-btn-inner {
-      color: #fff;
-    }
   }
   .x-window.pt-dlg .x-toolbar-footer .x-box-target > .pt-dlg-adv {
     position: absolute !important;

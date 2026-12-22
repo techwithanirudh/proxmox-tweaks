@@ -1,14 +1,15 @@
 import { applyMdxPreset } from "fumadocs-mdx/config";
 import { defineDocs } from "fumadocs-mdx/macro";
-import { createPress, selectTreeRoot } from "fumapress";
+import { createPress } from "fumapress";
 import { metaSchema, pageSchema } from "fumapress/schema";
 
 import { remarkChangelog } from "./src/changelog";
 import { asset } from "./src/components/asset";
 import { Logo } from "./src/components/logo";
+import { flattenDocs, phosphorIcons } from "./src/icons";
 
 const docs = defineDocs({
-  dir: "content",
+  dir: "content/docs",
   docs: {
     mdxOptions: applyMdxPreset({
       remarkPlugins: (defaults) => [remarkChangelog, ...defaults],
@@ -20,7 +21,9 @@ const docs = defineDocs({
 
 const NAME = "Proxmox Tweaks";
 
-export const app = createPress(docs.toFumadocsSource());
+export const app = createPress(docs.toFumadocsSource({ baseDir: "docs" }), {
+  loaderPlugins: [phosphorIcons(), flattenDocs()],
+});
 
 export default app.config({
   async head({ page }) {
@@ -37,10 +40,6 @@ export default app.config({
   },
   ui: {
     layoutProps: {
-      links: [
-        { active: "url", text: "Docs", url: "/docs" },
-        { active: "url", text: "Changelog", url: "/docs/changelog" },
-      ],
       nav: { title: <Logo /> },
     },
     renderRoot: ({ head, children }) => (
@@ -55,7 +54,10 @@ export default app.config({
     renderPage(props) {
       return props.renderDefault({
         layout: "notebook",
-        layoutProps: { tree: selectTreeRoot(props.layoutProps.tree, "docs") },
+        layoutProps: {
+          nav: { mode: "top" },
+          sidebar: { collapsible: false },
+        },
       });
     },
   },

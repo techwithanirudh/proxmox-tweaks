@@ -11,6 +11,7 @@ import {
 import { badge, meter, num, state, sub } from "../lib/cells.ts";
 import { esc, strip, tip } from "../lib/dom.ts";
 import { say, sentence } from "../lib/wording.ts";
+import { capital } from "../tables/values.ts";
 import type { SummaryPage } from "./page.ts";
 
 const WINDOW = 5 * 60e3;
@@ -43,9 +44,6 @@ const COLUMNS: [title: string, width: number][] = [
 
 const urgency = ({ muted, severity }: any) =>
   muted ? 2 : Number(severity !== "HEALTH_ERR");
-
-const capital = (text: string) =>
-  text.replace(/^./, (letter) => letter.toUpperCase());
 
 const split = (...columns: string[]) =>
   `<div class="pt-split even">${columns.join("")}</div>`;

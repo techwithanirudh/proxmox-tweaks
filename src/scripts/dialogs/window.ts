@@ -10,9 +10,8 @@ import { isWizard } from "./wizard.ts";
 const isOurs = (win: any) =>
   !(
     win.isToast ||
-    /Toast|LoginWindow$/.test(win.$className) ||
     win.isXType("messagebox") ||
-    win.xtype === "toast"
+    /LoginWindow$/.test(win.$className)
   );
 
 function nameWindow(win: any) {

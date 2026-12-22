@@ -28,17 +28,7 @@ const GROUPS: { title: string; names: string[]; only?: RegExp }[] = [
 const isHidden = (item: any) =>
   item.hidden === true || /hidden/.test(item.xtype ?? "");
 const isSpacer = (item: any) =>
-  /^(displayfield|box)$/.test(item.xtype ?? "") &&
-  ![
-    "name",
-    "itemId",
-    "reference",
-    "bind",
-    "fieldLabel",
-    "value",
-    "html",
-    "autoEl",
-  ].some((key) => item[key]);
+  item.xtype === "displayfield" && Object.keys(item).length === 1;
 const isHeading = (item: any) =>
   item.xtype === "displayfield" &&
   !item.name &&

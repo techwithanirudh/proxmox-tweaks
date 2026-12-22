@@ -5,15 +5,7 @@ import { inset } from "../spacing.ts";
 export function fixForms() {
   onCreate(Proxmox.window.Edit, {
     after(win) {
-      for (const tool of win.tools ?? []) {
-        const glyph = tool.glyph?.glyphConfig ?? tool.glyph?.character;
-        if (
-          tool.isComponent &&
-          /f0e2|61666|\uF0E2/i.test(String(glyph ?? tool.glyph ?? ""))
-        ) {
-          tool.addCls("pt-reset");
-        }
-      }
+      win.tools?.find((tool: any) => tool.glyph)?.addCls("pt-reset");
       const form = win.formPanel;
       const advanced = !!win.down("#advancedcb");
       const bottom = win.query("*").some((part: any) => part.height === "100%")

@@ -12,11 +12,9 @@ import {
 import { esc, icon, q, strip } from "../lib/dom.ts";
 import { wrap } from "../lib/ext.ts";
 import { say, sentence } from "../lib/wording.ts";
+import { capital } from "../tables/values.ts";
 import { count, percent, reader } from "./page.ts";
 import type { SummaryPage } from "./page.ts";
-
-const capital = (text: string) =>
-  text.replace(/^./, (letter) => letter.toUpperCase());
 
 const idleCard = (name: string, template: boolean) => {
   const start = `<button type="button" class="pt-btn lg" data-act="start">${icon("ph:play", 14)}${esc(gettext("Start"))}</button>`;

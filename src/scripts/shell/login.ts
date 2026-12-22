@@ -1,4 +1,4 @@
-import { esc, on } from "../lib/dom.ts";
+import { esc } from "../lib/dom.ts";
 import { onCreate, wrap } from "../lib/ext.ts";
 import { say } from "../lib/wording.ts";
 
@@ -75,9 +75,7 @@ export function installLogin() {
       arrange(win);
       const { classList } = document.documentElement;
       classList.add(OUT);
-      win.on("close", () => classList.remove(OUT));
       win.on("destroy", () => classList.remove(OUT));
-      on(window, "resize", () => !win.destroyed && win.center());
     },
   });
 }

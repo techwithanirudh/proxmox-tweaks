@@ -203,17 +203,16 @@ export function setEmptyText(grid: any, html: string) {
 }
 
 export function installEmptyText() {
-  const first = new WeakMap<object, { card: Card; text: string }>();
   wrap(Ext.panel.Table, "setEmptyText", function (stock, text) {
     const table = tableOf(this);
     if (!table.card || (this as any).floating) {
       return stock(text);
     }
-    const start = first.get(this) ?? { card: table.card, text };
-    first.set(this, start);
+    const isBound = !!(this as any).getBind()?.emptyText;
+    table.first ??= { card: table.card, text: isBound ? text : undefined };
     table.card =
-      text === start.text
-        ? start.card
+      !text || text === table.first.text
+        ? table.first.card
         : ["ph:tray", strip(text).replace(/\.$/, "")];
     return stock(card(table.card));
   });

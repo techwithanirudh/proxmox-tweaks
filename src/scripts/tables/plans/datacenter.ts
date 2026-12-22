@@ -1,22 +1,15 @@
-import {
-  named,
-  none,
-  num,
-  state,
-  strong,
-  sub,
-  text,
-  yes,
-} from "../../lib/cells.ts";
+import { named, num, state, strong, sub, text, yes } from "../../lib/cells.ts";
 import { esc, tip } from "../../lib/dom.ts";
 import { say } from "../../lib/wording.ts";
 import type { Plan, PlanColumn } from "../plan.ts";
 import {
   anyOf,
+  capital,
   guestNames,
   retention,
   schedule,
   taskStatus,
+  whenCell,
 } from "../values.ts";
 
 const never = () => sub(say("Never", gettext("never")));
@@ -128,12 +121,6 @@ export const BACKUP_JOBS: Plan = [
   ["Enabled", "enabled", 100, null, { align: "right" }],
 ];
 
-const DIRECTION: Record<string, string> = {
-  forward: "Forward",
-  group: "Group",
-  in: "In",
-  out: "Out",
-};
 const ACTION: Record<string, [status: string, text: string]> = {
   ACCEPT: ["on", "Accept"],
   DROP: ["error", "Drop"],
@@ -143,7 +130,7 @@ const address = (value: unknown) => (value ? num(value) : anyOf(""));
 
 export const FIREWALL_RULES: Plan = [
   ["On", "enable", 72, null],
-  ["Direction", "type", 90, (type) => sub(DIRECTION[type] ?? type)],
+  ["Direction", "type", 90, (type) => sub(capital(type))],
   [
     "Action",
     "action",
@@ -159,15 +146,9 @@ export const FIREWALL_RULES: Plan = [
   ["Comment", "comment", 0, (words) => (words ? sub(words) : "")],
 ];
 
-const time = (date: Date) => num(Ext.Date.format(date, "M d H:i:s"));
 export const RECENT_TASKS: Plan = [
-  ["Start time", "starttime", 152, time],
-  [
-    "End time",
-    "endtime",
-    144,
-    (date, { data }) => (data.status || data.endtime ? time(date) : none),
-  ],
+  ["Start time", "starttime", 152, whenCell],
+  ["End time", "endtime", 144, whenCell],
   ["Node", "node", 96, num],
   ["User name", "user", 104, num],
   [

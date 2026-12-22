@@ -10,7 +10,7 @@ import {
   whenRendered,
 } from "../lib/dom.ts";
 import { say, sentence } from "../lib/wording.ts";
-import { slider } from "./slider.ts";
+import { markTabs } from "./slider.ts";
 
 const KEY = "pt-tasks";
 const CLOSED = 48;
@@ -65,12 +65,12 @@ function closedBar(south: any, open: () => void) {
 function openBar(south: any, close: () => void) {
   const bar = block(
     "pt-tasks-head",
-    `<div><div class="pt-tabs sm" role="tablist"><i class="ind" data-keep-style></i></div><button type="button" class="pt-btn ghost sm square" aria-label="Collapse" data-qtip="Collapse">${icon("ph:caret-down", 12)}</button></div>`,
+    `<div><div class="pt-tabs sm" role="tablist"></div><button type="button" class="pt-btn ghost sm square" aria-label="Collapse" data-qtip="Collapse">${icon("ph:caret-down", 12)}</button></div>`,
     { dock: "top", height: 45, hidden: true }
   );
   whenRendered(bar, () => {
     const row = bar.el.dom.querySelector(".pt-tabs");
-    const tabs = south.items.items.map((page: any) => {
+    for (const page of south.items.items) {
       const tab = document.createElement("button");
       tab.type = "button";
       tab.className = "pt-tab";
@@ -78,17 +78,13 @@ function openBar(south: any, close: () => void) {
       tab.textContent = sentence(strip(page.title));
       on(tab, "click", () => south.setActiveTab(page));
       row.append(tab);
-      return tab;
-    });
+    }
     const mark = () => {
       const active = south.items.indexOf(south.getActiveTab());
-      for (const [i, tab] of tabs.entries()) {
-        tab.setAttribute("aria-selected", String(i === active));
-      }
+      markTabs(row, (_, i) => i === active);
     };
     south.on("tabchange", mark);
     mark();
-    slider(row);
     on(bar.el.dom.querySelector(".pt-btn"), "click", close);
   });
   return bar;

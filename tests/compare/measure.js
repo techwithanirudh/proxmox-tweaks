@@ -18,7 +18,7 @@ const steady = async () => {
     let last = "";
     for (let i = 0; i < 12; i++) {
       SNAP.still();
-      const now = `${document.body.querySelectorAll("*").length} ${document.body.innerText.length} ${[...document.querySelectorAll(".x-window, .x-panel, .pt-menu")].map((e) => `${e.offsetLeft},${e.offsetTop},${e.offsetWidth},${e.offsetHeight}`)}`;
+      const now = `${document.body.querySelectorAll("*").length} ${document.body.innerText.length} ${[...document.querySelectorAll(".x-window, .x-panel")].map((e) => `${e.offsetLeft},${e.offsetTop},${e.offsetWidth},${e.offsetHeight}`)}`;
       if (now === last) return;
       last = now;
       await CR.w(160);

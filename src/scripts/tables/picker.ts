@@ -21,7 +21,7 @@ function grow(grid: any) {
   }
   let more = 0;
   for (const column of grid.headerCt.getVisibleGridColumns()) {
-    const missing = lacks(grid, column, 18);
+    const missing = lacks(grid, column);
     if (missing) {
       setWidth(column, column.getWidth() + missing);
       more += missing;

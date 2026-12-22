@@ -3,7 +3,6 @@ import { esc, icon, on } from "../lib/dom.ts";
 import { patch } from "../lib/patch.ts";
 import { say } from "../lib/wording.ts";
 import { openMenu } from "../shell/menu.ts";
-import { slider } from "../shell/slider.ts";
 
 interface Range {
   timeframe: string;
@@ -34,11 +33,11 @@ function barHtml(title: string) {
   const range = RANGES.find((r) => r.timeframe === timeframe) ?? RANGES[0];
   const kinds = KINDS.map(
     ([kind, text]) =>
-      `<button type="button" class="pt-tab" role="tab" data-cf="${kind}" aria-selected="${cf === kind}">${esc(gettext(text))}</button>`
+      `<button type="button" class="pt-tab" role="tab" data-cf="${kind}" aria-selected="${cf === kind}" tabindex="${cf === kind ? 0 : -1}">${esc(gettext(text))}</button>`
   );
   return heading(
     title,
-    `<button type="button" class="pt-select" aria-label="Time range"><span>${esc(nameOf(range))}</span>${icon("ph:caret-up-down")}</button><div class="pt-tabs" role="tablist"><i class="ind" data-keep-style></i>${kinds.join("")}</div>`
+    `<button type="button" class="pt-select" aria-label="Time range"><span>${esc(nameOf(range))}</span>${icon("ph:caret-up-down")}</button><div class="pt-tabs" role="tablist">${kinds.join("")}</div>`
   );
 }
 
@@ -73,6 +72,5 @@ export function rangeBar(title: string) {
     }
   });
   draw();
-  slider(el.querySelector(".pt-tabs") as HTMLElement);
   return el;
 }

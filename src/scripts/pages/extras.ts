@@ -45,13 +45,14 @@ function warnOfMissingBackups(page: any, guests: any[]) {
 }
 
 function backupJobs(page: any) {
-  page.getStore().on("load", () =>
-    Proxmox.Utils.API2Request({
-      failure: () => {},
-      method: "GET",
-      success: ({ result }: any) => warnOfMissingBackups(page, result.data),
-      url: "/cluster/backup-info/not-backed-up",
-    })
+  page.mon(
+    Ext.Ajax,
+    "requestcomplete",
+    (_: unknown, { responseText }: any, { url }: any) => {
+      if (url.endsWith("/cluster/backup-info/not-backed-up")) {
+        warnOfMissingBackups(page, JSON.parse(responseText).data);
+      }
+    }
   );
 }
 

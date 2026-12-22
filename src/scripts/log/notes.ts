@@ -25,41 +25,53 @@ const onNoAnswer = (page: any, then: () => void) =>
     }
   );
 
+function noter(page: any, text: (failure: string) => string | undefined) {
+  let failure = "";
+  const note = () => {
+    if (page.destroyed || !page.rendered) {
+      return;
+    }
+    const box = page.body.dom;
+    const now = text(failure);
+    box.dataset.note = now ?? "";
+    if (now === undefined) {
+      logSkeleton(box);
+    } else {
+      clearSkeleton(box);
+    }
+  };
+  const fail = (message: string) => {
+    failure = message;
+    note();
+  };
+  onNoAnswer(page, () => fail(late()));
+  page.ptFail = (message?: string) => {
+    if (message && !failure) {
+      fail(refused(message));
+    }
+  };
+  whenRendered(page, note);
+  return { fail, note };
+}
+
 export function noteText(page: any, controller: any, content: any) {
   let filled = false;
+  let none = false;
+  const { fail } = noter(page, (failure) =>
+    filled ? "" : failure || (none ? nothing() : undefined)
+  );
   const { update } = content;
-  const box = page.body.dom;
-  const show = (note: string) => {
-    box.dataset.note = note;
-    clearSkeleton(box);
-  };
   content.update = function (html: string) {
-    const none = html === "no content" || (!html && controller.running);
-    update.call(this, none ? "" : html);
+    none = html === "no content" || (!html && controller.running);
     filled = !!html && !none;
-    show(none ? nothing() : "");
-    if (!(html || none)) {
-      logSkeleton(box);
-    }
+    update.call(this, filled ? html : "");
+    fail("");
   };
-  onNoAnswer(page, () => {
-    if (!filled) {
-      show(late());
-    }
-  });
-  page.ptFail = (message?: string) => {
-    if (message && !filled && !box.dataset.note) {
-      show(refused(message));
-    }
-  };
-  logSkeleton(box);
 }
 
 export function noteRows(page: any, controller: any, rows: () => Element[]) {
-  let failure = "";
   let answered = false;
-
-  const text = () => {
+  const { fail, note } = noter(page, (failure) => {
     const found = rows();
     if (found.length) {
       const hidden = found.every((row) => (row as HTMLElement).hidden);
@@ -77,45 +89,22 @@ export function noteRows(page: any, controller: any, rows: () => Element[]) {
       "Choose the dates, then press Update",
       gettext("Select Timespan")
     );
-  };
-  const note = () => {
-    if (page.destroyed || !page.rendered) {
-      return;
-    }
-    const box = page.body.dom;
-    const now = text();
-    box.dataset.note = now ?? "";
-    if (now === undefined) {
-      logSkeleton(box);
-    } else {
-      clearSkeleton(box);
-    }
-  };
+  });
 
   const { onFilterChange, updateView } = controller;
   controller.updateView = function (...args: unknown[]) {
     answered = !!controller.running;
-    if (answered) {
-      failure = "";
-    }
     updateView.apply(this, args);
-    note();
+    if (answered) {
+      fail("");
+    } else {
+      note();
+    }
   };
   controller.onFilterChange = function (...args: unknown[]) {
     answered = false;
     onFilterChange.apply(this, args);
     note();
   };
-  onNoAnswer(page, () => {
-    failure = late();
-    note();
-  });
-  page.ptFail = (message?: string) => {
-    if (message && !failure) {
-      failure = refused(message);
-      note();
-    }
-  };
-  whenRendered(page, note);
   return note;
 }

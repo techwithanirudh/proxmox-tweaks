@@ -2,7 +2,6 @@
 .pt-titlebar > div,
 .pt-tabbar #{$autocontainer-inner} > div,
 .pt-tabbar > div {
-  box-sizing: border-box;
   height: 58px;
   display: flex;
   align-items: center;
@@ -26,7 +25,6 @@
       gap: 4px;
       color: var(--subtle);
       text-decoration: none;
-      font-weight: 400;
       white-space: nowrap;
       transition: color 0.12s;
     }
@@ -80,7 +78,6 @@
     > .x-panel-bodyWrap
     > .x-toolbar-docked-top:not(.pt-filters, .pt-info, .pt-pop) {
     padding: 24px 0 16px;
-    overflow: visible;
     @include row(32px);
     .x-box-target > * {
       position: static !important;
@@ -112,9 +109,6 @@
       left: 0 !important;
       top: 0 !important;
       width: 224px !important;
-      .x-form-trigger-wrap {
-        position: static;
-      }
       .x-form-text {
         padding: 0 12px 0 34px;
       }
@@ -128,8 +122,7 @@
     .x-form-item-body {
       width: 100%;
     }
-    .x-toolbar-separator,
-    .x-toolbar-fill {
+    .x-toolbar-separator {
       display: none;
     }
   }
@@ -161,7 +154,6 @@
       height: auto !important;
     }
     .x-toolbar-separator,
-    .x-toolbar-fill,
     .x-toolbar-spacer {
       display: none;
     }
@@ -190,11 +182,7 @@
       }
       .x-form-item {
         display: block;
-        min-width: 0;
         max-width: none;
-        > .x-form-item-body {
-          min-width: 0;
-        }
       }
       .x-form-item:has(.x-form-time-trigger) {
         flex: none;
@@ -202,7 +190,6 @@
       }
       .x-form-type-checkbox {
         flex: none;
-        min-width: 0;
       }
     }
     .x-btn,
@@ -253,12 +240,8 @@
     color: var(--subtle);
     pointer-events: none;
   }
-  .pt-filter {
-    position: relative !important;
-  }
   .pt-inset-page > .x-panel-bodyWrap > .pt-banner {
     margin-top: 24px;
-    box-sizing: border-box;
   }
   .pt-inset-page.pt-has-banner
     > .x-panel-bodyWrap
@@ -313,7 +296,6 @@
       padding: 6.5px 12px;
       min-height: 32px;
       line-height: 19px;
-      font-size: 13px;
     }
     .x-grid-item {
       @include type(13px, 400, 18.5714px);
@@ -329,12 +311,10 @@
   .x-panel-body,
   &.x-panel {
     background: var(--base);
-    border: 0;
   }
 }
 .pt-tasks button {
   appearance: none;
-  box-sizing: border-box;
   width: 100%;
   height: 48px;
   border: 0;

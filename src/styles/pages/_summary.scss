@@ -1,17 +1,11 @@
 @use "../theme/mixins" as *;
 .pt {
   .pt-content {
-    &,
-    > .x-panel-bodyWrap,
-    .x-panel-body {
-      border: 0;
-    }
     background: var(--canvas);
   }
   .pt-page,
   .pt-page > .x-panel-bodyWrap > .x-panel-body:not(.x-grid-body) {
     background: var(--canvas);
-    color: var(--text);
   }
   .pt-summary-page > .x-panel-bodyWrap > .x-panel-body {
     scrollbar-width: none;
@@ -23,13 +17,11 @@
   }
 }
 .pt-summary > div {
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 20px;
   padding: 24px;
   @include type(14px, 400, 21px);
-  color: var(--text);
 }
 .pt-section:empty {
   display: none;
@@ -140,7 +132,6 @@
   }
 }
 .pt-notes .md {
-  box-sizing: border-box;
   max-height: 292px;
   margin: -16px -20px;
   padding: 16px 20px;

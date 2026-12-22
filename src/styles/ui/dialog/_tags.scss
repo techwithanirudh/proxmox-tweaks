@@ -25,7 +25,6 @@
       > .x-autocontainer-outerCt {
         display: block;
         overflow: visible;
-        height: auto;
         > .x-autocontainer-innerCt {
           display: flex;
           flex-wrap: wrap;
@@ -33,7 +32,6 @@
           gap: 6px;
           min-height: 36px;
           padding: 6px;
-          box-sizing: border-box;
           > .x-component:empty {
             display: none;
           }
@@ -47,14 +45,11 @@
         margin: 0;
         padding: 0 4px 0 8px;
         border-radius: 6px;
-        box-sizing: border-box;
         @include type(13px, 500, 24px);
         > i {
           display: flex;
-          width: auto;
           height: 16px;
           padding: 0;
-          color: inherit;
           opacity: 0.7;
           &:hover {
             opacity: 1;
@@ -63,11 +58,9 @@
             width: 12px;
             height: 12px;
             margin: auto;
-            background: currentColor;
           }
           &.action {
             width: 16px;
-            cursor: pointer;
             &::before {
               -webkit-mask-image: var(--i-x);
               mask-image: var(--i-x);
@@ -80,7 +73,6 @@
           padding: 0;
           border: 0;
           background: none;
-          color: inherit;
           line-height: 24px;
           outline: none;
         }
@@ -100,7 +92,6 @@
         }
         .x-btn-wrap,
         .x-btn-button {
-          display: flex;
           align-items: center;
           height: 24px;
         }
@@ -127,12 +118,8 @@
           position: static !important;
           margin: 0 !important;
         }
-        > .x-toolbar-fill {
-          display: none;
-        }
       }
       .pt-label {
-        margin: 0;
         line-height: 32px;
         white-space: nowrap;
       }

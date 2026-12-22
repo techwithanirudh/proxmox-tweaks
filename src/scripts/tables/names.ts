@@ -1,5 +1,6 @@
 import { yes } from "../lib/cells.ts";
 import { wrap } from "../lib/ext.ts";
+import type { Config } from "../lib/ext.ts";
 import { say, sentence } from "../lib/wording.ts";
 
 const FOLDERS = {
@@ -8,27 +9,21 @@ const FOLDERS = {
   qemu: "Virtual machines",
 };
 const GUEST: Record<string, string> = { lxc: "Container", qemu: "VM" };
-const GUEST_WIDTHS: Record<string, number> = {
-  hastate: 112,
-  node: 88,
-  pool: 80,
-  status: 88,
-  type: 104,
-  vmid: 64,
+const GUEST_COLUMNS: Record<string, Config> = {
+  hastate: { flex: undefined, width: 112 },
+  name: { flex: 2 },
+  node: { width: 88 },
+  pool: { width: 80 },
+  status: { width: 88 },
+  type: { width: 104 },
+  vmid: { width: 64 },
 };
 
 function dressGuestSelector() {
   for (const column of PVE.form.VMSelector.prototype.columnsDeclaration) {
-    const width = GUEST_WIDTHS[column.dataIndex];
-    if (width) {
-      column.width = width;
-      column.flex = undefined;
-    }
-    if (column.dataIndex === "name") {
-      column.flex = 2;
-    }
-    if (column.dataIndex === "type") {
-      const { renderer } = column;
+    const { dataIndex, renderer } = column;
+    Object.assign(column, GUEST_COLUMNS[dataIndex]);
+    if (dataIndex === "type") {
       column.renderer = (type: string) =>
         say(GUEST[type], renderer(type)) ?? "";
     }

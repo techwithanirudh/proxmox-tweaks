@@ -32,7 +32,6 @@ const PLANS: Record<string, Plan> = {
   pmxDiskList: DISKS,
   proxmoxNodeAPT: UPDATES,
   proxmoxNodeAPTRepositoriesGrid: REPOSITORIES,
-  proxmoxNodeNetworkView: INTERFACES,
   proxmoxNodeServiceView: SERVICES,
   proxmoxNodeTasks: TASKS,
   pveAuthView: REALM,
