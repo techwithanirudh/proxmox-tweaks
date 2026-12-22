@@ -388,8 +388,12 @@ $split: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-panel-body.x-border-layou
     height: 100% !important;
     background: none !important;
   }
-  // The list (IP sets, security groups) comes first, whichever region Proxmox gives it.
-  > .x-border-item[id*="List-"] {
+  // A region's own title bar (VNets, Realm Sync Jobs) gives way to the title row.
+  > .x-border-item > .x-panel-header {
+    display: none !important;
+  }
+  // The list (IP sets, security groups, VNets) comes first, whichever region Proxmox gives it.
+  > .x-border-item:is([id*="List-"], [id^="pveSDNVnetView"]) {
     order: -1;
     flex: 2 1 0;
   }
@@ -405,11 +409,42 @@ $split: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-panel-body.x-border-layou
     }
   }
 }
+// Realms stack their sync jobs under them, as the userscript's, each at its own height.
+#{$split}:has(> [id^="pveAuthView"]) {
+  flex-direction: column;
+  gap: 32px;
+  overflow: auto !important;
+  > .x-border-item {
+    flex: none;
+    height: auto !important;
+    // Ext's boxes fill the region's height; here the table's rows set it.
+    > .x-panel-bodyWrap {
+      position: relative !important;
+      display: flex;
+      flex-direction: column;
+      height: auto !important;
+      > * {
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+      }
+      > .x-panel-body,
+      > .x-panel-body > .x-grid-view {
+        flex: none !important;
+        height: auto !important;
+      }
+    }
+  }
+}
 $split-titles: (
   "pveIPSetList": "IP sets",
   "pveIPSetGrid": "Entries",
   "pveSecurityGroupList": "Security groups",
   "pveFirewallRules": "Rules",
+  "pveSDNVnetView": "VNets",
+  "pveSDNSubnetView": "Subnets",
+  "pveAuthView": "Realms",
+  "pveRealmSyncJobView": "Realm sync jobs",
 );
 @each $id, $title in $split-titles {
   #{$split}
