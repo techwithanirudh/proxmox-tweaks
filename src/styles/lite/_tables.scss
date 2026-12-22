@@ -141,10 +141,13 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
       } @else if $width == auto {
         flex: 1 1 0 !important;
         width: auto !important;
-        min-width: 0;
+        min-width: 96px;
       } @else {
-        flex: none !important;
+        // Fixed columns give way together when the card is narrower than their sum, so
+        // nothing runs past the card's edge; short columns keep room for their header.
+        flex: 0 1 $width !important;
         width: $width !important;
+        min-width: min($width, 96px);
       }
       @if $place != null {
         order: $place;
@@ -235,6 +238,15 @@ $members: "#{$cards} > [id^='pvePoolMembers']";
     (9, 8, auto, 3, null)
   )
 );
+// On a narrow window a job drops its comment, as the userscript does, so the rest has room.
+@media (width < 1280px) {
+  #{$cards} > [id^="pveDcBackupView"] {
+    .x-grid-header-ct .x-column-header:nth-child(7),
+    .x-grid-item td:nth-child(6) {
+      display: none !important;
+    }
+  }
+}
 // A job's schedule and selection in the text colour, the rest dimmed.
 #{$cards}
   > [id^="pveDcBackupView"]
