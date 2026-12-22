@@ -17,7 +17,7 @@ const SPANS = [
 /** Minutes past 11:00 for a "Dec 22 11:47:31" stamp. */
 const minuteOf = (time: string) => Number(time.slice(10, 12));
 
-function useLive(on: boolean) {
+export function useLive(on: boolean) {
   const [extra, setExtra] = useState<Entry[]>([]);
   useEffect(() => {
     if (!on) {

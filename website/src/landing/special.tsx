@@ -30,7 +30,7 @@ function Ceph() {
   );
 }
 
-const ANSWERS: Record<string, string> = {
+export const ANSWERS: Record<string, string> = {
   help: "info status -- show the current VM status (running|paused)\ninfo version -- show the version of QEMU",
   "info status": "VM status: running",
   "info version": "11.0.2pve-qemu-kvm_11.0.2-1",

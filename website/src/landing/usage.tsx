@@ -11,7 +11,7 @@ export const PURPLE = "oklch(0.6 0.2 290)";
 export const TEAL = "oklch(0.75 0.13 180)";
 const COLORS = [BLUE, PURPLE, TEAL];
 
-interface Wave {
+export interface Wave {
   name: string;
   base: number;
   spread: number;

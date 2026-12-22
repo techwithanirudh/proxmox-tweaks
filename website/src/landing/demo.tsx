@@ -1,26 +1,12 @@
 "use client";
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 
-import { asset } from "../components/asset";
 import { useKeys } from "./menu";
 import { Mock } from "./mock";
 import { Segmented } from "./segmented";
 import { DemoState } from "./state";
 
-function Stock() {
-  return ["light", "dark"].map((theme) => (
-    <img
-      key={theme}
-      src={asset(`shots/before-${theme}.jpg`)}
-      alt="The same node's summary page in stock Proxmox VE"
-      width={1440}
-      height={900}
-      decoding="async"
-      draggable={false}
-      className={`${theme === "light" ? "dark:hidden" : "hidden dark:block"} size-full object-contain object-top lg:object-cover`}
-    />
-  ));
-}
+const Stock = lazy(() => import("./stock/window"));
 
 /** The hero: the restyled page to click through, and a switch to the stock page for comparison. */
 export function Demo() {
@@ -43,7 +29,9 @@ export function Demo() {
             aria-hidden={!stock}
             className={`absolute inset-0 bg-(--canvas) motion-safe:transition-opacity motion-safe:duration-300 ${stock ? "opacity-100" : "pointer-events-none opacity-0"}`}
           >
-            <Stock />
+            <Suspense fallback={null}>
+              <Stock />
+            </Suspense>
           </div>
         </div>
       </DemoState>

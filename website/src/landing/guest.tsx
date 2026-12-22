@@ -11,7 +11,7 @@ import { useToast } from "./toast";
 import { Usage } from "./usage";
 import type { Plot } from "./usage";
 
-interface Guest {
+export interface Guest {
   cpu: number;
   /** MiB in use, and what it may use. */
   memory: [used: number, of: number];
@@ -24,7 +24,7 @@ interface Guest {
   notes?: ReactNode;
 }
 
-const GUESTS: Record<string, Guest> = {
+export const GUESTS: Record<string, Guest> = {
   "100": {
     address: "192.168.1.103",
     cpu: 0.84,
@@ -79,7 +79,7 @@ const GUESTS: Record<string, Guest> = {
   },
 };
 
-const share = ([used, of]: [number, number]) => (used / of) * 100;
+export const share = ([used, of]: [number, number]) => (used / of) * 100;
 
 function statsOf(guest: Guest): Stat[] {
   const amount = ([used, of]: [number, number]) =>
@@ -101,7 +101,7 @@ function statsOf(guest: Guest): Stat[] {
   ];
 }
 
-function plotsOf({ cpu, memory: [used, of] }: Guest): Plot[] {
+export function plotsOf({ cpu, memory: [used, of] }: Guest): Plot[] {
   const top = Math.max(1, Math.ceil(cpu * 1.5));
   return [
     {

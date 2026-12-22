@@ -154,7 +154,7 @@ function NodeDetails() {
   );
 }
 
-const NODE_PLOTS: Plot[] = [
+export const NODE_PLOTS: Plot[] = [
   {
     step: 5,
     steps: 5,
