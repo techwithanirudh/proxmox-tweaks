@@ -36,6 +36,9 @@ const SHOTS = [
     "more-menu",
     "more-click",
     "more-pick",
+    "more-ct",
+    "more-dc",
+    "more-folded",
     "add-menu",
     "tooltip",
     "task-log",
@@ -81,6 +84,8 @@ const SHOTS = [
     "storage-templates",
     "storage-perm",
   ],
+  ["storage-disks", "storage-volumes"],
+  ["create-hover"],
 ];
 const BUILDS: Record<string, string> = {
   lite: "dist/proxmox-tweaks-lite.user.css",
@@ -93,6 +98,7 @@ const { values } = parseArgs({
     only: { default: "", type: "string" },
     probe: { default: "", type: "string" },
     variants: { default: "stock,lite,script", type: "string" },
+    wide: { default: "1440", type: "string" },
     workers: { default: "3", type: "string" },
   },
 });
@@ -110,7 +116,9 @@ const jobs = values.variants.split(",").flatMap((variant) =>
 );
 
 await pool(jobs, Number(values.workers), async ({ mode, shots, variant }) => {
-  const folder = join(out, `${variant}-${mode}`);
+  // Other window widths land in their own folders, such as "lite-light-1024".
+  const size = values.wide === "1440" ? "" : `-${values.wide}`;
+  const folder = join(out, `${variant}-${mode}${size}`);
   mkdirSync(folder, { recursive: true });
   const build = BUILDS[variant];
   const { output, said } = await runInBrowser<Line>({
@@ -121,7 +129,7 @@ await pool(jobs, Number(values.workers), async ({ mode, shots, variant }) => {
       PROBE: values.probe,
       SHOTS: shots,
       VARIANT: variant,
-      WIDE: 1440,
+      WIDE: Number(values.wide),
     },
     files: build ? { build: join(root, build) } : {},
     save: (name, body) => Bun.write(join(folder, name), body),

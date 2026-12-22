@@ -49,7 +49,7 @@ const load = async (scripts, options) => {
     [await read("page"), options]
   );
   const broken = await run(() =>
-    document.querySelector("#proxmox-tweaks")
+    document.querySelector("#proxmox-tweaks, #pt-lite")
       ? null
       : `The userscript did not start. ${window.__errs.join(" ")}`
   );

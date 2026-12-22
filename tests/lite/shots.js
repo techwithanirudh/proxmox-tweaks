@@ -174,8 +174,8 @@ const tabMenu = async (id, tab) => {
   await sleep(700);
 };
 
-const more = async (click) => {
-  await go("node/pt-test", "summary");
+const more = async (click, path = "node/pt-test", tab = "summary") => {
+  await go(path, tab);
   const spot = await run(() =>
     [...document.querySelectorAll("#content .x-treelist-toolstrip, .pt-tab")]
       .find(
@@ -232,6 +232,8 @@ const SHOTS_BY_NAME = {
   "storage-backups": () => go("storage/pt-test/local", "contentBackup"),
   "storage-templates": () => go("storage/pt-test/local", "contentVztmpl"),
   "storage-perm": () => go("storage/pt-test/local", "permissions"),
+  "storage-disks": () => go("storage/pt-test/labthin", "contentImages"),
+  "storage-volumes": () => go("storage/pt-test/labthin", "contentRootdir"),
   "dc-summary": () => go("root", "summary"),
   "dc-storage": () => go("root", "storage"),
   "dc-options": () => go("root", "options"),
@@ -418,6 +420,11 @@ const SHOTS_BY_NAME = {
   // "More", hovered, and hovered then clicked: its pages open as a menu.
   "more-menu": () => more(false),
   "more-click": () => more(true),
+  // At narrow widths tabs fold into "More": a running container, the datacenter, and a
+  // node with a folded page open.
+  "more-ct": () => more(false, "lxc/102"),
+  "more-dc": () => more(false, "root"),
+  "more-folded": () => more(false, "node/pt-test", "storage"),
   // A page picked from "More": the pointer goes down the menu and clicks it.
   "more-pick": async () => {
     await more(VARIANT === "script"); // the userscript opens its menus on a click
@@ -440,6 +447,22 @@ const SHOTS_BY_NAME = {
   "add-menu": async () => {
     await go("qemu/200", "hardware");
     await click("Add");
+    await sleep(500);
+  },
+  "create-hover": async () => {
+    await go("node/pt-test", "summary");
+    const spot = await run(() => {
+      const kids = [
+        ...document.querySelectorAll(
+          "[id^='pveGlobalSearchField'] + [id^='panel-'], .pt-create"
+        ),
+      ].filter((e) => e.getBoundingClientRect().width);
+      return kids[0]?.getBoundingClientRect().toJSON();
+    });
+    if (!spot) throw new Error("no create button");
+    await m.mouse.move(spot.left + spot.width / 2, spot.top + spot.height / 2);
+    await sleep(500);
+    await m.mouse.move(spot.left + spot.width / 2, spot.top + spot.height + 30);
     await sleep(500);
   },
   tooltip: async () => {
