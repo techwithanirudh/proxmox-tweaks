@@ -216,6 +216,15 @@ $members: "#{$cards} > [id^='pvePoolMembers']";
   }
 }
 
+// Roles: Ext's 65px cuts "Built-In" short with the lite's padding.
+@include plan(
+  "#{$cards} > [id^='pveRoleView']",
+  (
+    (1, 1, 88px, null, null),
+    (2, 2, 160px, null, null),
+    (3, 3, auto, null, null)
+  )
+);
 @include plan(
   "#{$cards} > [id^='pveGuestSnapshotTree']",
   (
