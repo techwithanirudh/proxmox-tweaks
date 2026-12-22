@@ -10,7 +10,7 @@ $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 // A table is a page of its own, the one table in a page split into regions (Network), or one
 // of the tables a page stacks (High availability, HA rules). The :not() of an id no element
 // has holds the weight at that of "#{$cards} > .x-grid" (1,4).
-$stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView']) > .x-panel-bodyWrap > .x-panel-body";
+$stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN']) > .x-panel-bodyWrap > .x-panel-body";
 $grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *).x-grid:not(#_._._._)";
 $headed: "#{$grid}:not(.x-grid-header-hidden)";
 $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
@@ -216,6 +216,16 @@ $members: "#{$cards} > [id^='pvePoolMembers']";
   }
 }
 
+// SDN status: room for a zone's name.
+@include plan(
+  "#{$cards} [id^='pveSDNStatusView']",
+  (
+    (1, 1, 160px, null, null),
+    (2, 2, 110px, null, null),
+    (3, 3, 90px, null, null),
+    (4, 4, auto, null, null)
+  )
+);
 // Roles: Ext's 65px cuts "Built-In" short with the lite's padding.
 @include plan(
   "#{$cards} > [id^='pveRoleView']",
@@ -485,6 +495,16 @@ $empty: (
   "pveSDNFabricView": (
     tray,
     "No fabrics",
+    "",
+  ),
+  "pveSDNControllerView": (
+    tray,
+    "No controllers",
+    "Only EVPN zones need one, to share routes between nodes.",
+  ),
+  "pveSDNDnsView": (
+    tray,
+    "No DNS servers",
     "",
   ),
   "pveBackupView": (

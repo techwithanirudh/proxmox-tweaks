@@ -10,7 +10,7 @@ $page: "#{$cards} > .x-panel";
 // A table is a page of its own, the one table in a page split into regions (Network), or one
 // of the tables a page stacks (High availability). The :not() of an id no element has holds
 // the weight at that of "#{$cards} > .x-grid" (1,4).
-$stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView']) > .x-panel-bodyWrap > .x-panel-body";
+$stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN']) > .x-panel-bodyWrap > .x-panel-body";
 $grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *).x-grid:not(#_._._._)";
 $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
@@ -1178,12 +1178,29 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
       .x-btn {
         @include button;
       }
-      // Add goes last, after Edit and Remove, which reads red even while it waits.
-      .x-btn:first-child {
+      // Add goes last, after Edit and Remove, which reads red even while it waits. SDN's
+      // status and SAN open with other actions, which keep their place.
+      .x-btn:first-child:not(:is([id^="pveSDNStatus"], [id^="pveDcSAN"]) *) {
         order: 1;
       }
-      .x-btn:nth-child(3) .x-btn-inner {
+      .x-btn[id^="proxmoxStdRemoveButton"] .x-btn-inner,
+      .x-btn:nth-child(3):is([id^="pveHAResourcesView"] *) .x-btn-inner,
+      .x-toolbar-separator + * + * + .x-btn .x-btn-inner {
         color: var(--text-danger) !important;
+      }
+      // SDN's options list Add, Remove, Edit: Edit goes first, as the userscript's.
+      .x-btn[id^="proxmoxButton"]:last-child:is([id^="pveSDNOptions"] *) {
+        order: -1;
+      }
+      // SAN's LUNs: the search first, without its "Search:", then the actions, Add last.
+      [id^="pveRecordSearchField"] {
+        order: -2;
+      }
+      .x-toolbar-text {
+        display: none !important;
+      }
+      .x-toolbar-separator + .x-btn {
+        order: 1;
       }
       .x-toolbar-separator,
       .x-component.x-box-item:not(.x-btn) {
