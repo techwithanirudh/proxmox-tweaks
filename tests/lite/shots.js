@@ -397,6 +397,19 @@ const SHOTS_BY_NAME = {
     });
     await sleep(1200);
   },
+  "dc-san": () => go("root", "san"),
+  "dc-sdn": () => go("root", "sdn"),
+  "dc-sdnzone": () => go("root", "sdnzone"),
+  "dc-sdnvnet": () => go("root", "sdnvnet"),
+  "dc-sdnoptions": () => go("root", "sdnoptions"),
+  "dc-sdnfabrics": () => go("root", "sdnfabrics"),
+  "dc-sdnfirewall": () => go("root", "sdnfirewall"),
+  "dc-sdnmappings": () => go("root", "sdnmappings"),
+  "dc-sdnprefixlists": () => go("root", "sdnprefixlists"),
+  "dc-sdnroutemaps": () => go("root", "sdnroutemaps"),
+  "dc-ha-fencing": () => go("root", "ha-fencing"),
+  "dc-cputypes": () => go("root", "cputypes"),
+  "dc-directories": () => go("root", "directories"),
   "token-add": async () => {
     await go("root", "apitokens");
     await click("Add");
