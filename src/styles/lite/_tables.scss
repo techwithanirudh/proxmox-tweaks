@@ -537,16 +537,53 @@ $listed: ();
 }
 
 // Snapshots: no tree lines, a camera before each, and the current state as a green dot.
+// Each level 24px in from the last, the camera 16px and 8px before the name, as the userscript's.
 #{$cards} > [id^="pveGuestSnapshotTree"] .x-grid-item td:first-child {
+  .x-grid-cell-inner-treecolumn {
+    display: flex;
+    align-items: center;
+  }
   .x-tree-elbow-img {
+    flex: none;
+    width: 24px;
+    height: 16px;
+    margin: 0;
     background: none !important;
+  }
+  .x-tree-elbow-img:is(.x-tree-elbow, .x-tree-elbow-end) {
+    display: none;
+  }
+  .x-tree-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0 8px 0 0;
+    &::before {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+  }
+  .x-tree-icon.fa-desktop {
+    width: 6px;
+  }
+  .x-tree-node-text {
+    min-width: 0;
+    flex: 1;
+    padding: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .x-tree-icon.fa-history::before {
     -webkit-mask-image: var(--i-camera);
     mask-image: var(--i-camera);
   }
   .x-tree-icon.fa-history {
-    color: var(--subtle);
+    color: var(--text);
+    opacity: 0.4;
   }
   .x-tree-icon.fa-desktop {
     position: relative;
@@ -779,5 +816,13 @@ $apt: "#{$cards} > [id^='proxmoxNodeAPT']";
       content: "Current";
       left: 252px;
     }
+  }
+}
+
+// Snapshots: RAM reads from the left, as the other columns do.
+#{$cards} > [id^="pveGuestSnapshotTree"] {
+  .x-grid-item td:nth-child(2) .x-grid-cell-inner,
+  .x-column-header:nth-child(2) .x-column-header-inner {
+    text-align: left !important;
   }
 }
