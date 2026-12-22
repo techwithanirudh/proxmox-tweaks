@@ -1,5 +1,11 @@
 # proxmox-tweaks
 
+## v0.7.5
+
+### Improved and fixed
+
+- A list of updates or other grouped rows now fades at the bottom when there is more to scroll to.
+
 ## v0.7.4
 
 ### Improved and fixed
