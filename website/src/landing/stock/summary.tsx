@@ -73,8 +73,6 @@ function NodeStatus() {
           >
             <Fa name="check-circle" className="good" />
             Proxmox VE updates
-            <Fa name="exclamation-circle" className="warn ml-2" />
-            Non production-ready repository enabled!
             <Fa name="chevron-right" className="ml-1" />
           </button>
         </Info>

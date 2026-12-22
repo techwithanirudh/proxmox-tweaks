@@ -129,19 +129,14 @@ function NodeDetails() {
     <Card
       title="Node details"
       action={
-        <>
-          <span className="lp-badge warning max-lg:hidden">
-            Non production-ready repository
-          </span>
-          <button
-            type="button"
-            aria-expanded={versions}
-            onClick={() => setVersions(!versions)}
-            className="lp-btn ghost sm flush"
-          >
-            Package versions
-          </button>
-        </>
+        <button
+          type="button"
+          aria-expanded={versions}
+          onClick={() => setVersions(!versions)}
+          className="lp-btn ghost sm flush"
+        >
+          Package versions
+        </button>
       }
     >
       <Details rows={rows} wide />
