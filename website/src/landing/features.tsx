@@ -132,30 +132,30 @@ const FEATURES: {
   {
     demo: <TabsDemo />,
     name: "Tabs replace the second sidebar",
-    text: "Related pages share one tab. A node's network, DNS and system log are all under System.",
+    text: "Network, DNS and the logs share the System tab.",
   },
   {
     demo: <QuickSearch inline />,
     name: "Quick search shows status",
-    text: "Each result has its type, ID and tags, and a dot that tells you whether it is running.",
+    text: "Results show type, ID, tags and whether it's running.",
   },
   {
     demo: <ChartDemo />,
     flush: true,
     name: "Charts print their latest value",
-    text: "You can read the current number without pointing at the line. Click a name to hide its line.",
+    text: "Read the current number without pointing at the line.",
   },
   {
     demo: <DialogDemo />,
     flush: true,
     name: "Dialogs are split into groups",
-    text: "Sign-in, contact details and advanced options each have a heading and a line above them.",
+    text: "Sign-in, contact and advanced options get a heading.",
   },
   {
     demo: <LogView initial="started" height={250} flush />,
     flush: true,
     name: "Logs keep their controls in one row",
-    text: "Filter as you type, follow the log live, or choose a time span. The log stays where it is.",
+    text: "Filter as you type, follow live or pick a time span.",
   },
   {
     demo: (
@@ -170,7 +170,7 @@ const FEATURES: {
     ),
     flush: true,
     name: "The manual is restyled too",
-    text: "Help buttons open the same manual, with a chapter list, copy buttons and a dark theme.",
+    text: "The same manual, with a chapter list and a dark theme.",
   },
 ];
 

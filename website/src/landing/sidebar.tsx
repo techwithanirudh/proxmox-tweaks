@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { asset } from "../components/asset";
 import { TREE_ORDER, byId } from "./data";
 import type { Resource } from "./data";
 import { Icon } from "./icon";
@@ -9,33 +10,17 @@ import type { IconName } from "./icon";
 import { MenuButton } from "./menu";
 import { Dot, KIND_ICONS, QuickSearch, Tags } from "./search";
 
-const ORANGE = "#e57000";
-
+/** Proxmox's own logo, sized and recolored for dark mode as the script does (sidebar/_sidebar.scss). */
 export function Wordmark() {
   return (
-    <span
-      className="flex h-4 items-center gap-[3px] text-[13px] font-extrabold tracking-[0.05em]"
-      aria-label="Proxmox"
-    >
-      <svg viewBox="0 0 16 16" className="size-[15px]" aria-hidden="true">
-        <path
-          d="M2 2l12 12"
-          stroke={ORANGE}
-          strokeWidth="3.4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M14 2L2 14"
-          stroke="currentColor"
-          strokeWidth="3.4"
-          strokeLinecap="round"
-        />
-      </svg>
-      <span aria-hidden="true">
-        PRO<span style={{ color: ORANGE }}>X</span>MO
-        <span style={{ color: ORANGE }}>X</span>
-      </span>
-    </span>
+    <img
+      src={asset("proxmox-logo.svg")}
+      alt="Proxmox"
+      width={96}
+      height={16}
+      draggable={false}
+      className="h-4 w-24 dark:[filter:invert(1)_hue-rotate(180deg)]"
+    />
   );
 }
 
