@@ -32,6 +32,9 @@ where the userscript rewrites text:
 - cv91 and cv92, waits: a mask's "Loading..." or "Please wait..." goes (cv91, where the style
   draws the ring itself) or becomes the userscript's ring (cv92), a COLRv1 glyph that turns
   once round as a hidden SPIN axis goes from 0 to 1, which the style animates.
+- cv93, quick search: a result's type as the userscript names it, "lxc" as "Container".
+- cv94, a guest's ID: digits that are all of their run go dimmed. In a right-to-left line the
+  "100" of "100 (web)" is such a run.
 
 Run it after changing wording.ts, with fontTools and brotli installed:
 
@@ -111,6 +114,20 @@ NODECELLS = {"0": "\u2013", "-": "No subscription"}
 ZEROS = {"0 B": "0"}
 # A dialog's main button, which dialogs/footer.ts renames, for cv90: only the whole word.
 FOOTER = {"OK": "Save", "Finish": "Create"}
+# A quick search result's type and its empty list, for cv93, as shell/search.ts names them.
+KINDS = {
+    "lxc": "Container",
+    "network": "Network",
+    "node": "Node",
+    "none": "No matches",
+    "pool": "Pool",
+    "qemu": "VM",
+    "sdn": "Network",
+    "storage": "Storage",
+    "zone": "Network",
+}
+# The most digits a guest's ID has.
+ID_DIGITS = 9
 # A mask's wait, which the userscript shows as a spinning ring with no words: cv91 drops the
 # words where the style draws the ring itself, cv92 turns them into the ring, which turns as
 # the SPIN axis goes from 0 to 1 (lite/_loading.scss animates it).
@@ -614,9 +631,11 @@ def main():
     zeroed = [f"pt.zero{i}" for i in range(len(zeros))]
     feet = list(FOOTER.items())
     footed = [f"pt.foot{i}" for i in range(len(feet))]
+    kinds = list(KINDS.items())
+    kinded = [f"pt.kind{i}" for i in range(len(kinds))]
     sched = [f"pt.day.{d}" for d in DAYS] + ["pt.to", "pt.daily"]
     sched += [f"pt.month{m}" for m in range(1, 13)]
-    extra = celled + wayed + anyed + typed + summed + spanned + noded + zeroed + footed + sched + ["pt.none"]
+    extra = celled + wayed + anyed + typed + summed + spanned + noded + zeroed + footed + kinded + sched + ["pt.none"]
     drawn = [f"pt.icon.{n}" for n in (TREE, ARROWS)]
     font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn + ["pt.ok", "pt.warnings"])
     for name in added + held + extra + ["pt.ok", "pt.warnings"]:
@@ -645,6 +664,7 @@ def main():
     for phrase, entry in COLOURED.items():
         for c in phrase:
             tint(glyph[c], entry)
+    dimmed = [tint(d, SUBTLE) for d in digits]
     disc, advance = dot(font)
     font.setGlyphOrder(font.getGlyphOrder() + ["pt.dot"])
     font["glyf"].glyphs["pt.dot"] = disc
@@ -801,6 +821,25 @@ def main():
             )
         ),
         "} FCOLLAPSE;",
+        "lookup KCOLLAPSE {",
+        *(
+            rule
+            for (k, _), p in zip(kinds, kinded)
+            for rule in (
+                f"  ignore sub {primed(k)} @ANY_GLYPH;",
+                f"  ignore sub @ANY_GLYPH {primed(k)};",
+                f"  sub {primed(k)} by {p};",
+            )
+        ),
+        "} KCOLLAPSE;",
+        f"@DIM = [{' '.join(dimmed)}];",
+        f"@NOT_D = [{' '.join(sorted(set(glyph.values()) - set(digits)))}];",
+        "lookup GUESTID {",
+        "  sub @DIM @D' by @DIM;",
+        "  ignore sub @ANY_GLYPH @D';",
+        *(f"  ignore sub @D'{' @D' * n} @NOT_D;" for n in range(ID_DIGITS)),
+        "  sub @D' by @DIM;",
+        "} GUESTID;",
         "lookup SCOLLAPSE {",
         *(f"  sub {seq(k)} by {p};" for (k, _), p in zip(sums, summed)),
         "} SCOLLAPSE;",
@@ -824,6 +863,7 @@ def main():
         *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(nodecells, noded)),
         *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(zeros, zeroed)),
         *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(feet, footed)),
+        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(kinds, kinded)),
         *(f"  sub {p} by {painted(v)};" for (_, v), p in zip(cells, celled)),
         *(f"  sub {p} by pt.icon.{i} {seq(v)};" for (_, (i, v)), p in zip(types, typed)),
         "} EXPAND;",
@@ -868,6 +908,8 @@ def main():
         "} WAIT;",
         "feature cv91 { lookup UNWAIT; } cv91;",
         "feature cv92 { lookup WAIT; } cv92;",
+        "feature cv93 { lookup KCOLLAPSE; lookup EXPAND; } cv93;",
+        "feature cv94 { lookup GUESTID; } cv94;",
         "feature ss12 { lookup ZCOLLAPSE; lookup SCOLLAPSE; lookup LOADS; lookup EXPAND; } ss12;",
         f"@PLAIN = [{' '.join(printable)}];",
         f"@RED = [{' '.join(red)}];",

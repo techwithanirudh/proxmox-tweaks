@@ -54,6 +54,16 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
 #{$outrank} .x-grid:not(.x-grid-header-hidden) .x-grid-cell-inner {
   font-feature-settings: "ss17" !important;
 }
+// A dropdown's cells stay as Proxmox writes them: its "-- All --" is of nodes, not guests.
+#{$outrank} .x-grid.x-layer:not(.x-grid-header-hidden) .x-grid-cell-inner {
+  font-feature-settings: normal !important;
+}
+// Quick search: a result's type in the userscript's words, and a guest's ID dimmed.
+#{$outrank}
+  .proxmox-tags-full.x-grid.x-layer
+  :is(.x-grid-cell-inner, .x-grid-empty) {
+  font-feature-settings: "cv93", "cv94" !important;
+}
 #{$outrank}
   [id^="pveFirewallRules"]
   .x-grid-item

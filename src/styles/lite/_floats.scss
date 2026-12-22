@@ -390,3 +390,313 @@ $tools: (
 body > .x-menu.x-layer {
   translate: var(--more-shift, none);
 }
+
+// Dropdown tables under a field, such as a node, storage or bridge picker, as the userscript's:
+// a white head on a line, rows 40px tall in 14px type, rounded hovers, 4px off the field. Ext
+// measures the rows, so the list grows with them up to its own limit.
+// Ext reads a shift of the list back as its own place, so the card is drawn and moved inside it.
+$picker: "body > .x-grid.x-layer:not(.proxmox-tags-full, :has(> .x-panel-bodyWrap > .x-toolbar))";
+$search: "body > .x-grid.x-layer.proxmox-tags-full";
+$list: ".x-boundlist.x-layer";
+#{$picker},
+#{$search},
+#{$list} {
+  --drop: 0 4px;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  &:is(.x-panel-above, .x-boundlist-above) {
+    --drop: 0 -4px;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: var(--popover);
+    box-shadow: var(--ring), var(--float);
+    translate: var(--drop);
+  }
+  > :is(.x-panel-bodyWrap, .x-boundlist-list-ct) {
+    translate: var(--drop);
+  }
+  .x-grid-empty {
+    background: none;
+  }
+}
+#{$picker} {
+  min-width: 440px;
+  border: 0;
+  &:has(.x-grid-cell:nth-child(4)) {
+    min-width: 560px;
+  }
+  > .x-panel-bodyWrap {
+    border-radius: 8px;
+    overflow: clip;
+  }
+  .x-grid-header-ct,
+  .x-grid-header-ct > .x-box-inner,
+  .x-grid-header-ct > .x-box-inner > .x-box-target,
+  .x-grid-body,
+  .x-grid-view,
+  .x-grid-item-container,
+  .x-grid-item {
+    width: 100% !important;
+  }
+  .x-grid-body,
+  .x-grid-view,
+  .x-grid-item,
+  .x-grid-cell,
+  .x-column-header {
+    border: 0 !important;
+    background: none;
+  }
+  .x-grid-item-container::after {
+    content: none;
+  }
+  .x-grid-header-ct {
+    border: 0 !important;
+    background: none;
+    box-shadow: inset 0 -1px var(--hairline);
+  }
+  .x-grid-header-ct > .x-box-inner > .x-box-target,
+  .x-grid-row {
+    display: flex;
+  }
+  // Ext's widths, but never less than a short name needs. The last column takes the rest,
+  // and the first gives way before it does.
+  .x-column-header,
+  .x-grid-cell {
+    position: relative !important;
+    left: 0 !important;
+    flex: none;
+    min-width: 72px;
+    &:first-child {
+      flex: 0 1000 auto;
+      min-width: 112px;
+    }
+  }
+  .x-column-header:nth-last-child(1 of :not([style*="display: none"])),
+  .x-grid-cell:last-child {
+    flex: 1 1 auto;
+    min-width: 124px;
+  }
+  // A node's memory: the only list sorted by its second column too.
+  &:has(.x-column-header-sort-DESC:nth-child(2))
+    :is(.x-column-header, .x-grid-cell):nth-child(2) {
+    width: 144px !important;
+  }
+  .x-column-header-inner {
+    padding-inline: 8px;
+  }
+  .x-grid-cell-inner {
+    position: relative;
+    padding: 9px 8px 10px;
+    color: var(--text);
+    font: 400 14px / 21px $sans;
+  }
+  .x-column-header:first-child .x-column-header-inner,
+  .x-grid-cell:first-child .x-grid-cell-inner {
+    padding-left: 14px;
+  }
+  :is(.x-grid-item-selected, .x-grid-item-over) .x-grid-cell::before {
+    content: "";
+    position: absolute;
+    inset: 4px 0;
+    background: var(--tint);
+  }
+  .x-grid-cell:first-child::before {
+    left: 4px !important;
+    border-radius: 6px 0 0 6px;
+  }
+  .x-grid-cell:last-child::before {
+    right: 4px !important;
+    border-radius: 0 6px 6px 0;
+  }
+  .x-grid-cell:only-child::before {
+    border-radius: 6px;
+  }
+}
+
+// Quick search's results, as the userscript's: an icon, the name, the ID and tags, then the type
+// and a status dot at the right. Proxmox's columns are type, name, node and pool.
+$kinds: (
+  "fa-building": hard-drives,
+  "fa-cube": cube,
+  "fa-desktop": desktop,
+  "fa-database": database,
+  "fa-tags": tag,
+  "fa-file-o": file,
+);
+$rows: min(396px, calc(100vh - 192px)); // twelve rows, or what the window has room for
+#{$search} {
+  width: 400px !important;
+  height: auto !important;
+  border: 0;
+  > .x-panel-bodyWrap {
+    padding: 6px;
+  }
+  .x-grid-header-ct {
+    display: none;
+  }
+  > .x-panel-bodyWrap,
+  .x-grid-body,
+  .x-grid-view,
+  .x-grid-item-container,
+  .x-grid-item {
+    width: 100% !important;
+    height: auto !important;
+    border: 0 !important;
+    background: none;
+  }
+  .x-grid-body {
+    position: relative;
+    inset: auto !important;
+  }
+  .x-grid-view {
+    max-height: $rows;
+    overflow: hidden auto !important;
+  }
+  .x-grid-item-container::after {
+    content: none;
+  }
+  .x-grid-item :is(tbody, .x-grid-row) {
+    display: flex;
+    width: 100%;
+  }
+  .x-grid-row {
+    position: relative;
+    box-sizing: border-box;
+    align-items: center;
+    gap: 8px;
+    height: 33px;
+    padding: 0 26px 0 9px;
+    border-radius: 6px;
+  }
+  .x-grid-item-over .x-grid-row {
+    background: var(--row-over);
+  }
+  .x-grid-item-selected .x-grid-row {
+    background: var(--tint);
+  }
+  .x-grid-cell {
+    border: 0;
+    background: none !important;
+    &::before {
+      content: none;
+    }
+    // The type's cell gives its icon and its word to the row, so the name can sit between them.
+    &:first-child,
+    &:first-child .x-grid-cell-inner {
+      display: contents;
+      color: var(--subtle);
+      font: 400 13px / 20px $sans;
+    }
+    &:nth-child(2) {
+      order: -1;
+      flex: 1;
+      width: auto !important;
+      min-width: 0;
+    }
+    &:nth-child(n + 3) {
+      display: none;
+    }
+  }
+  // A storage or network is "local (pt-test)": the node leaves the name for its own column, dimmed.
+  .x-grid-cell:has(.fa-database, .fa-th, .fa-sdn) {
+    & + .x-grid-cell .x-grid-cell-inner {
+      display: block;
+      direction: ltr;
+      line-height: 33px;
+      white-space: normal;
+      word-spacing: 999px;
+    }
+    & + .x-grid-cell + .x-grid-cell {
+      display: block;
+      order: -1;
+      flex: none;
+      width: auto !important;
+      .x-grid-cell-inner {
+        padding: 0;
+        color: var(--subtle);
+        font: 400 13px / 20px $sans;
+      }
+    }
+  }
+  .x-grid-icon-custom {
+    position: static;
+    order: -2;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    &::before {
+      content: "";
+      display: block;
+      width: 16px;
+      height: 16px;
+      background: var(--subtle);
+      -webkit-mask: var(--i-tree-structure) center / 16px no-repeat;
+      mask: var(--i-tree-structure) center / 16px no-repeat;
+    }
+  }
+  @each $class, $name in $kinds {
+    .#{$class}::before {
+      -webkit-mask-image: var(--i-#{$name});
+      mask-image: var(--i-#{$name});
+    }
+  }
+  .x-grid-icon-custom:not(.fa-cube, .fa-desktop, .fa-building)::after {
+    content: none;
+  }
+  .x-grid-icon-custom:is(.fa-cube, .fa-desktop, .fa-building)::after {
+    position: absolute;
+    inset: calc(50% - 3px) 8px auto auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    box-shadow: none;
+  }
+  .x-grid-icon-custom.stopped::after {
+    background: var(--interact);
+  }
+  // "100 (web)" in a right-to-left line reads "web 100", its brackets blank.
+  .x-grid-cell:nth-child(2) .x-grid-cell-inner {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    direction: rtl;
+    height: 33px;
+    padding: 0;
+    overflow: hidden;
+    color: var(--text);
+    font:
+      500 13px / 20px "Blank Brackets",
+      $sans;
+    word-spacing: 4px;
+  }
+  [class^="proxmox-tag-"] {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    min-width: 0;
+    margin: 0 0 0 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font-size: 0;
+  }
+}
+
+// Proxmox greys out a tab that doesn't apply, as an LVM-Thin storage's backup retention. In the
+// form's layout that grey covers the tabs too, so they are lifted over it to lead back out.
+.x-window
+  .x-tab-bar:has(
+    ~ .x-panel-body .x-mask:not([role="progressbar"], [aria-hidden="true"])
+  ) {
+  z-index: 101;
+}
+// The list of match rules in a notification matcher sits in a card like any other list.
+.x-window .x-tree-panel > .x-panel-bodyWrap > .x-panel-body {
+  border-radius: 8px;
+}
