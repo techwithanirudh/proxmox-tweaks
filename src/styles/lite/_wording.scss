@@ -107,10 +107,13 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
     font-feature-settings: "ss09" !important;
   }
 }
-// Network: the type column draws the interface's icon (ss14), and an empty comment stays blank.
+// Network: the type column draws the interface's icon (ss14) where the page has room for it, and
+// an empty comment stays blank.
 #{$outrank} [id^="proxmoxNodeNetworkView"] .x-grid-item {
-  td:nth-child(3) .x-grid-cell-inner {
-    font-feature-settings: "ss14" !important;
+  @media (width >= 1200px) {
+    td:nth-child(3) .x-grid-cell-inner {
+      font-feature-settings: "ss14" !important;
+    }
   }
   td:nth-child(11) .x-grid-cell-inner {
     font-feature-settings: normal !important;

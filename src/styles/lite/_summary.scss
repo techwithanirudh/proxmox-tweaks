@@ -90,6 +90,7 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
   top: calc(44px + var(--status) + var(--swap)) !important;
   width: calc(100% - 48px) !important;
   height: 32px !important;
+  min-height: 0 !important; // a narrow page gives its title rows a second line; this one fits
   padding: 0 !important;
   flex-direction: row !important;
   z-index: 2;

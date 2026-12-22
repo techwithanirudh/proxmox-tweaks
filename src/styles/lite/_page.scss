@@ -1628,43 +1628,49 @@ $run: "#{$cards} > [id^='proxmoxNodeAPTHistory'] > .x-panel-bodyWrap > .x-panel-
     }
   }
 }
-// Half a narrow page is too little for these lists: they go above what they open.
-@media (width < 1200px) {
-  :is(
-    #{$split}:has(> [id^="pveSDNZoneContentView"]),
-    #{$cards}
-      > [id^="proxmoxNodeAPTHistory"]
-      > .x-panel-bodyWrap
-      > .x-panel-body
-  ) {
-    flex-direction: column;
-    > .x-panel {
-      flex: 1 1 0 !important;
+// Half a narrow page is too little for these lists: they go above what they open. A zone's
+// VNets have an error to show, so they need more.
+@mixin stacked {
+  flex-direction: column;
+  > .x-panel {
+    flex: 1 1 0 !important;
+    height: auto !important;
+    min-height: 0;
+  }
+  > .x-panel:is([id^="pveSDNZoneContentView"], .x-grid:first-child) {
+    flex: none !important;
+    max-height: 45%;
+    > .x-panel-bodyWrap {
+      position: relative !important;
+      display: flex;
+      flex-direction: column;
       height: auto !important;
-      min-height: 0;
-    }
-    > .x-panel:is([id^="pveSDNZoneContentView"], .x-grid:first-child) {
-      flex: none !important;
-      max-height: 45%;
-      > .x-panel-bodyWrap {
+      max-height: 100%;
+      > * {
         position: relative !important;
-        display: flex;
-        flex-direction: column;
+        left: 0 !important;
+        top: 0 !important;
+        flex: none;
+      }
+      > .x-panel-body {
+        flex: 0 1 auto;
         height: auto !important;
-        max-height: 100%;
-        > * {
-          position: relative !important;
-          left: 0 !important;
-          top: 0 !important;
-          flex: none;
-        }
-        > .x-panel-body {
-          flex: 0 1 auto;
-          height: auto !important;
-          min-height: 0;
-        }
+        min-height: 0;
       }
     }
+  }
+}
+@media (width < 1330px) {
+  #{$split}:has(> [id^="pveSDNZoneContentView"]) {
+    @include stacked;
+  }
+}
+@media (width < 1200px) {
+  #{$cards}
+    > [id^="proxmoxNodeAPTHistory"]
+    > .x-panel-bodyWrap
+    > .x-panel-body {
+    @include stacked;
   }
 }
 // What a node calls itself to its SAN, under the title: the name, then its copy button.

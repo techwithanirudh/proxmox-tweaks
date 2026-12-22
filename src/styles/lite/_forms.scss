@@ -1551,10 +1551,9 @@ $storage: "#{$wizard}[id^='pveStorageAddWizard']:has(#{$types})";
 }
 // The shared LVM steps start under the title; Ext reads the padding when it lays them out. The
 // LUN step keeps Proxmox's inset: Ext sizes its boxes without asking, so more would cut them.
-.x-window[id^="pveStorageAddWizard"]
+.x-window[id^="pveStorageAddWizard"]:not(:has(#{$types}))
   .x-tabpanel-child[style*="padding: 10px"]:not(
-    [id^="pveStorageWizardLunSelect"],
-    :has(#{$types} *)
+    [id^="pveStorageWizardLunSelect"]
   ) {
   padding-inline: 18px !important;
 }

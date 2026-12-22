@@ -98,6 +98,13 @@ $shown: ":not([aria-hidden='true'], .x-hidden-display, .x-hidden-offsets)";
     animation: pt-spin 1s linear infinite;
   }
 }
+// A VM with no Cloud-Init drive: the words lie over the greyed rows, so they keep a card.
+[id^="pveCiPanel"] > .x-mask:not([role="progressbar"]) > .x-mask-msg {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--popover);
+  box-shadow: var(--ring), var(--lift);
+}
 // A table that loads again keeps its rows, dimmed, under the ring.
 .x-grid:has(#{$load}#{$shown}) .x-grid-item-container {
   opacity: 0.5;
