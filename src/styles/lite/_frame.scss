@@ -1159,14 +1159,26 @@ $crumb-states: (
 #{$title}:is(#content > [id^="PVE-storage-Browser"] *) {
   @include crumb-line(2);
 }
-// A node's own page and the datacenter: the stock title alone, without the document title.
-html:has(#content > :is([id^="PVE-node-Config"], [id^="PVE-dc-Config"]))
+// A node's own page, a pool's and the datacenter: the stock title alone, without the document
+// title. A pool's reads "Resource Pool: prod", so its name is the third line.
+html:has(
+    #content
+      > :is(
+        [id^="PVE-node-Config"],
+        [id^="PVE-dc-Config"],
+        [id^="pvePoolConfig"]
+      )
+  )
   > head
   > title {
   display: none !important;
 }
 #{$title}:is(#content > [id^="PVE-node-Config"] *) {
   @include crumb-line(2);
+  left: $side + 24px + 96.8px !important;
+}
+#{$title}:is(#content > [id^="pvePoolConfig"] *) {
+  @include crumb-line(3);
   left: $side + 24px + 96.8px !important;
 }
 #{$title}:is(#content > [id^="PVE-dc-Config"] *) {

@@ -29,7 +29,7 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   align-items: center;
   background: var(--base) !important;
   box-shadow: var(--ring), var(--lift) !important;
-  &.x-btn-over {
+  &:is(.x-btn-over, .x-btn-pressed, .x-btn-menu-active) {
     background: var(--tint) !important;
   }
   .x-btn-wrap {
@@ -269,7 +269,7 @@ $editing: ":has(.x-btn .fa-check):not(:has(.x-btn[style*='display: none'] .fa-ch
 
 // Remove on the hardware lists, which Ext labels by text alone: it comes before Edit on a VM and
 // after it on a container.
-$alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has(+ [id^="proxmoxAltTextButton"]), [id*="RessourceView"] [id^="proxmoxAltTextButton"] + [id^="proxmoxAltTextButton"])';
+$alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has(+ [id^="proxmoxAltTextButton"]), [id*="RessourceView"] [id^="proxmoxAltTextButton"] + [id^="proxmoxAltTextButton"], [id^="pvePoolMembers"] .x-btn + .x-btn)';
 
 // The title row of a page: its name on the left, then its actions right to left.
 @mixin page-bar {
@@ -441,10 +441,16 @@ $split-titles: (
 }
 // A page's filter field leads with a magnifying glass, as the userscript's does, without the
 // "Search:" label before it.
-#{$pagebar} .x-toolbar-text:has(~ [id^="pveRecordSearchField"]) {
+#{$pagebar} .x-toolbar-text:has(~ [id^="pveRecordSearchField"]),
+#{$cards} > [id^="pveResourceGrid"] .x-toolbar-text {
   display: none;
 }
-#{$pagebar} [id^="pveRecordSearchField"] {
+#{$pagebar} [id^="pveRecordSearchField"],
+#{$cards}
+  > [id^="pveResourceGrid"]
+  > .x-panel-bodyWrap
+  > .x-toolbar
+  [id^="textfield"] {
   .x-form-text-wrap {
     position: relative;
     &::before {
@@ -697,6 +703,8 @@ $titles: (
   "pveLxcOptions": "Options",
   "pveStorageBackupView": "Backups",
   "pveStorageTemplateView": "CT templates",
+  "pveResourceGrid": "All resources",
+  "pvePoolMembers": "Members",
 );
 $counted: (
   "pveBackupView",
@@ -707,7 +715,8 @@ $counted: (
   "pveUserView",
   "pveFirewallRules",
   "proxmoxNodeNetworkView",
-  "proxmoxNodeAPT"
+  "proxmoxNodeAPT",
+  "pveResourceGrid"
 );
 @each $id, $title in $titles {
   #{$cards}
@@ -831,6 +840,58 @@ $by-tab: (
   }
   [id^="checkbox"] {
     order: -30;
+  }
+}
+// Task history's filters, as the userscript lays them out: one row of six equal fields, each
+// with its label above it and no colon, and the table pushed down under them.
+#{$cards}
+  > [id^="proxmoxNodeTasks"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  ~ .x-toolbar.x-docked-top {
+  height: auto !important;
+  padding: 0 0 16px !important;
+  align-items: flex-start;
+  gap: 16px;
+  .x-box-target > .x-container,
+  .x-box-target > .x-container :is(.x-box-inner, .x-box-target) {
+    display: contents !important;
+  }
+  .x-box-target > .x-container .x-field {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    display: flex !important;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    width: auto !important;
+    padding: 0 !important;
+    > .x-form-item-body {
+      display: block !important;
+      align-self: stretch;
+      width: auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .x-form-trigger-wrap {
+      width: 100% !important;
+    }
+  }
+  .x-form-item-label {
+    display: block !important;
+    width: auto !important;
+    padding: 0 !important;
+    color: var(--text);
+    @include type(14px, 500, 21px);
+  }
+  .x-form-item-label-inner {
+    width: auto !important;
+  }
+  .x-form-item-label-text {
+    font-family: "Blank Colon", $sans;
   }
 }
 
@@ -1312,5 +1373,72 @@ $cluster: "#{$cards} > [id^='pveClusterAdministration'] > .x-panel-bodyWrap > .x
         }
       }
     }
+  }
+}
+
+// A pool's summary, as the userscript draws it: a "Summary" title, then its comment as one row
+// of a card, the label in a 248px column.
+$pool: "#{$cards} > [id^='pvePoolSummary']";
+#{$pool} > .x-panel-bodyWrap > .x-panel-body {
+  width: 100% !important;
+  padding: 0 !important;
+  background: none;
+  .x-autocontainer-innerCt::before {
+    content: "Summary";
+    display: block;
+    padding: 28px 0 20px;
+    color: var(--text);
+    font: 600 16px / 24px $sans;
+  }
+}
+// Every part of the view has an id that starts as the view's does: only the view itself.
+#{$pool} .x-autocontainer-innerCt > [id^="pvePoolStatusView"] {
+  width: 100% !important;
+  height: auto !important;
+  padding: 0 !important;
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow: 0 0 0 1px var(--hairline);
+  overflow: hidden;
+  > .x-panel-header,
+  .x-grid-header-ct {
+    display: none !important;
+  }
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > .x-panel-body {
+    box-shadow: none !important;
+  }
+  > .x-panel-bodyWrap > .x-panel-body {
+    position: relative !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    border: 0 !important;
+    background: none;
+  }
+  :is(.x-grid-view, .x-grid-item-container, .x-grid-item) {
+    width: 100% !important;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .x-grid-item-container::after {
+    content: none;
+  }
+  .x-grid-cell-inner {
+    padding: 9.5px 20px;
+    color: var(--subtle);
+    @include type(14px, 400, 21px);
+  }
+  td:first-child {
+    width: 248px !important;
+    .x-grid-cell-inner {
+      color: var(--text);
+      font-weight: 500 !important;
+    }
+  }
+  td:last-child {
+    width: auto !important;
   }
 }

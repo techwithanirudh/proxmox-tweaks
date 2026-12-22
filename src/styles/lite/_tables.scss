@@ -162,6 +162,57 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   }
 }
 
+// Every resource, and a pool's members, as the userscript lists them: the type's icon before the
+// name, then usage and uptime, without the host's share of CPU and memory. Tags stay last.
+$resources: "#{$cards} > [id^='pveResourceGrid']";
+$members: "#{$cards} > [id^='pvePoolMembers']";
+@include plan(
+  $resources,
+  (
+    (1, 1, 44px, null, " "),
+    (4, 2, 300px, null, "Name"),
+    (8, 3, 130px, null, "Disk"),
+    (12, 4, 130px, null, "Memory"),
+    (15, 5, 130px, null, "CPU"),
+    (22, 6, 130px, null, null),
+    (29, 7, 0, null, null),
+    (30, 8, 0, null, null),
+    (32, 9, auto, null, null)
+  )
+);
+@include plan(
+  $members,
+  (
+    (1, 1, 44px, null, " "),
+    (4, 2, 300px, null, "Name"),
+    (8, 3, 130px, null, "Disk"),
+    (12, 4, 130px, null, "Memory"),
+    (15, 5, 130px, null, "CPU"),
+    (22, 6, auto, null, null),
+    (28, 7, 0, null, null),
+    (29, 8, 0, null, null)
+  )
+);
+:is(#{$resources}, #{$members}) .x-grid-item {
+  // The icon alone: the type's word, after it, is sized away.
+  td:first-child .x-grid-cell-inner {
+    padding-right: 0;
+    font-size: 0;
+    text-overflow: clip;
+    display: flex;
+    align-items: center;
+    box-sizing: content-box;
+    min-height: 21px;
+    > i {
+      font-size: 14px;
+    }
+  }
+  td:nth-child(2) .x-grid-cell-inner {
+    color: var(--text);
+    font-weight: 500;
+  }
+}
+
 @include plan(
   "#{$cards} > [id^='pveGuestSnapshotTree']",
   (
