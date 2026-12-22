@@ -60,6 +60,14 @@ const SHOTS = [
     "node-tasks",
     "storage-summary",
   ],
+  ["dc-notes", "dc-replication", "dc-tokens", "dc-tfa", "dc-groups"],
+  ["dc-pools", "dc-roles", "dc-realms", "dc-acme", "dc-metrics"],
+  ["dc-notify", "dc-mapping", "dc-support", "node-dns"],
+  ["node-hosts", "node-time", "node-certs", "node-repos", "node-firewall"],
+  ["node-zfs", "node-dirs", "node-thin", "node-subscription"],
+  ["node-options", "vm-options", "vm-cloudinit", "vm-tasks", "vm-firewall"],
+  ["vm-permissions", "vm-replication", "ct-network", "ct-dns", "ct-options"],
+  ["ct-snapshots", "storage-content", "storage-backups", "storage-templates", "storage-perm"],
 ];
 const BUILDS: Record<string, string> = {
   lite: "dist/proxmox-tweaks-lite.user.css",
