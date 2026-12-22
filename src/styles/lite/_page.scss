@@ -119,19 +119,143 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   }
 }
 
-// The actions beside the tabs: the power action that applies, then "…".
+// The actions beside the tabs: the power action that applies, Migrate and Console, "…", then
+// Help. The userscript folds Migrate, Console, Help and Edit tags into "…", which CSS cannot add
+// to, so they stay buttons here.
 #{$config-bar} .x-box-target > .x-btn {
   @include button;
   &:is(
     .x-btn-disabled,
     .x-hidden-display,
     .x-hidden-offsets,
-    [style*="display: none"],
-    [id^="proxmoxHelpButton"],
-    [id^="pveConsoleButton"],
-    :has(.fa-send)
+    [style*="display: none"]
   ) {
     display: none !important;
+  }
+}
+#{$config-bar} .x-box-target > [id^="proxmoxHelpButton"] {
+  @include square(question);
+}
+
+// A guest's tags: a square button, as the userscript's "Edit tags" (the tree already shows them
+// as dots). Proxmox edits them in place, which here opens as a card under the button.
+$tags: "#{$config-bar} > .x-box-inner > .x-box-target > [id^='pveTagEditContainer']";
+$editing: ":has(.x-btn .fa-check):not(:has(.x-btn[style*='display: none'] .fa-check))";
+#{$tags} {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  width: auto !important;
+  height: 32px !important;
+  margin-right: 4px;
+  &:not(#{$editing}) > .x-box-inner > .x-box-target > [id^="pveTag"] {
+    display: none !important;
+  }
+  &#{$editing} {
+    position: absolute !important;
+    top: calc(100% - 4px) !important;
+    right: 24px;
+    left: auto !important;
+    z-index: 40;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 520px;
+    height: auto !important;
+    margin: 0;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--popover);
+    box-shadow: var(--ring), var(--float);
+  }
+  > .x-box-inner,
+  > .x-box-inner > .x-box-target {
+    display: contents !important;
+  }
+  > .x-box-inner > .x-box-target > * {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    margin: 0 !important;
+  }
+  > .x-box-inner
+    > .x-box-target
+    > :is(.x-hidden-display, .x-hidden-offsets, [style*="display: none"]) {
+    display: none !important;
+  }
+  // Each tag a chip of its colour, its name typed straight into it.
+  .pve-edit-tag {
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+    height: 28px !important;
+    padding: 0 6px 0 10px !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    font: 500 13px / 28px $sans !important;
+    > span {
+      min-width: 1ch;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 4px;
+      background: none !important;
+      color: inherit !important;
+      outline: none;
+    }
+    > span:focus {
+      box-shadow: 0 1.5px 0 currentColor;
+    }
+    > .action {
+      opacity: 0.7;
+      cursor: pointer;
+    }
+  }
+  // "No Tags": the edit button alone says there are none.
+  > .x-box-inner
+    > .x-box-target
+    > .x-component:not(
+      .x-btn,
+      .pve-tag-inline-button,
+      [id^="pveTag"],
+      .x-toolbar-separator
+    ) {
+    display: none !important;
+  }
+  .pve-tag-inline-button {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px;
+    background: var(--base);
+    box-shadow: var(--ring), var(--lift);
+    cursor: pointer;
+    transition: background-color 0.12s;
+    > i {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 14px;
+      height: 14px;
+      background: var(--text);
+      pointer-events: none;
+      @include glyph(tag, 14px);
+    }
+    &:hover {
+      background: var(--tint);
+    }
+  }
+  .x-btn {
+    @include square(x);
+  }
+  .x-btn:has(.fa-plus) {
+    @include square(plus);
+  }
+  .x-btn:has(.fa-check) {
+    @include square(check);
   }
 }
 #{$config-bar}

@@ -43,7 +43,7 @@ const hashOf = (rid, tab) => {
 const boot = async (signedIn, hash) => {
   await run(
     ([code, args]) => (0, eval)(code)(args),
-    [await read("boot"), [hash, MODE, ...(await scripts())]]
+    [await read("boot"), [hash, MODE, ...(await scripts())]],
   );
   for (let i = 0; i < 60; i++) {
     await sleep(250);
@@ -54,13 +54,13 @@ const boot = async (signedIn, hash) => {
               ?.getStore()
               .getRoot().childNodes.length
           : !!document.querySelector(".x-window input[name=password]"),
-      signedIn
+      signedIn,
     ).catch(() => false);
     if (ready) break;
   }
   await run(
     ([helpers, given]) => (0, eval)(helpers)(given),
-    [await read("page"), { free: false }]
+    [await read("page"), { free: false }],
   );
   await sleep(VARIANT === "script" ? 3500 : 1500);
 };
@@ -70,7 +70,7 @@ const empty = () =>
   run(
     () =>
       !Proxmox.UserName ||
-      !(document.querySelector("#content")?.innerText.trim().length > 20)
+      !(document.querySelector("#content")?.innerText.trim().length > 20),
   ).catch(() => true);
 const go = async (rid, tab) => {
   await run(() => CR.shut());
@@ -98,7 +98,7 @@ const button = (text, scope = "#content") =>
         .find((e) => e.innerText.trim() === t);
       return found ? found.getBoundingClientRect().toJSON() : null;
     },
-    [text, scope]
+    [text, scope],
   );
 const treeNode = (rid) =>
   run((id) => {
@@ -125,12 +125,12 @@ const spotOf = (selector, text, scope) =>
         .find((e) => e.innerText.trim().toLowerCase() === t.toLowerCase());
       return found ? found.getBoundingClientRect().toJSON() : null;
     },
-    [selector, text, scope]
+    [selector, text, scope],
   );
 const click = async (
   text,
   scope = "#content",
-  selector = "a.x-btn, .x-btn"
+  selector = "a.x-btn, .x-btn",
 ) => {
   const spot = await spotOf(selector, text, scope);
   if (!spot) throw new Error(`nothing reads "${text}"`);
@@ -145,7 +145,7 @@ const clickField = async (name) => {
         .find(CR.shown)
         ?.getBoundingClientRect()
         .toJSON(),
-    name
+    name,
   );
   if (!spot) throw new Error(`no field ${name}`);
   await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
@@ -165,7 +165,7 @@ const tabMenu = async (id, tab) => {
         .find((e) => e.textContent.trim() === name)
         ?.getBoundingClientRect()
         .toJSON(),
-    tab
+    tab,
   );
   if (!spot) throw new Error(`no ${tab} tab`);
   await m.mouse.move(spot.left + 10, spot.top + spot.height / 2);
@@ -180,10 +180,10 @@ const more = async (click) => {
     [...document.querySelectorAll("#content .x-treelist-toolstrip, .pt-tab")]
       .find(
         (e) =>
-          e.matches(".x-treelist-toolstrip") || e.textContent.trim() === "More"
+          e.matches(".x-treelist-toolstrip") || e.textContent.trim() === "More",
       )
       ?.getBoundingClientRect()
-      .toJSON()
+      .toJSON(),
   );
   if (!spot) throw new Error("no More tab");
   await m.mouse.move(spot.left + 20, spot.top + spot.height / 2);
@@ -236,6 +236,19 @@ const SHOTS_BY_NAME = {
   "dc-storage": () => go("root", "storage"),
   "dc-options": () => go("root", "options"),
   "ct-summary": () => go("lxc/102", "summary"),
+  "ct-tags": () => go("lxc/101", "summary"),
+  "ct-tags-edit": async () => {
+    await go("lxc/101", "summary");
+    const spot = await run(() =>
+      document
+        .querySelector("#content .pve-tag-inline-button")
+        ?.getBoundingClientRect()
+        .toJSON(),
+    );
+    if (!spot) throw new Error("no tag edit button");
+    await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
+    await sleep(700);
+  },
   "vm-hardware": () => go("qemu/200", "hardware"),
   "vm-summary": () => go("qemu/200", "summary"),
   "node-summary": () => go("node/pt-test", "summary"),
@@ -273,7 +286,7 @@ const SHOTS_BY_NAME = {
     await shoot("create-ct");
     await run(() => {
       for (const body of document.querySelectorAll(
-        ".x-window .x-tabpanel-child > .x-panel-bodyWrap > .x-panel-body"
+        ".x-window .x-tabpanel-child > .x-panel-bodyWrap > .x-panel-body",
       ))
         body.scrollTop = 99_999;
     });
@@ -326,7 +339,7 @@ const SHOTS_BY_NAME = {
     await SHOTS_BY_NAME["create-vm-disks"]();
     await run(() => {
       for (const body of document.querySelectorAll(
-        ".x-window .x-tabpanel-child > .x-panel-bodyWrap > .x-panel-body"
+        ".x-window .x-tabpanel-child > .x-panel-bodyWrap > .x-panel-body",
       ))
         body.scrollTop = 99_999;
       for (const window of document.querySelectorAll(".x-window-body"))
@@ -359,7 +372,7 @@ const SHOTS_BY_NAME = {
     const spot = await run(() => {
       const shell = CR.q("pveNodeShellButton, button[text=Shell]")
         .concat(
-          CR.q("button").filter((b) => /Shell/.test(b.text ?? "") && b.menu)
+          CR.q("button").filter((b) => /Shell/.test(b.text ?? "") && b.menu),
         )
         .find((b) => b.isVisible(true));
       const el = shell?.el.dom.querySelector(".x-btn-arrow-right, .x-btn-wrap");
@@ -381,7 +394,7 @@ const SHOTS_BY_NAME = {
         [...document.querySelectorAll(".x-treelist-item-text")]
           .find((e) => e.textContent.trim() === "Cluster")
           ?.getBoundingClientRect()
-          .toJSON()
+          .toJSON(),
       );
       await m.mouse.move(tab.left + 10, tab.top + 8);
       await sleep(600);
@@ -396,7 +409,7 @@ const SHOTS_BY_NAME = {
       [...document.querySelectorAll("input")]
         .find((e) => /server view/i.test(e.value))
         ?.getBoundingClientRect()
-        .toJSON()
+        .toJSON(),
     );
     if (!spot) throw new Error("no view picker");
     await m.mouse.click(spot.left + 20, spot.top + spot.height / 2);
@@ -411,10 +424,10 @@ const SHOTS_BY_NAME = {
     const spot = await run(() =>
       [...document.querySelectorAll(".x-treelist-item-text, .x-menu-item-text")]
         .find(
-          (e) => /^task history$/i.test(e.textContent.trim()) && e.offsetParent
+          (e) => /^task history$/i.test(e.textContent.trim()) && e.offsetParent,
         )
         ?.getBoundingClientRect()
-        .toJSON()
+        .toJSON(),
     );
     if (!spot) throw new Error("no Task history in the menu");
     await m.mouse.move(spot.left + 10, spot.top + spot.height / 2, {
@@ -496,10 +509,10 @@ const SHOTS_BY_NAME = {
     const spot = await run(() =>
       document
         .querySelector(
-          ".x-window input[name=userid], .x-window input[name=username]"
+          ".x-window input[name=userid], .x-window input[name=username]",
         )
         ?.getBoundingClientRect()
-        .toJSON()
+        .toJSON(),
     );
     if (!spot) throw new Error("no user name field");
     await m.mouse.click(spot.left + 20, spot.top + spot.height / 2);
@@ -516,7 +529,7 @@ const SHOTS_BY_NAME = {
       [...document.querySelectorAll(".x-window .x-form-date-trigger")]
         .find(CR.shown)
         ?.getBoundingClientRect()
-        .toJSON()
+        .toJSON(),
     );
     if (!spot) throw new Error("no date field");
     await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
@@ -534,7 +547,7 @@ const SHOTS_BY_NAME = {
     await click(
       "Proxmox VE authentication server",
       "body",
-      ".x-boundlist-item"
+      ".x-boundlist-item",
     );
   },
   "dc-permissions": () => go("root", "permissions"),
@@ -584,10 +597,10 @@ const SHOTS_BY_NAME = {
         .find(
           (e) =>
             /cluster log/i.test(e.textContent) &&
-            e.getBoundingClientRect().width
+            e.getBoundingClientRect().width,
         )
         ?.getBoundingClientRect()
-        .toJSON()
+        .toJSON(),
     );
     if (spot) {
       await m.mouse.click(spot.left + 8, spot.top + spot.height / 2);

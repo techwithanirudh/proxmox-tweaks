@@ -556,8 +556,7 @@ $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
     > .x-box-target
     > :is(
       .x-toolbar-text,
-      [id^="pveTagEditContainer"],
-      .x-component:not(.x-btn)
+      .x-component:not(.x-btn, [id^="pveTagEditContainer"])
     ) {
     display: none;
   }

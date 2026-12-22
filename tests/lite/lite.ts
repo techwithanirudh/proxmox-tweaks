@@ -15,6 +15,7 @@ const SHOTS = [
   ["login"],
   ["dc-summary", "dc-storage", "dc-options", "node-summary"],
   ["ct-summary", "vm-hardware", "node-services", "node-disks"],
+  ["ct-tags", "ct-tags-edit"],
   ["vm-summary"],
   [
     "create-vm",
@@ -104,8 +105,8 @@ const jobs = values.variants.split(",").flatMap((variant) =>
   values.modes.split(",").flatMap((mode) =>
     SHOTS.map((shots) => shots.filter((shot) => only.test(shot)))
       .filter((shots) => shots.length)
-      .map((shots) => ({ mode, shots, variant }))
-  )
+      .map((shots) => ({ mode, shots, variant })),
+  ),
 );
 
 await pool(jobs, Number(values.workers), async ({ mode, shots, variant }) => {
@@ -130,12 +131,12 @@ await pool(jobs, Number(values.workers), async ({ mode, shots, variant }) => {
   if (result?.probe !== undefined) {
     await Bun.write(
       join(folder, `probe-${shots[0]}.json`),
-      JSON.stringify(result.probe, null, 1)
+      JSON.stringify(result.probe, null, 1),
     );
     delete result.probe;
   }
   console.log(
     `${variant}-${mode} ${shots.join(" ")}:`,
-    result ? JSON.stringify(result) : output.slice(-600)
+    result ? JSON.stringify(result) : output.slice(-600),
   );
 });
