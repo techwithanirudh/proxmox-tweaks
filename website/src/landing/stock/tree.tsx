@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-import { TREE_ORDER } from "../data";
+import { treeOf } from "../data";
 import type { Kind, Resource } from "../data";
 import { useDemo } from "../state";
 import { Tags, TypeIcon } from "./grid";
@@ -110,10 +110,9 @@ export function Tree() {
       )}
       {rootOpen &&
         nodeOpen &&
-        TREE_ORDER.map((id) => {
-          const item = find(id);
-          return item && <Node key={id} item={item} depth={2} />;
-        })}
+        treeOf(resources).map((item) => (
+          <Node key={item.id} item={item} depth={2} />
+        ))}
       {rootOpen && pool && <Node item={pool} depth={1} />}
     </nav>
   );

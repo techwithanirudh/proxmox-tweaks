@@ -17,6 +17,18 @@ export interface Resource {
   running?: boolean;
   tags?: string[];
   usage?: string;
+  /** For a guest the visitor made: the recorded guest it is modeled on. */
+  like?: string;
+  made?: Made;
+}
+
+/** What the visitor chose for a new guest. Memory is in MiB and the disk in GiB. */
+export interface Made {
+  memory: number;
+  disk: number;
+  cores: number;
+  address?: string;
+  pool?: string;
 }
 
 export const TAG_COLORS: Record<string, string> = {
@@ -69,17 +81,14 @@ export const TYPE_NAMES: Record<Kind, string> = {
   storage: "Storage",
 };
 
-/** The tree under pt-test, in the order the screenshot shows. */
-export const TREE_ORDER = [
-  "100",
-  "101",
-  "102",
-  "200",
-  "lab",
-  "localnetwork",
-  "labthin",
-  "local",
-  "tank",
+const AFTER_GUESTS = ["lab", "localnetwork", "labthin", "local", "tank"];
+
+/** What the tree shows under pt-test: guests by number, then networks and storages. */
+export const treeOf = (resources: Resource[]) => [
+  ...resources
+    .filter((item) => item.vmid)
+    .toSorted((a, b) => (a.vmid ?? 0) - (b.vmid ?? 0)),
+  ...AFTER_GUESTS.flatMap((id) => resources.filter((item) => item.id === id)),
 ];
 
 export const byId = (id: string) =>

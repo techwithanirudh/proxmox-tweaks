@@ -1,5 +1,6 @@
 import { series } from "../data";
-import { GUESTS, plotsOf } from "../guest";
+import type { Resource } from "../data";
+import { guestOf, plotsOf } from "../guest";
 import { NODE_PLOTS } from "../summary";
 import type { Plot } from "../usage";
 
@@ -147,21 +148,17 @@ export const nodeCharts = (view: View) => [
 ];
 
 /** A guest's charts, flat at zero while it is stopped. */
-export function guestCharts(
-  id: string,
-  running: boolean,
-  view: View
-): StockPlot[] {
-  const guest = GUESTS[id];
+export function guestCharts(item: Resource, view: View): StockPlot[] {
+  const guest = guestOf(item);
   if (!guest) {
     return [];
   }
-  const seed = Number(id) + startOf(view);
+  const seed = Number(item.id) + startOf(view);
   const charts = [
     ...zip(plotsOf(guest), guestExtras(guest.memory[1]), seed, view),
     ...stalls(seed),
   ];
-  return running
+  return item.running
     ? charts
     : charts.map((chart) => ({
         ...chart,

@@ -96,7 +96,9 @@ export function liveRow(row: Row, guests: Resource[]): Row {
   if (!guest || !Array.isArray(row)) {
     return row;
   }
-  const [name = "", number = ""] = row;
+  const [first = "", number = ""] = row;
+  const name =
+    typeof first === "object" ? { ...first, t: guest.name } : guest.name;
   if (!guest.running) {
     const stopped: Cell = { dot: "off", sub: 1, t: "Stopped" };
     return [name, number, stopped, NONE, NONE, NONE, NONE];
@@ -108,7 +110,7 @@ export function liveRow(row: Row, guests: Resource[]): Row {
   });
   const running: Cell = { dot: "on", sub: 1, t: "Running" };
   return textOf(row[2]) === "Running"
-    ? row
+    ? [name, ...row.slice(1)]
     : [name, number, running, NONE, part(61.4), part(3.2), "00:00"];
 }
 

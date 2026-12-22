@@ -10,12 +10,14 @@ import { LogView } from "./log";
 import { NODE_TABS } from "./nav";
 import { QuickSearch } from "./search";
 import { SpecialPage, isConsole, isSpecial } from "./special";
+import { DemoState, useDemo } from "./state";
 import { StatCard } from "./summary";
 import { TabBar } from "./tabs";
 import { ToastArea } from "./toast";
 import { BLUE, PURPLE, TEAL } from "./usage";
 
 const PageView = lazy(() => import("./page"));
+const Windows = lazy(() => import("./window"));
 
 function TabsPage({ page }: { page: string }) {
   if (page === "summary") {
@@ -36,23 +38,38 @@ function TabsPage({ page }: { page: string }) {
   );
 }
 
+/** The window a double-click on a row opens, inside the card. */
+function OpenWindow() {
+  const { opened } = useDemo();
+  return (
+    opened && (
+      <Suspense fallback={null}>
+        <Windows />
+      </Suspense>
+    )
+  );
+}
+
 /** A page's tables run to the card's bottom edge and fade there. A shell fills the card from side to side. */
 function TabsDemo() {
   const [page, setPage] = useState("network");
   return (
-    <ToastArea>
-      <div className="flex h-full flex-col">
-        <div className="border-b border-(--hairline) px-4 py-3.5 sm:px-5">
-          <TabBar tabs={NODE_TABS} page={page} onSelect={setPage} />
+    <DemoState>
+      <ToastArea>
+        <div className="relative flex h-full flex-col">
+          <div className="border-b border-(--hairline) px-4 py-3.5 sm:px-5">
+            <TabBar tabs={NODE_TABS} page={page} onSelect={setPage} />
+          </div>
+          <div
+            key={page}
+            className={`lp-bare min-h-0 flex-1 text-sm ${isConsole(page) ? "[&>div]:p-4 [&>div]:text-[13px] [&>div]:leading-5 sm:[&>div]:px-5" : "lp-fade [scrollbar-width:none] overflow-auto overscroll-contain p-4 sm:p-5"}`}
+          >
+            <TabsPage page={page} />
+          </div>
+          <OpenWindow />
         </div>
-        <div
-          key={page}
-          className={`lp-bare min-h-0 flex-1 text-sm ${isConsole(page) ? "[&>div]:p-4 [&>div]:text-[13px] [&>div]:leading-5 sm:[&>div]:px-5" : "lp-fade [scrollbar-width:none] overflow-auto overscroll-contain p-4 sm:p-5"}`}
-        >
-          <TabsPage page={page} />
-        </div>
-      </div>
-    </ToastArea>
+      </ToastArea>
+    </DemoState>
   );
 }
 

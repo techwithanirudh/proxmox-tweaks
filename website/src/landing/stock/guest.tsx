@@ -1,14 +1,13 @@
 "use client";
 import type { Resource } from "../data";
-import { GUESTS, share } from "../guest";
+import { amountOf, cpusOf, guestOf, share } from "../guest";
+import type { Guest } from "../guest";
 import { Uptime } from "../summary";
 import { useToast } from "../toast";
 import { BoxPanel, Info } from "./box";
 import { Btn } from "./controls";
 import { Fa } from "./icon";
 import { Tool } from "./tool";
-
-type Guest = NonNullable<(typeof GUESTS)[string]>;
 
 interface Shown {
   guest: Guest;
@@ -21,7 +20,7 @@ const useSay = () => {
   return (what: string) => () => toast(`${what} is off in the demo.`);
 };
 
-const amount = (value: number) => (value ? `${value.toFixed(2)} MiB` : "0 B");
+const amount = (value: number) => (value ? amountOf(value) : "0 B");
 
 function UsageFacts({ guest, running, lxc }: Shown) {
   const cpu = running ? guest.cpu : 0;
@@ -30,7 +29,7 @@ function UsageFacts({ guest, running, lxc }: Shown) {
   return (
     <>
       <Info label="CPU usage" icon="cpu" part={cpu}>
-        {`${cpu.toFixed(2)}% of 1 CPU`}
+        {`${cpu.toFixed(2)}% of ${cpusOf(guest)}`}
       </Info>
       <Info label="Memory usage" icon="ram" part={memory}>
         {`${memory.toFixed(2)}% (${amount(running ? used : 0)} of ${amount(of)})`}
@@ -104,7 +103,7 @@ function Notes({ guest }: { guest: Guest }) {
 
 /** What a guest is doing, and its notes. */
 export function GuestStatus({ item }: { item: Resource }) {
-  const guest = GUESTS[item.id];
+  const guest = guestOf(item);
   if (!guest) {
     return null;
   }

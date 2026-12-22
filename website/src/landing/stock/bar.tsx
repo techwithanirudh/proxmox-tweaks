@@ -103,10 +103,13 @@ function useOverflow(cut: boolean) {
 export function Bar({
   tools,
   state,
+  onPress,
   children,
 }: {
   tools: Tool[];
   state: BarState;
+  /** Does what a button is for. False when the demo can't. */
+  onPress?: (name: string) => boolean;
   children?: ReactNode;
 }) {
   const toast = useToast();
@@ -115,7 +118,11 @@ export function Bar({
   const cut = typeof first === "object" && "l" in first;
   const { arrow, list, moved, over } = useOverflow(cut);
   const { ready, query, segment, onQuery, onSegment } = state;
-  const say = (name: string) => toast(`${name} is off in the demo.`);
+  const say = (name: string) => {
+    if (!onPress?.(name)) {
+      toast(`${name} is off in the demo.`);
+    }
+  };
   const draw = (tool: Tool, i: number) => {
     if (tool === "->") {
       return <span key={i} className="flex-1" />;

@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 
-import { TREE_ORDER } from "../data";
+import { treeOf } from "../data";
 import { useOutside } from "../menu";
 import { useDemo } from "../state";
 import type { Cell, Column } from "./data";
@@ -26,17 +26,20 @@ export function Search() {
   const root = useRef<HTMLDivElement>(null);
   useOutside(root, open, () => setOpen(false));
   const words = query.toLowerCase().trim();
-  const found = [...TREE_ORDER, "pt-test", "prod"].flatMap((id) => {
-    const item = resources.find((other) => other.id === id);
-    const text =
-      item && `${item.kind} ${fullName(item)} ${item.tags?.join(" ") ?? ""}`;
-    return item && text?.toLowerCase().includes(words) ? [item] : [];
-  });
+  const found = [
+    ...treeOf(resources),
+    ...resources.filter(({ id }) => id === "pt-test"),
+    ...resources.filter(({ id }) => id === "prod"),
+  ].filter((item) =>
+    `${item.kind} ${fullName(item)} ${item.tags?.join(" ") ?? ""}`
+      .toLowerCase()
+      .includes(words)
+  );
   const rows: Cell[][] = found.map((item) => [
     { ...iconOf(item), t: TYPES[item.kind] ?? item.kind },
     { t: fullName(item), ...(item.tags && { tags: item.tags }) },
     item.kind === "pool" ? "" : "pt-test",
-    POOLED.has(item.id) ? "prod" : "",
+    POOLED.has(item.id) ? "prod" : (item.made?.pool ?? ""),
   ]);
   const go = (at: number) => {
     const item = found[at];

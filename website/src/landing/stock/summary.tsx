@@ -1,5 +1,5 @@
 "use client";
-import { NODE_DETAILS, NODE_STATS, TREE_ORDER } from "../data";
+import { NODE_DETAILS, NODE_STATS } from "../data";
 import type { Resource } from "../data";
 import { useDemo } from "../state";
 import { Uptime } from "../summary";
@@ -97,9 +97,7 @@ function PoolSummary() {
 }
 
 export const guestCount = (resources: Resource[], kind: string) => {
-  const all = resources.filter(
-    (item) => item.kind === kind && TREE_ORDER.includes(item.id)
-  );
+  const all = resources.filter((item) => item.kind === kind);
   const on = all.filter((item) => item.running).length;
   return [on, all.length - on] as const;
 };
@@ -129,9 +127,7 @@ export function ItemSummary({ item }: { item: Resource }) {
     return <PoolSummary />;
   }
   return (
-    <Charted
-      charts={(view) => guestCharts(item.id, item.running === true, view)}
-    >
+    <Charted charts={(view) => guestCharts(item, view)}>
       <GuestStatus item={item} />
     </Charted>
   );

@@ -1,6 +1,7 @@
 import dots from "@phosphor-icons/core/assets/bold/dots-three-bold.svg?raw";
 import warning from "@phosphor-icons/core/assets/fill/warning-fill.svg?raw";
 import arrowClockwise from "@phosphor-icons/core/assets/regular/arrow-clockwise.svg?raw";
+import reset from "@phosphor-icons/core/assets/regular/arrow-counter-clockwise.svg?raw";
 import newWindow from "@phosphor-icons/core/assets/regular/arrow-square-out.svg?raw";
 import arrowsLeftRight from "@phosphor-icons/core/assets/regular/arrows-left-right.svg?raw";
 import book from "@phosphor-icons/core/assets/regular/book-open.svg?raw";
@@ -13,12 +14,14 @@ import caretUpDown from "@phosphor-icons/core/assets/regular/caret-up-down.svg?r
 import caretUp from "@phosphor-icons/core/assets/regular/caret-up.svg?raw";
 import ok from "@phosphor-icons/core/assets/regular/check-circle.svg?raw";
 import check from "@phosphor-icons/core/assets/regular/check.svg?raw";
+import cloudDown from "@phosphor-icons/core/assets/regular/cloud-arrow-down.svg?raw";
 import cloud from "@phosphor-icons/core/assets/regular/cloud.svg?raw";
 import copy from "@phosphor-icons/core/assets/regular/copy.svg?raw";
 import cpu from "@phosphor-icons/core/assets/regular/cpu.svg?raw";
 import cube from "@phosphor-icons/core/assets/regular/cube.svg?raw";
 import database from "@phosphor-icons/core/assets/regular/database.svg?raw";
 import desktop from "@phosphor-icons/core/assets/regular/desktop.svg?raw";
+import download from "@phosphor-icons/core/assets/regular/download-simple.svg?raw";
 import file from "@phosphor-icons/core/assets/regular/file.svg?raw";
 import folder from "@phosphor-icons/core/assets/regular/folder.svg?raw";
 import gearSix from "@phosphor-icons/core/assets/regular/gear-six.svg?raw";
@@ -36,6 +39,7 @@ import play from "@phosphor-icons/core/assets/regular/play.svg?raw";
 import addBox from "@phosphor-icons/core/assets/regular/plus-square.svg?raw";
 import plus from "@phosphor-icons/core/assets/regular/plus.svg?raw";
 import power from "@phosphor-icons/core/assets/regular/power.svg?raw";
+import question from "@phosphor-icons/core/assets/regular/question.svg?raw";
 import shield from "@phosphor-icons/core/assets/regular/shield.svg?raw";
 import sliders from "@phosphor-icons/core/assets/regular/sliders-horizontal.svg?raw";
 import stack from "@phosphor-icons/core/assets/regular/stack.svg?raw";
@@ -47,6 +51,7 @@ import tray from "@phosphor-icons/core/assets/regular/tray.svg?raw";
 import tree from "@phosphor-icons/core/assets/regular/tree-structure.svg?raw";
 import usb from "@phosphor-icons/core/assets/regular/usb.svg?raw";
 import user from "@phosphor-icons/core/assets/regular/user.svg?raw";
+import x from "@phosphor-icons/core/assets/regular/x.svg?raw";
 
 const ICONS = {
   addBox,
@@ -62,12 +67,14 @@ const ICONS = {
   caretUpDown,
   check,
   cloud,
+  cloudDown,
   copy,
   cpu,
   cube,
   database,
   desktop,
   dots,
+  download,
   file,
   folder,
   gearSix,
@@ -85,6 +92,8 @@ const ICONS = {
   play,
   plus,
   power,
+  question,
+  reset,
   search,
   shield,
   sliders,
@@ -99,6 +108,7 @@ const ICONS = {
   usb,
   user,
   warning,
+  x,
 };
 
 export type IconName = keyof typeof ICONS;

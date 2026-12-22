@@ -130,7 +130,10 @@ export function LogView({
   initial = "",
   flush = false,
   grow = false,
+  lines: fixed,
 }: {
+  /** Shows these in place of the node's log. */
+  lines?: Entry[];
   flush?: boolean;
   /** Fills the page instead of taking `height`. */
   grow?: boolean;
@@ -142,10 +145,10 @@ export function LogView({
   const [query, setQuery] = useState(initial);
   const [mode, setMode] = useState("Live");
   const [span, setSpan] = useState(15);
-  const extra = useLive(mode === "Live");
+  const extra = useLive(mode === "Live" && !fixed);
   const box = useRef<HTMLDivElement>(null);
   const q = query.trim();
-  const lines = [...LOG_LINES, ...extra].filter(
+  const lines = [...(fixed ?? LOG_LINES), ...extra].filter(
     ([time, source, text]) =>
       (mode === "Live" || minuteOf(time) >= 56 - span) &&
       `${source} ${text}`.toLowerCase().includes(q.toLowerCase())

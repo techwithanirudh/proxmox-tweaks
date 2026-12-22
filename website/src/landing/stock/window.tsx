@@ -6,8 +6,8 @@ import type { Resource } from "../data";
 import { useDemo } from "../state";
 import { ToastArea, useToast } from "../toast";
 import { Btn, Combo } from "./controls";
-import { Create } from "./create";
 import type { MenuLine } from "./data";
+import StockWindows from "./form";
 import { Tags } from "./grid";
 import { Health } from "./health";
 import { Fa } from "./icon";
@@ -205,7 +205,8 @@ function Content({ item, page }: { item: Resource; page: string }) {
   );
 }
 
-function TopBar({ onCreate }: { onCreate: (kind: "VM" | "CT") => void }) {
+function TopBar() {
+  const { show } = useDemo();
   const toast = useToast();
   const say = (name: string) => toast(`${name} is off in the demo.`);
   return (
@@ -229,13 +230,13 @@ function TopBar({ onCreate }: { onCreate: (kind: "VM" | "CT") => void }) {
         label="Create VM"
         icon="desktop"
         look="primary"
-        onPress={() => onCreate("VM")}
+        onPress={() => show({ guest: "VM", kind: "create" })}
       />
       <Btn
         label="Create CT"
         icon="cube"
         look="primary"
-        onPress={() => onCreate("CT")}
+        onPress={() => show({ guest: "CT", kind: "create" })}
       />
       <Btn
         label="root@pam"
@@ -251,11 +252,10 @@ function TopBar({ onCreate }: { onCreate: (kind: "VM" | "CT") => void }) {
 function Frame() {
   const { item, page } = useDemo();
   const toast = useToast();
-  const [creating, setCreating] = useState<"VM" | "CT" | null>(null);
   const [logs, setLogs] = useState(true);
   return (
     <div className="st" data-logs={logs}>
-      <TopBar onCreate={setCreating} />
+      <TopBar />
       <div className="st-west">
         <div className="flex justify-between">
           <Combo
@@ -290,7 +290,7 @@ function Frame() {
         className="st-handle"
       />
       {logs && <Tasks />}
-      {creating && <Create kind={creating} onClose={() => setCreating(null)} />}
+      <StockWindows />
     </div>
   );
 }

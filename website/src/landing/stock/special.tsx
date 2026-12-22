@@ -36,13 +36,22 @@ const dates = (off: boolean, times: boolean): Tool[] =>
   });
 
 /** The system log, or a firewall's. Live Mode follows it. */
-function Log({ firewall, text }: { firewall: boolean; text?: string }) {
+export function Log({
+  firewall = false,
+  text,
+  lines: fixed,
+}: {
+  firewall?: boolean;
+  text?: string;
+  /** Shows these in place of the node's log. */
+  lines?: [time: string, source: string, text: string][];
+}) {
   const [mode, setMode] = useState("Live Mode");
   const [query, setQuery] = useState("");
   const live = mode === "Live Mode";
-  const extra = useLive(live && !firewall);
+  const extra = useLive(live && !firewall && !fixed);
   const box = useRef<HTMLDivElement>(null);
-  const lines = firewall ? [] : [...LOG_LINES, ...extra];
+  const lines = firewall ? [] : [...(fixed ?? LOG_LINES), ...extra];
   useEffect(() => {
     const el = box.current;
     if (el) {

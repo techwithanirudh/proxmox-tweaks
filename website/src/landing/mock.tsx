@@ -1,8 +1,7 @@
 "use client";
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy } from "react";
 
 import { Actions } from "./actions";
-import { CreateDialog } from "./create";
 import type { Resource } from "./data";
 import { Icon } from "./icon";
 import { MenuButton } from "./menu";
@@ -14,9 +13,10 @@ import { SpecialPage, isSpecial } from "./special";
 import { useDemo } from "./state";
 import { TabBar } from "./tabs";
 import { Tasks } from "./tasks";
-import { ToastArea, useToast } from "./toast";
+import { ToastArea } from "./toast";
 
 const PageView = lazy(() => import("./page"));
+const Windows = lazy(() => import("./window"));
 
 function Content({ item, page }: { item: Resource; page: string }) {
   if (page === "summary") {
@@ -125,9 +125,7 @@ function TopBar({
 }
 
 function Window() {
-  const { item, page, open, select } = useDemo();
-  const [dialog, setDialog] = useState<string | null>(null);
-  const toast = useToast();
+  const { item, page, open, opened, select, show } = useDemo();
   return (
     <div className="relative flex h-full min-h-0 bg-(--canvas) text-(--text)">
       <Sidebar
@@ -140,7 +138,9 @@ function Window() {
           item={item}
           onRoot={() => select("root")}
           onNode={() => select("pt-test")}
-          onCreate={setDialog}
+          onCreate={(name) =>
+            show({ guest: name === "Create VM" ? "VM" : "CT", kind: "create" })
+          }
         />
         <div className="border-b border-(--line) p-3 md:hidden">
           <QuickSearch onPick={(found) => select(found.id)} />
@@ -157,15 +157,10 @@ function Window() {
         </section>
         <Tasks />
       </div>
-      {dialog && (
-        <CreateDialog
-          kind={dialog}
-          onClose={() => setDialog(null)}
-          onDone={() => {
-            setDialog(null);
-            toast("Nothing was created. This is a demo.");
-          }}
-        />
+      {opened && (
+        <Suspense fallback={null}>
+          <Windows />
+        </Suspense>
       )}
     </div>
   );

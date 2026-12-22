@@ -190,17 +190,16 @@ export function liveRow(row: Row, resources: Resource[]): Row {
   const [type, name = "", ...rest] = row;
   const kind = textOf(type);
   const guest = resources.find(
-    (item) =>
-      item.kind === kind && textOf(name) === `${item.vmid} (${item.name})`
+    (item) => item.kind === kind && textOf(name).startsWith(`${item.vmid} (`)
   );
-  const numbers = NUMBERS[guest?.vmid ?? 0];
+  const numbers = NUMBERS[guest?.vmid ?? 0] ?? (guest?.made && NUMBERS[200]);
   if (!guest || !numbers || typeof type !== "object") {
     return row;
   }
   const values = guest.running ? numbers : ["", "", "", "-", "", ""];
   return [
     { ...type, c: guest.running ? undefined : "dim" },
-    name,
+    `${guest.vmid} (${guest.name})`,
     ...values,
     ...rest.slice(values.length),
   ];

@@ -2,7 +2,6 @@
 import { useState } from "react";
 
 import { useDemo } from "../state";
-import { useToast } from "../toast";
 import type { Column, Row } from "./data";
 import { textOf } from "./data";
 import { Grid } from "./grid";
@@ -48,8 +47,7 @@ const LOG: Row[] = PIDS.map((pid, i) => [
 
 /** The panel along the bottom: what ran lately, and the cluster's log. */
 export function Tasks() {
-  const { tasks } = useDemo();
-  const toast = useToast();
+  const { tasks, show } = useDemo();
   const [log, setLog] = useState(false);
   const [chosen, setChosen] = useState("");
   const rows: Row[] = log
@@ -88,7 +86,12 @@ export function Tasks() {
         wide={1356}
         chosen={rows.find((row) => nameOf(row) === chosen) ?? null}
         onChoose={(row) => setChosen(nameOf(row))}
-        onOpen={() => toast("The task viewer is off in the demo.")}
+        onOpen={(row) => {
+          const [start, end, text] = (!log && tasks[rows.indexOf(row)]) || [];
+          if (start && end && text) {
+            show({ end, kind: "task", start, text });
+          }
+        }}
       />
     </section>
   );

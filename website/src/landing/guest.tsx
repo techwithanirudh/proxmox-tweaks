@@ -13,6 +13,7 @@ import type { Plot } from "./usage";
 
 export interface Guest {
   cpu: number;
+  cores?: number;
   /** MiB in use, and what it may use. */
   memory: [used: number, of: number];
   disk?: [used: number, of: number];
@@ -79,13 +80,41 @@ export const GUESTS: Record<string, Guest> = {
   },
 };
 
+/** What a guest uses. One the visitor made gets numbers that fit its settings. */
+export function guestOf({ id, kind, like = "", made }: Resource) {
+  if (!made) {
+    return GUESTS[id];
+  }
+  const guest: Guest = {
+    address: made.address,
+    cores: made.cores,
+    cpu: 3.2,
+    disk: kind === "lxc" ? [10.67, made.disk * 1024] : undefined,
+    ha: "None",
+    memory: [made.memory * 0.614, made.memory],
+    os: GUESTS[like]?.os,
+    size: `${made.disk.toFixed(2)} GiB`,
+    uptime: 0,
+  };
+  return guest;
+}
+
+/** An amount of MiB, in GiB from there on. */
+export const amountOf = (mib: number) =>
+  mib >= 1024 ? `${(mib / 1024).toFixed(2)} GiB` : `${mib.toFixed(2)} MiB`;
+
+export const cpusOf = ({ cores = 1 }: Guest) =>
+  `${cores} CPU${cores === 1 ? "" : "s"}`;
+
 export const share = ([used, of]: [number, number]) => (used / of) * 100;
 
 function statsOf(guest: Guest): Stat[] {
   const amount = ([used, of]: [number, number]) =>
-    `${used.toFixed(2)} of ${of.toFixed(2)} MiB`;
+    of >= 1024
+      ? `${(used / 1024).toFixed(2)} of ${amountOf(of)}`
+      : `${used.toFixed(2)} of ${amountOf(of)}`;
   return [
-    { detail: "of 1 CPU", label: "CPU", value: guest.cpu },
+    { detail: `of ${cpusOf(guest)}`, label: "CPU", value: guest.cpu },
     {
       detail: amount(guest.memory),
       label: "Memory",
@@ -151,8 +180,8 @@ function factsOf(
     return [
       ["Node", "pt-test"],
       ["HA state", guest.ha],
-      ["CPU", "1 core"],
-      ["Memory", `${guest.memory[1].toFixed(2)} MiB`],
+      ["CPU", `${guest.cores ?? 1} core${(guest.cores ?? 1) === 1 ? "" : "s"}`],
+      ["Memory", amountOf(guest.memory[1])],
       ["Boot disk", guest.size],
     ];
   }
@@ -195,7 +224,7 @@ export function Stopped({ item }: { item: Resource }) {
 export function GuestSummary({ item }: { item: Resource }) {
   const toast = useToast();
   const { tasks } = useDemo();
-  const guest = GUESTS[item.id];
+  const guest = guestOf(item);
   if (!guest) {
     return null;
   }

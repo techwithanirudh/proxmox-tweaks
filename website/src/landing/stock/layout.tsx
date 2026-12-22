@@ -2,12 +2,17 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
 
+import { OPENS } from "../forms/open";
+import { useRows } from "../forms/rows";
+import type { Line } from "../forms/rows";
 import { useDemo } from "../state";
 import { Bar } from "./bar";
-import { layoutOf, liveRow, textOf } from "./data";
+import { liveRow, textOf } from "./data";
 import type { Layout, Panel, Row } from "./data";
+import { BOOK } from "./forms";
 import { Grid } from "./grid";
 import { Fa } from "./icon";
+import { SHAPE, layoutNow } from "./pagenow";
 import { Tool } from "./tool";
 
 const wideOf = (layout: Layout): number => {
@@ -25,15 +30,23 @@ const boxOf = (layout: Layout, across: boolean): CSSProperties => {
   return layout.h ? { flex: "none", height: layout.h } : { flex: "1 1 0" };
 };
 
-function filtered(rows: Row[], query: string, state: string) {
+function filtered(lines: Line<Row>[], query: string, state: string) {
   const wanted = query.trim().toLowerCase();
-  return rows.filter(
-    (row) =>
+  return lines.filter(
+    ({ row }) =>
       !Array.isArray(row) ||
       ((!wanted ||
         row.some((cell) => textOf(cell).toLowerCase().includes(wanted))) &&
         (!state || row.some((cell) => textOf(cell) === state)))
   );
+}
+
+/** Which panel of which page this is. */
+interface Place {
+  owner: string;
+  page: string;
+  /** How many tables come before it. */
+  table: number;
 }
 
 interface Picking {
@@ -104,34 +117,45 @@ function Title({
   );
 }
 
+/** The rows of a panel as they are now, and what opens them. */
+function useLines(
+  { rows, cols, pick }: Panel,
+  { owner, page, table, picked }: Place & { picked: boolean }
+) {
+  const { resources } = useDemo();
+  const { linesOf, open } = useRows(owner, page, BOOK);
+  const titles = cols?.map((col) => col.t) ?? [];
+  const source = (picked && pick) || rows || [];
+  const lines = linesOf(source, table, titles, SHAPE).map(({ id, row }) => ({
+    id,
+    row: liveRow(row, resources),
+  }));
+  const openAt = (index: number | null) => {
+    const { id, row } = (index !== null && lines[index]) || {};
+    return Array.isArray(row) && open(titles, row.map(textOf), id);
+  };
+  return { lines, openAt };
+}
+
 function PanelView({
   panel,
   style,
   picked,
   onPicked,
-}: { panel: Panel; style: CSSProperties } & Picking) {
-  const { resources } = useDemo();
+  ...place
+}: { panel: Panel; style: CSSProperties } & Picking & Place) {
   const [query, setQuery] = useState("");
   const [segment, setSegment] = useState("");
-  const [chosen, setChosen] = useState<Row | null>(null);
+  const [chosen, setChosen] = useState<number | null>(null);
   const [shut, setShut] = useState(false);
   const { title, bar, cols, pick, mask } = panel;
-  const source = (picked && pick) || panel.rows || [];
+  const { lines, openAt } = useLines(panel, { ...place, picked });
   const states = bar?.flatMap((tool) =>
     typeof tool === "object" && "seg" in tool ? tool.seg : []
   );
   const state = segment === states?.[0] ? "" : segment;
-  const shown = filtered(
-    source.map((row) => liveRow(row, resources)),
-    query,
-    state
-  );
-  // liveRow makes new rows for guests, so a chosen one is found again by its name
-  const same = (row: Row) =>
-    row === chosen ||
-    (Array.isArray(row) &&
-      Array.isArray(chosen) &&
-      JSON.stringify(row.slice(0, 2)) === JSON.stringify(chosen.slice(0, 2)));
+  const shown = filtered(lines, query, state);
+  const at = (row: Row) => lines.findIndex((line) => line.row === row);
   return (
     <section
       className={`st-panel ${panel.frame ? "framed" : ""}`}
@@ -141,6 +165,7 @@ function PanelView({
       {bar && (
         <Bar
           tools={bar}
+          onPress={(name) => OPENS.test(name) && openAt(chosen)}
           state={{
             onQuery: setQuery,
             onSegment: setSegment,
@@ -155,17 +180,18 @@ function PanelView({
         <Grid
           label={title ?? "Rows"}
           cols={cols}
-          rows={shown}
+          rows={shown.map(({ row }) => row)}
           wide={panel.wide}
           bare={panel.bare === 1}
           tall={panel.tall === 1}
           look={looksOf(panel)}
           empty={panel.empty}
-          chosen={shown.find(same) ?? null}
+          chosen={chosen === null ? null : (lines[chosen]?.row ?? null)}
           onChoose={(row) => {
-            setChosen(row);
+            setChosen(at(row));
             onPicked();
           }}
+          onOpen={(row) => openAt(at(row))}
         />
       )}
       {mask && !picked && <div className="st-mask" />}
@@ -178,19 +204,31 @@ function PanelView({
   );
 }
 
+const tablesIn = (layout: Layout): number => {
+  if ("row" in layout) {
+    return layout.row.reduce((sum, child) => sum + tablesIn(child), 0);
+  }
+  if ("col" in layout) {
+    return layout.col.reduce((sum, child) => sum + tablesIn(child), 0);
+  }
+  return layout.cols ? 1 : 0;
+};
+
 function LayoutView({
   layout,
   style,
   first = true,
-  ...picking
-}: { layout: Layout; style: CSSProperties; first?: boolean } & Picking) {
+  ...rest
+}: { layout: Layout; style: CSSProperties; first?: boolean } & Picking &
+  Place) {
   if (!("row" in layout || "col" in layout)) {
     return (
       <PanelView
         panel={layout}
         style={style}
-        picked={!first && picking.picked}
-        onPicked={first ? picking.onPicked : () => {}}
+        {...rest}
+        picked={!first && rest.picked}
+        onPicked={first ? rest.onPicked : () => {}}
       />
     );
   }
@@ -208,7 +246,10 @@ function LayoutView({
           layout={child}
           first={first && (i === 0 || !across)}
           style={boxOf(child, across)}
-          {...picking}
+          {...rest}
+          table={children
+            .slice(0, i)
+            .reduce((sum, other) => sum + tablesIn(other), rest.table)}
         />
       ))}
     </div>
@@ -218,12 +259,15 @@ function LayoutView({
 /** Any page made of toolbars and tables, laid out as Proxmox does. */
 export function PageView({ id, page }: { id: string; page: string }) {
   const [picked, setPicked] = useState(false);
-  const layout = layoutOf(id, page);
+  const layout = layoutNow(id, page, useDemo());
   return (
     layout && (
       <LayoutView
         layout={layout}
         style={{ flex: "1 1 0" }}
+        owner={id}
+        page={page}
+        table={0}
         picked={picked}
         onPicked={() => setPicked(true)}
       />

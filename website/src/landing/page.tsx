@@ -1,12 +1,16 @@
 "use client";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { EmptyCard, PageBar } from "./blocks";
 import restyled from "./captures/restyled.json";
-import { Dialog } from "./form";
+import { OPENS } from "./forms/open";
+import { BOOK } from "./forms/restyled";
+import { useRows } from "./forms/rows";
+import type { Line } from "./forms/rows";
 import { Icon } from "./icon";
-import { liveRow, pageOf, textOf } from "./pagedata";
+import { liveRow, textOf } from "./pagedata";
 import type { Page, Pages, Part, Row } from "./pagedata";
+import { SHAPE, pageNow } from "./restyledrows";
 import { useDemo } from "./state";
 import { Table } from "./table";
 import { Tools } from "./toolbar";
@@ -14,51 +18,20 @@ import type { Filters } from "./toolbar";
 
 const PAGES = restyled as unknown as Pages;
 
-function filtered(part: Part, filters: Filters) {
+const NO_ROWS: Row[] = [];
+
+/** The rows that fit the block's filters. */
+function filtered(all: Line<Row>[], part: Part, filters: Filters) {
   const query = filters.query.trim().toLowerCase();
   const states = part.tools?.find((tool) => tool.seg)?.seg;
   const state =
     states && filters.segment !== states[0] ? filters.segment : undefined;
-  const rows = [
-    ...(part.rows ?? []),
-    ...(filters.checked ? [] : (part.extra ?? [])),
-  ];
-  return rows.filter(
-    (row) =>
+  return all.filter(
+    ({ row }) =>
       !Array.isArray(row) ||
       ((!query ||
         row.some((cell) => textOf(cell).toLowerCase().includes(query))) &&
         (!state || row.some((cell) => textOf(cell) === state)))
-  );
-}
-
-/** Edits one value of a Name and Value list, and keeps it until the page closes. */
-function EditValue({
-  name,
-  value,
-  onClose,
-  onSave,
-}: {
-  name: string;
-  value: string;
-  onClose: () => void;
-  onSave: (value: string) => void;
-}) {
-  const field = useRef<HTMLInputElement>(null);
-  return (
-    <Dialog
-      title={`Edit ${name[0]?.toLowerCase()}${name.slice(1)}`}
-      action="Save"
-      onClose={onClose}
-      onDone={() => onSave(field.current?.value ?? value)}
-    >
-      <label className="flex flex-col gap-2 font-medium">
-        {name}
-        <span className="lp-field font-normal">
-          <input ref={field} defaultValue={value} className="h-9!" />
-        </span>
-      </label>
-    </Dialog>
   );
 }
 
@@ -126,17 +99,6 @@ function Card({ title, text }: { title: string; text: string }) {
   );
 }
 
-/** Keeps the values the visitor changed in a Name and Value list. */
-function withValues(rows: Row[], values: Record<string, string>) {
-  return rows.map((row) => {
-    const name = Array.isArray(row) ? textOf(row[0]) : "";
-    const value = values[name];
-    return Array.isArray(row) && value !== undefined && row[0] !== undefined
-      ? [row[0], { sub: 1 as const, t: value }]
-      : row;
-  });
-}
-
 /** What a block shows in place of rows. */
 function Nothing({
   part,
@@ -155,11 +117,18 @@ function Nothing({
 
 /** One titled block. `picked` is set when it lists what belongs to the row chosen in the block beside it. */
 function PartView({
+  owner,
+  page,
+  table,
   part,
   picked,
   onPicked,
   width,
 }: {
+  owner: string;
+  page: string;
+  /** Which of the page's tables this is. */
+  table: number;
   part: Part;
   picked?: boolean;
   onPicked?: () => void;
@@ -171,29 +140,26 @@ function PartView({
     segment: "",
   });
   const [chosen, setChosen] = useState<number | null>(null);
-  const [values, setValues] = useState<Record<string, string>>({});
-  const [editing, setEditing] = useState(false);
-  const source = picked && part.pick ? { ...part, rows: part.pick } : part;
   const { resources } = useDemo();
-  const all = withValues(filtered(source, filters), values).map((line) =>
-    liveRow(line, resources)
+  const { linesOf, open } = useRows(owner, page, BOOK);
+  const rows = (picked && part.pick) || part.rows || NO_ROWS;
+  const extra = (!filters.checked && part.extra) || NO_ROWS;
+  const titles = part.cols?.map((col) => col.t) ?? [];
+  const lines = linesOf([...rows, ...extra], table, titles, SHAPE).map(
+    ({ id, row }) => ({ id, row: liveRow(row, resources) })
   );
-  const row = chosen === null ? undefined : all[chosen];
-  const cells = Array.isArray(row) ? row : [];
-  const listed = Boolean(source.rows?.length);
+  const shown = filtered(lines, part, filters);
+  const openAt = (index: number | null) => {
+    const { row, id } = (index !== null && shown[index]) || {};
+    return Array.isArray(row) && open(titles, row.map(textOf), id);
+  };
   const tools = {
     filters,
     onFilter: (change: Partial<Filters>) => {
       setChosen(null);
       setFilters({ ...filters, ...change });
     },
-    onPress: (name: string) => {
-      const edits = name === "Edit" && part.plain && cells.length > 0;
-      if (edits) {
-        setEditing(true);
-      }
-      return Boolean(edits);
-    },
+    onPress: (name: string) => OPENS.test(name) && openAt(chosen),
     ready: chosen !== null || Boolean(picked && !part.rows),
   };
   return (
@@ -210,41 +176,34 @@ function PartView({
       )}
       {part.line && <p className="pb-4 text-sm">{part.line}</p>}
       {part.card && <Card title={part.card[0]} text={part.card[1]} />}
-      {listed && all.length > 0 && (
+      {shown.length > 0 && (
         <Table
           part={part}
-          rows={all}
+          rows={shown.map(({ row }) => row)}
           chosen={chosen}
           width={width ? undefined : part.w}
           onChoose={(index) => {
             setChosen(index);
             onPicked?.();
           }}
+          onOpen={openAt}
         />
       )}
-      {all.length === 0 && <Nothing part={part} filtered={listed} />}
-      {editing && (
-        <EditValue
-          name={textOf(cells[0])}
-          value={textOf(cells[1])}
-          onClose={() => setEditing(false)}
-          onSave={(value) => {
-            setValues({ ...values, [textOf(cells[0])]: value });
-            setEditing(false);
-          }}
-        />
-      )}
+      {shown.length === 0 && <Nothing part={part} filtered={rows.length > 0} />}
     </div>
   );
 }
 
-function Parts({ page }: { page: Page }) {
+function Parts({ owner, id, page }: { owner: string; id: string; page: Page }) {
   const [picked, setPicked] = useState(false);
   const total = page.parts.reduce((sum, part) => sum + (part.w ?? 0), 0);
   return page.parts.map((part, i) =>
     part.edit === undefined ? (
       <PartView
         key={`${part.title}-${i}`}
+        owner={owner}
+        page={id}
+        table={page.parts.slice(0, i).filter((other) => other.cols).length}
         part={part}
         picked={i > 0 && picked}
         onPicked={() => setPicked(true)}
@@ -258,7 +217,7 @@ function Parts({ page }: { page: Page }) {
 
 /** Any page the userscript lays out as titles and tables, drawn from what it shows on a real server. */
 export default function PageView({ id, page }: { id: string; page: string }) {
-  const found = pageOf(PAGES, id, page);
+  const found = pageNow(PAGES, id, page, useDemo());
   if (!found) {
     return null;
   }
@@ -275,7 +234,7 @@ export default function PageView({ id, page }: { id: string; page: string }) {
           </div>
         </div>
       )}
-      <Parts page={found} />
+      <Parts owner={id} id={page} page={found} />
     </div>
   );
 }

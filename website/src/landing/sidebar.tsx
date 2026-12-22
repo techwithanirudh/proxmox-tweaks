@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { asset } from "../components/asset";
-import { TREE_ORDER } from "./data";
+import { treeOf } from "./data";
 import type { Resource } from "./data";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
@@ -120,8 +120,7 @@ function Tree({
   const [root, setRoot] = useState(true);
   const [node, setNode] = useState(true);
   const { resources } = useDemo();
-  const find = (id: string) => resources.find((item) => item.id === id);
-  const prod = find("prod");
+  const prod = resources.find((item) => item.id === "prod");
   return (
     <ul className="lp-tree">
       <Row
@@ -147,18 +146,15 @@ function Tree({
             </span>
           </Row>
           {node &&
-            TREE_ORDER.map((id) => {
-              const item = find(id);
-              return item ? (
-                <Leaf
-                  key={id}
-                  item={item}
-                  depth={2}
-                  selected={selected}
-                  onSelect={onSelect}
-                />
-              ) : null;
-            })}
+            treeOf(resources).map((item) => (
+              <Leaf
+                key={item.id}
+                item={item}
+                depth={2}
+                selected={selected}
+                onSelect={onSelect}
+              />
+            ))}
           {prod && (
             <Leaf
               item={prod}

@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 
 import { TAG_COLORS } from "../data";
+import { isButton, keepSelection } from "../table";
 import { useToast } from "../toast";
 import { levelOf, textOf } from "./data";
 import type { Cell, Column, RichCell, Row } from "./data";
@@ -244,7 +245,12 @@ function Line({
       role="row"
       aria-selected={chosen}
       onClick={onChoose}
-      onDoubleClick={onOpen}
+      onMouseDown={keepSelection}
+      onDoubleClick={(event) => {
+        if (!isButton(event)) {
+          onOpen();
+        }
+      }}
       style={style}
       className={`st-row ${warning ? "warning" : ""} ${failed ? "failed" : ""}`}
     >
@@ -314,11 +320,17 @@ export function Grid({
     setShut(next);
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (!step || event.target !== event.currentTarget) {
+    const step = { ArrowDown: 1, ArrowUp: -1, Enter: 0 }[event.key];
+    if (step === undefined || event.target !== event.currentTarget) {
       return;
     }
     event.preventDefault();
+    if (!step) {
+      if (chosen) {
+        onOpen?.(chosen);
+      }
+      return;
+    }
     const all = open.map((line) => line.row).filter(Array.isArray);
     const at = chosen ? all.indexOf(chosen as Cell[]) : -1;
     const next = all[Math.min(all.length - 1, Math.max(0, at + step))];

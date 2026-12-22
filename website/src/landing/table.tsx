@@ -1,11 +1,26 @@
 "use client";
 import { useState } from "react";
-import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
+import type {
+  CSSProperties,
+  KeyboardEvent,
+  MouseEvent,
+  ReactNode,
+} from "react";
 
 import { Icon } from "./icon";
 import { textOf } from "./pagedata";
 import type { Cell, Column, Part, Row } from "./pagedata";
 import { useToast } from "./toast";
+
+/** Stops the second click of a double-click from selecting a word. */
+export const keepSelection = (event: MouseEvent) => {
+  if (event.detail > 1) {
+    event.preventDefault();
+  }
+};
+
+export const isButton = ({ target }: MouseEvent) =>
+  target instanceof Element && target.closest("button") !== null;
 
 /** The least a column may shrink to: room for its title and the start of its text. */
 function leastOf(col: Column, i: number, rows: Row[]) {
@@ -269,18 +284,20 @@ function openRows(rows: Row[], shut: Set<string>) {
   });
 }
 
-/** A table (ui/_table.scss): the header stays put while the rows scroll. Click a row, or use the arrow keys, to choose it. */
+/** A table (ui/_table.scss): the header stays put while the rows scroll. Click a row, or use the arrow keys, to choose it. Double-click it, or press Enter, to open it. */
 export function Table({
   part,
   rows,
   chosen,
   onChoose,
+  onOpen,
   width,
 }: {
   part: Part;
   rows: Row[];
   chosen: number | null;
   onChoose: (index: number) => void;
+  onOpen?: (index: number) => void;
   width?: number;
 }) {
   const [shut, setShut] = useState<Set<string>>(() => new Set());
@@ -299,6 +316,13 @@ export function Table({
     setShut(next);
   };
   const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Enter" && event.target === event.currentTarget) {
+      event.preventDefault();
+      if (chosen !== null) {
+        onOpen?.(chosen);
+      }
+      return;
+    }
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     if (!step || event.target !== event.currentTarget) {
       return;
@@ -331,6 +355,12 @@ export function Table({
                 role="row"
                 aria-selected={index === chosen}
                 onClick={() => onChoose(index)}
+                onMouseDown={keepSelection}
+                onDoubleClick={(event) => {
+                  if (!isButton(event)) {
+                    onOpen?.(index);
+                  }
+                }}
                 className="lp-row"
                 style={style}
               >

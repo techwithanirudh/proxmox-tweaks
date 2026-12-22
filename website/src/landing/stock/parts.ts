@@ -281,29 +281,4 @@ export const PARTS = `
 .st-ceph .st-btn { justify-content: center; }
 .st-support { padding: 20px 10px; user-select: text; }
 .st-support h1 { margin-bottom: 9px; font-size: 26px; line-height: 32px; font-weight: 700; }
-
-.st-mask.over { z-index: 50; display: grid; place-items: center; }
-.st-dialog { display: flex; flex-direction: column; width: 760px; max-width: calc(100% - 20px); height: 570px; max-height: calc(100% - 20px); border: 1px solid #e1e1e1; border-radius: 4px; background: #f5f5f5; box-shadow: var(--shade); }
-.dark .st-dialog { border-color: #404040; background: #262626; }
-.st-dialog > header { flex: none; display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 9px; color: var(--title); }
-.st-dialog h3 { font-size: 15px; }
-.st-dialog > .st-tabs { gap: 10.5px; padding: 0 11px; }
-.st-dialog > .st-tabs button { padding: 0 7px; }
-.st-dialog .form { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; margin: 0 1px; padding: 10px; border-top: 1px solid var(--line); background: var(--panel); }
-.st-dialog .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.st-dialog .column { display: flex; flex-direction: column; gap: 5px; }
-.st-dialog .line { display: flex; min-height: 24px; }
-.st-dialog .line .st-field { align-self: center; }
-.st-dialog .line .label, .st-dialog .line .st-check > span { width: 105px; padding-top: 3.5px; color: var(--label); }
-.st-dialog .form > .column .label, .st-dialog .pair ~ .pair .column:last-child .label { width: 125px; }
-.st-dialog .pair ~ .column { margin-top: 10px; }
-.st-dialog .line .st-check { gap: 0; align-items: flex-start; }
-.st-dialog .line .st-check > i { margin: 5px 0 0 1px; }
-.st-dialog .form hr { margin: 10px 0 9px; border-color: #999; }
-.dark .st-dialog .form hr { border-color: #f0f0f0; }
-.st-dialog fieldset { display: flex; align-items: center; gap: 7px; margin-top: 7px; padding: 0 7px 6px; border: 1px solid var(--line); color: gray; }
-.st-dialog legend { margin-left: -4px; padding: 0 5px; color: var(--text); }
-.st-dialog > footer { flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 6px; background: var(--foot); border-radius: 0 0 4px 4px; }
-.st-dialog > footer .st-btn.inline { min-width: 75px; }
-.st-dialog > footer .st-btn.primary { min-width: 60px; justify-content: center; }
 `;
