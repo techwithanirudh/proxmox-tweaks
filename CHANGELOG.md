@@ -1,5 +1,11 @@
 # proxmox-tweaks
 
+## v0.7.3
+
+### Improved and fixed
+
+- Editing a snapshot is titled Edit snapshot instead of Take snapshot. The script has a new icon.
+
 ## v0.7.2
 
 ### Improved and fixed

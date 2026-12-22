@@ -1,6 +1,6 @@
 {
   "name": "proxmox-tweaks",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "private": true,
   "description": "A userscript that restyles the Proxmox VE web interface",
   "license": "MIT",
