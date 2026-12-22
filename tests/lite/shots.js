@@ -325,6 +325,19 @@ const SHOTS_BY_NAME = {
     await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
     await sleep(700);
   },
+  "sdn-vxlan": async () => {
+    await go("root", "sdnzone");
+    await click("Add");
+    await click("VXLAN", "body", ".x-menu-item");
+    await sleep(900);
+  },
+  "ct-clone": async () => {
+    await go("lxc/102", "summary");
+    await run(() =>
+      PVE.window.Clone.wrap("pt-test", 102, "made-here", false, "lxc")
+    );
+    await sleep(1200);
+  },
   "token-add": async () => {
     await go("root", "apitokens");
     await click("Add");

@@ -95,6 +95,8 @@ const SHOTS = [
     "bulk-start",
     "dots-dc",
     "dots-ct",
+    "sdn-vxlan",
+    "ct-clone",
     "notes-edit",
     "token-add",
     "token-edit",
