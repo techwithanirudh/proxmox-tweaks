@@ -19,7 +19,7 @@
 }
 .x-btn-default-toolbar-small.x-btn-over,
 .x-btn.x-btn-default-toolbar-small.x-btn-over,
-.x-keyboard-mode .x-btn-default-toolbar-small.x-btn-focus {
+.x-btn-default-toolbar-small.x-btn-focus:focus-visible {
   border-color: transparent;
   background: var(--tint);
 }
@@ -66,7 +66,7 @@
   @include raised(var(--brand));
 }
 .x-btn-default-small.x-btn-over,
-.x-keyboard-mode .x-btn-default-small.x-btn-focus {
+.x-btn-default-small.x-btn-focus:focus-visible {
   border-color: transparent;
 }
 .x-btn-default-small.x-btn.x-btn-pressed {
@@ -303,8 +303,8 @@
     var(--contrast);
   box-shadow: 0 0 0 1px var(--contrast);
 }
-.x-keyboard-mode .x-form-checkbox-focus.x-form-checkbox-default,
-.x-keyboard-mode .x-form-checkbox-focus.x-form-radio-default {
+.x-form-checkbox-default:has(> .x-form-cb-input:focus-visible),
+.x-form-radio-default:has(> .x-form-cb-input:focus-visible) {
   outline: 2px solid var(--brand);
   outline-offset: 1px;
 }
