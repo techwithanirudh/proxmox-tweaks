@@ -5,6 +5,7 @@
 // to widths it computes and only stretch heights.
 @use "sass:list";
 @use "../theme/mixins" as *;
+@use "tint" as *;
 
 $side: 260px;
 $bar: 58px;
@@ -774,7 +775,7 @@ $open: 274px;
         font-variant-numeric: tabular-nums;
       }
     }
-    // The dot: green, red after a failure, blue while running.
+    // The dot: green, amber for warnings and while running, red after a failure.
     td:nth-child(6) {
       order: -1;
       width: 6px !important;
@@ -788,11 +789,16 @@ $open: 274px;
     .proxmox-invalid-row td:nth-child(6) {
       background: var(--danger) !important;
     }
-    .x-grid-row:has(td:nth-child(2) > .x-grid-cell-inner:empty)
-      td:nth-child(6) {
-      background: var(--brand) !important;
+    .proxmox-warning-row td:nth-child(6),
+    td.x-grid-row-loading:nth-child(6) {
+      background: var(--warning) !important;
     }
-    .proxmox-invalid-row td:nth-child(5) .x-grid-cell-inner::after {
+    .x-grid-row:has(> td.x-grid-row-loading:nth-child(6))
+      td:nth-child(5)
+      > .x-grid-cell-inner::after {
+      content: " running";
+    }
+    .proxmox-invalid-row td:nth-child(5) > .x-grid-cell-inner::after {
       content: " failed";
     }
     // "Dec 21 16:23:02": one word a line, the third line shows, and its seconds are cut off.
@@ -885,8 +891,18 @@ $open: 274px;
         }
       }
     }
-    .x-grid-header-ct .x-box-inner,
-    .x-grid-item-container {
+    // A narrow page has no room for the description: the end time goes, which Task history keeps.
+    @media (width < 1200px) {
+      .x-grid-header-ct .x-column-header:nth-child(2),
+      .x-grid-item td:nth-child(2) {
+        display: none !important;
+      }
+      .x-grid-header-ct .x-column-header:nth-child(6),
+      .x-grid-item td:nth-child(6) {
+        width: 210px !important;
+      }
+    }
+    .x-grid-header-ct .x-box-inner {
       width: 100% !important;
     }
     .x-grid-header-ct .x-box-target,
@@ -898,8 +914,39 @@ $open: 274px;
       position: relative !important;
       left: auto !important;
     }
-    .x-grid-item {
+    // The rows are as wide as the titles, a scroll bar or not.
+    .x-panel-body {
+      container-type: inline-size;
+    }
+    .x-grid-view {
+      overflow-x: hidden !important;
+    }
+    .x-scroller-spacer {
+      translate: -100vw; // it marks the stock columns' width, further than the panel goes
+    }
+    .x-grid-item-container {
       width: 100% !important;
+      overflow-x: clip; // or a click on the last cell slides the rows sideways and misses
+    }
+    .x-grid-item {
+      width: 100cqw !important;
+    }
+    .x-column-header-text-inner {
+      background: none !important; // the newest is always first
+    }
+    // The arrow to a task's log, under the one that folds the panel.
+    .x-action-col-cell,
+    .x-action-col-cell > .x-grid-cell-inner {
+      padding: 0;
+      overflow: visible;
+    }
+    .x-action-col-icon {
+      display: block;
+      translate: -8px 0;
+      height: 21px;
+      line-height: 21px;
+    }
+    .x-grid-item {
       tbody {
         display: block;
       }
@@ -907,7 +954,7 @@ $open: 274px;
         display: flex;
         align-items: center;
       }
-      td:nth-child(5) .x-grid-cell-inner {
+      td:nth-child(5) > .x-grid-cell-inner {
         color: var(--text);
       }
     }
@@ -1024,7 +1071,7 @@ $open: 274px;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .x-grid-cell:first-child .x-grid-cell-inner {
+    .x-grid-cell:first-child > .x-grid-cell-inner {
       padding-left: 24px;
     }
     > .x-panel-bodyWrap > .x-panel-body {
@@ -1119,6 +1166,9 @@ html > head {
     500 14px / 21px var(--crumb-font, "Blank Brackets", "Blank Quote"),
     $sans !important;
   font-feature-settings: var(--crumb-dot, normal) !important;
+  @supports (-webkit-app-region: none) {
+    font-variant-east-asian: ruby !important; // the dot's font, without its letters
+  }
   word-spacing: 999px;
   white-space: normal !important;
   &::before {
@@ -1144,11 +1194,11 @@ $crumb-states: (
 );
 @each $tag, $state in $crumb-states {
   :root:has(#{$selected}#{$state}) {
-    --crumb-font: #{$sans};
+    --crumb-font: #{$tint};
     --crumb-dot: "#{$tag}";
   }
 }
-// Which line names the page, by kind: VM, container and storage name the node last.
+// Which line names the page, by kind: VM, container, storage and network name the node last.
 @mixin crumb-line($n) {
   top: 18px - 21px * ($n - 1) !important;
   clip-path: inset(21px * ($n - 1) -10px 0 0);
@@ -1164,7 +1214,9 @@ $crumb-states: (
 #{$title}:is(#content > [id^="pveLXCConfig"] *) {
   @include crumb-line(3);
 }
-#{$title}:is(#content > [id^="PVE-storage-Browser"] *) {
+#{$title}:is(
+  #content > :is([id^="PVE-storage-Browser"], [id^="PVE-network-Browser"]) *
+) {
   @include crumb-line(2);
 }
 // Asked of the head, whose page comes after it, and not of the root: a change in the page then
@@ -1215,6 +1267,7 @@ html > head:has(~ body > #content > [id^="PVE-dc-Config"])::before {
   [id^="pveClusterTasks"]
   .x-grid-item
   td:nth-child(6)
-  .x-grid-cell-inner {
+  > .x-grid-cell-inner {
+  @include tinted;
   font-feature-settings: "ss13" !important;
 }

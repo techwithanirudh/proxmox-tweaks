@@ -251,6 +251,8 @@ $states: (
 .x-grid-header-hidden .x-grid-cell-first .x-grid-cell-inner {
   color: var(--text);
 }
-.x-grid-header-hidden .x-grid-cell:not(.x-grid-cell-first) .x-grid-cell-inner {
+.x-grid-header-hidden
+  .x-grid-cell:not(.x-grid-cell-first)
+  > .x-grid-cell-inner {
   color: var(--subtle);
 }

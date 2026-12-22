@@ -7,7 +7,7 @@ $dark-sheet: 'link[href*="theme-proxmox-dark"]';
 // The font draws a table's Yes, No and empty dash in colours of its own: palette 0 is light's
 // --text and --subtle, palette 1 dark's (tools/lite-font.py).
 @font-palette-values --pt-dark {
-  font-family: "Inter Variable";
+  font-family: "Inter Tint";
   base-palette: 1;
 }
 @mixin dark {

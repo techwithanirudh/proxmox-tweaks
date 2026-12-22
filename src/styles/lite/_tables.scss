@@ -93,7 +93,7 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 #{$headed} .x-grid-item .x-grid-cell-inner {
   color: var(--subtle);
 }
-#{$headed} .x-grid-item .x-grid-cell:first-child .x-grid-cell-inner {
+#{$headed} .x-grid-item .x-grid-cell:first-child > .x-grid-cell-inner {
   color: var(--text);
   font-weight: 500;
 }
@@ -133,6 +133,8 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     &::before {
       content: "No" !important;
       display: inline;
+      vertical-align: baseline;
+      font-weight: 400;
       width: auto;
       height: auto;
       background: none;
@@ -244,7 +246,7 @@ $members: "#{$cards} > [id^='pvePoolMembers']";
 );
 :is(#{$resources}, #{$members}) .x-grid-item {
   // The icon alone: the type's word, after it, is sized away.
-  td:first-child .x-grid-cell-inner {
+  td:first-child > .x-grid-cell-inner {
     padding-right: 0;
     font-size: 0;
     text-overflow: clip;
@@ -256,7 +258,7 @@ $members: "#{$cards} > [id^='pvePoolMembers']";
       font-size: 14px;
     }
   }
-  td:nth-child(2) .x-grid-cell-inner {
+  td:nth-child(2) > .x-grid-cell-inner {
     color: var(--text);
     font-weight: 500;
   }
@@ -366,7 +368,7 @@ $packages: "#{$cards} > [id^='proxmoxNodeAPTHistory'] .x-tabpanel-child.x-grid";
         font-weight: 500;
       }
     }
-    td:nth-child(1) .x-grid-cell-inner {
+    td:nth-child(1) > .x-grid-cell-inner {
       color: var(--subtle);
       font-weight: 400;
     }
@@ -420,7 +422,7 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     padding: 0;
   }
   .x-column-header:first-child,
-  .x-grid-row td:first-child .x-grid-cell-inner {
+  .x-grid-row td:first-child > .x-grid-cell-inner {
     text-align: left !important;
   }
   .x-grid-group-hd {
@@ -443,7 +445,7 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   .x-grid-item:first-child .x-grid-group-hd {
     box-shadow: inset 0 -1px var(--hairline);
   }
-  .x-grid-row td:nth-child(3) .x-grid-cell-inner {
+  .x-grid-row td:nth-child(3) > .x-grid-cell-inner {
     color: var(--text);
   }
   // A component Proxmox warns about is a badge, without the cell's orange and its icon.
@@ -479,6 +481,17 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     width: 100% !important;
   }
 }
+// A bridge's ports: each title in full.
+@include plan(
+  "#{$cards} > .x-panel [id^='pveSDNZoneBridgePortsPanel']",
+  (
+    (1, 1, auto, null, null),
+    (2, 2, 96px, null, null),
+    (3, 3, 172px, null, null),
+    (4, 4, 120px, null, null),
+    (5, 5, 104px, null, null)
+  )
+);
 // The access log: a whole date and time.
 #{$cards} > [id^="proxmoxAccessLogView"] {
   .x-column-header:nth-child(1),
@@ -539,7 +552,7 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   > [id^="pveStorageImageView"]
   .x-grid-item
   td:nth-child(6)
-  .x-grid-cell-inner {
+  > .x-grid-cell-inner {
   display: flex;
   align-items: center;
   box-sizing: content-box;
@@ -588,11 +601,8 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     }
   }
   .x-column-header :is(.x-column-header-inner, .x-column-header-text-container),
-  .x-grid-item td .x-grid-cell-inner {
+  .x-grid-item td > .x-grid-cell-inner {
     text-align: left !important;
-  }
-  .x-grid-item td:nth-child(3) .x-grid-cell-inner {
-    color: var(--text);
   }
 }
 @include plan(
@@ -621,13 +631,13 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
 #{$cards} > [id^="pveDcBackupView"] > .x-panel-bodyWrap {
   :is(
     .x-grid-header-ct .x-column-header:nth-child(4) .x-column-header-inner,
-    .x-grid-item td:nth-child(3) .x-grid-cell-inner
+    .x-grid-item td:nth-child(3) > .x-grid-cell-inner
   ) {
     padding-left: 20px !important;
   }
   :is(
     .x-grid-header-ct .x-column-header:first-child .x-column-header-inner,
-    .x-grid-item td:first-child .x-grid-cell-inner
+    .x-grid-item td:first-child > .x-grid-cell-inner
   ) {
     padding-right: 20px !important;
   }
@@ -637,7 +647,7 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   > [id^="pveDcBackupView"]
   .x-grid-item
   td:is(:nth-child(3), :nth-child(8))
-  .x-grid-cell-inner {
+  > .x-grid-cell-inner {
   color: var(--text) !important;
 }
 // A job's Enabled reads Yes or No, at the right, as in the userscript, not a tick.
@@ -655,7 +665,7 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   > [id^="pveDcBackupView"]
   .x-grid-item
   td:first-child
-  .x-grid-cell-inner {
+  > .x-grid-cell-inner {
   text-align: right !important;
   font-weight: 400 !important;
   @include yes-no;
@@ -673,6 +683,22 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     (8, 8, 0, null, null)
   )
 );
+@include plan(
+  "#{$cards} > [id^='pveTokenView']",
+  (
+    (1, 1, 300px, 1, null),
+    (2, 2, 200px, 2, "Token"),
+    (3, 3, 130px, 4, "Expires"),
+    (4, 4, auto, 3, null),
+    (5, 5, 190px, 5, null)
+  )
+);
+// A token's user reads "deploy @pve", the realm quieter. Proxmox floats it to the far edge.
+#{$cards} > [id^="pveTokenView"] td:first-child > .x-grid-cell-inner > span {
+  float: none !important;
+  color: var(--subtle);
+  font-weight: 400;
+}
 @include plan(
   "#{$cards} > [id^='pveACLView']",
   (
@@ -715,20 +741,97 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     (8, 6, 50px, null, null)
   )
 );
-// Permissions: who and the role in the text colour.
+// The cells that hold what a table is read for, in the text colour as in the userscript. The
+// rest stay quiet, and so do the dashes of the empty ones.
+$read: (
+  "pveZFSList": (
+    2,
+    3,
+    4,
+    5,
+    6,
+  ),
+  "pveACLView": (
+    2,
+    3,
+    4,
+  ),
+  "pveRoleView": (
+    2,
+    3,
+  ),
+  "pveGroupView": (
+    2,
+    3,
+  ),
+  "pveUserView": (3),
+  "pveTokenView": (
+    2,
+    5,
+  ),
+  "pveSDNZoneView": (
+    2,
+    4,
+  ),
+  "proxmoxNodeNetworkView": (4),
+  "pmxDiskList": (
+    3,
+    5,
+    8,
+  ),
+  "pveCertificatesView": (2),
+  "pveStorageContentView": (
+    2,
+    3,
+    4,
+  ),
+  "pveStorageTemplateView": (
+    2,
+    3,
+    4,
+  ),
+  "pveStorageImageView": (5),
+  "pveLxcNetworkView": (
+    2,
+    3,
+    4,
+    7,
+  ),
+);
+@each $id, $cells in $read {
+  @each $cell in $cells {
+    #{$cards}
+      > [id^="#{$id}"]
+      .x-grid-item
+      td:nth-child(#{$cell})
+      > .x-grid-cell-inner {
+      color: var(--text) !important;
+      &:empty::before {
+        color: var(--subtle);
+      }
+    }
+  }
+}
 #{$cards}
-  > [id^="pveACLView"]
+  > .x-panel
+  :is(
+    [id^="pveSecurityGroupList"],
+    [id^="pveSDNZoneBridgeView"],
+    [id^="pveSDNZoneBridgePortsPanel"]
+  )
   .x-grid-item
-  td:is(:nth-child(2), :nth-child(3))
   .x-grid-cell-inner {
   color: var(--text) !important;
+  &:empty::before {
+    color: var(--subtle);
+  }
 }
 // A rule's action, after its status dot, in the text colour.
 #{$cards}
   > [id^="pveFirewallRules"]
   .x-grid-item
   td:nth-child(4)
-  .x-grid-cell-inner {
+  > .x-grid-cell-inner {
   color: var(--text) !important;
 }
 @include plan(
@@ -784,6 +887,18 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     (7, 6, 0, null, null)
   )
 );
+// Proxmox gives the path more than the page has, which cut the status to "2…".
+@include plan(
+  "#{$cards} > [id^='proxmoxAccessLogView']",
+  (
+    (1, 1, 190px, null, null),
+    (2, 2, 150px, null, null),
+    (3, 3, 130px, null, null),
+    (4, 4, 80px, null, null),
+    (5, 5, auto, null, null),
+    (6, 6, 76px, null, null)
+  )
+);
 // On a narrow page the dates stay whole and the description takes what a long error does not.
 @media (width < 1200px) {
   @include plan(
@@ -809,6 +924,18 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   );
 }
 
+// ZFS: each column wide enough for its title.
+@include plan(
+  "#{$cards} > [id^='pveZFSList']",
+  (
+    (1, 1, auto, null, null),
+    (2, 2, 100px, null, null),
+    (3, 3, 100px, null, null),
+    (4, 4, 100px, null, null),
+    (5, 5, 118px, null, null),
+    (6, 6, 106px, null, null)
+  )
+);
 // Storage: ID, type, content, path, shared, enabled; no bandwidth limit. The content takes the
 // room left, at least 100px as in the userscript, so a narrow window keeps the later columns.
 @include plan(
@@ -835,7 +962,7 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   td:is(:nth-child(3), :nth-child(6)) .x-grid-cell-inner {
     color: var(--text);
   }
-  td:first-child .x-grid-cell-inner {
+  td:first-child > .x-grid-cell-inner {
     position: relative;
     padding-left: 44px !important;
     &::before {
@@ -866,7 +993,7 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   }
   // The dot's colour comes from the width of the word beside it: "running" is the only state
   // long enough to reach the green part of a gradient pinned to the cell's right edge.
-  td:nth-child(2) .x-grid-cell-inner {
+  td:nth-child(2) > .x-grid-cell-inner {
     position: relative;
     width: fit-content;
     padding-left: 26px !important;
@@ -1238,7 +1365,7 @@ $ct-net: "#{$cards} > [id^='pveLxcNetworkView']";
   tr {
     align-items: center;
   }
-  td:nth-child(7) .x-grid-cell-inner {
+  td:nth-child(7) > .x-grid-cell-inner {
     white-space: normal !important;
     overflow-wrap: anywhere;
   }
@@ -1299,6 +1426,16 @@ $pci: ".x-window [id^='pveMultiPCISelector']";
     display: block;
   }
   .x-tree-elbow-img.x-tree-expander {
+    rotate: 0deg;
+  }
+}
+
+// What a user or a token may do, in its window.
+.x-window[id^="userShowPermissionWindow"] {
+  .x-grid-item td {
+    @include tree-cell;
+  }
+  .x-grid-item .x-grid-tree-node-expanded td .x-tree-elbow-img.x-tree-expander {
     rotate: 0deg;
   }
 }
@@ -1370,7 +1507,11 @@ $pci: ".x-window [id^='pveMultiPCISelector']";
 }
 
 // Users: a person before each name.
-#{$cards} > [id^="pveUserView"] .x-grid-item td:first-child .x-grid-cell-inner {
+#{$cards}
+  > [id^="pveUserView"]
+  .x-grid-item
+  td:first-child
+  > .x-grid-cell-inner {
   position: relative;
   padding-left: 44px !important;
   &::before {
@@ -1390,7 +1531,7 @@ $pci: ".x-window [id^='pveMultiPCISelector']";
   > [id^="pveUserView"]
   .x-grid-item
   td:is(:nth-child(5), :nth-child(7))
-  .x-grid-cell-inner {
+  > .x-grid-cell-inner {
   color: var(--text) !important;
   white-space: pre !important;
   &:empty::before {
@@ -1419,17 +1560,17 @@ $pci: ".x-window [id^='pveMultiPCISelector']";
     .x-grid-item td:nth-child(1) {
       flex: none !important;
     }
-    .x-grid-item td:first-child .x-grid-cell-inner {
+    .x-grid-item td:first-child > .x-grid-cell-inner {
       padding-left: 44px !important;
     }
   }
 }
 #{$cards} > [id^="proxmoxNodeNetworkView"] .x-grid-item {
   td:nth-child(3),
-  td:nth-child(3) .x-grid-cell-inner {
+  td:nth-child(3) > .x-grid-cell-inner {
     overflow: visible !important;
   }
-  td:nth-child(7) .x-grid-cell-inner {
+  td:nth-child(7) > .x-grid-cell-inner {
     color: var(--text);
   }
 }
@@ -1441,17 +1582,17 @@ $pci: ".x-window [id^='pveMultiPCISelector']";
 // Task history: the description in the text colour, the rest dimmed, the start time not bold;
 // the status gets its dot from the font (ss13, in _wording).
 #{$cards} > [id^="proxmoxNodeTasks"] .x-grid-item {
-  td .x-grid-cell-inner {
+  td > .x-grid-cell-inner {
     color: var(--subtle) !important;
     font-weight: 400 !important;
   }
-  td:nth-child(4) .x-grid-cell-inner {
+  td:nth-child(4) > .x-grid-cell-inner {
     color: var(--text) !important;
   }
 }
 
 // High availability: every cell in the text colour, at the userscript's column widths.
-#{$cards} > [id^="pveHAStatus"] .x-grid-item td .x-grid-cell-inner {
+#{$cards} > [id^="pveHAStatus"] .x-grid-item td > .x-grid-cell-inner {
   color: var(--text) !important;
   font-weight: 400 !important;
 }
@@ -1548,7 +1689,7 @@ $apt: "#{$cards} > [id^='proxmoxNodeAPT']:not([id^='proxmoxNodeAPTHistory'], [id
       font-variant-numeric: tabular-nums;
     }
   }
-  > td:nth-child(3) .x-grid-cell-inner {
+  > td:nth-child(3) > .x-grid-cell-inner {
     color: var(--text);
   }
   > td:nth-child(4) {
@@ -1630,7 +1771,7 @@ $apt: "#{$cards} > [id^='proxmoxNodeAPT']:not([id^='proxmoxNodeAPTHistory'], [id
 
 // Snapshots: RAM reads from the left, as the other columns do.
 #{$cards} > [id^="pveGuestSnapshotTree"] {
-  .x-grid-item td:nth-child(2) .x-grid-cell-inner,
+  .x-grid-item td:nth-child(2) > .x-grid-cell-inner,
   .x-column-header:nth-child(2) .x-column-header-inner {
     text-align: left !important;
   }
@@ -1647,13 +1788,16 @@ $apt: "#{$cards} > [id^='proxmoxNodeAPT']:not([id^='proxmoxNodeAPTHistory'], [id
 // These tables fit any card. Ext still keeps the stock columns' width for them, which would
 // leave an empty scroll bar along the bottom. Each row is as wide as the card, not as what a
 // scroll bar at the side leaves of it, so the cells stay under their headers.
-$fits: "#{$cards} > :is([id^='pmxDiskList'], [id^='pveUserView'], [id^='pvePoolMembers'], [id^='pveResourceGrid'], [id^='proxmoxNodeTasks'], [id^='proxmoxAccessLogView'])";
+$fits: "#{$cards} > :is([id^='pmxDiskList'], [id^='pveBackupView'], [id^='pveStorageBackupView'], [id^='pveUserView'], [id^='pvePoolMembers'], [id^='pveResourceGrid'], [id^='proxmoxNodeTasks'], [id^='proxmoxAccessLogView']), #{$cards} > [id^='proxmoxNodeAPTHistory'] .x-border-layout-ct > .x-grid";
 #{$fits} > .x-panel-bodyWrap > .x-panel-body {
   container-type: inline-size;
   > :is(.x-grid-view, .x-tree-view) {
     overflow-x: hidden !important;
   }
-  .x-grid-item-container,
+  .x-grid-item-container {
+    width: 100% !important;
+    overflow-x: clip; // or a click on the last cell slides the rows sideways and misses
+  }
   .x-grid-item {
     width: 100cqw !important;
   }

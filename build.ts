@@ -61,10 +61,8 @@ const buildIcons = () =>
 const litePages = "https://[^/]+:8006/([?](?!console=)[^#]*)?(#.*)?";
 
 // The lite style's Inter also knows the userscript's wording: see tools/lite-font.py.
-const liteFont = () =>
-  readFileSync(join(root, "src/styles/lite/inter-lite.woff2")).toString(
-    "base64"
-  );
+const liteFont = (name: string) =>
+  readFileSync(join(root, `src/styles/lite/${name}.woff2`)).toString("base64");
 
 const interFont = () =>
   readFileSync(
@@ -126,7 +124,7 @@ const buildLite = () => {
 @license      MIT
 @preprocessor default
 ==/UserStyle== */`;
-  const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${liteFont()}) format("woff2")}${blankFaces()}:root{${icons}}${quickSelectors(css)}`;
+  const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${liteFont("inter-lite")}) format("woff2")}@font-face{font-family:"Inter Tint";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${liteFont("inter-tint")}) format("woff2")}${blankFaces()}:root{${icons}}${quickSelectors(css)}`;
   writeFileSync(
     join(root, `dist/${liteName}`),
     `${header}\n@-moz-document regexp("${litePages}") {\n${body}\n}\n`

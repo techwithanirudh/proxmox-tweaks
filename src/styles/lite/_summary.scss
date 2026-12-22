@@ -1167,12 +1167,22 @@ $dc-space: 576em / 2048; // Inter's space
       left: 0 !important;
       top: 0 !important;
       width: 100% !important;
+      // The card has its frame already: a line above the titles and one under them.
+      border: solid var(--hairline) !important;
+      border-width: 1px 0 !important;
+      border-radius: 0;
+      outline: 0;
+    }
+    .x-grid-item-container::after {
+      content: none;
     }
     > .x-panel-body {
       position: static !important;
       width: 100% !important;
       height: auto !important;
       border: 0 !important;
+      border-radius: 0 0 8px 8px;
+      overflow: hidden !important; // a row under the pointer has square corners
       background: var(--base);
     }
     .x-grid-view {
@@ -1182,9 +1192,10 @@ $dc-space: 576em / 2048; // Inter's space
     }
     .x-grid-cell-inner {
       padding-block: 12px;
+      font-size: 14px;
     }
     // Online: a dot, green or red, rather than a tick.
-    .x-grid-item td:nth-child(3) .x-grid-cell-inner > i {
+    .x-grid-item td:nth-child(3) > .x-grid-cell-inner > i {
       display: inline-block;
       width: 6px;
       height: 6px;
@@ -1205,7 +1216,7 @@ $dc-space: 576em / 2048; // Inter's space
       position: relative;
       width: 64px !important;
       height: 4px;
-      margin-top: 8px;
+      margin-top: 6px;
       border: 0;
       border-radius: 99px;
       background: var(--fill);
@@ -1237,7 +1248,7 @@ $dc-space: 576em / 2048; // Inter's space
       }
     }
     .x-column-header-first .x-column-header-inner,
-    .x-grid-cell:first-child .x-grid-cell-inner {
+    .x-grid-cell:first-child > .x-grid-cell-inner {
       padding-left: 20px;
     }
   }
@@ -1305,15 +1316,15 @@ $dc-space: 576em / 2048; // Inter's space
   }
   // Uptime reads from the left, as every column of the userscript's table.
   .x-column-header:nth-child(8),
-  td.x-grid-cell:nth-child(8) .x-grid-cell-inner {
+  td.x-grid-cell:nth-child(8) > .x-grid-cell-inner {
     text-align: left !important;
   }
   .x-column-header-last .x-column-header-inner,
-  .x-grid-cell:last-child .x-grid-cell-inner {
+  .x-grid-cell:last-child > .x-grid-cell-inner {
     padding-right: 20px;
   }
   .x-grid-item {
-    td:first-child .x-grid-cell-inner {
+    td:first-child > .x-grid-cell-inner {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -1327,7 +1338,7 @@ $dc-space: 576em / 2048; // Inter's space
         background: var(--danger);
       }
     }
-    &:has(td:nth-child(3) .good) td:first-child .x-grid-cell-inner::before {
+    &:has(td:nth-child(3) .good) td:first-child > .x-grid-cell-inner::before {
       background: var(--success);
     }
     td:is(:nth-child(2), :nth-child(5), :nth-child(8)) .x-grid-cell-inner {
@@ -1335,7 +1346,7 @@ $dc-space: 576em / 2048; // Inter's space
       font-variant-numeric: tabular-nums;
     }
     // The support level as a badge.
-    td:nth-child(4) .x-grid-cell-inner {
+    td:nth-child(4) > .x-grid-cell-inner {
       display: inline-block;
       max-width: calc(100% - 24px);
       box-sizing: border-box;

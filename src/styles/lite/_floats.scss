@@ -492,7 +492,9 @@ $list: ".x-boundlist.x-layer";
       min-width: 112px;
     }
   }
-  .x-column-header:nth-last-child(1 of :not([style*="display: none"])),
+  // Ext's own mark for the last title that shows: finding it by its style made every layout six
+  // times slower, on any page.
+  .x-column-header.x-column-header-last,
   .x-grid-cell:last-child {
     flex: 1 1 auto;
     min-width: 124px;
@@ -505,6 +507,20 @@ $list: ".x-boundlist.x-layer";
   .x-column-header-inner {
     padding-inline: 8px;
   }
+  // A list with nothing in it says so, rather than titles over nothing.
+  &:not(:has(.x-grid-item, .x-grid-empty)) .x-grid-header-ct {
+    box-shadow: none;
+    .x-box-inner {
+      visibility: hidden;
+    }
+    &::before {
+      content: "Nothing to choose from";
+      position: absolute;
+      inset: 0 14px;
+      color: var(--subtle);
+      font: 400 14px / 30px $sans;
+    }
+  }
   .x-grid-cell-inner {
     position: relative;
     padding: 9px 8px 10px;
@@ -512,7 +528,7 @@ $list: ".x-boundlist.x-layer";
     font: 400 14px / 21px $sans;
   }
   .x-column-header:first-child .x-column-header-inner,
-  .x-grid-cell:first-child .x-grid-cell-inner {
+  .x-grid-cell:first-child > .x-grid-cell-inner {
     padding-left: 14px;
   }
   :is(.x-grid-item-selected, .x-grid-item-over) .x-grid-cell::before {
@@ -620,7 +636,7 @@ $rows: min(396px, calc(100vh - 192px)); // twelve rows, or what the window has r
   }
   // A storage or network is "local (pt-test)": the node leaves the name for its own column, dimmed.
   .x-grid-cell:has(.fa-database, .fa-th, .fa-sdn) {
-    & + .x-grid-cell .x-grid-cell-inner {
+    & + .x-grid-cell > .x-grid-cell-inner {
       display: block;
       direction: ltr;
       line-height: 33px;
@@ -676,7 +692,7 @@ $rows: min(396px, calc(100vh - 192px)); // twelve rows, or what the window has r
     background: var(--interact);
   }
   // "100 (web)" in a right-to-left line reads "web 100", its brackets blank.
-  .x-grid-cell:nth-child(2) .x-grid-cell-inner {
+  .x-grid-cell:nth-child(2) > .x-grid-cell-inner {
     display: flex;
     flex-direction: row-reverse;
     align-items: center;
@@ -687,7 +703,7 @@ $rows: min(396px, calc(100vh - 192px)); // twelve rows, or what the window has r
     color: var(--text);
     font:
       500 13px / 20px "Blank Brackets",
-      $sans;
+      $sans; // _wording.scss adds the font that dims the ID
     word-spacing: 4px;
   }
   [class^="proxmox-tag-"] {

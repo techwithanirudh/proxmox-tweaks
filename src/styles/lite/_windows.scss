@@ -69,6 +69,9 @@ $any: ".x-window:not(.x-toast)";
   .x-tool-over::before {
     background: var(--tint);
   }
+  .x-tool-tool-el {
+    opacity: 1;
+  }
   // The reset tool only matters once something changed.
   .x-tool-disabled:has(> .x-tool-tool-el:not(.x-tool-img)) {
     visibility: hidden;

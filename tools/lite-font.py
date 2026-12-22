@@ -36,13 +36,21 @@ where the userscript rewrites text:
 - cv94, a guest's ID: digits that are all of their run go dimmed. In a right-to-left line the
   "100" of "100 (web)" is such a run.
 
+Chrome on a Mac draws a font that holds colour glyphs without the system's stroke weight, so
+all of its text comes out a tenth lighter. The colours therefore live in a font of their own,
+for the few places that need them (lite/_wording.scss's tinted). There "ruby" turns every glyph
+without a colour into .notdef, so Chrome draws those letters from the plain font, and the
+coloured letters are cut a little heavier to match them.
+
 Run it after changing wording.ts, with fontTools and brotli installed:
 
     python3 tools/lite-font.py
 
-It writes src/styles/lite/inter-lite.woff2, which build.ts embeds in the lite style.
+It writes src/styles/lite/inter-lite.woff2 and inter-tint.woff2, which build.ts embeds in the
+lite style.
 """
 
+import copy
 import math
 import re
 from pathlib import Path
@@ -51,17 +59,24 @@ from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.ttLib import TTFont
 from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.filterPen import DecomposingFilterPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.svgLib.path import parse_path
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.ttLib.tables._f_v_a_r import Axis
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
+from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.varLib.builder import buildVarData, buildVarRegionList, buildVarStore
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
 TARGET = ROOT / "src/styles/lite/inter-lite.woff2"
+TINTED = ROOT / "src/styles/lite/inter-tint.woff2"
+# The weight that draws a coloured letter as dark as a Mac draws the plain font's 400.
+HEAVY = 460
+# The palette entry that stands for the text's own colour.
+OWN = 0xFFFF
 WORDING = (ROOT / "src/scripts/lib/wording.ts").read_text()
 
 # Words the userscript renames in tables and menus outside wording.ts.
@@ -182,6 +197,8 @@ DOTTED = {"Accept": SUCCESS, "Drop": DANGER, "Reject": WARNING}
 # A task's status, for ss13 on the Tasks page's status column: a dot before it, green for OK;
 # an error loses Ext's "Error: " and goes red, dot and words; warnings go amber.
 DOT, DOT_GAP = 6, 8  # px
+# Proxmox writes "WARNINGS: 2" itself and gives its tables "Warning: 2".
+WARNED = {"pt.warnings": "WARNINGS", "pt.warning": "Warning"}
 # The breadcrumb's status dot, as shell/title-bar.ts draws it 10px after the page's name, for
 # ss01 to ss03 and ss05 on the title: its brackets or quotes go, the closing one a dot, grey for
 # stopped, green for running or online, amber for paused, red for offline.
@@ -242,12 +259,16 @@ def names():
     return [n for n in found if n != "Hard"]
 
 
-def renames():
+def renaming():
     body = between("const RENAME: Record<string, string> = {", "\n};")
     pattern = r'^\s*(?:"(?P<q>[^"]+)"|(?P<b>[A-Za-z_]\w*)):\s*"(?P<v>[^"]+)"'
     pairs = {m["q"] or m["b"]: m["v"] for m in re.finditer(pattern, body, re.M | re.S)}
     pairs.update(EXTRA)
-    return {k: v for k, v in pairs.items() if k != v}
+    return pairs
+
+
+def renames():
+    return {k: v for k, v in renaming().items() if k != v}
 
 
 def values():
@@ -295,6 +316,29 @@ def merge(font, fea):
         systems = [script.Script.DefaultLangSys] + [r.LangSys for r in script.Script.LangSysRecord]
         for system in filter(None, systems):
             system.FeatureIndex = list(system.FeatureIndex) + added
+            system.FeatureCount = len(system.FeatureIndex)
+
+
+def missing(font, kept):
+    """ruby: every glyph but the kept ones becomes .notdef, after all the other features."""
+    gone = ot.SingleSubst()
+    gone.mapping = {g: ".notdef" for g in font.getGlyphOrder() if g != ".notdef" and g not in kept}
+    lookup = ot.Lookup()
+    lookup.LookupType, lookup.LookupFlag, lookup.SubTable, lookup.SubTableCount = 1, 0, [gone], 1
+    table = font["GSUB"].table
+    table.LookupList.Lookup.append(lookup)
+    table.LookupList.LookupCount = len(table.LookupList.Lookup)
+    record = ot.FeatureRecord()
+    record.FeatureTag, record.Feature = "ruby", ot.Feature()
+    record.Feature.FeatureParams = None
+    record.Feature.LookupListIndex = [table.LookupList.LookupCount - 1]
+    record.Feature.LookupCount = 1
+    table.FeatureList.FeatureRecord.append(record)
+    table.FeatureList.FeatureCount = len(table.FeatureList.FeatureRecord)
+    for script in table.ScriptList.ScriptRecord:
+        systems = [script.Script.DefaultLangSys] + [r.LangSys for r in script.Script.LangSysRecord]
+        for system in filter(None, systems):
+            system.FeatureIndex = [*system.FeatureIndex, table.FeatureList.FeatureCount - 1]
             system.FeatureCount = len(system.FeatureIndex)
 
 
@@ -637,19 +681,39 @@ def main():
     sched += [f"pt.month{m}" for m in range(1, 13)]
     extra = celled + wayed + anyed + typed + summed + spanned + noded + zeroed + footed + kinded + sched + ["pt.none"]
     drawn = [f"pt.icon.{n}" for n in (TREE, ARROWS)]
-    font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn + ["pt.ok", "pt.warnings"])
-    for name in added + held + extra + ["pt.ok", "pt.warnings"]:
+    font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn + ["pt.ok", *WARNED])
+    for name in added + held + extra + ["pt.ok", *WARNED]:
         font["glyf"].glyphs[name] = Glyph()
         font["hmtx"].metrics[name] = (0, 0)
         font["gvar"].variations[name] = []
     # A coloured copy of each letter the coloured words use: a composite of the letter, with
-    # its advance, whose COLR layer is the letter in its palette entry.
+    # its advance, whose COLR layer is the letter, cut heavier, in its palette entry.
     paint = {}
+    bold = instantiateVariableFont(TTFont(SOURCE), {"wght": HEAVY})
+
+    def heavy(base):
+        if base not in bold["glyf"].glyphs or bold["glyf"][base].numberOfContours == 0:
+            return base
+        name = f"pt.heavy.{base}"
+        if name not in font["glyf"].glyphs:
+            pen = TTGlyphPen(None)
+            bold.getGlyphSet()[base].draw(DecomposingFilterPen(pen, bold.getGlyphSet()))
+            shape = pen.glyph()
+            shape.recalcBounds(font["glyf"])
+            # Its wider advance shared out on both sides.
+            nudge = (font["hmtx"].metrics[base][0] - bold["hmtx"].metrics[base][0]) // 2
+            shape.coordinates.translate((nudge, 0))
+            shape.recalcBounds(font["glyf"])
+            font.setGlyphOrder(font.getGlyphOrder() + [name])
+            font["glyf"].glyphs[name] = shape
+            font["hmtx"].metrics[name] = (font["hmtx"].metrics[base][0], shape.xMin)
+            font["gvar"].variations[name] = []
+        return name
 
     def tint(base, entry):
         name = f"pt.colour{entry}.{base}"
         if name not in paint:
-            paint[name] = (base, entry)
+            paint[name] = (heavy(base), entry)
             letter = Glyph()
             letter.numberOfContours = -1
             part = GlyphComponent()
@@ -660,6 +724,10 @@ def main():
             font["hmtx"].metrics[name] = font["hmtx"].metrics[base]
             font["gvar"].variations[name] = []
         return name
+
+    def own(text):
+        """A word beside a dot, in the text's colour: Chrome draws a phrase from one font."""
+        return " ".join(tint(glyph[c], OWN) for c in text)
 
     for phrase, entry in COLOURED.items():
         for c in phrase:
@@ -686,7 +754,12 @@ def main():
     quote = glyph["'"]
     printable = [glyph[chr(c)] for c in range(32, 127) if chr(c) in glyph]
     red = [tint(g, TEXT_DANGER) for g in printable]
+    amber_words = {
+        name: " ".join(tint(glyph[c], TEXT_WARNING) for c in word) for name, word in WARNED.items()
+    }
     amber = [tint(g, TEXT_WARNING) for g in printable]
+    for phrase in (*DOTTED, "OK"):
+        own(phrase)
     ring, clip, store = spinner(font)
     font["COLR"] = buildCOLR(
         {**{n: [(base, entry)] for n, (base, entry) in paint.items()}, "pt.spin": ring},
@@ -700,7 +773,7 @@ def main():
 
     def painted(text):
         if text in DOTTED:
-            return f"{dots[DOTTED[text]]} {seq(text)}"
+            return f"{dots[DOTTED[text]]} {own(text)}"
         entry = COLOURED.get(text)
         if entry is None:
             return seq(text)
@@ -919,11 +992,11 @@ def main():
         "lookup STATUS {",
         f"  sub {seq('Error: ')} by {dots[DANGER]};",
         f"  sub {seq('OK')} by pt.ok;",
-        f"  sub {seq('WARNINGS')} by pt.warnings;",
+        *(f"  sub {seq(word)} by {name};" for name, word in WARNED.items()),
         "} STATUS;",
         "lookup MARK {",
-        f"  sub pt.ok by {dots[SUCCESS]} {seq('OK')};",
-        f"  sub pt.warnings by {dots[WARNING]} {seq('WARNINGS')};",
+        f"  sub pt.ok by {dots[SUCCESS]} {own('OK')};",
+        *(f"  sub {name} by {dots[WARNING]} {word};" for name, word in amber_words.items()),
         "} MARK;",
         "lookup SPREAD {",
         f"  sub [{dots[DANGER]} @RED] @PLAIN' lookup REDDEN;",
@@ -941,6 +1014,11 @@ def main():
     for name in names():
         if drawable(name) and name[0].isupper() and len(name) > 1:
             lines.append(f"  ignore sub {space} {glyph[name[0]]}' {seq(name[1:])};")
+    # A phrase wording.ts keeps as it is, such as "AMD Secure Encrypted Virtualization (SEV)".
+    for phrase in (k for k, v in renaming().items() if k == v and drawable(k)):
+        text = f" {phrase}"
+        for at in (i for i in range(1, len(text)) if text[i - 1] == " " and text[i].isupper()):
+            lines.append(f"  ignore sub {seq(text[:at])} {glyph[text[at]]}' {seq(text[at + 1:])};")
     lines.append(f"  sub {space} @UC' lookup LOWER @W;")
     lines.append("} ss19;")
     # "Create: Volume Group" reads "Create volume group", as wording.ts's label() has it.
@@ -958,8 +1036,17 @@ def main():
 
     merge(font, "\n".join(lines))
     font.flavor = "woff2"
-    font.save(TARGET)
-    print(f"{TARGET.relative_to(ROOT)}: {len(pairs)} renames, {len(kept)} values, {TARGET.stat().st_size} bytes")
+    plain = copy.deepcopy(font)
+    for table in ("COLR", "CPAL"):
+        del plain[table]
+    for name in plain.getGlyphOrder():
+        if name.startswith("pt.heavy."):
+            plain["glyf"].glyphs[name] = Glyph()
+    missing(font, {*paint, "pt.spin"})
+    for path, made in ((TARGET, plain), (TINTED, font)):
+        made.save(path)
+        print(f"{path.relative_to(ROOT)}: {path.stat().st_size} bytes")
+    print(f"{len(pairs)} renames, {len(kept)} values")
 
 
 if __name__ == "__main__":

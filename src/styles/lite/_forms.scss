@@ -14,11 +14,12 @@
 $seen: ":not(.x-hidden-display, .x-hidden-offsets, [aria-hidden='true'])";
 $shown: ':not(.x-hidden-display, .x-hidden-offsets, [style*="display: none"])';
 // Tables Ext sizes from their box keep the dialog in Proxmox's layout. A node priority list,
-// as in an HA node affinity rule, is a plain last row, so its dialog joins the grid. So do a
-// webhook's headers and secrets, each a field with a list in it. Tables and group boxes count
-// only while their tab is open, so a dialog's first tab looks the same when it opens again. A
-// backup job's guests always count, as its other tabs hold choices the grid has no place for.
-$sized: ".x-grid#{$seen}:not([id^='pveNodePrioritySelector'], [id^='pmxWebhookKeyValueList'] *, [aria-hidden='true'] *), .x-grid[id^='vmselector']";
+// as in an HA node affinity rule, is a plain last row, so its dialog joins the grid. So does a
+// table inside a field: a webhook's headers and secrets, a mount point's ID mapping, the lists
+// of tags. Tables and group boxes count only while their tab is open, so a dialog's first tab
+// looks the same when it opens again. A backup job's guests always count, as its other tabs hold
+// choices the grid has no place for.
+$sized: ".x-grid#{$seen}:not([id^='pveNodePrioritySelector'], .x-form-item *, [id^='pveListField'] *, [id^='pveTagColorGrid'], [id^='vmcpuflagselector'], [aria-hidden='true'] *), .x-grid[id^='vmselector']";
 $hidden: ':is(.x-hidden-display, .x-hidden-offsets, [style*="display: none"])';
 $dlg: '.x-window:not(.x-message-box, .x-toast):has(> .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt .x-form-item):not([id*="Wizard"], :has(.x-fieldset:not([aria-hidden="true"] *), .x-form-radio-group, #{$sized}))';
 $grid: "#{$dlg} > .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt > .x-autocontainer-innerCt";
@@ -39,6 +40,21 @@ $advanced: ".x-container:has(> * > * > hr, > * > hr)";
 $rule: ".x-container > * > * > hr, .x-container > * > hr";
 // The userscript's groups, by field name, and their titles.
 $groups: (
+  "Mail server": (
+    server,
+    mode,
+    port,
+    username,
+    password,
+    authentication,
+  ),
+  "Connection": (
+    server1,
+    server2,
+    port,
+    mode,
+    verify,
+  ),
   "Start and shutdown": (
     onboot,
     order,
@@ -117,6 +133,9 @@ $bulk-rows: "#{$fit-body} > .x-box-inner > .x-box-target";
 $bulk: ".x-window:has(#{$bulk-rows} > .x-fieldset ~ [id^='vmselector'])";
 // A CPU type is taller than the window Proxmox gives it, which cuts its table of flags.
 $cpu: '.x-window[id^="pveCpuTypeEdit"]';
+$flag-window: '#{$dlg}:is([id^="pveQemuProcessorEdit"], [id^="pveCpuTypeEdit"])';
+// My settings, told by its terminal options.
+$settings: '.x-window:has(input[name="letterSpacing"])';
 @mixin flow {
   display: flex !important;
   flex-direction: column;
@@ -184,7 +203,7 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
     }
   }
 }
-:is(#{$dlg}, #{$wizard}, #{$cols}, #{$destroy}, #{$bulk}) {
+:is(#{$dlg}, #{$wizard}, #{$cols}, #{$destroy}, #{$bulk}, #{$settings}) {
   @include flow;
 }
 #{$cpu} {
@@ -207,7 +226,7 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
 }
 // A dialog taller than the window, such as an OpenID realm's, stops 16px short of each edge and
 // scrolls its fields, keeping its title and buttons in view.
-:is(#{$dlg}, #{$bulk}) {
+:is(#{$dlg}, #{$bulk}, #{$settings}) {
   @include fits;
 }
 // The dialogs that keep Proxmox's own layout (a backup job, a mount point, a PCI mapping) do the
@@ -244,6 +263,487 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
   }
 }
 
+// A table in a dialog as one rounded card, with rows as tall as any other table's. Ext sized it
+// for its own layout, so it takes its size here.
+@mixin table-card {
+  border-radius: 8px;
+  overflow: hidden;
+  overflow-clip-margin: 0;
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+  > .x-panel-bodyWrap {
+    display: flex;
+    flex-direction: column;
+    height: 100% !important;
+    border-radius: 8px;
+    overflow: clip !important;
+    overflow-clip-margin: 0;
+    > * {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      flex: none;
+    }
+    > .x-grid-header-ct {
+      border-width: 0 0 1px !important;
+      border-color: var(--line);
+      border-radius: 0;
+      outline: none;
+    }
+    > .x-grid-header-ct-hidden {
+      display: none !important;
+    }
+    > .x-grid-body {
+      flex: 0 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: auto !important;
+      border: 0 !important;
+      > :is(.x-grid-view, .x-tree-view) {
+        flex: 0 1 auto;
+        min-height: 0;
+        height: auto !important;
+        border-radius: 0 0 8px 8px;
+        overflow: hidden auto !important;
+      }
+    }
+    > .x-grid-header-ct-hidden ~ .x-grid-body {
+      flex-grow: 1;
+      > :is(.x-grid-view, .x-tree-view) {
+        flex-grow: 1;
+        border-radius: 8px;
+      }
+    }
+  }
+  .x-panel-bodyWrap,
+  .x-grid-header-ct,
+  .x-grid-header-ct > .x-box-inner,
+  .x-grid-header-ct > .x-box-inner > .x-box-target,
+  .x-grid-body,
+  .x-grid-view,
+  .x-tree-view,
+  .x-grid-item-container,
+  .x-grid-item {
+    width: 100% !important;
+  }
+  .x-grid-item-container::after {
+    content: none;
+  }
+  .x-grid-cell {
+    vertical-align: middle;
+  }
+  .x-grid-cell:not(:last-child:not(:first-child), .x-selmodel-column)
+    > .x-grid-cell-inner {
+    padding: 9px 8px 9px 10px !important;
+  }
+}
+// Such a card whose cells are fields, with columns that share the width: Ext shared it out before
+// the table had any.
+@mixin field-table {
+  @include table-card;
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  .x-column-header,
+  td {
+    position: static !important;
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 0;
+  }
+  .x-grid-header-ct .x-box-target,
+  .x-grid-item tr {
+    position: static !important;
+    display: flex;
+    align-items: center;
+    width: 100% !important;
+  }
+  .x-grid-cell:not(.x-selmodel-column) > .x-grid-cell-inner {
+    height: auto !important;
+    padding: 6px 4px 6px 10px !important;
+    overflow: visible;
+  }
+  .x-grid-item td.x-grid-cell .x-form-item {
+    margin: 0 !important;
+  }
+  td > .x-grid-cell-inner > .x-form-item {
+    width: 100% !important;
+  }
+  .x-grid-cell-special {
+    border: 0 !important;
+  }
+  > .x-panel-bodyWrap {
+    height: auto !important;
+    > .x-grid-body {
+      position: relative !important;
+      top: 0 !important;
+      height: auto !important;
+      > .x-grid-view {
+        height: auto !important;
+        min-height: 38px;
+        max-height: 240px;
+      }
+    }
+  }
+}
+@mixin id-map {
+  // A container's ID mapping: its name over the box, the Add and Clear buttons under it, and the
+  // table only once it holds a mapping. Ext laid it out at no width. The class three times gives
+  // $item's weight without its style check, which would restyle every table Ext lays out.
+  [id^="pveLxcIdMapField"].x-form-item.x-form-item.x-form-item {
+    > .x-form-item-label {
+      display: none !important;
+    }
+    :is(.x-box-layout-ct, .x-box-inner, .x-box-target, .x-box-item):not(
+      .x-grid,
+      .x-grid *
+    ) {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+    }
+    > .x-form-item-body > .x-box-layout-ct > .x-box-inner > .x-box-target {
+      display: flex !important;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .x-form-type-checkbox {
+      display: block !important;
+      > .x-form-item-label {
+        display: block !important;
+        width: auto !important;
+        margin: 0 0 8px !important;
+        padding: 0 !important;
+        color: var(--text);
+        @include type(14px, 500, 21px);
+        > .x-form-item-label-inner {
+          width: auto !important;
+        }
+      }
+      > .x-form-item-body {
+        display: block !important;
+        height: auto !important;
+      }
+    }
+    .x-grid {
+      @include field-table;
+      left: 0 !important;
+      top: 0 !important;
+      &:not(:has(.x-grid-item)) {
+        display: none !important;
+      }
+      // Each column's title names its fields.
+      input::placeholder {
+        color: transparent !important;
+      }
+      .x-column-header:last-child,
+      td:last-child {
+        flex: 0 0 48px;
+      }
+    }
+    .x-container > .x-box-inner > .x-box-target {
+      display: flex !important;
+      gap: 8px;
+      > .x-btn {
+        @include plain-button;
+        position: relative !important;
+        left: 0 !important;
+        width: auto !important;
+        height: 36px !important;
+        padding: 0 12px !important;
+      }
+    }
+  }
+}
+// A list of fields without its table: nothing until a row is added, then plain rows.
+@mixin bare-rows {
+  .x-grid:not(:has(.x-grid-item)) {
+    display: none !important;
+  }
+  .x-grid,
+  .x-grid-body,
+  .x-grid-view {
+    position: relative !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    border: 0 !important;
+    background: none;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  .x-grid .x-panel-bodyWrap {
+    overflow: visible;
+  }
+  .x-grid-header-ct {
+    display: none !important;
+  }
+  .x-grid-item td.x-grid-cell .x-field.x-form-item {
+    margin: 0 !important;
+  }
+  .x-grid-item {
+    border: 0;
+    box-shadow: none !important;
+    background: none;
+  }
+  .x-grid-item-container::after {
+    content: none !important;
+  }
+  .x-grid-cell-inner {
+    padding: 0 8px 8px 0 !important;
+    overflow: visible;
+  }
+  // The bin at the height of the fields beside it.
+  .x-grid-cell-inner > .x-btn {
+    margin-top: 6px;
+  }
+}
+// Lists of tags: only the button until one is added, then plain rows over it, under the list's
+// name, which Proxmox writes as an empty field. A tag's colours keep their table, as a card.
+@mixin tag-lists {
+  #{$item}:has(+ :is([id^="pveListField"], [id^="pveTagColorGrid"])) {
+    order: 450;
+    margin-bottom: 0 !important;
+    > .x-form-item-body {
+      display: none !important;
+    }
+  }
+  [id^="pveListField"] {
+    @include bare-rows;
+    .x-grid.x-panel.x-panel-default {
+      order: 451 !important;
+      flex: 1 1 100%;
+      margin: 0 !important;
+    }
+    .x-btn:not(.x-grid *) {
+      @include plain-button;
+      order: 452;
+      position: relative !important;
+      left: 0 !important;
+      height: 36px !important;
+      margin: 0 0 20px !important;
+      padding: 0 12px !important;
+    }
+  }
+  .x-grid[id^="pveTagColorGrid"] {
+    @include field-table;
+    order: 451 !important;
+    flex: 1 1 100%;
+    margin: 0 0 20px;
+    overflow: visible !important;
+    :is(.x-column-header, td):first-child {
+      flex: 0 0 40px;
+    }
+    // A colour's own box, as tall as the field beside it.
+    [id^="pveColorPicker"]:is(
+      .x-form-item,
+      .x-box-layout-ct,
+      .x-box-inner,
+      .x-form-item-body
+    ),
+    [id^="pveColorPicker"] .x-box-item:not(.x-form-item) {
+      height: 36px !important;
+    }
+    [id^="pveColorPicker"] .x-box-item:not(.x-form-item) {
+      flex: 0 0 36px !important;
+      border-color: var(--line) !important;
+      border-radius: 8px;
+    }
+    td.x-grid-cell.x-grid-td:last-child > .x-grid-cell-inner {
+      padding-right: 12px !important;
+    }
+    > .x-panel-bodyWrap {
+      height: auto !important;
+      overflow: visible !important;
+      > .x-grid-header-ct {
+        border-radius: 8px 8px 0 0;
+      }
+      // Its buttons on the line of its name.
+      > .x-toolbar {
+        position: absolute !important;
+        top: -36px !important;
+        right: 0;
+        left: auto !important;
+        width: auto !important;
+        height: 32px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: none !important;
+        .x-box-inner,
+        .x-box-target {
+          position: static !important;
+          display: flex;
+          flex-direction: row-reverse;
+          gap: 8px;
+          width: auto !important;
+          height: auto !important;
+          overflow: visible !important;
+        }
+        .x-btn {
+          @include plain-button;
+          position: static !important;
+          height: 32px !important;
+          padding: 0 12px !important;
+        }
+      }
+    }
+  }
+}
+// The dialogs with a part of their own.
+@mixin one-offs {
+  // A field whose window's title is its name, such as the VM state's storage, and SSH keys.
+  #{$item}.x-form-item-no-label:not(:is(#{$pair}, [id^="pveFirewallLograte"]) *)
+    > .x-form-item-label:has(> * > .x-form-item-label-text:empty) {
+    display: none !important;
+  }
+  // WebAuthn's and U2F's notes close the form as a hint, after the button that fills it in.
+  .x-component:has(> .pmx-hint):not(.x-form-item, .x-form-item *) {
+    order: 450;
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    height: auto !important;
+    margin: 0 0 20px !important;
+    padding: 8px 12px !important;
+    border-radius: 8px;
+    background: var(--warning-tint) !important;
+    color: var(--text-warning) !important;
+    @include type(13px, 400, 19px);
+  }
+  &:has([name="rp"]) .x-box-target > .x-btn.x-box-item {
+    @include plain-button;
+    order: 440;
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+    height: 36px !important;
+    margin: 0 0 20px auto !important;
+    padding: 0 12px !important;
+  }
+  // The firewall's log limit: so many a second, side by side.
+  [id^="pveFirewallLograteInputPanel"] {
+    .x-form-type-checkbox#{$shown} {
+      order: 190 !important;
+      flex-basis: 100%;
+      margin-bottom: 20px !important;
+    }
+    .x-box-item {
+      flex-basis: calc(50% - 8px) !important;
+    }
+    .x-box-item:not(.x-form-item, .x-container, .x-panel) {
+      display: none !important;
+    }
+    .x-form-item-no-label > .x-form-item-label .x-form-item-label-text::before {
+      content: "Per";
+    }
+  }
+  // A container's variables: the names and values in line with their fields, and a button as
+  // wide as its words.
+  [id^="pveLxcEnvInputPanel"] .x-box-target {
+    align-items: center;
+    > .x-btn {
+      @include plain-button;
+      flex: none !important;
+      width: auto !important;
+      height: 36px !important;
+      padding: 0 12px !important;
+      &:not(:only-child) {
+        flex: 0 0 40px !important;
+        padding: 0 !important;
+      }
+    }
+    > :nth-child(2) {
+      flex: 0 0 16px !important;
+      height: auto !important;
+      text-align: center;
+    }
+    > :nth-child(3) {
+      flex-grow: 2 !important;
+    }
+    // The titles' row has no bin, so it leaves its room.
+    &:not(:has(> .x-btn)) {
+      box-sizing: border-box;
+      padding-right: 48px;
+    }
+  }
+  // A bandwidth fills the row, its unit after it.
+  [id^="pveBandwidthField"] {
+    .x-box-target {
+      align-items: center;
+    }
+    .x-form-readonly.x-box-item {
+      flex: none !important;
+      width: 40px !important;
+    }
+    input {
+      text-align: left !important;
+    }
+  }
+  // What a container may do: "NFS (privileged only)", each on the line of its box.
+  [id^="pveLxcFeaturesInputPanel"]
+    #{$item}.x-form-type-checkbox:has(.x-form-cb-label:not(:empty)) {
+    flex-direction: row !important;
+    justify-content: flex-start;
+    align-items: center !important;
+    gap: 0;
+    .x-form-item-body,
+    .x-form-cb-wrap,
+    .x-form-cb-wrap-inner {
+      display: contents !important;
+    }
+    .x-form-cb {
+      margin: 0 8px 0 0 !important;
+    }
+    > .x-form-item-label {
+      order: 1;
+      font-weight: 400 !important;
+    }
+    .x-form-cb-label {
+      order: 2;
+      padding: 0 !important;
+      margin: 0 0 0 4px !important;
+      &::before {
+        content: "(";
+      }
+      &::after {
+        content: ")";
+      }
+    }
+  }
+  // Hotplug's choices in line with their title, as far apart as any other boxes.
+  [id^="pveHotplugFeatureSelector"] {
+    > .x-form-item-body {
+      padding: 0 !important;
+    }
+    .x-form-check-group > .x-form-item {
+      display: block !important;
+      height: 33px !important;
+      margin: 0 !important;
+      > .x-form-item-label {
+        display: none !important;
+      }
+    }
+  }
+  // The window of SSH keys holds nothing else, so they get the room.
+  [id^="pveQemuSSHKeyInputPanel"] textarea.x-form-text-default {
+    height: min(252px, calc(100vh - 260px)) !important;
+  }
+  // Values of one line, though they may hold more.
+  [id^="PVE-qemu-Smbios1InputPanel"] textarea.x-form-text-default {
+    height: 36px !important;
+    overflow: hidden;
+    resize: none;
+  }
+}
 // A wrapping row rather than a grid: two fields share a row at half the width each, and a field
 // left alone at the end of its run grows to the full row, as the userscript widens it.
 @mixin form-grid {
@@ -264,7 +764,7 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
     width: auto !important;
     margin: 0 0 20px !important;
   }
-  .x-grid#{$shown}:not(:is(#{$whole}) *) {
+  .x-grid#{$seen}:not(:is(#{$whole}) *) {
     order: 250;
   }
   .x-tab-bar#{$shown}:not(:is(#{$whole}) *) {
@@ -374,8 +874,11 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
     margin-bottom: 8px !important;
   }
   .x-form-file-btn:not(.x-form-item *) {
+    @include plain-button;
     order: 200;
-    margin: 0 calc(100% - 200px) 20px 0 !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    margin: 4px calc(100% - 200px) 20px 0 !important;
   }
   // The checkboxes start a line of their own: a box with no height, drawn by a box that gave up
   // its own, ends the line of fields. Rows are spaced by the fields' own margins, not a gap, so
@@ -564,39 +1067,14 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
   // A webhook's headers and secrets: only the button until one is added, then plain rows of
   // fields over it, without the box and its empty room.
   [id^="pmxWebhookKeyValueList"] {
-    .x-grid:not(:has(.x-grid-item)) {
-      display: none !important;
-    }
-    .x-grid,
-    .x-grid-body,
-    .x-grid-view {
-      position: relative !important;
-      top: 0 !important;
-      width: 100% !important;
-      height: auto !important;
-      border: 0 !important;
-      background: none;
-      box-shadow: none !important;
-      overflow: visible !important;
-    }
-    .x-grid .x-panel-bodyWrap {
-      overflow: visible;
-    }
-    .x-grid-item {
-      border: 0;
-      box-shadow: none !important;
-      background: none;
-    }
-    .x-grid-item-container::after {
-      content: none !important;
-    }
-    .x-grid-cell-inner {
-      padding: 0 8px 8px 0 !important;
-      overflow: visible;
-    }
-    // The bin at the height of the fields beside it.
-    .x-grid-cell-inner > .x-btn {
-      margin-top: 6px;
+    @include bare-rows;
+    .x-btn:not(td *) {
+      @include plain-button;
+      height: 36px !important;
+      padding: 0 12px !important;
+      .x-btn-inner {
+        @include type(14px, 500, 20px);
+      }
     }
   }
   // A node priority list, in an HA node affinity rule, closes the form at its full width,
@@ -631,7 +1109,10 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
       min-height: 0;
     }
   }
-  #{$item}:has(> .x-form-item-body .x-form-type-radio) > .x-form-item-body {
+  #{$item}:not([id^="PhysBitsSelector"]):has(
+      > .x-form-item-body .x-form-type-radio
+    )
+    > .x-form-item-body {
     .x-field#{$shown}:not(:last-child) {
       margin-bottom: 20px !important;
     }
@@ -694,6 +1175,15 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
       content: "Advanced";
     }
   }
+  // No title over nothing, as a VM's memory encryption while it is off.
+  #{$advanced}:not(
+      :has(
+        :is(.x-form-text, .x-form-cb-input, .x-grid):not([aria-hidden="true"])
+      )
+    )
+    hr {
+    display: none !important;
+  }
   @include groups;
 }
 .x-window .x-form-fieldcontainer > .x-form-item-body > [id$="-containerEl"] {
@@ -714,6 +1204,35 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
         }
       }
     }
+  }
+  // A notification's target or matcher: its name, whether it is on, then the rest.
+  :is(
+    [id^="pmxGotifyEditPanel"],
+    [id^="pmxSendmailEditPanel"],
+    [id^="pmxSmtpEditPanel"],
+    [id^="pmxWebhookEditPanel"],
+    [id^="pmxNotificationMatcherGeneralPanel"]
+  ) {
+    [id^="pmxDisplayEditField"]#{$item} {
+      order: 90 !important;
+      flex-basis: 100% !important;
+    }
+    #{$item}:has([name="enable"]) {
+      order: 91 !important;
+      flex-basis: 100% !important;
+    }
+  }
+  [id^="pmxSmtpEditPanel"] #{$item}:has([name="authentication"]) {
+    flex-basis: 100% !important;
+  }
+  // A sign-in realm: an OpenID one starts with its address, the others with name and TFA.
+  [id^="pveAuthOpenIDPanel"] #{$item}:has([name="issuer-url"]) {
+    order: 90;
+  }
+  :is([id^="pveAuthLDAPPanel"], [id^="pveAuthADPanel"])
+    [id^="pveTFASelector"]
+    #{$item} {
+    order: 102 !important;
   }
   // A disk: its SCSI controller beside the bus, the cache on the next row.
   &:has([name="cache"]#{$input}) {
@@ -747,7 +1266,7 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
   // then its radios, and under it the address and gateway side by side.
   &:has([name="ipv4mode"]#{$input}) {
     $modes: ".x-panel:has(> .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target > .x-form-type-radio)";
-    #{$modes}#{$shown} {
+    #{$modes}#{$seen} {
       order: 121;
       flex: 1 1 100%;
       position: relative !important;
@@ -818,6 +1337,9 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
 }
 #{$grid} {
   @include form-grid;
+  @include id-map;
+  @include tag-lists;
+  @include one-offs;
 }
 #{$cols} {
   max-height: calc(100vh - 32px);
@@ -987,6 +1509,176 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
 #{$wizard} .x-panel-body:has(> .x-tabpanel-child) {
   border-width: 0 !important;
 }
+// A label over the table that follows it, such as the extra CPU flags, and that table.
+@mixin flags {
+  :is(label, .x-component)#{$shown}:not(
+      .x-form-item,
+      .x-form-item *,
+      .x-grid *,
+      .x-fieldset *,
+      :empty
+    ) {
+    order: 789;
+    flex: 1 1 100%;
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+    margin: 0 0 8px !important;
+    color: var(--text);
+    @include type(14px, 500, 21px);
+    font-family: "Blank Colon", $sans !important;
+    font-feature-settings: "ss19" !important;
+  }
+  // The CPU flags follow their label. Ext measured the table while its box had no width, so
+  // the columns take their widths here: the description gets what the others leave.
+  .x-grid#{$seen}:not(:is(#{$whole}) *) {
+    order: 790;
+    height: auto !important;
+    overflow: visible;
+    $cols: (
+      1: 200px,
+      2: 120px,
+      3: auto,
+      4: 116px,
+    );
+    :is(
+      .x-grid-header-ct,
+      .x-grid-body,
+      .x-grid-view,
+      .x-grid-item-container,
+      table.x-grid-item
+    ),
+    .x-grid-header-ct > .x-box-inner {
+      width: 100% !important;
+    }
+    > .x-panel-bodyWrap {
+      display: flex;
+      flex-direction: column;
+      width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+      > * {
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        flex: none;
+        box-sizing: border-box;
+      }
+      > .x-grid-header-ct {
+        border: 1px solid var(--line) !important;
+        border-radius: 8px 8px 0 0;
+        outline: none;
+      }
+      > .x-grid-body {
+        height: 168px !important;
+        border: 1px solid var(--line) !important;
+        border-top: 0 !important;
+        border-radius: 0 0 8px 8px;
+        overflow: hidden;
+        > .x-grid-view {
+          height: 100% !important;
+          border: 0 !important;
+          border-radius: 0 0 8px 8px;
+        }
+      }
+      > .x-toolbar {
+        height: auto !important;
+        margin-top: 12px;
+        padding: 0 !important;
+        border: 0 !important;
+        background: none;
+        > .x-box-inner {
+          height: 21px !important;
+          overflow: visible;
+        }
+      }
+      // A CPU type's bar over the table: a search on the left, the accelerator and nodes on
+      // the right.
+      > .x-docked-top.x-toolbar {
+        margin: 0 0 12px;
+        > .x-box-inner {
+          height: 36px !important;
+          > .x-box-target {
+            gap: 8px;
+          }
+          > .x-box-target > * > .x-form-item-label {
+            display: none !important;
+          }
+          > .x-box-target > :first-child {
+            width: 208px !important;
+          }
+          > .x-box-target > .x-form-item:last-child {
+            width: 208px !important;
+          }
+          .x-segmented-button-item {
+            width: auto !important;
+          }
+        }
+      }
+    }
+    .x-grid-header-ct > .x-box-inner > .x-box-target {
+      display: flex;
+      width: calc(100% - 11px) !important; // the scrollbar's room
+      height: auto !important;
+      > .x-column-header {
+        position: relative !important;
+        left: 0 !important;
+        flex: 0 0 auto;
+        &:nth-child(3) {
+          flex: 1 1 0;
+          min-width: 0;
+        }
+      }
+    }
+    .x-grid-item-container::after {
+      content: none;
+    }
+    @each $n, $w in $cols {
+      .x-grid-header-ct .x-column-header:nth-child(#{$n}),
+      td.x-grid-cell:nth-child(#{$n}) {
+        width: $w !important;
+      }
+    }
+    td.x-grid-cell {
+      vertical-align: middle;
+      > .x-grid-cell-inner {
+        padding-block: 8px;
+      }
+    }
+    // A long description stops at three lines, as in the userscript.
+    td.x-grid-cell:nth-child(3) > .x-grid-cell-inner {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      padding-bottom: 0 !important;
+      margin-bottom: 8px;
+    }
+    // Its bottom bar: the supported-only box, then how many flags show, at the end.
+    .x-toolbar,
+    .x-toolbar > .x-box-inner,
+    .x-toolbar > .x-box-inner > .x-box-target {
+      width: 100% !important;
+    }
+    .x-toolbar > .x-box-inner > .x-box-target {
+      display: flex;
+      align-items: center;
+      > * {
+        order: 0 !important;
+        flex: 0 0 auto !important;
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: auto !important;
+        margin: 0 !important;
+      }
+      > .x-toolbar-item:not(.x-field, .x-toolbar-text) {
+        flex-grow: 1 !important;
+      }
+    }
+  }
+}
 #{$step-grid} {
   @include form-grid;
   align-content: flex-start;
@@ -1052,98 +1744,51 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
     width: auto !important;
     margin: 0 0 20px !important;
   }
-  :is(label, .x-component)#{$shown}:not(
-      .x-form-item,
-      .x-form-item *,
-      .x-grid *,
-      .x-fieldset *,
-      :empty
-    ) {
-    order: 789;
-    flex: 1 1 100%;
-    position: relative !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: auto !important;
-    margin: 0 0 8px !important;
-    color: var(--text);
-    @include type(14px, 500, 21px);
-  }
-  // The CPU flags follow their label. Ext measured the table while its box had no width, so
-  // the columns take their widths here: the description gets what the others leave.
-  .x-grid#{$shown}:not(:is(#{$whole}) *) {
-    order: 790;
-    $cols: (
-      1: 200px,
-      2: 120px,
-      3: auto,
-      4: 116px,
-    );
-    :is(
-      .x-grid-header-ct,
-      .x-grid-body,
-      .x-grid-view,
-      .x-grid-item-container,
-      table.x-grid-item
-    ),
-    .x-grid-header-ct > .x-box-inner,
-    .x-grid-header-ct > .x-box-inner > .x-box-target {
-      width: 100% !important;
-    }
-    .x-grid-header-ct > .x-box-inner > .x-box-target {
-      display: flex;
+  @include flags;
+}
+// The same table in the window that edits a VM's processors, and in a CPU type's.
+#{$flag-window}
+  > .x-window-bodyWrap
+  > .x-window-body
+  > .x-autocontainer-outerCt
+  > .x-autocontainer-innerCt {
+  @include flags;
+  // The address bits' choices one under another, the last with its number beside it.
+  [id^="PhysBitsSelector"] {
+    .x-box-layout-ct,
+    .x-box-inner,
+    .x-box-target {
+      position: static !important;
+      width: auto !important;
       height: auto !important;
-      > .x-column-header {
-        position: relative !important;
-        left: 0 !important;
-        flex: 0 0 auto;
-        &:nth-child(3) {
-          flex: 1 1 0;
-          min-width: 0;
-        }
-      }
     }
-    @each $n, $w in $cols {
-      .x-grid-header-ct .x-column-header:nth-child(#{$n}),
-      td.x-grid-cell:nth-child(#{$n}) {
-        width: $w !important;
-      }
+    > .x-form-item-body > .x-box-layout-ct > .x-box-inner > .x-box-target {
+      flex-direction: column;
+      gap: 9px;
     }
-    td.x-grid-cell {
-      vertical-align: middle;
-      > .x-grid-cell-inner {
-        padding-block: 8px;
-      }
-    }
-    // A long description stops at three lines, as in the userscript.
-    td.x-grid-cell:nth-child(3) > .x-grid-cell-inner {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      overflow: hidden;
-      padding-bottom: 0 !important;
-      margin-bottom: 8px;
-    }
-    // Its bottom bar: the supported-only box, then how many flags show, at the end.
-    .x-toolbar,
-    .x-toolbar > .x-box-inner,
-    .x-toolbar > .x-box-inner > .x-box-target {
-      width: 100% !important;
-    }
-    .x-toolbar > .x-box-inner > .x-box-target {
+    .x-form-fieldcontainer .x-box-target {
       display: flex;
       align-items: center;
-      > * {
-        order: 0 !important;
-        flex: 0 0 auto !important;
-        position: relative !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: auto !important;
-        margin: 8px 0 !important;
+      gap: 8px;
+    }
+    .x-form-item {
+      display: block !important;
+      flex: none !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      > .x-form-item-body {
+        display: block;
+        min-height: 0;
       }
-      > .x-toolbar-item:not(.x-field, .x-toolbar-text) {
-        flex-grow: 1 !important;
+    }
+    .x-form-cb-label {
+      white-space: nowrap;
+    }
+    .x-form-type-text {
+      width: 100px !important;
+      > .x-form-item-label {
+        display: none !important;
       }
     }
   }
@@ -1347,60 +1992,7 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
   height: 100% !important;
   padding: 10px 8px 0 16px !important;
   overflow: hidden auto !important;
-  // A container's ID mapping: its name over the box, the Add and Clear buttons under it, and the
-  // table only once it holds a mapping. Ext laid it out at no width.
-  [id^="pveLxcIdMapField"]#{$item} {
-    > .x-form-item-label {
-      display: none !important;
-    }
-    .x-box-layout-ct,
-    .x-box-inner,
-    .x-box-target,
-    .x-box-item {
-      position: static !important;
-      width: auto !important;
-      height: auto !important;
-    }
-    > .x-form-item-body > .x-box-layout-ct > .x-box-inner > .x-box-target {
-      display: flex !important;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 8px;
-    }
-    .x-form-type-checkbox {
-      display: block !important;
-      > .x-form-item-label {
-        display: block !important;
-        width: auto !important;
-        margin: 0 0 8px !important;
-        padding: 0 !important;
-        color: var(--text);
-        @include type(14px, 500, 21px);
-        > .x-form-item-label-inner {
-          width: auto !important;
-        }
-      }
-      > .x-form-item-body {
-        display: block !important;
-        height: auto !important;
-      }
-    }
-    .x-grid:not(:has(.x-grid-item)) {
-      display: none !important;
-    }
-    .x-container > .x-box-inner > .x-box-target {
-      display: flex !important;
-      gap: 8px;
-      > .x-btn {
-        @include plain-button;
-        position: relative !important;
-        left: 0 !important;
-        width: auto !important;
-        height: 36px !important;
-        padding: 0 12px !important;
-      }
-    }
-  }
+  @include id-map;
 }
 // The list starts under the first tab, with its Add and Import buttons below, plain as the
 // userscript draws them.
@@ -1439,85 +2031,43 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
     margin: 0 1px !important;
   }
 }
-// A table in a step, the disks and the last step's summary, is one rounded card, with rows as
-// tall as any other table's. Ext sized it for the whole step, so it takes its size here.
+// The disks of a wizard, and its last step's summary.
 $step-table: "#{$step} > .x-panel-bodyWrap > .x-docked > .x-box-inner > .x-box-target > .x-grid, #{$step} > .x-panel-bodyWrap > .x-panel-body > .x-grid";
 :is(#{$step-table}) {
-  border-radius: 8px;
-  overflow: hidden;
-  overflow-clip-margin: 0;
-  &::after {
-    content: "";
-    position: absolute;
-    z-index: 5;
-    inset: 0;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    pointer-events: none;
+  @include table-card;
+}
+
+// A VM's boot order.
+.x-window [id^="pveQemuBootOrderPanel"] .x-grid {
+  @include table-card;
+  // Room for "Enabled" in full.
+  .x-column-header-inner {
+    padding-right: 0 !important;
   }
-  > .x-panel-bodyWrap {
-    display: flex;
-    flex-direction: column;
-    height: 100% !important;
-    border-radius: 8px;
-    overflow: clip !important;
-    overflow-clip-margin: 0;
-    > * {
-      position: relative !important;
-      left: 0 !important;
-      top: 0 !important;
-      flex: none;
-    }
-    > .x-grid-header-ct {
-      border-width: 0 0 1px !important;
-      border-color: var(--line);
-      border-radius: 0;
-      outline: none;
-    }
-    > .x-grid-header-ct-hidden {
-      display: none !important;
-    }
-    > .x-grid-body {
-      flex: 0 1 auto;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      height: auto !important;
-      border: 0 !important;
-      > .x-grid-view {
-        flex: 0 1 auto;
-        min-height: 0;
-        height: auto !important;
-        border-radius: 0 0 8px 8px;
-        overflow: hidden auto !important;
-      }
-    }
-    > .x-grid-header-ct-hidden ~ .x-grid-body {
-      flex-grow: 1;
-      > .x-grid-view {
-        flex-grow: 1;
-        border-radius: 8px;
-      }
-    }
+}
+
+// What a user or a token may do: the tree fills its window as a card, in line with the title.
+.x-window[id^="userShowPermissionWindow"]
+  > .x-window-bodyWrap
+  > .x-window-body
+  > .x-tree-panel {
+  @include table-card;
+  left: 10px !important;
+  top: 4px !important;
+  width: calc(100% - 20px) !important;
+  height: calc(100% - 22px) !important;
+  .x-column-header:first-child {
+    width: calc(100% - 110px) !important;
   }
-  .x-panel-bodyWrap,
-  .x-grid-header-ct,
-  .x-grid-header-ct > .x-box-inner,
-  .x-grid-header-ct > .x-box-inner > .x-box-target,
-  .x-grid-body,
-  .x-grid-view,
-  .x-grid-item-container,
-  .x-grid-item {
-    width: 100% !important;
+  .x-column-header:last-child {
+    left: auto !important;
+    right: 0 !important;
   }
-  .x-grid-item-container::after {
-    content: none;
+  .x-grid-cell:first-child {
+    width: auto !important;
   }
-  .x-grid-cell {
-    vertical-align: middle;
-  }
-  .x-grid-cell:not(:last-child:not(:first-child)) .x-grid-cell-inner {
-    padding: 9px 8px 9px 10px !important;
+  .x-grid-cell:last-child > .x-grid-cell-inner {
+    padding: 9px 10px !important;
   }
 }
 
@@ -1559,7 +2109,7 @@ $last-step: "#{$step}:has(> .x-panel-bodyWrap > .x-panel-body > .x-fit-item.x-gr
   .x-column-header:last-child {
     right: 0 !important;
   }
-  .x-grid-cell:last-child .x-grid-cell-inner {
+  .x-grid-cell:last-child > .x-grid-cell-inner {
     padding: 9px 10px !important;
     color: var(--subtle);
   }
@@ -2020,7 +2570,7 @@ $guests: ".x-window [id^='vmselector'].x-grid";
   .x-column-header {
     border-width: 0 !important;
   }
-  td:first-child .x-grid-cell-inner {
+  td:first-child > .x-grid-cell-inner {
     box-sizing: border-box;
     min-height: 40px;
     padding: 12px 12px 12px 20px !important;
@@ -2029,7 +2579,7 @@ $guests: ".x-window [id^='vmselector'].x-grid";
       vertical-align: top;
     }
   }
-  td:last-child .x-grid-cell-inner {
+  td:last-child > .x-grid-cell-inner {
     padding-right: 20px !important;
   }
 }
@@ -2267,5 +2817,215 @@ $bulk-cols: (
   z-index: 1;
   + .x-panel-body {
     isolation: isolate;
+  }
+}
+
+// My settings: the interface on the left, the terminal and the VM console on the right, each
+// under its title instead of in a box, with the fields' names above them as in the other dialogs.
+#{$settings} {
+  > .x-window-bodyWrap > .x-window-body > .x-box-inner {
+    &,
+    > .x-box-target {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+    }
+    > .x-box-target {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 0 32px;
+    }
+  }
+  .x-window-body > .x-box-inner > .x-box-target > .x-container,
+  .x-window-body
+    > .x-box-inner
+    > .x-box-target
+    > .x-container
+    > :is(.x-autocontainer-outerCt, .x-box-inner),
+  .x-window-body
+    > .x-box-inner
+    > .x-box-target
+    > .x-container
+    > :is(.x-autocontainer-outerCt, .x-box-inner)
+    > :is(.x-autocontainer-innerCt, .x-box-target),
+  .x-fieldset {
+    position: static !important;
+    display: block;
+    min-width: 0; // a fieldset is as wide as its words by default
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0;
+    overflow: visible;
+  }
+  .x-fieldset-header {
+    float: left; // a legend that floats leaves the box's edge and takes a line of its own
+    width: 100% !important;
+    margin: 0 0 14px;
+    padding: 0 !important;
+    > .x-fieldset-header-text {
+      padding: 0;
+      color: var(--text);
+      @include type(15px, 600, 20px);
+    }
+  }
+  .x-fieldset-body {
+    clear: both;
+    &,
+    :is(.x-panel, #{$wrappers}):not(.x-form-item *, .x-grid, .x-grid *) {
+      display: block;
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+  }
+  .x-fieldset-body > .x-box-inner > .x-box-target,
+  .x-fieldset-body .x-panel-body > .x-box-inner > .x-box-target {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 16px;
+    > * {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      flex: 1 1 100%;
+      min-width: 0;
+      margin: 0 0 20px !important;
+    }
+    > .x-form-type-text:not(.x-form-readonly) {
+      flex-basis: calc(50% - 8px);
+    }
+  }
+  .x-form-type-text:not(.x-form-readonly) {
+    display: flex !important;
+    flex-direction: column;
+    width: auto !important;
+    > .x-form-item-label {
+      flex: none;
+      width: auto !important;
+      min-height: 0;
+      padding: 0 0 8px !important;
+      @include type(14px, 500, 21px);
+      > .x-form-item-label-inner {
+        width: auto !important;
+      }
+    }
+    > .x-form-item-body,
+    > .x-form-item-body > :is(.x-form-trigger-wrap, .x-form-text-wrap) {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: none !important;
+    }
+    .x-form-trigger-wrap-default,
+    .x-form-text-default {
+      height: 36px;
+    }
+  }
+  // The terminal's Reset and Save, at the end of their row.
+  .x-panel-body > .x-box-inner > .x-box-target > .x-container {
+    > .x-box-inner > .x-box-target {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin: 0 !important;
+      > * {
+        position: static !important;
+        flex: none;
+        margin: 0 !important;
+      }
+    }
+  }
+  // The interface: its two fields and the box first, then the storages, then what can be reset.
+  .x-fieldset-body.x-box-layout-ct > .x-box-inner > .x-box-target {
+    > .x-form-type-text:not(.x-form-readonly) {
+      order: -3;
+    }
+    > .x-form-type-checkbox {
+      order: -2;
+      width: auto !important;
+      > .x-form-item-label {
+        display: none !important;
+      }
+      > .x-form-item-body {
+        width: 100% !important;
+      }
+    }
+    > .x-form-readonly {
+      margin-bottom: 8px !important;
+      width: auto !important;
+      > .x-form-item-label {
+        width: auto !important;
+        @include type(14px, 500, 21px);
+        > .x-form-item-label-inner {
+          width: auto !important;
+        }
+      }
+    }
+    > .x-grid {
+      @include table-card;
+      height: auto !important;
+      max-height: 180px;
+      > .x-panel-bodyWrap {
+        height: auto !important;
+        max-height: 180px;
+      }
+      // The boxes get room at the edge; the names and nodes share the rest.
+      .x-grid-header-ct .x-box-target {
+        display: flex;
+        > .x-column-header {
+          position: relative !important;
+          left: 0 !important;
+          flex: 1 1 0;
+          width: 0 !important;
+          &.x-selmodel-column {
+            flex: 0 0 40px;
+          }
+        }
+      }
+      td.x-grid-cell {
+        width: auto !important;
+        &.x-selmodel-column {
+          width: 40px !important;
+          border: 0;
+          > .x-grid-cell-inner {
+            padding: 9px 0 !important;
+          }
+        }
+      }
+    }
+    > .x-component:is(hr, .x-component-default):not(
+        .x-container,
+        .x-form-item,
+        .x-panel
+      ) {
+      width: auto !important;
+      margin-bottom: 12px !important;
+    }
+    > .x-container {
+      margin-bottom: 12px !important;
+      > .x-box-inner {
+        overflow: visible !important;
+      }
+      > .x-box-inner > .x-box-target {
+        display: flex;
+        align-items: center;
+        > * {
+          position: static !important;
+          flex: 1 1 0;
+          min-width: 0;
+        }
+        > .x-btn {
+          flex: none;
+        }
+      }
+    }
+    // The line that parted these from the fields, which now stand first.
+    > .x-component:has(+ .x-form-type-text) {
+      display: none;
+    }
   }
 }

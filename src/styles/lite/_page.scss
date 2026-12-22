@@ -273,7 +273,7 @@ $editing: ":has(.x-btn .fa-check):not(:has(.x-btn[aria-hidden='true'] .fa-check)
 
 // Remove on the hardware lists, which Ext labels by text alone: it comes before Edit on a VM and
 // after it on a container.
-$alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has(+ [id^="proxmoxAltTextButton"]), [id*="RessourceView"] [id^="proxmoxAltTextButton"] + [id^="proxmoxAltTextButton"], [id^="pvePoolMembers"] .x-btn + .x-btn)';
+$alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has(+ [id^="proxmoxAltTextButton"]), [id*="RessourceView"] [id^="proxmoxAltTextButton"] + [id^="proxmoxAltTextButton"], [id^="pvePoolMembers"] .x-btn + .x-btn, [id^="pveLxcNetworkView"] .x-btn + .x-btn:not(:last-of-type))';
 
 // The title row of a page: its name on the left, then its actions right to left.
 @mixin page-bar {
@@ -326,6 +326,8 @@ $alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has
   @media (width < 1200px) {
     &:not(:where(.x-toolbar.x-docked-top ~ .x-toolbar)) {
       flex-wrap: wrap-reverse;
+      // A long table in a short window would squeeze both lines, title first.
+      flex-shrink: 0;
       height: auto !important;
       min-height: 72px;
       .x-form-type-text.x-box-item:not(.x-form-field-date, .x-form-readonly) {
@@ -622,7 +624,7 @@ $sdn-rules: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body >
 // On a page narrower than this the actions go under the title together, not the last one alone.
 @mixin title-line($width) {
   @media (width < $width) {
-    gap: 4px;
+    gap: 4px 8px;
     &::after {
       content: "";
       order: 98;
@@ -930,10 +932,10 @@ $split-titles: (
   color: var(--text);
   font: 400 14px / 21px $sans;
 }
-#{$grid} .x-grid-cell:first-child .x-grid-cell-inner {
+#{$grid} .x-grid-cell:first-child > .x-grid-cell-inner {
   padding-left: 20px !important;
 }
-#{$grid} .x-grid-cell:last-child .x-grid-cell-inner {
+#{$grid} .x-grid-cell:last-child > .x-grid-cell-inner {
   padding-right: 20px !important;
 }
 
@@ -945,7 +947,7 @@ $split-titles: (
       font-weight: 500;
     }
   }
-  .x-grid-cell:not(:first-child) .x-grid-cell-inner {
+  .x-grid-cell:not(:first-child) > .x-grid-cell-inner {
     color: var(--subtle);
   }
 }
@@ -2222,20 +2224,26 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] > .x-panel-bodyWrap > .
   order: -30;
 }
 
-// LVM: Reload, More, then Create volume group, without the "No volume group selected" note.
+// LVM, LVM-Thin, directories and ZFS: Reload, More, then the button that creates one, without
+// the "No volume group selected" note. ZFS has Detail after Reload.
 #{$cards}
-  > [id^="pveLVMList"]
+  > :is(
+    [id^="pveLVMList"],
+    [id^="pveLVMThinList"],
+    [id^="pveDirectoryList"],
+    [id^="pveZFSList"]
+  )
   > .x-panel-bodyWrap
   > .x-toolbar.x-docked-top
   > .x-box-inner
   > .x-box-target {
   > .x-btn:nth-child(1) {
-    order: 0;
+    order: 1;
   }
   > :nth-child(2) {
     order: -2;
   }
-  > :nth-child(5) {
+  > .x-btn:last-child {
     order: -1;
   }
   > .x-toolbar-text {

@@ -149,14 +149,14 @@ $matchers: "#{page.$split} > [id^='pmxNotificationMatcherView']";
 :is(#{$targets}, #{$matchers}) {
   .x-column-header:first-child .x-column-header-text-container,
   .x-column-header:first-child .x-column-header-inner,
-  .x-grid-item td:first-child .x-grid-cell-inner {
+  .x-grid-item td:first-child > .x-grid-cell-inner {
     text-align: left !important;
   }
-  .x-grid-item td:first-child .x-grid-cell-inner {
+  .x-grid-item td:first-child > .x-grid-cell-inner {
     font-weight: 400 !important;
     @include tables.yes-no;
   }
-  .x-grid-item td:nth-child(2) .x-grid-cell-inner {
+  .x-grid-item td > .x-grid-cell-inner {
     color: var(--text);
   }
 }

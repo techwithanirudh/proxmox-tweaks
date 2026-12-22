@@ -174,7 +174,7 @@ $panes: "#{$viewer} .x-tabpanel-child";
   color: var(--subtle);
   @include type(14px, 400, 21px);
 }
-#{$panes}.x-grid .x-grid-item .x-grid-cell:first-child .x-grid-cell-inner {
+#{$panes}.x-grid .x-grid-item .x-grid-cell:first-child > .x-grid-cell-inner {
   padding: 9px 12px 9px 20px;
   color: var(--text);
   font-weight: 500;
