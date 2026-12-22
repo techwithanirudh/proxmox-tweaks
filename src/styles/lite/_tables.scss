@@ -4,14 +4,11 @@
 @use "sass:list";
 @use "sass:map";
 @use "../theme/mixins" as *;
+@use "page";
 
 $config: "#content > .x-panel";
 $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
-// A table is a page of its own, the one table in a page split into regions (Network), or one
-// of the tables a page stacks (High availability, HA rules). The :not() of an id no element
-// has holds the weight at that of "#{$cards} > .x-grid" (1,4).
-$stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN'], [id^='proxmoxNodeAPTRepositories-']) > .x-panel-bodyWrap > .x-panel-body";
-$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *, #{$cards} > [id^='proxmoxNodeAPTHistory'] .x-tabpanel-child).x-grid:not(#_._._._)";
+$grid: page.$grid;
 $headed: "#{$grid}:not(.x-grid-header-hidden)";
 $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
@@ -120,6 +117,29 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   }
 }
 
+// A tick, or the lack of one, as a word.
+@mixin yes-no {
+  .fa {
+    font: inherit !important;
+    color: var(--subtle);
+    display: inline;
+    &::before {
+      content: "No" !important;
+      display: inline;
+      width: auto;
+      height: auto;
+      background: none;
+      -webkit-mask: none;
+      mask: none;
+    }
+  }
+  .fa-check {
+    color: var(--text);
+    &::before {
+      content: "Yes" !important;
+    }
+  }
+}
 // One table laid out as the userscript plans it. Each column is (header position, cell position,
 // width, place, new name): Ext draws no cell for a hidden column, so the two positions can
 // differ. A width of 0 hides the column, auto takes the room left, a place reorders the row
@@ -462,6 +482,79 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     (4, 4, 110px, null, null)
   )
 );
+// A storage's volumes: whose they are, then a whole date and time. The arrow at the end, which
+// opens the guest, stands alone in its cell.
+@include plan(
+  "#{$cards} > [id^='pveStorageImageView']",
+  (
+    (1, 1, auto, null, null),
+    (2, 2, 190px, 2, null),
+    (3, 3, 110px, 3, null),
+    (4, 4, 120px, 4, null),
+    (5, 5, 200px, 1, null),
+    (6, 6, 56px, 5, null)
+  )
+);
+#{$cards}
+  > [id^="pveStorageImageView"]
+  .x-grid-item
+  td:nth-child(6)
+  .x-grid-cell-inner {
+  display: flex;
+  align-items: center;
+  box-sizing: content-box;
+  min-height: 21px;
+  font-size: 0;
+}
+@media (width < 1200px) {
+  @include plan(
+    "#{$cards} > [id^='pveStorageImageView']",
+    (
+      (1, 1, auto, null, null),
+      (2, 2, 166px, 2, null),
+      (3, 3, 84px, 3, null),
+      (4, 4, 96px, 4, null),
+      (5, 5, 140px, 1, null),
+      (6, 6, 48px, 5, null)
+    )
+  );
+}
+// Disks, without the serial number and the "Mounted" column, as the userscript has them.
+@include plan(
+  "#{$cards} > [id^='pmxDiskList']",
+  (
+    (1, 1, 190px, null, null),
+    (2, 2, 90px, null, null),
+    (3, 3, 110px, null, null),
+    (4, 4, 110px, null, null),
+    (5, 5, 72px, null, null),
+    (7, 6, auto, null, null),
+    (8, 7, 0, null, null),
+    (9, 8, 120px, null, null),
+    (10, 9, 0, null, null),
+    (11, 10, 170px, null, null)
+  )
+);
+#{$cards} > [id^="pmxDiskList"] {
+  // The name keeps its room in a narrow card, and the model gives way there.
+  .x-grid-header-ct .x-column-header:first-child,
+  .x-grid-item td:first-child {
+    min-width: 164px;
+  }
+  @media (width < 1200px) {
+    .x-grid-header-ct .x-column-header:nth-child(7),
+    .x-grid-item td:nth-child(6) {
+      display: none !important;
+    }
+  }
+  .x-column-header :is(.x-column-header-inner, .x-column-header-text-container),
+  .x-grid-item td .x-grid-cell-inner {
+    text-align: left !important;
+  }
+  .x-grid-item td:nth-child(3) .x-grid-cell-inner {
+    color: var(--text);
+  }
+}
 @include plan(
   "#{$cards} > [id^='pveDcBackupView']",
   (
@@ -482,6 +575,21 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     .x-grid-item td:nth-child(6) {
       display: none !important;
     }
+  }
+}
+// The schedule comes first there, and Enabled last: each takes the edge's wider padding.
+#{$cards} > [id^="pveDcBackupView"] > .x-panel-bodyWrap {
+  :is(
+    .x-grid-header-ct .x-column-header:nth-child(4) .x-column-header-inner,
+    .x-grid-item td:nth-child(3) .x-grid-cell-inner
+  ) {
+    padding-left: 20px !important;
+  }
+  :is(
+    .x-grid-header-ct .x-column-header:first-child .x-column-header-inner,
+    .x-grid-item td:first-child .x-grid-cell-inner
+  ) {
+    padding-right: 20px !important;
   }
 }
 // A job's schedule and selection in the text colour, the rest dimmed.
@@ -510,26 +618,7 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   .x-grid-cell-inner {
   text-align: right !important;
   font-weight: 400 !important;
-  .fa {
-    font: inherit !important;
-    color: var(--subtle);
-    display: inline;
-    &::before {
-      content: "No" !important;
-      display: inline;
-      width: auto;
-      height: auto;
-      background: none;
-      -webkit-mask: none;
-      mask: none;
-    }
-  }
-  .fa-check {
-    color: var(--text);
-    &::before {
-      content: "Yes" !important;
-    }
-  }
+  @include yes-no;
 }
 @include plan(
   "#{$cards} > [id^='pveUserView']",
@@ -733,6 +822,16 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
 // An empty table becomes the userscript's card: an icon, a title and a note in place of the
 // header and the blank body. The words come from the userscript's own list.
 $empty: (
+  "pmxACMEAccounts": (
+    tray,
+    "No accounts",
+    "",
+  ),
+  "pveACMEView": (
+    key,
+    "No domains",
+    "Add an ACME account and a domain to get a trusted certificate.",
+  ),
   "pveHANodeAffinityRulesView": (
     tray,
     "No HA node affinity rules",
@@ -940,6 +1039,8 @@ $lone: "#{$grid}[id^='pveReplicaView']:not(:has(.x-grid-item, .x-mask[role='prog
 @each $icon,
   $card
     in (
+      ".fa-hdd-o:not(.lxc)": (tray, "No VM disks", ""),
+      ".fa-hdd-o.lxc": (tray, "No CT volumes", ""),
       ".fa-cloud-download":
         (file, "Nothing to import", "Upload a disk image or an appliance file."),
       ".pve-itype-treelist-item-icon-cdrom":
@@ -953,7 +1054,7 @@ $lone: "#{$grid}[id^='pveReplicaView']:not(:has(.x-grid-item, .x-mask[role='prog
       .x-treelist-item-selected > .x-treelist-row .x-treelist-item-icon#{$icon}
     )
     ~ .x-panel-body
-    #{$hollow}[id^="pveStorageContentView"] {
+    #{$hollow}:is([id^="pveStorageContentView"], [id^="pveStorageImageView"]) {
     @include empty-card($card);
   }
 }
@@ -986,7 +1087,7 @@ $listed: ();
 
 // The other trees in a page (directory mappings, IPAM, fabrics), as the userscript's: no
 // lines and no icons, each level 18px in, a chevron before a name that opens, down when open.
-$page-tree: "#{$cards} > .x-tree-panel:not([id^='pveGuestSnapshotTree'])";
+$page-tree: ":is(#{$cards}, #{page.$stack}) > .x-tree-panel:not([id^='pveGuestSnapshotTree'])";
 #{$page-tree} .x-grid-item td {
   .x-grid-cell-inner-treecolumn {
     display: flex;
@@ -1014,6 +1115,28 @@ $page-tree: "#{$cards} > .x-tree-panel:not([id^='pveGuestSnapshotTree'])";
   .x-tree-node-text {
     padding: 0 0 0 4px !important;
   }
+}
+// A disk shows its icon, and its partitions a file's.
+#{$page-tree}[id^="pmxDiskList"] .x-grid-item td .x-tree-icon {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--subtle) !important;
+  -webkit-mask: var(--i-hard-drive) center / contain no-repeat;
+  mask: var(--i-hard-drive) center / contain no-repeat;
+  &::before {
+    content: none !important;
+  }
+}
+#{$page-tree}[id^="pmxDiskList"]
+  .x-grid-item
+  td
+  :is(.x-tree-elbow-line, .x-tree-elbow-empty)
+  ~ .x-tree-icon {
+  -webkit-mask-image: var(--i-file);
+  mask-image: var(--i-file);
 }
 #{$page-tree}
   .x-grid-item:is(.x-grid-tree-node-expanded, :has(.x-grid-tree-node-expanded))
@@ -1318,5 +1441,60 @@ $apt: "#{$cards} > [id^='proxmoxNodeAPT']:not([id^='proxmoxNodeAPTHistory'], [id
 #{$cards} > .x-panel .x-border-layout-ct > [id^="pveSDNZoneContentView"] {
   .x-grid-view {
     overflow-x: hidden !important;
+  }
+}
+
+// These tables fit any card. Ext still keeps the stock columns' width for them, which would
+// leave an empty scroll bar along the bottom. Each row is as wide as the card, not as what a
+// scroll bar at the side leaves of it, so the cells stay under their headers.
+$fits: "#{$cards} > :is([id^='pmxDiskList'], [id^='pveUserView'], [id^='pvePoolMembers'], [id^='pveResourceGrid'], [id^='proxmoxNodeTasks'], [id^='proxmoxAccessLogView'])";
+#{$fits} > .x-panel-bodyWrap > .x-panel-body {
+  container-type: inline-size;
+  > :is(.x-grid-view, .x-tree-view) {
+    overflow-x: hidden !important;
+  }
+  .x-grid-item-container,
+  .x-grid-item {
+    width: 100cqw !important;
+  }
+}
+// Ext also remembers rows a little taller than these, so a list that fits would scroll by a few
+// pixels. A long one needs its spacer, as Ext draws only the rows in view.
+#{$cards}
+  > [id^="pveResourceGrid"]
+  > .x-panel-bodyWrap
+  > .x-panel-body
+  > .x-grid-view:not(:has(.x-grid-item:nth-child(20)))
+  > .x-scroller-spacer {
+  display: none;
+}
+// VNets share the page with their subnets, so "VLAN aware" shows only on a wide one, and a
+// narrow one keeps the ID, the zone and the state of its changes.
+$vnets: "#{page.$split} > [id^='pveSDNVnetView']";
+@include plan(
+  $vnets,
+  (
+    (1, 1, auto, null, null),
+    (2, 2, auto, null, null),
+    (3, 3, 72px, null, null),
+    (4, 4, 60px, null, null),
+    (5, 5, 104px, null, null),
+    (6, 6, 76px, null, null)
+  )
+);
+@media (width < 1640px) {
+  #{$vnets} {
+    .x-grid-header-ct .x-column-header:nth-child(5),
+    .x-grid-item td:nth-child(5) {
+      display: none !important;
+    }
+  }
+}
+@media (width < 1200px) {
+  #{$vnets} {
+    .x-grid-header-ct .x-column-header:is(:nth-child(2), :nth-child(4)),
+    .x-grid-item td:is(:nth-child(2), :nth-child(4)) {
+      display: none !important;
+    }
   }
 }

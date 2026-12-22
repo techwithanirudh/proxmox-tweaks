@@ -1028,6 +1028,10 @@ $dc-space: 576em / 2048; // Inter's space
   .pve-health-widget-hint {
     display: none;
   }
+  // Four in a row would cut their notes on a narrow page.
+  @media (width < 1120px) {
+    grid-column: span 6;
+  }
   // The health's icon gives way to its word.
   > i {
     color: var(--text);
@@ -1278,6 +1282,19 @@ $dc-space: 576em / 2048; // Inter's space
   .x-grid-header-ct .x-column-header:nth-child(3),
   td.x-grid-cell:nth-child(3) {
     display: none !important;
+  }
+  // On a narrow page the ID and the uptime go, so the name and the usage can be read.
+  @media (width < 1280px) {
+    .x-grid-header-ct .x-column-header:is(:nth-child(2), :nth-child(8)),
+    td.x-grid-cell:is(:nth-child(2), :nth-child(8)) {
+      display: none !important;
+    }
+    @each $n, $w in (4: 140px, 5: 140px, 6: 140px, 7: 150px) {
+      .x-grid-header-ct .x-column-header:nth-child(#{$n}),
+      td.x-grid-cell:nth-child(#{$n}) {
+        width: $w !important;
+      }
+    }
   }
   td.x-grid-cell:first-child {
     width: auto !important;

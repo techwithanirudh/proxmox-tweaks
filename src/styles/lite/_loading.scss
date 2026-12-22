@@ -106,8 +106,17 @@ $shown: ":not([aria-hidden='true'], .x-hidden-display, .x-hidden-offsets)";
 
 // Ceph where it is not installed: the userscript's words and button in the middle of a clear
 // page, where Proxmox floats a small window over the ghost of the page.
-[id^="pveNodeCephStatus"] > .x-mask:not([role="progressbar"]) {
+// The mask also covers the outline that a card has just outside its box, at both sides.
+[id^="pveNodeCeph"] > .x-mask:not([role="progressbar"]) {
   background: var(--canvas);
+  box-shadow:
+    -2px 0 var(--canvas),
+    2px 0 var(--canvas);
+}
+// Proxmox places the window by the page's own height, so it jumps from one Ceph page to the next.
+.x-window[id^="pveCephInstallWindow"]:not(.x-hidden-offsets) {
+  top: calc(50vh + 22px) !important;
+  translate: 0 -50%;
 }
 .x-window[id^="pveCephInstallWindow"] {
   width: 480px !important;

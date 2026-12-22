@@ -286,3 +286,20 @@ $plain-bar: "#{$plain} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     }
   }
 }
+// On a narrow page Live or a time span stays beside the title and the dates go under it, so the
+// card takes what the two lines leave.
+@media (width < 1200px) {
+  #{$plain-bar} > .x-box-inner > .x-box-target > .x-segmented-button {
+    order: 50;
+  }
+  #{$plain} > .x-panel-bodyWrap {
+    display: flex;
+    flex-direction: column;
+    height: 100% !important;
+    > .x-panel-body {
+      flex: 1 1 0;
+      height: auto !important;
+      min-height: 0;
+    }
+  }
+}

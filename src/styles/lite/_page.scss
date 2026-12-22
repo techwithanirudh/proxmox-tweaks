@@ -11,7 +11,10 @@ $page: "#{$cards} > .x-panel";
 // of the tables a page stacks (High availability). The :not() of an id no element has holds
 // the weight at that of "#{$cards} > .x-grid" (1,4).
 $stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN'], [id^='proxmoxNodeAPTRepositories-']) > .x-panel-bodyWrap > .x-panel-body";
-$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *, #{$cards} > [id^='proxmoxNodeAPTHistory'] .x-tabpanel-child).x-grid:not(#_._._._)";
+// The box that holds a page's stacked tables. ACME's, a node's certificates and the resource
+// mappings stand in other boxes of Ext's than the rest.
+$stack: ":is(#{$stacked} > .x-box-inner > .x-box-target, #{$cards} > [id^='pveACMEClusterView'] > .x-panel-bodyWrap > .x-panel-body > .x-autocontainer-outerCt > .x-autocontainer-innerCt, #{$cards} > [id^='pveCertificatesView'] > .x-autocontainer-outerCt > .x-autocontainer-innerCt, #{$cards} > [id^='container-'] > .x-box-inner > .x-box-target)";
+$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stack} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *, #{$cards} > [id^='proxmoxNodeAPTHistory'] .x-tabpanel-child).x-grid:not(#_._._._)";
 $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
 @mixin glyph($name, $size: 16px) {
@@ -317,6 +320,19 @@ $alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has
       min-width: 0 !important;
     }
   }
+  // When its actions still outgrow the page they take a line of their own, under the title. A
+  // second bar, with a row of filters or a name to copy, keeps its own layout.
+  @media (width < 1200px) {
+    &:not(:where(.x-toolbar.x-docked-top ~ .x-toolbar)) {
+      flex-wrap: wrap-reverse;
+      height: auto !important;
+      min-height: 72px;
+      .x-form-type-text.x-box-item:not(.x-form-field-date, .x-form-readonly) {
+        flex: 1 1 120px;
+        max-width: 200px;
+      }
+    }
+  }
   .x-btn {
     @include button;
   }
@@ -425,8 +441,9 @@ $split: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-panel-body.x-border-layou
     }
   }
 }
-// Realms stack their sync jobs under them, as the userscript's, each at its own height.
-#{$split}:has(> [id^="pveAuthView"]) {
+// Realms stack their sync jobs under them, and notifications their matchers under their targets,
+// as the userscript's, each at its own height.
+#{$split}:has(> :is([id^="pveAuthView"], [id^="pmxNotificationEndpointView"])) {
   flex-direction: column;
   gap: 32px;
   overflow: auto !important;
@@ -601,6 +618,17 @@ $sdn-rules: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body >
     }
   }
 }
+// On a page narrower than this the actions go under the title together, not the last one alone.
+@mixin title-line($width) {
+  @media (width < $width) {
+    gap: 4px;
+    &::after {
+      content: "";
+      order: 98;
+      flex: 0 0 100%;
+    }
+  }
+}
 #{$sdn-rules} {
   @include count;
   > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
@@ -615,6 +643,7 @@ $sdn-rules: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body >
       color: var(--subtle);
       font: 400 14px / 21px $sans;
     }
+    @include title-line(1080px);
   }
 }
 $split-titles: (
@@ -626,6 +655,8 @@ $split-titles: (
   "pveSDNSubnetView": "Subnets",
   "pveAuthView": "Realms",
   "pveRealmSyncJobView": "Realm sync jobs",
+  "pmxNotificationEndpointView": "Notification targets",
+  "pmxNotificationMatcherView": "Notification matchers",
   "pveSDNPrefixListView": "Prefix lists",
   "pveSDNPrefixListEntriesView": "Entries",
   "pveSDNVnetACLView": "VNet permissions",
@@ -811,6 +842,27 @@ $split-titles: (
   }
 }
 
+// Disks: Reload first and Wipe last, in red.
+#{$cards}
+  > [id^="pmxDiskList"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target {
+  > .x-btn:first-child {
+    order: 1;
+  }
+  > :nth-child(3) {
+    order: -1;
+  }
+  > :nth-child(5) {
+    order: -10;
+    .x-btn-inner {
+      color: var(--text-danger) !important;
+    }
+  }
+}
+
 // Tables fill the page as cards whose height follows their rows.
 #{$grid} > .x-panel-bodyWrap {
   position: absolute !important;
@@ -968,6 +1020,7 @@ $titles: (
   "proxmoxNodeTasks": "Task history",
   "pveHAStatus": "High availability",
   "proxmoxJournalView": "System log",
+  "pmxDiskList": "Disks",
   "pveLVMList": "LVM",
   "pveLVMThinList": "LVM-Thin",
   "pveDirectoryList": "Directory",
@@ -1008,6 +1061,12 @@ $titles: (
   "pveISCSITargetTree": "iSCSI",
   "pveNVMeOFControllerList": "NVMe over fabrics",
 );
+#{$cards}
+  > [id^="proxmoxNodeAPT-"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  @include title-line(1120px);
+}
 $counted: (
   "pveBackupView",
   "pveStorageBackupView",
@@ -1171,6 +1230,10 @@ $by-tab: (
     min-width: 0;
     width: auto !important;
     padding: 0 !important;
+    // A date box is at least 170px to Proxmox, more than a narrow page has for each.
+    .x-form-text-field-body {
+      min-width: 0 !important;
+    }
     > .x-form-item-body {
       display: block !important;
       align-self: stretch;
@@ -1824,6 +1887,27 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
   }
 }
 
+// On a narrow page both kinds of backups need two lines: the filter and the choice of storage
+// go up beside the title, and the actions stay together under it.
+@media (width < 1200px) {
+  #{$cards}
+    > [id^="pveStorageBackupView"]
+    > .x-panel-bodyWrap
+    > .x-toolbar.x-docked-top
+    > .x-box-inner
+    > .x-box-target
+    > [id^="pveRecordSearchField"],
+  #{$cards}
+    > [id^="pveBackupView"]
+    > .x-panel-bodyWrap
+    > .x-toolbar.x-docked-top
+    > .x-box-inner
+    > .x-box-target
+    > :nth-child(11) {
+    order: 90;
+  }
+}
+
 // A page split into regions (Network) keeps its body right under the title row, unframed, so
 // its table is a card like any other.
 #{$pagebar} + .x-panel-body.x-border-layout-ct {
@@ -1874,19 +1958,19 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
     height: auto !important;
     overflow: visible !important;
   }
-  > .x-box-inner > .x-box-target {
-    position: static !important;
-    display: flex !important;
-    flex-direction: column;
-    gap: 43px;
-    width: 100% !important;
-    height: auto !important;
-  }
+}
+#{$stack} {
+  position: static !important;
+  display: flex !important;
+  flex-direction: column;
+  gap: 43px;
+  width: 100% !important;
+  height: auto !important;
   // HA rules puts a splitter between its tables, left at Ext's place over the first one.
-  > .x-box-inner > .x-box-target > .x-splitter {
+  > .x-splitter {
     display: none !important;
   }
-  > .x-box-inner > .x-box-target > .x-grid {
+  > .x-grid {
     position: relative !important;
     left: 0 !important;
     top: 0 !important;
@@ -1920,6 +2004,7 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
       .x-title-text {
         color: var(--text) !important;
         font: 600 16px / 24px $sans !important;
+        font-feature-settings: "ss19" !important;
       }
       .x-tool {
         display: none !important;
@@ -1984,6 +2069,15 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
       // SAN's LUNs: the search first, without its "Search:", then the actions, Add last.
       [id^="pveRecordSearchField"] {
         order: -2;
+        // Narrow enough beside its actions to leave the title room.
+        @media (width < 1200px) {
+          width: 128px !important;
+          .x-form-text-field-body,
+          .x-form-trigger-wrap {
+            width: 100% !important;
+            min-width: 0 !important;
+          }
+        }
       }
       .x-toolbar-text {
         display: none !important;

@@ -534,6 +534,7 @@ $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
   }
   > .x-box-inner {
     position: static !important;
+    margin: 0 !important; // the room Ext makes for scroll arrows on a narrow page
     overflow: visible !important;
     width: 100% !important;
     height: 100% !important;

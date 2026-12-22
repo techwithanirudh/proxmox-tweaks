@@ -1658,3 +1658,12 @@ $guests: ".x-window [id^='vmselector'].x-grid";
     padding-right: 20px !important;
   }
 }
+// The cover over a blocked or loading step starts right under the steps: the line around them
+// stays above it. A cover over the whole dialog still hides both. Only a wizard's steps: in the
+// task viewer the buttons share the tabs' row.
+#{$wizard} .x-tab-bar.x-docked {
+  z-index: 1;
+  + .x-panel-body {
+    isolation: isolate;
+  }
+}

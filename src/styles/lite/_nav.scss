@@ -458,10 +458,19 @@ $guest-actions: (
   @return $out;
 }
 
-@mixin fold($config, $tabs, $widths, $more, $more-width, $groups, $actions) {
+@mixin fold(
+  $config,
+  $tabs,
+  $widths,
+  $more,
+  $more-width,
+  $groups,
+  $actions,
+  $when: ""
+) {
   $n: list.length($tabs);
   @each $state, $room in $actions {
-    $all: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-top#{$state} ~ .x-toolbar.x-docked-left";
+    $all: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-top#{$state} ~ .x-toolbar.x-docked-left#{$when}";
     $list: "#{$all} .x-treelist-root-container";
     $items: $more;
     @for $k from 1 through $n - 2 {
@@ -470,7 +479,10 @@ $guest-actions: (
       @if map.has-key($groups, $icon) {
         $moved: list.join($moved, map.get($groups, $icon));
       }
-      $was-first: list.nth($items, 1);
+      $was-first: null;
+      @if list.length($items) > 0 {
+        $was-first: list.nth($items, 1);
+      }
       $items: list.join($moved, $items);
       $limit: $tab-left + sum-first($widths, $n - $k + 1) + $more-tab +
         $tab-gap + $room + 24px;
@@ -487,14 +499,26 @@ $guest-actions: (
             order: -10 * $k + list.index($moved, $page);
           }
         }
-        #{$list}
-          > .x-treelist-item:is(
-            #{join-icons(list.join(rest($moved), ($was-first,)))}
-          ) {
-          @include menu-middle;
+        @if $was-first {
+          #{$list}
+            > .x-treelist-item:is(
+              #{join-icons(list.join(rest($moved), ($was-first,)))}
+            ) {
+            @include menu-middle;
+          }
         }
         #{item-of($list, $icon)} {
           @include menu-first;
+        }
+        // Without pages of its own, the menu ends with the first tab that folded.
+        @if list.length($more) == 0 {
+          #{item-of($list, list.nth($tabs, $n))} {
+            @include menu-last;
+            @if $k == 1 {
+              border-radius: 8px;
+              clip-path: inset(-1px -1px -40px);
+            }
+          }
         }
         #{$all} .x-treelist:has(#{rows-of($moved, ":hover")}) {
           --more-shown: visible;
@@ -655,6 +679,58 @@ $guest-actions: (
       fa-retweet,
     ),
   )
+);
+
+// A storage has no "More" of its own: only one that holds nearly every kind of content outgrows
+// a narrow window, and its last tabs fold as the others' do.
+$storage: "#content > [id^='PVE-storage-Browser']";
+$storage-tabs: (
+  fa-book,
+  fa-floppy-o,
+  "fa-hdd-o:not(.lxc)",
+  "fa-hdd-o.lxc",
+  pve-itype-treelist-item-icon-cdrom,
+  fa-file-o,
+  fa-file-code-o,
+  fa-cloud-download,
+  fa-unlock
+);
+$full: ":has(.x-treelist-root-container > :nth-child(8))";
+@media (width < 1188px) {
+  #{$storage} > .x-panel-bodyWrap > .x-toolbar.x-docked-left#{$full} {
+    @each $icon in $storage-tabs {
+      .x-treelist-root-container
+        > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
+        grid-column: list.index($storage-tabs, $icon);
+      }
+    }
+    .x-treelist::before {
+      position: static;
+      grid-column: 1 / span var(--more-at);
+    }
+    .x-treelist-toolstrip {
+      display: flex !important;
+      grid-column: var(--more-at);
+      position: relative;
+      z-index: 1;
+    }
+    .x-treelist:has(.x-treelist-toolstrip:hover) {
+      --more-shown: visible;
+      --more-opacity: 1;
+    }
+  }
+}
+@include fold(
+  $storage,
+  $storage-tabs,
+  (84px, 78px, 81px, 100px, 100px, 109px, 79px, 64px, 102px),
+  (),
+  120px,
+  (),
+  (
+    "": 34px,
+  ),
+  $full
 );
 
 // The userscript's names for tabs whose stock names differ.
