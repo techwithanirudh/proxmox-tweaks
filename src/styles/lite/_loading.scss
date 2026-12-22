@@ -103,3 +103,69 @@ $shown: ":not([style*='display: none'], .x-hidden-display, .x-hidden-offsets)";
   opacity: 0.5;
   transition: opacity 0.2s ease 0.3s;
 }
+
+// Ceph where it is not installed: the userscript's words and button in the middle of a clear
+// page, where Proxmox floats a small window over the ghost of the page.
+[id^="pveNodeCephStatus"] > .x-mask:not([role="progressbar"]) {
+  background: var(--canvas);
+}
+.x-window[id^="pveCephInstallWindow"] {
+  width: 480px !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  .x-window-bodyWrap,
+  .x-window-body,
+  .x-box-inner,
+  .x-box-target,
+  .x-panel,
+  .x-panel-body {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  .x-window-body > .x-box-inner > .x-box-target {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    &::before {
+      content: "";
+      width: 40px;
+      height: 40px;
+      background: var(--inactive);
+      -webkit-mask: var(--i-hard-drives) center / contain no-repeat;
+      mask: var(--i-hard-drives) center / contain no-repeat;
+    }
+  }
+  p.install-mask {
+    margin: 0;
+    background: none;
+    color: var(--subtle);
+    text-align: center;
+    font: 400 14px / 31px $sans;
+    &::first-line {
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 600;
+    }
+  }
+  .x-btn {
+    position: static !important;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 20px !important;
+    border-radius: 8px;
+    .x-btn-inner {
+      font: 500 14px / 30px $sans;
+    }
+  }
+}

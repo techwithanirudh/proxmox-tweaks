@@ -21,7 +21,7 @@ const scripts = async () => {
   ];
 };
 
-const TABS = { lxc: 8, node: 3, qemu: 7, root: 9, storage: 4 };
+const TABS = { lxc: 8, network: 6, node: 3, qemu: 7, root: 9, storage: 4 };
 const hashOf = (rid, tab) => {
   const parts = [
     "v1",
@@ -88,6 +88,27 @@ const go = async (rid, tab) => {
     await boot(true, hash);
     await settle();
   }
+};
+// A zone's page opens on the tab it last had, whatever the address says.
+// The second of the package manager's runs, on one of its tabs.
+const aptTab = async (tab) => {
+  await go("node/pt-test", "apthistory");
+  await run((n) => {
+    const page = Ext.ComponentQuery.query("proxmoxNodeAPTHistory")[0];
+    page.down("grid").getSelectionModel().select(1);
+    page.down("tabpanel").setActiveTab(n);
+  }, tab);
+  await sleep(1500);
+};
+const zone = async (tab) => {
+  await go("network/pt-test/zone/lab", tab);
+  await run((id) => {
+    const list = Ext.ComponentQuery.query("treelist").find((t) =>
+      t.getStore().getNodeById(id)
+    );
+    list.setSelection(list.getStore().getNodeById(id));
+  }, tab);
+  await sleep(1200);
 };
 const button = (text, scope = "#content") =>
   run(
@@ -486,6 +507,66 @@ const SHOTS_BY_NAME = {
   "vm-tasks": () => go("qemu/200", "tasks"),
   "vm-firewall": () => go("qemu/200", "firewall"),
   "vm-fwoptions": () => go("qemu/200", "firewall-options"),
+  "apt-picked": () => aptTab(0),
+  "apt-changelogs": () => aptTab(1),
+  "apt-termlog": () => aptTab(2),
+  "accesslog-span": async () => {
+    await go("node/pt-test", "access-log");
+    await run(() => {
+      Ext.ComponentQuery.query("proxmoxAccessLogView segmentedbutton")[0]
+        .items.getAt(1)
+        .el.dom.click();
+    });
+    await sleep(1200);
+  },
+  "zone-content": () => zone("content"),
+  "zone-perm": () => zone("permissions"),
+  "zone-bridges": () => zone("bridges"),
+  "ct-stopped": () => go("lxc/101", "summary"),
+  "ct-charts": async () => {
+    await go("lxc/102", "summary");
+    await run(() => {
+      for (const box of document.querySelectorAll("#content *")) {
+        if (box.scrollHeight > box.clientHeight + 40) {
+          box.scrollTop = 420;
+        }
+      }
+    });
+    await sleep(800);
+  },
+  "repo-picked": async () => {
+    await go("node/pt-test", "aptrepositories");
+    await run(() => {
+      Ext.ComponentQuery.query("proxmoxNodeAPTRepositoriesGrid")[0]
+        .getSelectionModel()
+        .select(1);
+    });
+    await sleep(600);
+  },
+  "node-accesslog": () => go("node/pt-test", "access-log"),
+  "node-apthistory": () => go("node/pt-test", "apthistory"),
+  "node-ceph": () => go("node/pt-test", "ceph"),
+  "node-fwlog": () => go("node/pt-test", "firewall-fwlog"),
+  "node-fwoptions": () => go("node/pt-test", "firewall-options"),
+  "node-notes": () => go("node/pt-test", "notes"),
+  "node-replication": () => go("node/pt-test", "replication"),
+  "node-san": () => go("node/pt-test", "san"),
+  "node-iscsi": () => go("node/pt-test", "san-iscsi"),
+  "node-nvmeof": () => go("node/pt-test", "san-nvmeof"),
+  "node-search": () => go("node/pt-test", "search"),
+  "vm-aliases": () => go("qemu/200", "firewall-aliases"),
+  "vm-fwlog": () => go("qemu/200", "firewall-fwlog"),
+  "vm-ipset": () => go("qemu/200", "firewall-ipset"),
+  "vm-monitor": () => go("qemu/200", "monitor"),
+  "ct-firewall": () => go("lxc/102", "firewall"),
+  "ct-aliases": () => go("lxc/102", "firewall-aliases"),
+  "ct-fwoptions": () => go("lxc/102", "firewall-options"),
+  "ct-backup": () => go("lxc/102", "backup"),
+  "dc-aliases": () => go("root", "firewall-aliases"),
+  "dc-ipset": () => go("root", "firewall-ipset"),
+  "dc-ceph": () => go("root", "ceph"),
+  "storage-import": () => go("storage/pt-test/local", "contentImport"),
+  "storage-snippets": () => go("storage/pt-test/local", "contentSnippets"),
   "dc-fwoptions": () => go("root", "firewall-options"),
   // A guest's console tab, its IP sets, its firewall log, and task history with the filter.
   "ct-console": async () => {

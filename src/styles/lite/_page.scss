@@ -10,8 +10,8 @@ $page: "#{$cards} > .x-panel";
 // A table is a page of its own, the one table in a page split into regions (Network), or one
 // of the tables a page stacks (High availability). The :not() of an id no element has holds
 // the weight at that of "#{$cards} > .x-grid" (1,4).
-$stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN']) > .x-panel-bodyWrap > .x-panel-body";
-$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *).x-grid:not(#_._._._)";
+$stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN'], [id^='proxmoxNodeAPTRepositories-']) > .x-panel-bodyWrap > .x-panel-body";
+$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *, #{$cards} > [id^='proxmoxNodeAPTHistory'] .x-tabpanel-child).x-grid:not(#_._._._)";
 $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
 @mixin glyph($name, $size: 16px) {
@@ -308,6 +308,15 @@ $alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has
     margin: 0 !important;
     flex: none;
   }
+  // On a narrow page the search gives way, so the title stays whole.
+  .x-form-type-text.x-box-item:not(.x-form-field-date) {
+    flex: 0 1 auto;
+    min-width: 120px;
+    .x-form-text-field-body,
+    .x-form-trigger-wrap {
+      min-width: 0 !important;
+    }
+  }
   .x-btn {
     @include button;
   }
@@ -397,7 +406,9 @@ $split: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-panel-body.x-border-layou
       [id*="List-"],
       [id^="pveSDNVnetView"],
       [id^="pveSDNPrefixListView"],
-      [id^="pveSDNFirewallVnetView"]
+      [id^="pveSDNFirewallVnetView"],
+      [id^="pveSDNZoneContentView"],
+      [id^="pveSDNZoneBridgeView"]
     ) {
     order: -1;
     flex: 2 1 0;
@@ -589,6 +600,7 @@ $split-titles: (
   "pveRealmSyncJobView": "Realm sync jobs",
   "pveSDNPrefixListView": "Prefix lists",
   "pveSDNPrefixListEntriesView": "Entries",
+  "pveSDNVnetACLView": "VNet permissions",
 );
 @each $id, $title in $split-titles {
   #{$split}
@@ -596,6 +608,77 @@ $split-titles: (
     > .x-panel-bodyWrap
     > .x-toolbar.x-docked-top::before {
     content: "#{$title}";
+  }
+}
+
+// A zone's lists have no bar of their own, so the title row is drawn over the header.
+@each $id,
+  $title
+    in (
+      "pveSDNZoneContentView": "VNets",
+      "pveSDNZoneBridgeView": "Bridges",
+      "pveSDNZoneBridgePortsPanel": "Bridge ports"
+    )
+{
+  #{$split} > [id^="#{$id}"] > .x-panel-bodyWrap::before {
+    content: "#{$title}";
+    flex: none;
+    box-sizing: border-box;
+    height: 72px;
+    padding: 24px 0 16px;
+    color: var(--text);
+    font: 600 16px / 32px $sans;
+  }
+}
+// The monitor of a VM: its output fills the page as the log's card does, the prompt under it,
+// where Ext's regions would stand side by side.
+#{$split}:has(> .x-panel + .x-form-type-text):is([id^="pveQemuMonitor"]) {
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 72px 0 24px;
+  &::before {
+    content: "Monitor";
+    position: absolute;
+    left: 0;
+    top: 24px;
+    color: var(--text);
+    font: 600 16px / 32px $sans;
+  }
+  > .x-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto !important;
+    > .x-panel-bodyWrap,
+    > .x-panel-bodyWrap > .x-panel-body {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    > .x-panel-bodyWrap > .x-panel-body {
+      box-sizing: border-box;
+      padding: 16px 20px;
+      border: 0 !important;
+      border-radius: 8px;
+      background: var(--base) !important;
+      box-shadow: var(--ring), var(--lift);
+      overflow: auto !important;
+    }
+    pre {
+      margin: 0;
+      color: var(--text);
+      font: 13px / 24px $mono;
+      white-space: pre-wrap;
+    }
+  }
+  > .x-field {
+    flex: none;
+    height: 32px !important;
+    > .x-form-item-body {
+      width: 100% !important;
+      max-width: none !important;
+      height: 32px !important;
+      min-height: 0;
+    }
   }
 }
 
@@ -677,8 +760,7 @@ $split-titles: (
   }
 }
 // Permissions: Remove, a plain button there, reads red.
-#{$cards}
-  > [id^="pveACLView"]
+:is(#{$cards} > [id^="pveACLView"], #{$split} > [id^="pveSDNVnetACLView"])
   > .x-panel-bodyWrap
   > .x-toolbar.x-docked-top
   > .x-box-inner
@@ -891,6 +973,12 @@ $titles: (
   "pveSDNRouteMaps": "Route maps",
   "pveDcSAN": "SAN",
   "pveFirewallOptions": "Options",
+  "pveFirewallAliases": "Aliases",
+  "proxmoxAccessLogView": "Access log",
+  "proxmoxNodeAPTHistory": "History",
+  "pveSANLunList": "SAN",
+  "pveISCSITargetTree": "iSCSI",
+  "pveNVMeOFControllerList": "NVMe over fabrics",
 );
 $counted: (
   "pveBackupView",
@@ -913,7 +1001,7 @@ $counted: (
   }
 }
 // A guest's firewall pages say whose rules and options they are, as the userscript has them.
-$guest-cards: "#content > :is([id^='PVE-qemu-Config'], [id^='PVE-lxc-Config']) > .x-panel-bodyWrap > .x-panel-body";
+$guest-cards: "#content > :is([id^='PVE-qemu-Config'], [id^='pveLXCConfig']) > .x-panel-bodyWrap > .x-panel-body";
 @each $id,
   $title
     in (
@@ -1047,7 +1135,7 @@ $by-tab: (
 // Task history's filters, as the userscript lays them out: one row of six equal fields, each
 // with its label above it and no colon, and the table pushed down under them.
 #{$cards}
-  > [id^="proxmoxNodeTasks"]
+  > :is([id^="proxmoxNodeTasks"], [id^="proxmoxAccessLogView"])
   > .x-panel-bodyWrap
   > .x-toolbar.x-docked-top
   ~ .x-toolbar.x-docked-top {
@@ -1094,6 +1182,492 @@ $by-tab: (
   }
   .x-form-item-label-text {
     font-family: "Blank Colon", $sans;
+  }
+}
+
+// The access log's have the user and "Exact match" in one field, which takes more of the row.
+#{$cards}
+  > [id^="proxmoxAccessLogView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  ~ .x-toolbar.x-docked-top {
+  flex-direction: row;
+  .x-box-target > .x-container .x-field[style*="display: none"] {
+    display: none !important;
+  }
+  .x-form-text-field-body {
+    min-width: 0;
+  }
+  // The time span: two dates with their times, then Update on the fields' own line.
+  &:has(> .x-box-inner > .x-box-target > [id^="proxmoxDateTimeField"]) {
+    align-items: flex-end;
+    .x-form-fieldcontainer {
+      flex: 0 1 300px !important;
+      .x-form-item-label-text {
+        font-size: 0;
+        &::before {
+          content: "Since";
+          @include type(14px, 500, 21px);
+        }
+      }
+      & ~ .x-form-fieldcontainer .x-form-item-label-text::before {
+        content: "Until";
+      }
+      .x-form-item-body .x-field {
+        flex: 1 1 0;
+      }
+      .x-form-item-body .x-form-field-date {
+        flex-grow: 2;
+      }
+    }
+  }
+  .x-form-fieldcontainer.x-form-item {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    display: flex !important;
+    flex: 1.8 1 0;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    width: auto !important;
+    > .x-form-item-body {
+      display: flex !important;
+      align-items: center;
+      gap: 12px;
+      width: 100% !important;
+      max-width: none !important;
+      > [id$="-containerEl"] {
+        display: contents;
+      }
+      .x-field > .x-form-item-label {
+        display: none !important;
+      }
+      .x-form-type-checkbox {
+        flex: none;
+      }
+    }
+  }
+}
+// The updates' history: search and Reload on the title row, the filters on a row under it, and
+// the runs beside what one of them changed.
+#{$cards} > [id^="proxmoxNodeAPTHistory"] > .x-panel-bodyWrap {
+  position: absolute !important;
+  inset: 0;
+  display: flex !important;
+  flex-direction: column;
+  > .x-toolbar.x-docked-top {
+    flex: none;
+    flex-flow: row wrap;
+    height: auto !important;
+    &::before {
+      order: -2;
+      margin-right: 0;
+    }
+    > .x-box-inner::before {
+      order: -1;
+    }
+    &::after {
+      content: "";
+      order: 3;
+      width: 100%;
+    }
+    > .x-box-inner > .x-box-target {
+      > .x-btn:first-child {
+        order: 2;
+      }
+      > .x-segmented-button {
+        order: 4;
+      }
+      > .x-segmented-button ~ * {
+        order: 5;
+      }
+      > .x-form-type-text:last-child {
+        order: 1;
+      }
+    }
+    .x-form-field-date {
+      display: flex !important;
+      flex: none;
+      align-items: center;
+      gap: 8px;
+      width: auto !important;
+      padding-left: 8px;
+      .x-form-text-field-body {
+        min-width: 128px !important;
+      }
+      > .x-form-item-label {
+        width: auto !important;
+        padding: 0 !important;
+        color: var(--subtle);
+        font: 400 14px / 32px $sans;
+        .x-form-item-label-inner {
+          width: auto !important;
+          padding: 0 !important;
+        }
+        .x-form-item-label-text {
+          font: inherit;
+          font-family: "Blank Colon", $sans;
+        }
+      }
+    }
+  }
+  > .x-panel-body {
+    flex: 1 1 0;
+    display: flex;
+    gap: 20px;
+    min-height: 0;
+    height: auto !important;
+    > .x-splitter {
+      display: none !important;
+    }
+    > .x-panel {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      flex: 1 1 0;
+      min-width: 0;
+      width: auto !important;
+      height: 100% !important;
+    }
+    // The details, a card that says to pick a run until one is picked.
+    > .x-panel:not(.x-grid):has(.x-grid-empty:not([style*="display: none"])) {
+      height: 253px !important;
+      max-height: 253px;
+      > .x-panel-bodyWrap,
+      > .x-panel-bodyWrap > .x-panel-body {
+        width: 100% !important;
+        height: 100% !important;
+      }
+      > .x-panel-bodyWrap > .x-panel-body {
+        box-sizing: border-box;
+        border: 0 !important;
+        border-radius: 8px;
+        background: var(--base) !important;
+        box-shadow: var(--ring-fill);
+      }
+      .x-box-inner,
+      .x-box-target,
+      .x-grid-empty {
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        background: none;
+      }
+      .x-grid-empty {
+        display: grid;
+        place-items: center;
+        color: var(--subtle);
+        font: 400 14px / 21px $sans;
+      }
+    }
+  }
+}
+// A picked run, as the userscript draws it: what changed as a title, how it went and when, the
+// command in a box, then the tabs with the packages' buttons at their right.
+$run: "#{$cards} > [id^='proxmoxNodeAPTHistory'] > .x-panel-bodyWrap > .x-panel-body > .x-panel:not(.x-grid):not(:has(.x-grid-empty:not([style*='display: none']))) > .x-panel-bodyWrap";
+#{$cards}
+  > [id^="proxmoxNodeAPTHistory"]
+  > .x-panel-bodyWrap
+  > .x-panel-body
+  > .x-panel:not(.x-grid) {
+  background: none !important;
+  overflow: visible !important;
+}
+#{$run},
+#{$run} > .x-panel-body,
+#{$run} > .x-panel-body > .x-box-inner,
+#{$run} > .x-panel-body > .x-box-inner > .x-box-target,
+#{$run} .x-panel,
+#{$run} .x-panel > .x-panel-bodyWrap {
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+}
+#{$run} {
+  .x-panel.x-hidden-offsets,
+  .x-panel[style*="display: none"] {
+    display: none !important;
+  }
+  .pmx-apt-history-summary {
+    position: relative !important;
+    inset: auto !important;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 0 20px !important;
+    > div {
+      white-space: normal;
+    }
+    > div:last-child {
+      order: -1;
+      color: var(--text);
+      @include type(16px, 600, 24px);
+    }
+    > .pmx-apt-history-status {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      color: var(--subtle);
+      font-variant-numeric: tabular-nums;
+      @include type(14px, 400, 21px);
+      > span {
+        flex: none;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      > span > .fa-check {
+        margin-right: 4px;
+      }
+      > .pmx-apt-history-time,
+      > .pmx-apt-history-duration {
+        order: 1;
+        &::before {
+          content: "·";
+          margin-right: 8px;
+        }
+        .fa {
+          display: none;
+        }
+      }
+    }
+    > .pmx-apt-history-command {
+      display: flex;
+      align-items: flex-start;
+      margin-top: 16px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--base);
+      box-shadow: var(--ring);
+      > .fa-terminal {
+        display: none;
+      }
+      .pmx-apt-history-command-text {
+        flex: 1;
+        min-width: 0;
+        color: var(--text);
+        font: 13px / 20px $mono;
+      }
+    }
+  }
+  .x-tab-bar {
+    position: relative !important;
+    inset: auto !important;
+    flex: none;
+    width: 100% !important;
+    height: 44px !important;
+    background: none !important;
+    .x-tab-bar-body {
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+    }
+    :is(.x-tab-bar-body, .x-box-inner) {
+      left: 0 !important;
+      overflow: visible !important;
+      width: 100% !important;
+      height: 32px !important;
+    }
+    .x-tab-bar-strip {
+      display: none;
+    }
+  }
+  .x-panel > .x-panel-bodyWrap > .x-panel-body {
+    position: relative !important;
+    inset: auto !important;
+    flex: 1 1 0;
+    width: 100% !important;
+    min-height: 0;
+    border: 0 !important;
+    background: none !important;
+    overflow: visible !important;
+  }
+  .x-grid > .x-panel-bodyWrap > .x-panel-body {
+    flex: 0 1 auto;
+    height: auto !important;
+    overflow: auto !important;
+  }
+  // The changelogs and the log, each a card that scrolls.
+  .x-tabpanel-child:not(.x-grid) > .x-panel-bodyWrap > .x-panel-body {
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--base) !important;
+    box-shadow: var(--ring);
+    color: var(--text);
+    overflow: auto !important;
+    &.pmx-termlog {
+      font: 13px / 20px $mono;
+    }
+  }
+  // A grid starts a pixel lower than the other two.
+  .x-grid > .x-panel-bodyWrap > .x-toolbar.x-docked-top.x-toolbar {
+    top: -45px !important;
+  }
+  .x-tabpanel-child > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    position: absolute !important;
+    top: -44px !important;
+    right: 0;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    left: auto !important;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 !important;
+    .x-box-inner,
+    .x-box-target {
+      position: static !important;
+      display: flex !important;
+      gap: 8px;
+      overflow: visible !important;
+      width: auto !important;
+      height: 32px !important;
+    }
+    .x-btn {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      height: 32px !important;
+      margin: 0 !important;
+      padding: 0 12px !important;
+      .x-btn-icon-el {
+        display: none;
+      }
+      .x-btn-inner {
+        @include type(14px, 500, 21px);
+      }
+    }
+  }
+}
+// Half a narrow page is too little for these lists: they go above what they open.
+@media (width < 1200px) {
+  :is(
+    #{$split}:has(> [id^="pveSDNZoneContentView"]),
+    #{$cards}
+      > [id^="proxmoxNodeAPTHistory"]
+      > .x-panel-bodyWrap
+      > .x-panel-body
+  ) {
+    flex-direction: column;
+    > .x-panel {
+      flex: 1 1 0 !important;
+      height: auto !important;
+      min-height: 0;
+    }
+    > :is([id^="pveSDNZoneContentView"], .x-grid:first-child) {
+      flex: none !important;
+      max-height: 45%;
+      > .x-panel-bodyWrap {
+        position: relative !important;
+        display: flex;
+        flex-direction: column;
+        height: auto !important;
+        max-height: 100%;
+        > * {
+          position: relative !important;
+          left: 0 !important;
+          top: 0 !important;
+          flex: none;
+        }
+        > .x-panel-body {
+          flex: 0 1 auto;
+          height: auto !important;
+          min-height: 0;
+        }
+      }
+    }
+  }
+}
+// What a node calls itself to its SAN, under the title: the name, then its copy button.
+#{$cards}
+  > :is([id^="pveISCSITargetTree"], [id^="pveNVMeOFControllerList"])
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  .x-form-readonly {
+    height: 24px !important;
+    .x-form-item-label {
+      display: block !important;
+      width: auto !important;
+      padding: 0 16px 0 0 !important;
+      color: var(--subtle);
+      @include type(14px, 400, 24px);
+    }
+    .x-form-item-label-inner {
+      width: auto !important;
+      padding: 0 !important;
+    }
+    .x-form-item-label-text {
+      font-family: "Blank Colon", $sans;
+    }
+    .x-form-display-field {
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      @include type(14px, 400, 24px);
+    }
+  }
+  .x-form-readonly + .x-btn {
+    display: flex;
+    justify-content: center;
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    .x-btn-icon-el {
+      display: block !important;
+    }
+    .x-btn-inner {
+      display: none;
+    }
+    &.x-btn-over {
+      background: var(--tint) !important;
+    }
+  }
+}
+#{$cards} > [id^="pveNVMeOFControllerList"] > .x-panel-bodyWrap {
+  > .x-toolbar.x-docked-top ~ .x-toolbar.x-docked-top {
+    flex-direction: row;
+    height: 40px !important;
+    padding: 0 0 16px !important;
+  }
+}
+#{$cards}
+  > [id^="pveISCSITargetTree"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  flex-flow: row wrap;
+  height: 112px !important;
+  &::before {
+    order: -1;
+  }
+  &::after {
+    content: "";
+    order: 3;
+    width: 100%;
+  }
+  [id^="pveRecordSearchField"] {
+    order: 1;
+  }
+  > .x-box-inner > .x-box-target > .x-btn:first-child {
+    order: 2;
+  }
+  .x-form-readonly,
+  .x-form-readonly + .x-btn {
+    order: 4;
   }
 }
 
@@ -1375,7 +1949,14 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
       }
       // Add goes last, after Edit and Remove, which reads red even while it waits. SDN's
       // status and SAN open with other actions, which keep their place.
-      .x-btn:first-child:not(:is([id^="pveSDNStatus"], [id^="pveDcSAN"]) *) {
+      .x-btn:first-child:not(
+          :is(
+              [id^="pveSDNStatus"],
+              [id^="pveDcSAN"],
+              [id^="proxmoxNodeAPTRepositories"]
+            )
+            *
+        ) {
         order: 1;
       }
       .x-btn[id^="proxmoxStdRemoveButton"] .x-btn-inner,
@@ -1400,6 +1981,107 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
       .x-toolbar-separator,
       .x-component.x-box-item:not(.x-btn) {
         display: none !important;
+      }
+    }
+  }
+}
+
+// Repositories: what Proxmox warns about as banners, as the userscript's, without its big icon
+// and without the lines that say all is well; then the repositories, under their files.
+$repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] > .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target";
+#{$repos} {
+  gap: 24px !important;
+  // Enable, for the picked one, then Reload and Add.
+  > .x-grid > .x-panel-bodyWrap > .x-toolbar.x-docked-top .x-btn {
+    &[id^="proxmoxAltTextButton"] {
+      order: -1;
+      .x-btn-inner {
+        color: var(--text) !important;
+      }
+    }
+    .x-btn-icon-el {
+      display: none !important;
+    }
+  }
+  > .x-panel:not(.x-grid) {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    background: none !important;
+    &:not(:has(.x-grid-item .fa:is(.warning, .critical))),
+    > .x-panel-header,
+    [id^="box-"] {
+      display: none !important;
+    }
+    .x-panel-bodyWrap,
+    .x-panel-body,
+    .x-box-inner,
+    .x-box-target,
+    .x-grid,
+    .x-grid-view {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      border: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+      clip-path: none;
+      overflow: visible !important;
+    }
+    .x-grid-header-ct,
+    .x-scroller-spacer {
+      display: none !important;
+    }
+    .x-grid-item-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100% !important;
+      transform: none !important;
+      border: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+    }
+    .x-grid-item {
+      display: block;
+      width: 100% !important;
+      height: auto !important;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--warning-tint) !important;
+      &:not(:has(.fa.warning, .fa.critical)) {
+        display: none;
+      }
+      &:has(.fa.critical) {
+        background: color-mix(
+          in oklab,
+          var(--danger),
+          transparent 90%
+        ) !important;
+        .x-grid-cell-inner {
+          color: var(--text-danger) !important;
+        }
+      }
+      tbody {
+        display: block;
+      }
+      tr {
+        display: flex;
+        gap: 10px;
+        background: none !important;
+      }
+      td {
+        width: auto !important;
+        height: auto;
+        background: none !important;
+      }
+      .x-grid-cell-inner {
+        padding: 0;
+        white-space: normal;
+        color: var(--text-warning) !important;
+        @include type(14px, 500, 21px);
       }
     }
   }

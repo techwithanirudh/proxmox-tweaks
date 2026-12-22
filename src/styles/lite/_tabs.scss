@@ -103,7 +103,8 @@ $track:
 // tabs is the track, and the open tab's plate slides to the tab you pick. The plate is placed
 // by anchor positioning, which takes only anchors laid out before it, so it hangs off the row
 // and the tabs, clear, sit above it.
-.x-window .x-tab-bar {
+.x-window .x-tab-bar,
+#content [id^="proxmoxNodeAPTHistory"] .x-tab-bar {
   .x-tab-bar-body {
     padding-top: 0 !important;
     padding-bottom: 0 !important;
@@ -137,7 +138,8 @@ $track:
   }
 }
 @supports (anchor-name: --tab) {
-  .x-window .x-tab-bar .x-box-target {
+  .x-window .x-tab-bar .x-box-target,
+  #content [id^="proxmoxNodeAPTHistory"] .x-tab-bar .x-box-target {
     anchor-scope: --window-tab;
     > a.x-tab.x-tab-active {
       anchor-name: --window-tab;

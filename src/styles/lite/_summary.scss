@@ -1488,6 +1488,7 @@ $chart: "#{page.$page} .x-panel[id^='proxmoxRRDChart']";
     border-radius: 8px;
     background: var(--base) !important;
     box-shadow: var(--ring-fill);
+    overflow: hidden; // the drawing is white and square to the corners
   }
 }
 
@@ -1504,6 +1505,15 @@ $lxc: "[id^='pveLXCConfig'] :is(#{$guest-status})";
   }
   > :nth-child(10) {
     grid-row: 12;
+  }
+  // That leaves two tiles, which share the row.
+  &:has(> :nth-child(11) .x-progress[style*="display: none"])
+    > :is(:nth-child(7), :nth-child(8)) {
+    grid-column: 1 / -1;
+    width: calc(50% - 10px) !important;
+  }
+  &:has(> :nth-child(11) .x-progress[style*="display: none"]) > :nth-child(8) {
+    justify-self: end;
   }
 }
 #{$lxc} > .x-panel-header .right-aligned {

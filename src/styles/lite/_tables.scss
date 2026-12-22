@@ -10,8 +10,8 @@ $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 // A table is a page of its own, the one table in a page split into regions (Network), or one
 // of the tables a page stacks (High availability, HA rules). The :not() of an id no element
 // has holds the weight at that of "#{$cards} > .x-grid" (1,4).
-$stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN']) > .x-panel-bodyWrap > .x-panel-body";
-$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *).x-grid:not(#_._._._)";
+$stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN'], [id^='proxmoxNodeAPTRepositories-']) > .x-panel-bodyWrap > .x-panel-body";
+$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *, #{$cards} > [id^='proxmoxNodeAPTHistory'] .x-tabpanel-child).x-grid:not(#_._._._)";
 $headed: "#{$grid}:not(.x-grid-header-hidden)";
 $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
@@ -244,6 +244,224 @@ $members: "#{$cards} > [id^='pvePoolMembers']";
     (4, 4, auto, null, null)
   )
 );
+// A container has no RAM to keep, so its rows have no cell for it: the header's is hidden.
+@include plan(
+  "#content > [id^='pveLXCConfig'] > .x-panel-bodyWrap > .x-panel-body > [id^='pveGuestSnapshotTree']",
+  (
+    (1, 1, 320px, null, null),
+    (3, 2, 190px, null, "Date"),
+    (4, 3, auto, null, null)
+  )
+);
+// The runs of the package manager, in half the page: the command and its time are in the details.
+@include plan(
+  "#{$cards} > [id^='proxmoxNodeAPTHistory'] .x-border-layout-ct > .x-grid",
+  (
+    (1, 1, 180px, null, null),
+    (2, 2, 0, null, null),
+    (3, 3, 0, null, null),
+    (6, 4, auto, null, null),
+    (7, 5, 110px, null, null)
+  )
+);
+// The packages one run changed: the package, what was done to it and its versions.
+$packages: "#{$cards} > [id^='proxmoxNodeAPTHistory'] .x-tabpanel-child.x-grid";
+#{$packages} {
+  .x-grid-header-ct {
+    height: 36px !important;
+    .x-column-header,
+    .x-column-header-inner {
+      height: 36px !important;
+    }
+    // Old and new sit under one "Version" header: only that one shows.
+    .x-group-header {
+      display: flex !important;
+      flex: 0 1 180px !important;
+      order: 3;
+      > .x-column-header-inner {
+        position: static !important;
+        text-align: left;
+      }
+      > :not(.x-column-header-inner) {
+        display: none !important;
+      }
+    }
+    .x-box-target > .x-column-header:nth-child(1) {
+      flex: 0 0 90px !important;
+      order: 2;
+    }
+    .x-box-target > .x-column-header:nth-child(2) {
+      flex: 1 1 0 !important;
+    }
+    .x-box-target > .x-column-header:is(:nth-child(3), :nth-child(5)) {
+      display: none !important;
+    }
+  }
+  .x-grid-item {
+    width: 100% !important;
+    tbody {
+      display: block;
+    }
+    tr {
+      display: flex;
+    }
+    td {
+      flex: 0 0 90px !important;
+      width: 90px !important;
+      min-width: 0;
+      order: 2;
+    }
+    td:nth-child(2) {
+      flex: 1 1 0 !important;
+      width: auto !important;
+      order: 0;
+      .x-grid-cell-inner {
+        color: var(--text);
+        font-weight: 500;
+      }
+    }
+    td:nth-child(1) .x-grid-cell-inner {
+      color: var(--subtle);
+      font-weight: 400;
+    }
+    td:is(:nth-child(3), :nth-child(6)) {
+      display: none;
+    }
+    td:is(:nth-child(4), :nth-child(5)) {
+      order: 3;
+    }
+  }
+}
+// The repositories, without their options and comment, as the userscript's: each file is a row
+// that names it, over its own.
+$repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRepositoriesGrid']";
+@include plan(
+  $repos,
+  (
+    (1, 1, 100px, null, null),
+    (2, 2, 112px, null, "Type"),
+    (3, 3, auto, null, "URI"),
+    (4, 4, 220px, null, "Suite"),
+    (5, 5, 190px, null, null),
+    (6, 6, 0, null, null),
+    (7, 7, 120px, null, null),
+    (8, 8, 0, null, null)
+  )
+);
+// On a narrow page the type goes, so an address can be read.
+@media (width < 1200px) {
+  @include plan(
+    $repos,
+    (
+      (1, 1, 96px, null, null),
+      (2, 2, 0, null, null),
+      (3, 3, auto, null, null),
+      (4, 4, 120px, null, null),
+      (5, 5, 170px, null, null),
+      (7, 7, 120px, null, null)
+    )
+  );
+}
+#{$repos} {
+  .x-grid-item,
+  .x-grid-item tbody {
+    display: block;
+    width: 100% !important;
+  }
+  .x-grid-item td.x-group-hd-container:first-child {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    padding: 0;
+  }
+  .x-column-header:first-child,
+  .x-grid-row td:first-child .x-grid-cell-inner {
+    text-align: left !important;
+  }
+  .x-grid-group-hd {
+    height: 37px;
+    padding: 0 20px;
+    border: 0;
+    background: var(--elevated);
+    box-shadow:
+      inset 0 1px var(--hairline),
+      inset 0 -1px var(--hairline);
+    &::before {
+      content: attr(data-groupname);
+      color: var(--subtle);
+      font: 500 13px / 37px $sans;
+    }
+  }
+  .x-grid-group-title {
+    display: none;
+  }
+  .x-grid-item:first-child .x-grid-group-hd {
+    box-shadow: inset 0 -1px var(--hairline);
+  }
+  .x-grid-row td:nth-child(3) .x-grid-cell-inner {
+    color: var(--text);
+  }
+  // A component Proxmox warns about is a badge, without the cell's orange and its icon.
+  td.proxmox-warning-row {
+    background: none;
+    .x-grid-cell-inner {
+      color: var(--text-warning);
+    }
+    .fa {
+      display: none;
+    }
+  }
+}
+// A zone's VNets: Proxmox groups them by a zone it leaves blank here.
+@include plan(
+  "#{$cards} > .x-panel .x-border-layout-ct > [id^='pveSDNZoneContentView']",
+  (
+    (1, 1, 100px, null, null),
+    (2, 2, auto, null, null),
+    (3, 3, 96px, null, null),
+    (4, 4, auto, null, null)
+  )
+);
+#{$cards} > .x-panel .x-border-layout-ct > [id^="pveSDNZoneContentView"] {
+  .x-grid-group-hd {
+    display: none;
+  }
+  // The first of a group shares its table with the group's name, whose cell is as wide as the
+  // first column: laid out as blocks, each row takes the whole width.
+  .x-grid-item,
+  .x-grid-item tbody {
+    display: block;
+    width: 100% !important;
+  }
+}
+// The access log: a whole date and time.
+#{$cards} > [id^="proxmoxAccessLogView"] {
+  .x-column-header:nth-child(1),
+  .x-grid-item td:nth-child(1) {
+    flex: none !important;
+    width: 190px !important;
+  }
+}
+// Backups and files: room for a whole date and time, and for the protected ones' shield.
+@include plan(
+  "#{$cards} > :is([id^='pveBackupView'], [id^='pveStorageBackupView'])",
+  (
+    (1, 1, auto, null, null),
+    (2, 2, 160px, null, null),
+    (3, 3, 56px, null, null),
+    (4, 4, 190px, null, null),
+    (5, 5, 100px, null, null),
+    (6, 6, 110px, null, null)
+  )
+);
+@include plan(
+  "#{$cards} > [id^='pveStorageContentView']:has(.x-column-header:nth-child(4):last-child)",
+  (
+    (1, 1, auto, null, null),
+    (2, 2, 190px, null, null),
+    (3, 3, 100px, null, null),
+    (4, 4, 110px, null, null)
+  )
+);
 @include plan(
   "#{$cards} > [id^='pveDcBackupView']",
   (
@@ -410,6 +628,30 @@ $members: "#{$cards} > [id^='pvePoolMembers']";
     (7, 6, 0, null, null)
   )
 );
+// On a narrow page the dates stay whole and the description takes what a long error does not.
+@media (width < 1200px) {
+  @include plan(
+    "#{$cards} > [id^='proxmoxNodeTasks']",
+    (
+      (1, 1, 140px, null, null),
+      (2, 2, 140px, null, null),
+      (4, 3, 100px, null, "User"),
+      (5, 4, auto, null, null),
+      (6, 5, 130px, null, null)
+    )
+  );
+  @include plan(
+    "#{$cards} > [id^='proxmoxAccessLogView']",
+    (
+      (1, 1, 180px, null, null),
+      (2, 2, 110px, null, null),
+      (3, 3, 120px, null, null),
+      (4, 4, 80px, null, null),
+      (5, 5, auto, null, null),
+      (6, 6, 70px, null, null)
+    )
+  );
+}
 
 // Storage: ID, type, content, path, shared, enabled; no bandwidth limit. The content takes the
 // room left, at least 100px as in the userscript, so a narrow window keeps the later columns.
@@ -525,6 +767,16 @@ $empty: (
     tray,
     "No subnets",
     "Select a VNet to see its subnets.",
+  ),
+  "pveSDNVnetACLView": (
+    user,
+    "No permissions",
+    "Select a VNet to see who can use it.",
+  ),
+  "pveSDNZoneBridgePortsPanel": (
+    arrows-left-right,
+    "No ports",
+    "Select a bridge to see what is connected to it.",
   ),
   "pveBackupView": (
     file,
@@ -684,6 +936,25 @@ $lone: "#{$grid}[id^='pveReplicaView']:not(:has(.x-grid-item, .x-mask[role='prog
 #{$hollow}:is([id^="pveDcSAN"] *):last-child {
   @include empty-card((tray, "No LUNs", ""));
 }
+// A storage's files share a view, so the icon of the open tab says which kind is missing.
+@each $icon,
+  $card
+    in (
+      ".fa-cloud-download":
+        (file, "Nothing to import", "Upload a disk image or an appliance file."),
+      ".pve-itype-treelist-item-icon-cdrom":
+        (file, "No ISO images", "Upload one, or download it from a URL."),
+      ".fa-file-code-o": (file, "No snippets", "")
+    )
+{
+  #content
+    > .x-panel:has(
+      .x-treelist-item-selected > .x-treelist-row .x-treelist-item-icon#{$icon}
+    )
+    #{$hollow}[id^="pveStorageContentView"] {
+    @include empty-card($card);
+  }
+}
 // Any other empty table with Ext's empty text: a tray, and that text as the title.
 $listed: ();
 @each $id, $card in $empty {
@@ -777,7 +1048,7 @@ $page-tree: "#{$cards} > .x-tree-panel:not([id^='pveGuestSnapshotTree'])";
       margin: 0;
     }
   }
-  .x-tree-icon.fa-desktop {
+  .x-tree-icon:is(.fa-desktop, .fa-cube) {
     width: 6px;
   }
   .x-tree-node-text {
@@ -795,7 +1066,7 @@ $page-tree: "#{$cards} > .x-tree-panel:not([id^='pveGuestSnapshotTree'])";
     color: var(--text);
     opacity: 0.4;
   }
-  .x-tree-icon.fa-desktop {
+  .x-tree-icon:is(.fa-desktop, .fa-cube) {
     position: relative;
     &::before {
       content: "" !important;
@@ -911,7 +1182,7 @@ $page-tree: "#{$cards} > .x-tree-panel:not([id^='pveGuestSnapshotTree'])";
 // names on the inner card's top edge, so the table's own header goes. Ext's group row has an
 // element for the band, one for its title, and the cell around them: their six pseudo-elements
 // draw the name, the inner card's top and the four column names.
-$apt: "#{$cards} > [id^='proxmoxNodeAPT']";
+$apt: "#{$cards} > [id^='proxmoxNodeAPT']:not([id^='proxmoxNodeAPTHistory'], [id^='proxmoxNodeAPTRepositories'])";
 #{$apt} > .x-panel-bodyWrap > .x-grid-header-ct {
   display: none !important;
 }
@@ -1034,5 +1305,13 @@ $apt: "#{$cards} > [id^='proxmoxNodeAPT']";
   .x-grid-item td:nth-child(2) .x-grid-cell-inner,
   .x-column-header:nth-child(2) .x-column-header-inner {
     text-align: left !important;
+  }
+}
+// Ext still scrolls these to the width it gave their columns, though they fit the card.
+#{$repos},
+#{$cards} > [id^="proxmoxNodeAPTHistory"],
+#{$cards} > .x-panel .x-border-layout-ct > [id^="pveSDNZoneContentView"] {
+  .x-grid-view {
+    overflow-x: hidden !important;
   }
 }
