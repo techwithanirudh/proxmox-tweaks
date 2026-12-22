@@ -11,7 +11,7 @@ $page: "#{$cards} > .x-panel";
 // of the tables a page stacks (High availability). The :not() of an id no element has holds
 // the weight at that of "#{$cards} > .x-grid" (1,4).
 $stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN']) > .x-panel-bodyWrap > .x-panel-body";
-$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *).x-grid:not(#_._._._)";
+$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *).x-grid:not(#_._._._)";
 $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
 @mixin glyph($name, $size: 16px) {
@@ -503,6 +503,54 @@ $sdn-fw: "#{$split}:has(> [id^='pveSDNFirewallVnetView'])";
     }
   }
 }
+// A picked VNet's rules: the tabs on the title row, the rules at the region's width.
+#{$sdn-fw} > [id^="tabpanel-"]:not(.x-item-disabled) {
+  margin-top: -48px !important; // over Ext's own margin, set on the element
+  height: calc(100% + 48px) !important;
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > *,
+  > .x-panel-bodyWrap > .x-panel-body > *,
+  > .x-panel-bodyWrap > .x-panel-body > * > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > .x-panel-body > * > .x-panel-bodyWrap > * {
+    width: 100% !important;
+  }
+}
+// A picked VNet's rules, in a tab beside the list: a title row like a page's, its own count,
+// and the page's background behind the tabs.
+$sdn-rules: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > [id^='pveFirewallRules']";
+#{$sdn-fw} > [id^="tabpanel-"]:not(.x-item-disabled) {
+  &,
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > .x-panel-body,
+  > .x-panel-bodyWrap > .x-tab-bar,
+  > .x-panel-bodyWrap > .x-tab-bar > .x-tab-bar-body {
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+}
+#{$sdn-rules} {
+  --rows: "0";
+  background: transparent !important;
+  @for $n from 1 through 99 {
+    &:has(.x-grid-item:nth-child(#{$n}):last-child) {
+      --rows: "#{$n}";
+    }
+  }
+  > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    @include page-bar;
+    &::before {
+      content: "Rules";
+      margin-right: 0;
+    }
+    > .x-box-inner::before {
+      content: var(--rows);
+      order: 99;
+      margin-right: auto;
+      color: var(--subtle);
+      font: 400 14px / 21px $sans;
+    }
+  }
+}
 $split-titles: (
   "pveIPSetList": "IP sets",
   "pveIPSetGrid": "Entries",
@@ -575,8 +623,7 @@ $split-titles: (
 }
 
 // Firewall rules: Copy, Edit, Remove, Insert security group, Add.
-#{$cards}
-  > [id^="pveFirewallRules"]
+:is(#{$cards} > [id^="pveFirewallRules"], #{$sdn-rules})
   > .x-panel-bodyWrap
   > .x-toolbar.x-docked-top {
   > .x-box-inner > .x-box-target {

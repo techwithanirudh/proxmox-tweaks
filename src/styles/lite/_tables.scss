@@ -11,7 +11,7 @@ $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 // of the tables a page stacks (High availability, HA rules). The :not() of an id no element
 // has holds the weight at that of "#{$cards} > .x-grid" (1,4).
 $stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN']) > .x-panel-bodyWrap > .x-panel-body";
-$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *).x-grid:not(#_._._._)";
+$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *).x-grid:not(#_._._._)";
 $headed: "#{$grid}:not(.x-grid-header-hidden)";
 $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
