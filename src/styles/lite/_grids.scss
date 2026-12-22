@@ -44,10 +44,16 @@
   background: currentColor;
   -webkit-mask: var(--i-arrow-up) center / 11px no-repeat;
   mask: var(--i-arrow-up) center / 11px no-repeat;
+  opacity: 0;
+  transition: opacity 0.12s;
 }
 .x-column-header-sort-DESC .x-column-header-text-inner::after {
   -webkit-mask-image: var(--i-arrow-down);
   mask-image: var(--i-arrow-down);
+}
+// The sort arrow shows while the pointer is on the header row, as the userscript's.
+.x-grid-header-ct:hover .x-column-header-text-inner::after {
+  opacity: 1;
 }
 
 .x-grid-item,
@@ -79,11 +85,20 @@
   background-color: var(--row-on);
   color: var(--text);
 }
-.x-keyboard-mode .x-grid-item-focused .x-grid-cell-inner::before {
-  border-color: color-mix(in oklab, var(--brand), transparent 50%);
+// Ext keeps its keyboard mode once anything is typed, so its frame around a clicked cell would
+// stay: the ring follows the browser's focus-visible instead, as the userscript's does.
+.x-grid-item-focused .x-grid-cell-inner::before {
+  display: none;
 }
-.x-keyboard-mode .x-grid-item-focused {
-  background-color: var(--row-over);
+.x-grid-td.x-grid-cell.x-grid-item-focused {
+  background-color: transparent;
+}
+.x-column-header:focus-visible,
+.x-grid-item:not(.x-grid-item-selected)
+  .x-grid-cell:not(.x-grid-cell-treecolumn):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -4px;
+  border-radius: 8px;
 }
 .x-grid-cell-special,
 .x-grid-cell-row-numberer {

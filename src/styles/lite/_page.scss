@@ -340,6 +340,13 @@ $alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has
     width: auto !important;
   }
 }
+// Hover and selection mark the whole row, as in the userscript's tables.
+#{$grid} .x-grid-item-over {
+  background: var(--row-over);
+}
+#{$grid} .x-grid-item-selected {
+  background: var(--row-on);
+}
 #{$grid} .x-grid-cell-inner {
   box-sizing: border-box;
   min-height: 40px;

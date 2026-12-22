@@ -87,9 +87,14 @@ $track:
   color: var(--subtle);
   opacity: 0.7;
 }
-.x-keyboard-mode .x-tab-default.x-tab-focus,
-.x-keyboard-mode .x-tab-default.x-tab-focus.x-tab-over,
-.x-keyboard-mode .x-tab-default.x-tab-focus.x-tab-active {
+// Ext keeps its keyboard mode once anything is typed, as the login is: the ring follows the
+// browser's focus-visible, as the userscript's does, so a clicked tab shows none.
+.x-tab-default.x-tab-focus:not(:focus-visible) {
+  outline: none;
+}
+.x-tab-default.x-tab-focus:focus-visible,
+.x-tab-default.x-tab-focus.x-tab-over:focus-visible,
+.x-tab-default.x-tab-focus.x-tab-active:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: -2px;
 }
