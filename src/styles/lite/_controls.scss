@@ -125,6 +125,14 @@
   }
 }
 
+// A control in a table's cell, such as a CPU flag's or a node's priority: the cell would cut
+// the line around it.
+.x-grid-cell:is(.x-segmentedbutton-default-cell, .x-textfield-default-cell),
+.x-grid-cell:is(.x-segmentedbutton-default-cell, .x-textfield-default-cell)
+  > .x-grid-cell-inner {
+  overflow: visible;
+}
+
 // Segmented buttons, like Maximum and Average over the charts or Off, Default and On for CPU
 // flags: a grey track, and a white plate under the chosen one.
 .x-segmented-button {

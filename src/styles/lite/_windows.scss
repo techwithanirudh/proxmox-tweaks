@@ -84,7 +84,18 @@ $any: ".x-window:not(.x-toast)";
 #{$window} > .x-window-bodyWrap > .x-window-body {
   padding-inline: 8px !important;
 }
+// Over the title bar, which Ext stacks at 2 and which would cover the line around the tabs that
+// start right under it. The footer's Advanced box is drawn over the body in turn.
 #{$any} > .x-window-bodyWrap > .x-window-body {
+  z-index: 3;
+}
+#{$any} > .x-window-bodyWrap > .x-toolbar-footer {
+  z-index: 4;
+}
+#{$any} > .x-window-bodyWrap > .x-window-body {
+  // Tabs touch its top edge: room for the line around them.
+  overflow: clip;
+  overflow-clip-margin: 3px;
   border: 0;
   border-radius: 0 0 8px 8px;
   background: var(--base);
@@ -343,7 +354,9 @@ $any: ".x-window:not(.x-toast)";
 #{$window}
   > .x-window-bodyWrap
   > .x-window-body
-  .x-btn.x-btn-default-small:not(:where(.x-toolbar-footer *)) {
+  .x-btn.x-btn-default-small:not(
+    :where(.x-toolbar-footer *, .x-segmented-button-item)
+  ) {
   background: var(--base);
   box-shadow: var(--ring), var(--lift);
   .x-btn-inner,

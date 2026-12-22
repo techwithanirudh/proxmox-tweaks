@@ -925,6 +925,12 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
         width: $w !important;
       }
     }
+    td.x-grid-cell {
+      vertical-align: middle;
+      > .x-grid-cell-inner {
+        padding-block: 8px;
+      }
+    }
     // A long description stops at three lines, as in the userscript.
     td.x-grid-cell:nth-child(3) > .x-grid-cell-inner {
       display: -webkit-box;
@@ -950,6 +956,7 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
         left: 0 !important;
         top: 0 !important;
         width: auto !important;
+        margin: 8px 0 !important;
       }
       > .x-toolbar-item:not(.x-field, .x-toolbar-text) {
         flex-grow: 1 !important;
@@ -1129,7 +1136,9 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
   align-content: flex-start;
   box-sizing: border-box;
   height: 100% !important;
-  padding: 0 8px 0 !important;
+  // It scrolls, which would cut the line around its tabs and fields: 2px of room above.
+  margin-top: -2px;
+  padding: 2px 8px 0 !important;
   overflow: hidden auto !important;
   // A container's ID mapping: its name over the box, the Add and Clear buttons under it, and the
   // table only once it holds a mapping. Ext laid it out at no width.

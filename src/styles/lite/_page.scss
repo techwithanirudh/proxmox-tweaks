@@ -430,6 +430,10 @@ $split: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-panel-body.x-border-layou
   flex-direction: column;
   gap: 32px;
   overflow: auto !important;
+  // Room for the cards' edges, which the scrolling box would cut.
+  box-sizing: content-box !important;
+  margin: 0 -2px;
+  padding: 0 2px;
   > .x-border-item {
     flex: none;
     height: auto !important;
@@ -474,12 +478,12 @@ $split: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-panel-body.x-border-layou
 $sdn-fw: "#{$split}:has(> [id^='pveSDNFirewallVnetView'])";
 #{$sdn-fw} {
   box-sizing: border-box;
-  padding-top: 48px;
+  padding-top: 72px;
   &::before {
     content: "VNets";
     position: absolute;
     left: 0;
-    top: 0;
+    top: 24px;
     height: 32px;
     display: flex;
     align-items: center;
@@ -555,6 +559,12 @@ $sdn-rules: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body >
   > .x-panel-bodyWrap > .x-tab-bar > .x-tab-bar-body {
     background: transparent !important;
     border-color: transparent !important;
+  }
+  // The line around the tabs: Ext's boxes are only as tall as they are.
+  > .x-panel-bodyWrap > .x-tab-bar :is(.x-tab-bar-body, .x-box-inner) {
+    overflow: visible !important;
+    left: 0 !important;
+    padding: 0 !important;
   }
 }
 #{$sdn-tab} {
