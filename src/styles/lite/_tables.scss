@@ -27,9 +27,11 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   box-shadow: 0 0 0 1px var(--hairline);
   clip-path: inset(-1px -1px 0);
   outline: 0 !important;
+  // Ext scrolls the header with its rows, which needs its content to run past it.
   > .x-box-inner {
     width: 100% !important;
     height: 36px !important;
+    overflow: visible !important;
   }
   > .x-box-inner > .x-box-target {
     display: flex !important;
@@ -82,6 +84,11 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   border-radius: 0 0 8px 8px !important;
   box-shadow: 0 0 0 1px var(--hairline) !important;
   clip-path: inset(0 -1px -1px);
+}
+// Ext marks how far a table scrolls with a dot at the width it planned. The plans below are
+// narrower, so the dot goes left and only the rows decide.
+#{$headed} .x-scroller-spacer {
+  translate: -100vw;
 }
 #{$headed} .x-grid-item .x-grid-cell-inner {
   color: var(--subtle);
@@ -181,6 +188,25 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
           font-size: 13px;
         }
       }
+    }
+  }
+}
+
+// A table with more columns than a narrow window has room for: header and rows keep the width
+// its plan needs, and scroll sideways together.
+@mixin scrolls($at, $width) {
+  @media (width < 1410px) {
+    #{$at}
+      :is(
+        .x-grid-header-ct > .x-box-inner > .x-box-target,
+        .x-grid-item-container,
+        .x-grid-item
+      ) {
+      width: 100% !important;
+      min-width: $width;
+    }
+    #{$at} > .x-panel-bodyWrap > .x-panel-body > .x-grid-view {
+      overflow-x: auto !important;
     }
   }
 }
@@ -473,6 +499,20 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     (6, 6, 110px, null, null)
   )
 );
+// On a narrow page the format goes, which the name ends in, so the guest and date in it show.
+@media (width < 1200px) {
+  @include plan(
+    "#{$cards} > :is([id^='pveBackupView'], [id^='pveStorageBackupView'])",
+    (
+      (1, 1, auto, null, null),
+      (2, 2, 96px, null, null),
+      (3, 3, 40px, null, null),
+      (4, 4, 174px, null, null),
+      (5, 5, 0, null, null),
+      (6, 6, 100px, null, null)
+    )
+  );
+}
 @include plan(
   "#{$cards} > [id^='pveStorageContentView']:has(.x-column-header:nth-child(4):last-child)",
   (
@@ -511,10 +551,10 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     "#{$cards} > [id^='pveStorageImageView']",
     (
       (1, 1, auto, null, null),
-      (2, 2, 166px, 2, null),
-      (3, 3, 84px, 3, null),
-      (4, 4, 96px, 4, null),
-      (5, 5, 140px, 1, null),
+      (2, 2, 176px, 2, null),
+      (3, 3, 76px, 3, null),
+      (4, 4, 112px, 4, null),
+      (5, 5, 124px, 1, null),
       (6, 6, 48px, 5, null)
     )
   );
@@ -660,6 +700,7 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     (13, 13, auto, null, null)
   )
 );
+@include scrolls("#{$cards} > [id^='pveFirewallRules']", 960px);
 // SAN's nodes: the names and states narrow, the two long identifiers sharing the rest, and the
 // row's chevron at the card's edge.
 @include plan(
@@ -748,11 +789,11 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   @include plan(
     "#{$cards} > [id^='proxmoxNodeTasks']",
     (
-      (1, 1, 140px, null, null),
-      (2, 2, 140px, null, null),
+      (1, 1, 156px, null, null),
+      (2, 2, 156px, null, null),
       (4, 3, 100px, null, "User"),
       (5, 4, auto, null, null),
-      (6, 5, 130px, null, null)
+      (6, 5, 120px, null, null)
     )
   );
   @include plan(
@@ -1175,35 +1216,34 @@ $page-tree: ":is(#{$cards}, #{page.$stack}) > .x-tree-panel:not([id^='pveGuestSn
 }
 
 // A container's network devices and the SDN zones: the userscript's widths, so "net0", "MTU" and
-// a MAC address show in full, and a long address takes a second line. Narrower windows keep
-// Proxmox's widths and scroll.
+// a MAC address show in full, and a long address takes a second line. Narrower windows scroll
+// a container's sideways, and keep Proxmox's widths for the zones.
 $ct-net: "#{$cards} > [id^='pveLxcNetworkView']";
-@media (min-width: 1410px) {
-  @include plan(
-    $ct-net,
-    (
-      (1, 1, 64px, null, null),
-      (2, 2, 72px, null, null),
-      (3, 3, 80px, null, null),
-      (4, 4, 80px, null, null),
-      (5, 5, 90px, null, null),
-      (6, 6, 164px, null, null),
-      (7, 7, auto, null, null),
-      (8, 8, 110px, null, null),
-      (9, 9, 60px, null, null),
-      (10, 10, 124px, null, null)
-    )
-  );
-  #{$ct-net} .x-grid-item {
-    tr {
-      align-items: center;
-    }
-    td:nth-child(7) .x-grid-cell-inner {
-      white-space: normal !important;
-      overflow-wrap: anywhere;
-    }
+@include plan(
+  $ct-net,
+  (
+    (1, 1, 64px, null, null),
+    (2, 2, 72px, null, null),
+    (3, 3, 80px, null, null),
+    (4, 4, 80px, null, null),
+    (5, 5, 90px, null, null),
+    (6, 6, 164px, null, null),
+    (7, 7, auto, null, null),
+    (8, 8, 110px, null, null),
+    (9, 9, 60px, null, null),
+    (10, 10, 124px, null, null)
+  )
+);
+#{$ct-net} .x-grid-item {
+  tr {
+    align-items: center;
+  }
+  td:nth-child(7) .x-grid-cell-inner {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
   }
 }
+@include scrolls($ct-net, 1120px);
 @media (min-width: 1200px) {
   @include plan(
     "#{$cards} > [id^='pveSDNZoneView']",
@@ -1433,6 +1473,38 @@ $pci: ".x-window [id^='pveMultiPCISelector']";
     (11, 9, auto, null, null)
   )
 );
+@media (width < 1410px) {
+  @include plan(
+    "#{$cards} > [id^='pveHAStatus'] [id^='pveHAResourcesView']",
+    (
+      (1, 1, 96px, null, null),
+      (2, 2, 92px, null, null),
+      (3, 3, 92px, null, null),
+      (9, 7, 88px, null, null)
+    )
+  );
+}
+@include scrolls(
+  "#{$cards} > [id^='pveHAStatus'] [id^='pveHAResourcesView']",
+  912px
+);
+
+// IPAM fits a narrow window whole: a MAC address needs less than Proxmox's 200px.
+@media (width < 1200px) {
+  @include plan(
+    "#{$cards} > [id^='pveDhcpTree']",
+    (
+      (1, 1, auto, null, null),
+      (2, 2, 136px, null, null),
+      (3, 3, 160px, null, null),
+      (4, 4, 120px, null, null),
+      (5, 5, 96px, null, null)
+    )
+  );
+  #{$cards} > [id^="pveDhcpTree"] .x-tree-view {
+    overflow-x: hidden !important;
+  }
+}
 
 // Updates, as the userscript groups it: each origin is a band with its name, then the column
 // names on the inner card's top edge, so the table's own header goes. Ext's group row has an
