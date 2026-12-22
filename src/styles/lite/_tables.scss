@@ -8,9 +8,9 @@
 $config: "#content > .x-panel";
 $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 // A table is a page of its own, the one table in a page split into regions (Network), or one
-// of the tables a page stacks (High availability). The :not() of an id no element has holds
-// the weight at that of "#{$cards} > .x-grid" (1,4).
-$stacked: "#{$cards} > [id^='pveHAStatus'] > .x-panel-bodyWrap > .x-panel-body";
+// of the tables a page stacks (High availability, HA rules). The :not() of an id no element
+// has holds the weight at that of "#{$cards} > .x-grid" (1,4).
+$stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView']) > .x-panel-bodyWrap > .x-panel-body";
 $grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stacked} > .x-box-inner > .x-box-target > *).x-grid:not(#_._._._)";
 $headed: "#{$grid}:not(.x-grid-header-hidden)";
 $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
@@ -467,6 +467,16 @@ $members: "#{$cards} > [id^='pvePoolMembers']";
 // An empty table becomes the userscript's card: an icon, a title and a note in place of the
 // header and the blank body. The words come from the userscript's own list.
 $empty: (
+  "pveHANodeAffinityRulesView": (
+    tray,
+    "No HA node affinity rules",
+    "",
+  ),
+  "pveHAResourceAffinityRulesView": (
+    tray,
+    "No HA resource affinity rules",
+    "",
+  ),
   "pveBackupView": (
     file,
     "No backups yet",
@@ -595,12 +605,15 @@ $hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([style*=
       color: var(--text);
       font: 600 20px / 28px $sans;
     }
-    &::after {
-      content: "#{list.nth($card, 3)}";
-      max-width: 560px;
-      color: var(--subtle);
-      font: 400 14px / 21px $sans;
-      text-wrap: pretty;
+    // A card with no note, as the HA rules', has the title alone.
+    @if list.nth($card, 3) != "" {
+      &::after {
+        content: "#{list.nth($card, 3)}";
+        max-width: 560px;
+        color: var(--subtle);
+        font: 400 14px / 21px $sans;
+        text-wrap: pretty;
+      }
     }
   }
 }

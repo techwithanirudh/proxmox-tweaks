@@ -370,6 +370,23 @@ const SHOTS_BY_NAME = {
     });
     await sleep(700);
   },
+  "dc-ha-rules": () => go("root", "ha-rules"),
+  "ha-rule-menu": async () => {
+    await go("root", "ha-rules");
+    await click("Add");
+    await sleep(600);
+  },
+  "ha-rule-node": async () => {
+    await go("root", "ha-rules");
+    await click("Add");
+    await run(() => {
+      const item = [...document.querySelectorAll(".x-menu-item")].find(
+        (e) => e.offsetParent && /node/i.test(e.innerText)
+      );
+      item?.click();
+    });
+    await sleep(1200);
+  },
   "token-add": async () => {
     await go("root", "apitokens");
     await click("Add");
