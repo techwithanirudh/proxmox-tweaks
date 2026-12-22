@@ -340,7 +340,10 @@ $any: ".x-window:not(.x-toast)";
 
 // Buttons inside a dialog's form, such as Clear filters or Randomize, are secondary: plain, as
 // the userscript draws them. Only the footer keeps the blue main action.
-#{$window} > .x-window-bodyWrap > .x-window-body .x-btn.x-btn-default-small {
+#{$window}
+  > .x-window-bodyWrap
+  > .x-window-body
+  .x-btn.x-btn-default-small:not(:where(.x-toolbar-footer *)) {
   background: var(--base);
   box-shadow: var(--ring), var(--lift);
   .x-btn-inner,

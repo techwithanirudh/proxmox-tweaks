@@ -81,7 +81,8 @@ html > head:has(~ body input[name="saveusername"]) {
   border-radius: 0;
   background: none;
   box-shadow: none;
-  overflow: visible;
+  // Tall dialogs scroll here, which would cut off the fields' edges and the language below.
+  overflow: visible !important;
 }
 #{$grid} {
   // The Remember box, then the button across the card.
@@ -98,6 +99,7 @@ html > head:has(~ body input[name="saveusername"]) {
     padding: 0 !important;
     border: 0;
     background: none;
+    overflow: visible;
     > .x-box-inner,
     > .x-box-inner > .x-box-target {
       display: contents !important;
