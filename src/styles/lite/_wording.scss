@@ -20,6 +20,20 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
   ) {
   font-feature-settings: "ss19", "ss20" !important;
 }
+// A dialog's main button says what it does: OK reads Save, a wizard's Finish reads Create.
+#{$outrank}
+  .x-window:not(
+    .x-message-box,
+    [id*="TokenShow"],
+    [id*="TfaRecoveryShow"],
+    [id*="PBSKeyShow"],
+    [id*="ClusterInfoWindow"]
+  )
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  .x-btn-inner {
+  font-feature-settings: "ss19", "ss20", "cv90" !important;
+}
 // The tree's view picker reads "Server view".
 #{$outrank} #view input {
   font-feature-settings: "ss19", "ss20" !important;

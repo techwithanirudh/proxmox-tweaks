@@ -103,6 +103,8 @@ RANGES = {w: f"Last {w.lower()}" for w in ("Hour", "Day", "Week", "Month", "Year
 NODECELLS = {"0": "\u2013", "-": "No subscription"}
 # A size of nothing, which blocks.ts writes as a bare "0", for ss12: only a whole value.
 ZEROS = {"0 B": "0"}
+# A dialog's main button, which dialogs/footer.ts renames, for cv90: only the whole word.
+FOOTER = {"OK": "Save", "Finish": "Create"}
 # The value rewrite key-value.ts does with a regular expression.
 VALUE_EXTRA = {"1 sockets": "1 socket", "1 cores": "1 core"}
 # Table cells the userscript's table plans reword (tables/plans/*.ts), for ss17: only a phrase
@@ -510,9 +512,11 @@ def main():
     noded = [f"pt.node{i}" for i in range(len(nodecells))]
     zeros = list(ZEROS.items())
     zeroed = [f"pt.zero{i}" for i in range(len(zeros))]
+    feet = list(FOOTER.items())
+    footed = [f"pt.foot{i}" for i in range(len(feet))]
     sched = [f"pt.day.{d}" for d in DAYS] + ["pt.to", "pt.daily"]
     sched += [f"pt.month{m}" for m in range(1, 13)]
-    extra = celled + wayed + anyed + typed + summed + spanned + noded + zeroed + sched + ["pt.none"]
+    extra = celled + wayed + anyed + typed + summed + spanned + noded + zeroed + footed + sched + ["pt.none"]
     drawn = [f"pt.icon.{n}" for n in (TREE, ARROWS)]
     font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn + ["pt.ok", "pt.warnings"])
     for name in added + held + extra + ["pt.ok", "pt.warnings"]:
@@ -678,6 +682,17 @@ def main():
             )
         ),
         "} ZCOLLAPSE;",
+        "lookup FCOLLAPSE {",
+        *(
+            rule
+            for (k, _), p in zip(feet, footed)
+            for rule in (
+                f"  ignore sub {primed(k)} @ANY_GLYPH;",
+                f"  ignore sub @ANY_GLYPH {primed(k)};",
+                f"  sub {primed(k)} by {p};",
+            )
+        ),
+        "} FCOLLAPSE;",
         "lookup SCOLLAPSE {",
         *(f"  sub {seq(k)} by {p};" for (k, _), p in zip(sums, summed)),
         "} SCOLLAPSE;",
@@ -700,6 +715,7 @@ def main():
         *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(spans, spanned)),
         *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(nodecells, noded)),
         *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(zeros, zeroed)),
+        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(feet, footed)),
         *(f"  sub {p} by {painted(v)};" for (_, v), p in zip(cells, celled)),
         *(f"  sub {p} by pt.icon.{i} {seq(v)};" for (_, (i, v)), p in zip(types, typed)),
         "} EXPAND;",
@@ -735,6 +751,7 @@ def main():
         "feature ss15 { lookup ACOLLAPSE; lookup EXPAND; } ss15;",
         "feature ss14 { lookup TCOLLAPSE; lookup EXPAND; } ss14;",
         "feature ss11 { lookup UNBRACKET; } ss11;",
+        "feature cv90 { lookup FCOLLAPSE; lookup EXPAND; } cv90;",
         "feature ss12 { lookup ZCOLLAPSE; lookup SCOLLAPSE; lookup LOADS; lookup EXPAND; } ss12;",
         f"@PLAIN = [{' '.join(printable)}];",
         f"@RED = [{' '.join(red)}];",
