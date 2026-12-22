@@ -183,6 +183,9 @@ $groups: (
   .x-grid#{$shown}:not(:is(#{$whole}) *) {
     order: 250;
   }
+  .x-tab-bar#{$shown}:not(:is(#{$whole}) *) {
+    margin-bottom: 16px !important;
+  }
   // The tabs in a row of their own, laid out by CSS rather than at Ext's measured offsets.
   .x-tab-bar {
     height: auto !important;
@@ -204,9 +207,7 @@ $groups: (
         > .x-box-target {
           position: relative !important;
           display: flex !important;
-          gap: 10px;
-          width: auto !important;
-          padding: 5px;
+          width: fit-content !important;
           > .x-tab {
             position: relative !important;
             left: 0 !important;
@@ -268,6 +269,10 @@ $groups: (
     width: auto !important;
     min-width: 0;
     margin: 0 0 20px !important;
+  }
+  // Checkboxes stand 12px apart, as the userscript's group of them.
+  #{$item}.x-form-type-checkbox:has(+ .x-form-type-checkbox) {
+    margin-bottom: 12px !important;
   }
   // A blank field Proxmox keeps to line its columns up.
   #{$item}:has(.x-form-display-field:empty):not(
@@ -1162,5 +1167,145 @@ $types: ".x-tabpanel-child[id^='pveStorageTypeList']";
   .x-form-type-checkbox,
   .x-btn.x-item-disabled:has(~ .x-btn#{$shown}) {
     display: none !important;
+  }
+}
+
+// The guests a backup job takes, as the userscript's table: its title and search on a row of
+// their own, rows 40px tall in 14px type, the columns at its widths, on one hairline card.
+$guests: ".x-window [id^='vmselector'].x-grid";
+#{$guests} {
+  > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    height: 48px !important;
+    padding: 0 0 12px !important;
+    border: 0 !important;
+    background: none;
+    .x-box-inner,
+    .x-box-target {
+      height: 36px !important;
+    }
+    .x-box-target {
+      display: flex;
+      align-items: center;
+      width: 100% !important;
+      > * {
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        margin: 0 !important;
+      }
+      > .x-component:not(.x-toolbar-text, .x-field) {
+        flex: 1;
+      }
+      // Its field says what it searches, so the "Search:" before it goes.
+      > .x-toolbar-text ~ .x-toolbar-text,
+      > .x-toolbar-spacer {
+        display: none !important;
+      }
+      > .x-field {
+        width: 200px !important;
+      }
+    }
+    .x-toolbar-text {
+      padding: 0;
+      color: var(--subtle);
+      @include type(13px, 500, 18px);
+      font-feature-settings: "ss19"; // "Guests to include"
+    }
+  }
+  > .x-panel-bodyWrap > .x-toolbar.x-docked-bottom {
+    padding: 12px 0 0 !important;
+    border: 0 !important;
+    background: none;
+    .x-toolbar-text {
+      padding: 0;
+    }
+  }
+  // The card spans the whole body, past the last row, so the frame drawn on the rows goes.
+  .x-grid-item-container::after {
+    content: none;
+  }
+  > .x-panel-bodyWrap > .x-grid-header-ct {
+    height: 36px !important;
+    border: 0 !important;
+    outline: 0;
+    border-radius: 8px 8px 0 0;
+    box-shadow: 0 0 0 1px var(--hairline);
+  }
+  > .x-panel-bodyWrap > .x-grid-body {
+    border: 0 !important;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 0 0 1px var(--hairline) !important;
+    clip-path: inset(0 -1px -1px);
+  }
+  $cols: (
+    1: 40px,
+    2: 64px,
+    3: 88px,
+    4: 88px,
+    5: auto,
+    6: 104px,
+  );
+  :is(
+    .x-grid-header-ct,
+    .x-grid-view,
+    .x-grid-item-container,
+    table.x-grid-item
+  ),
+  .x-grid-header-ct > .x-box-inner,
+  .x-grid-header-ct > .x-box-inner > .x-box-target {
+    width: 100% !important;
+  }
+  .x-grid-header-ct > .x-box-inner,
+  .x-grid-header-ct > .x-box-inner > .x-box-target {
+    height: 36px !important;
+  }
+  .x-grid-header-ct > .x-box-inner > .x-box-target {
+    display: flex;
+    > .x-column-header {
+      position: relative !important;
+      left: 0 !important;
+      flex: 0 0 auto;
+      height: 36px !important;
+      &:nth-child(5) {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+  }
+  @each $n, $w in $cols {
+    .x-grid-header-ct .x-column-header:nth-child(#{$n}),
+    td.x-grid-cell:nth-child(#{$n}) {
+      width: $w !important;
+    }
+  }
+  .x-column-header-inner {
+    padding: 8px 12px !important;
+  }
+  .x-column-header:first-child .x-column-header-inner {
+    padding-left: 20px !important;
+  }
+  .x-column-header:last-child .x-column-header-inner {
+    padding-right: 20px !important;
+  }
+  .x-grid-cell-inner {
+    padding: 9px 12px !important;
+    @include type(14px, 400, 21px);
+  }
+  .x-grid-item,
+  .x-grid-item td,
+  .x-column-header {
+    border-width: 0 !important;
+  }
+  td:first-child .x-grid-cell-inner {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 12px 12px 12px 20px !important;
+    line-height: 0;
+    .x-grid-checkcolumn {
+      vertical-align: top;
+    }
+  }
+  td:last-child .x-grid-cell-inner {
+    padding-right: 20px !important;
   }
 }

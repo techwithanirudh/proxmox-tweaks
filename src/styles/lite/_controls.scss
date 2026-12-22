@@ -76,6 +76,10 @@
 .x-btn-default-small.x-btn.x-btn-disabled {
   border-color: transparent;
   opacity: 0.5;
+  @include raised(var(--brand)); // Ext swaps the face for a flat blue
+  .x-btn-inner {
+    opacity: 0.7;
+  }
 }
 .x-btn-inner-default-small,
 .x-btn-default-small .x-btn-icon-el-default-small {
@@ -188,9 +192,19 @@
 .x-form-empty-field-default {
   color: var(--placeholder);
 }
-.x-form-readonly .x-form-trigger-wrap-default,
-.x-item-disabled .x-form-trigger-wrap-default {
+.x-form-readonly .x-form-trigger-wrap-default {
   background: var(--recessed);
+}
+// A disabled field keeps its white face, only its words fade, as the userscript's.
+.x-item-disabled .x-form-trigger-wrap-default {
+  background: var(--base);
+  .x-form-text-wrap-default {
+    background: none;
+  }
+}
+// A value shown as text sits on the line its label leaves, with no extra 4px.
+.x-window .x-form-display-field-default {
+  margin-top: 0;
 }
 .x-item-disabled .x-form-text-default {
   color: var(--inactive);

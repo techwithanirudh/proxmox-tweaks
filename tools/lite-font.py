@@ -123,6 +123,9 @@ CELLS = {
     "Linux Bond": "Linux bond",
     "Linux VLAN": "Linux VLAN",
     "OVS Bridge": "OVS bridge",
+    # A guest's type, as tables/names.ts names it.
+    "LXC Container": "Container",
+    "Virtual Machine": "VM",
     # Ext fills an empty cell with a no-break space; the userscript writes a dash.
     "\u00a0": "–",
     # Stock words kept, so they take their colour.
