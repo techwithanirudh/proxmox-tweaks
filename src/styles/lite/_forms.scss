@@ -142,6 +142,25 @@ $groups: (
     }
   }
 }
+// A dialog taller than the window, such as an OpenID realm's, stops 16px short of each edge and
+// scrolls its fields, keeping its title and buttons in view.
+#{$dlg} {
+  max-height: calc(100vh - 32px);
+  > .x-window-bodyWrap {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    > .x-window-body:not(.x-border-layout-ct) {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto !important;
+    }
+    > .x-toolbar-footer {
+      flex: none;
+    }
+  }
+}
 // The userscript widens every edit window up to 620px to 576px.
 #{$dlg}:not(
   [style*="width: 7"],
@@ -703,11 +722,13 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
   }
 }
 
-// The footer's Advanced box moves up into the form, as the userscript's last row.
+// The footer's Advanced box moves up into the form, as the userscript's last row. Its room is a
+// clear border in the card's colour, so fields scrolling in a tall dialog pass above it.
 #{$dlg}:has(> .x-window-bodyWrap > .x-toolbar-footer .x-form-type-checkbox)
   > .x-window-bodyWrap
   > .x-window-body {
-  padding-bottom: 31px !important;
+  padding-bottom: 0 !important;
+  border-bottom: 31px solid transparent !important;
 }
 #{$dlg}
   > .x-window-bodyWrap

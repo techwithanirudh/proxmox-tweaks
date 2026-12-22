@@ -211,6 +211,29 @@ const SHOTS_BY_NAME = {
     await click("Edit");
     await sleep(700);
   },
+  "pool-create": async () => {
+    await go("root", "pools");
+    await click("Create");
+    await sleep(700);
+  },
+  "storage-edit": async () => {
+    await go("root", "storage");
+    await run(() => CR.grids()[0].getSelectionModel().select(0));
+    await click("Edit");
+    await sleep(900);
+  },
+  "realm-ldap": async () => {
+    await go("root", "domains");
+    await click("Add");
+    await click("LDAP Server", "body", ".x-menu-item");
+    await sleep(900);
+  },
+  "realm-openid": async () => {
+    await go("root", "domains");
+    await click("Add");
+    await click("OpenID Connect Server", "body", ".x-menu-item");
+    await sleep(900);
+  },
   "token-add": async () => {
     await go("root", "apitokens");
     await click("Add");
