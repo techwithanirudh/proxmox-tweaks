@@ -60,11 +60,12 @@ export const FRAME = `
 }
 .lp-card > header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  height: 37px;
-  padding: 0 20px;
+  gap: 4px 16px;
+  min-height: 37px;
+  padding: 8px 20px;
   color: var(--subtle);
 }
 .lp-card > header h3 {
@@ -109,12 +110,12 @@ export const FRAME = `
   font-size: 14px;
   line-height: 21px;
 }
-.lp-facts > * {
+.lp-facts :is(dt, dd) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lp-facts > dt {
+.lp-facts dt {
   color: var(--subtle);
 }
 
