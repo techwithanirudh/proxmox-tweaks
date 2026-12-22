@@ -515,8 +515,9 @@ $sdn-fw: "#{$split}:has(> [id^='pveSDNFirewallVnetView'])";
     width: 100% !important;
   }
 }
-// A picked VNet's rules, in a tab beside the list: a title row like a page's, its own count,
-// and the page's background behind the tabs.
+// A picked VNet's rules and options, in tabs beside the list: title rows like a page's, the
+// rules' own count, and the page's background behind the tabs.
+$sdn-tab: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *";
 $sdn-rules: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > [id^='pveFirewallRules']";
 #{$sdn-fw} > [id^="tabpanel-"]:not(.x-item-disabled) {
   &,
@@ -528,16 +529,25 @@ $sdn-rules: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body >
     border-color: transparent !important;
   }
 }
+#{$sdn-tab} {
+  background: transparent !important;
+  > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    @include page-bar;
+  }
+}
+#{$sdn-tab}[id^="pveFirewallOptions"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top::before {
+  content: "Options";
+}
 #{$sdn-rules} {
   --rows: "0";
-  background: transparent !important;
   @for $n from 1 through 99 {
     &:has(.x-grid-item:nth-child(#{$n}):last-child) {
       --rows: "#{$n}";
     }
   }
   > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
-    @include page-bar;
     &::before {
       content: "Rules";
       margin-right: 0;
@@ -863,6 +873,7 @@ $titles: (
   "pveDhcpTree": "IPAM",
   "pveSDNRouteMaps": "Route maps",
   "pveDcSAN": "SAN",
+  "pveFirewallOptions": "Options",
 );
 $counted: (
   "pveBackupView",
@@ -878,6 +889,22 @@ $counted: (
 );
 @each $id, $title in $titles {
   #{$cards}
+    > [id^="#{$id}"]
+    > .x-panel-bodyWrap
+    > .x-toolbar.x-docked-top::before {
+    content: "#{$title}";
+  }
+}
+// A guest's firewall pages say whose rules and options they are, as the userscript has them.
+$guest-cards: "#content > :is([id^='PVE-qemu-Config'], [id^='PVE-lxc-Config']) > .x-panel-bodyWrap > .x-panel-body";
+@each $id,
+  $title
+    in (
+      "pveFirewallRules": "Firewall rules",
+      "pveFirewallOptions": "Firewall options"
+    )
+{
+  #{$guest-cards}
     > [id^="#{$id}"]
     > .x-panel-bodyWrap
     > .x-toolbar.x-docked-top::before {

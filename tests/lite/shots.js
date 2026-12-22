@@ -419,6 +419,20 @@ const SHOTS_BY_NAME = {
     });
     await sleep(1200);
   },
+  "sdnfw-options": async () => {
+    await go("root", "sdnfirewall");
+    await run(() => {
+      Ext.ComponentQuery.query("pveSDNFirewallVnetView")[0]
+        .getSelectionModel()
+        .select(0);
+    });
+    await sleep(1200);
+    await run(() => {
+      const tabs = Ext.ComponentQuery.query("pveSDNFirewall tabpanel")[0];
+      tabs.setActiveTab(1);
+    });
+    await sleep(1200);
+  },
   "token-add": async () => {
     await go("root", "apitokens");
     await click("Add");
@@ -471,6 +485,8 @@ const SHOTS_BY_NAME = {
   "vm-cloudinit": () => go("qemu/200", "cloudinit"),
   "vm-tasks": () => go("qemu/200", "tasks"),
   "vm-firewall": () => go("qemu/200", "firewall"),
+  "vm-fwoptions": () => go("qemu/200", "firewall-options"),
+  "dc-fwoptions": () => go("root", "firewall-options"),
   // A guest's console tab, its IP sets, its firewall log, and task history with the filter.
   "ct-console": async () => {
     await go("lxc/102", "consolejs");
