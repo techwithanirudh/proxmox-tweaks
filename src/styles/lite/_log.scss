@@ -17,11 +17,26 @@ $bar: "#{$journal} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   > .x-box-inner > .x-box-target > .x-btn:has(.x-btn-icon) {
     @include page.square(sliders-horizontal);
   }
+  // A time span reads from its first day to its last. The row runs right to left.
+  > .x-box-inner > .x-box-target {
+    > .x-form-field-date {
+      order: 2;
+    }
+    > .x-form-field-date ~ .x-form-field-date {
+      order: 1;
+    }
+    > .x-btn {
+      order: 3;
+    }
+    > .x-btn:has(.x-btn-icon) {
+      order: 4;
+    }
+  }
 }
 #{$journal} > .x-panel-bodyWrap > .x-panel-body {
   top: 0 !important;
   width: 100% !important;
-  height: calc(100% - 96px) !important;
+  height: calc(100% - 72px) !important;
   border: 0;
   border-radius: 8px;
   background: var(--base);

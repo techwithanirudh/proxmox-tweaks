@@ -416,6 +416,11 @@ const SHOTS_BY_NAME = {
     await sleep(800);
   },
   "node-syslog": () => go("node/pt-test", "syslog"),
+  "node-syslog-span": async () => {
+    await go("node/pt-test", "syslog");
+    await click("Select Timespan").catch(() => click("Time span"));
+    await sleep(800);
+  },
   "edit-dialog": async () => {
     await go("qemu/200", "options");
     await run(() => {

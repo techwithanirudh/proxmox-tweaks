@@ -40,6 +40,7 @@ const SHOTS = [
     "task-log",
     "task-output",
     "node-syslog",
+    "node-syslog-span",
   ],
   [
     "vm-snapshots",
