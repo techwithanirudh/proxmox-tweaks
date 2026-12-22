@@ -59,8 +59,10 @@
 
 // Plain buttons in dialogs: Ext gives every one the same blue face, so it stays for the
 // primary action, as Kumo's blue button.
+// Ext's focus face is a flat light blue, and a message box focuses its main answer on open.
 .x-btn-default-small,
-.x-btn.x-btn-default-small {
+.x-btn.x-btn-default-small,
+.x-btn.x-btn-default-small.x-btn-focus {
   border-color: transparent;
   border-radius: 8px;
   @include raised(var(--brand));

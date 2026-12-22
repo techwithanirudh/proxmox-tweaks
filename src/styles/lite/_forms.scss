@@ -96,7 +96,9 @@ $groups: (
 // grid of its own, side by side.
 $fit-body: "> .x-window-bodyWrap > .x-window-body > .x-fit-item > .x-panel-bodyWrap > .x-panel-body.x-box-layout-ct";
 $cols: '.x-window:not(.x-message-box, .x-toast):has(#{$fit-body} > .x-box-inner > .x-box-target > .x-container + .x-container > .x-autocontainer-outerCt .x-form-item):not([id*="Wizard"], :has(.x-fieldset, .x-form-radio-group, .x-grid#{$shown}))';
-:is(#{$dlg}, #{$wizard}, #{$cols}) {
+// Destroying a guest or a storage asks for its name or ID.
+$destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
+:is(#{$dlg}, #{$wizard}, #{$cols}, #{$destroy}) {
   display: flex !important;
   flex-direction: column;
   height: auto !important;
@@ -632,6 +634,58 @@ $cols: '.x-window:not(.x-message-box, .x-toast):has(#{$fit-body} > .x-box-inner 
           @include form-grid;
         }
       }
+    }
+  }
+}
+
+// The ask to destroy, as the userscript draws it: no warning sign, the ID's field under its
+// label at the window's width, then the options and the hint, top to bottom.
+#{$destroy} {
+  > .x-window-bodyWrap > .x-window-body {
+    // The shared rule leaves the body no room at the bottom, so the form keeps 18px under
+    // the hint.
+    .x-window-item {
+      padding: 0 0 18px !important;
+    }
+    .x-message-box-icon {
+      display: none !important;
+    }
+    :is(.x-box-inner, .x-box-target, .x-box-item, .x-window-item) {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+    }
+    .x-box-target {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .x-box-target:has(> .x-form-type-checkbox) {
+      gap: 4px;
+    }
+    // Ext sets the box 5px down and its words 4px, which leaves the box 2px above the words.
+    .x-form-type-checkbox .x-form-checkbox {
+      margin-top: 7px;
+    }
+    .x-form-type-text {
+      display: flex !important;
+      flex-direction: column;
+      gap: 6px;
+      > .x-form-item-label {
+        width: auto !important;
+        padding: 0 !important;
+        @include type(14px, 500, 21px);
+      }
+      > .x-form-item-body,
+      :is(.x-form-trigger-wrap, .x-form-text-wrap, input) {
+        width: 100% !important;
+        min-width: 0 !important; // Ext holds a text field's body at 170px
+        max-width: none !important;
+      }
+    }
+    .pmx-hint {
+      align-self: flex-start;
     }
   }
 }

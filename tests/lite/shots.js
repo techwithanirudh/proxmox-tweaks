@@ -338,6 +338,38 @@ const SHOTS_BY_NAME = {
     );
     await sleep(1200);
   },
+  // A row's Remove asks first; nothing is removed, the shot ends with the question open.
+  "pool-remove": async () => {
+    await go("root", "pools");
+    await run(() => {
+      const grid = Ext.ComponentQuery.query("pvePoolView")[0];
+      grid.getSelectionModel().select(0);
+    });
+    await click("Remove");
+    await sleep(700);
+  },
+  "ct-destroy": async () => {
+    await go("lxc/103", "summary");
+    await run(() => {
+      Ext.create("PVE.window.SafeDestroyGuest", {
+        item: { id: 103, type: "CT" },
+        taskName: "vzdestroy",
+        url: "/nodes/pt-test/lxc/103",
+      }).show();
+    });
+    await sleep(900);
+  },
+  "ct-stop-ask": async () => {
+    await go("lxc/102", "summary");
+    await run(() => {
+      Ext.Msg.confirm(
+        gettext("Confirm"),
+        Proxmox.Utils.format_task_description("vzshutdown", 102),
+        () => {}
+      );
+    });
+    await sleep(700);
+  },
   "token-add": async () => {
     await go("root", "apitokens");
     await click("Add");

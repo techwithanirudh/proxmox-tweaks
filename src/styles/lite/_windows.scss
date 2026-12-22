@@ -284,6 +284,13 @@ $any: ".x-window:not(.x-toast)";
   ) {
   @include raised(var(--danger));
 }
+// The ask to destroy a guest or a storage: its one answer, Remove, red too.
+.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  .x-btn.x-btn-default-small {
+  @include raised(var(--danger));
+}
 
 // A window that is one text box, such as notes: Proxmox leaves 10px under the box and 18px at
 // its sides, so 8px moves from above it to below, and the box keeps its height.
