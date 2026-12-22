@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-import { TASKS } from "./data";
 import { Icon } from "./icon";
 import { Segmented } from "./segmented";
+import { useDemo } from "./state";
 
 const TASK_COLUMNS: [name: string, width: number][] = [
   ["Start time", 152],
@@ -30,6 +30,7 @@ const shortName = (text: string) =>
   text.replace(/ - (\w)/, (_, letter: string) => ` ${letter.toLowerCase()}`);
 
 function Grid({ log }: { log: boolean }) {
+  const { tasks } = useDemo();
   return (
     <div className="min-h-0 flex-1 overflow-auto bg-(--base)">
       <table className="lp-grid">
@@ -46,7 +47,7 @@ function Grid({ log }: { log: boolean }) {
           </tr>
         </thead>
         <tbody>
-          {TASKS.map(([start, end, text]) => (
+          {tasks.map(([start, end, text]) => (
             <tr key={start}>
               <td className="lp-sub tabular-nums">{start}</td>
               {!log && <td className="lp-sub tabular-nums">{end}</td>}
@@ -88,8 +89,9 @@ export function Tasks() {
     moved.current = true;
     setOpen(opened);
   };
-  const [, , newest = ""] = TASKS[0] ?? [];
-  const time = TASKS[0]?.[0].slice(7, 12) ?? "";
+  const { tasks } = useDemo();
+  const [start = "", , newest = ""] = tasks[0] ?? [];
+  const time = start.slice(7, 12);
   if (!open) {
     return (
       <section aria-label="Tasks" className="shrink-0 max-md:hidden">

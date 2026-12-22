@@ -1,34 +1,52 @@
 "use client";
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import type { ReactNode } from "react";
 
 import { Shot } from "../components/shot";
 import { Chart } from "./chart";
-import { NODE_STATS, series } from "./data";
+import { NODE_STATS, byId, series } from "./data";
 import { GroupedForm } from "./form";
 import { LogView } from "./log";
-import { NodePage } from "./pages";
+import { NODE_TABS } from "./nav";
 import { QuickSearch } from "./search";
-import { BLUE, PURPLE, StatCard, TEAL } from "./summary";
-import { NODE_TABS, TabBar } from "./tabs";
+import { SpecialPage, isSpecial } from "./special";
+import { StatCard } from "./summary";
+import { TabBar } from "./tabs";
+import { ToastArea } from "./toast";
+import { BLUE, PURPLE, TEAL } from "./usage";
+
+const PageView = lazy(() => import("./page"));
+
+function TabsPage({ page }: { page: string }) {
+  if (page === "summary") {
+    return (
+      <div className="grid gap-4 p-px sm:grid-cols-3">
+        {NODE_STATS.map((stat) => (
+          <StatCard key={stat.label} {...stat} />
+        ))}
+      </div>
+    );
+  }
+  return isSpecial(page) ? (
+    <SpecialPage item={byId("pt-test")} page={page} />
+  ) : (
+    <Suspense fallback={null}>
+      <PageView key={page} id="pt-test" page={page} />
+    </Suspense>
+  );
+}
 
 function TabsDemo() {
-  const [page, setPage] = useState("System/Network");
+  const [page, setPage] = useState("network");
   return (
-    <div className="flex flex-col gap-4">
-      <TabBar tabs={NODE_TABS} page={page} onSelect={setPage} />
-      <div className="h-[300px] overflow-auto text-sm">
-        {page === "Summary" ? (
-          <div className="grid gap-4 p-px sm:grid-cols-3">
-            {NODE_STATS.map((stat) => (
-              <StatCard key={stat.label} {...stat} />
-            ))}
-          </div>
-        ) : (
-          <NodePage id={page} padding="p-px" />
-        )}
+    <ToastArea>
+      <div className="flex flex-col gap-4">
+        <TabBar tabs={NODE_TABS} page={page} onSelect={setPage} />
+        <div className="lp-bare h-[300px] overflow-auto text-sm">
+          <TabsPage page={page} />
+        </div>
       </div>
-    </div>
+    </ToastArea>
   );
 }
 

@@ -2,11 +2,12 @@
 import { useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
-import { RESOURCES, TAG_COLORS, TYPE_NAMES } from "./data";
+import { TAG_COLORS, TYPE_NAMES } from "./data";
 import type { Kind, Resource } from "./data";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { useOutside } from "./menu";
+import { useDemo } from "./state";
 
 export const KIND_ICONS: Record<Kind, IconName> = {
   lxc: "cube",
@@ -112,7 +113,8 @@ export function QuickSearch({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(inline);
   const [at, setAt] = useState(0);
-  const found = RESOURCES.filter((item) => matches(item, query));
+  const { resources } = useDemo();
+  const found = resources.filter((item) => matches(item, query));
   const shown = inline || open;
   useOutside(root, open && !inline, () => setOpen(false));
 
