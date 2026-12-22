@@ -2,11 +2,11 @@
 import { Suspense, lazy, useState } from "react";
 import type { ReactNode } from "react";
 
-import { Shot } from "../components/shot";
 import { Chart } from "./chart";
 import { NODE_STATS, byId, series } from "./data";
 import { GroupedForm } from "./form";
 import { LogView } from "./log";
+import { ManualDemo } from "./manual";
 import { NODE_TABS } from "./nav";
 import { QuickSearch } from "./search";
 import { SpecialPage, isConsole, isSpecial } from "./special";
@@ -50,7 +50,7 @@ function OpenWindow() {
   );
 }
 
-/** A page's tables run to the card's bottom edge and fade there. A shell fills the card from side to side. */
+/** A page keeps its title and buttons in place while its table scrolls, as in the demo above. A shell fills the card from side to side. */
 function TabsDemo() {
   const [page, setPage] = useState("network");
   return (
@@ -202,24 +202,15 @@ const FEATURES: {
     text: "Filter as you type, follow live or pick a time span.",
   },
   {
-    demo: (
-      <div className="h-full [&>img]:h-full [&>img]:object-cover [&>img]:object-top-left">
-        <Shot
-          name="manual"
-          alt="Start page of the Proxmox VE manual, restyled"
-          width={1200}
-          height={720}
-        />
-      </div>
-    ),
-    height: "h-[220px] sm:h-[400px]",
+    demo: <ManualDemo />,
+    height: "h-[400px]",
     name: "The manual is restyled too",
     text: "The same manual, with a chapter list and a dark theme.",
   },
 ];
 
 /**
- * The six changes, each with a small working copy where one is cheap. Each card spans two rows of the list's
+ * The six changes, each with a small working copy. Each card spans two rows of the list's
  * grid, so the headers in a row share one height and the demos below them start on one line.
  */
 export function Features() {

@@ -1,0 +1,258 @@
+[
+  {
+    "about": "What it does and how it fits together",
+    "icon": "book",
+    "intro": [
+      "Proxmox VE is a platform for running virtual machines and containers. It is based on Debian GNU/Linux and completely open source. For maximum flexibility, Proxmox VE provides two virtualization technologies—Kernel-based Virtual Machine (KVM) and Linux Containers (LXC).",
+      "A core design goal is to make administration as easy as possible. You can use Proxmox VE on a single node, or assemble a cluster of many nodes. All management tasks can be done through the web-based management interface, and even a novice user can set up and install Proxmox VE within minutes."
+    ],
+    "sections": [
+      {
+        "heading": "Central Management",
+        "text": "While many people start with a single node, Proxmox VE can scale out to a large set of clustered nodes. The cluster stack is fully integrated and ships with the default installation."
+      },
+      {
+        "heading": "Flexible Storage",
+        "text": "The Proxmox VE storage model is very flexible. Virtual machine images can be stored on one or several local storages, or on shared storage such as NFS or SAN. You may configure as many storage definitions as you like, using all storage technologies available for Debian GNU/Linux."
+      },
+      {
+        "heading": "Integrated Backup and Restore",
+        "text": "The integrated backup tool (`vzdump`) creates consistent snapshots of running containers and KVM guests. It creates an archive of the VM or container data, including the configuration files."
+      },
+      {
+        "heading": "High Availability Cluster",
+        "text": "A multi-node Proxmox VE HA cluster enables highly available virtual machines and containers. The integrated High Availability (HA) manager automatically detects node failures using watchdog-based fencing and restarts affected services on healthy nodes. No external tools like Pacemaker are needed—the HA stack ships with Proxmox VE and is configured entirely through the web interface or command line."
+      }
+    ],
+    "title": "Introduction"
+  },
+  {
+    "about": "Requirements, boot media and the installer",
+    "icon": "download",
+    "intro": [
+      "Proxmox VE is based on Debian GNU/Linux. The install disk images (ISO files) provided by Proxmox include a complete Debian system as well as all necessary Proxmox VE packages."
+    ],
+    "sections": [
+      {
+        "heading": "System Requirements",
+        "text": "We recommend using high quality server hardware, when running Proxmox VE in production. To further decrease the impact of a failed host, you can run Proxmox VE in a cluster with highly available (HA) virtual machines and containers."
+      },
+      {
+        "heading": "Prepare Installation Media",
+        "text": "Download the installer ISO image from: https://www.proxmox.com/en/downloads/proxmox-virtual-environment/iso"
+      },
+      {
+        "heading": "Unattended Installation",
+        "text": "The automated installation method allows installing Proxmox VE in an unattended manner. This enables you to fully automate the setup process on bare-metal. Once the installation is complete and the host has booted up, automation tools like Ansible can be used to further configure the installation."
+      }
+    ],
+    "title": "Installing Proxmox VE"
+  },
+  {
+    "about": "Updates, networking, disks and ZFS",
+    "icon": "hardDrives",
+    "intro": [
+      "The following sections will focus on common virtualization tasks and explain the Proxmox VE specifics regarding the administration and management of the host machine.",
+      "Proxmox VE is based on Debian GNU/Linux with additional repositories to provide the Proxmox VE related packages. This means that the full range of Debian packages is available including security updates and bug fixes. Proxmox VE provides its own Linux kernel based on the Ubuntu kernel. It has all the necessary virtualization and container features enabled and includes ZFS and several extra hardware drivers."
+    ],
+    "sections": [
+      {
+        "heading": "Package Repositories",
+        "text": "Proxmox VE uses APT as its package management tool like any other Debian-based system."
+      },
+      {
+        "heading": "Firmware Updates",
+        "text": "Firmware updates from this chapter should be applied when running Proxmox VE on a bare-metal server. Whether configuring firmware updates is appropriate within guests, e.g. when using device pass-through, depends strongly on your setup and is therefore out of scope."
+      },
+      {
+        "heading": "Time Synchronization",
+        "text": "The Proxmox VE cluster stack itself relies heavily on the fact that all the nodes have precisely synchronized time. Some other components, like Ceph, also won’t work properly if the local time on all nodes is not in sync."
+      },
+      {
+        "heading": "Disk Health Monitoring",
+        "text": "Although a robust and redundant storage is recommended, it can be very helpful to monitor the health of your local disks."
+      }
+    ],
+    "title": "Host System Administration"
+  },
+  {
+    "about": "Find your way around the web interface",
+    "icon": "layout",
+    "intro": [
+      "Proxmox VE is simple. There is no need to install a separate management tool, and everything can be done through your web browser (Latest Firefox or Google Chrome is preferred). A built-in HTML5 console is used to access the guest console. As an alternative, SPICE can be used.",
+      "Because we use the Proxmox cluster file system (pmxcfs), you can connect to any node to manage the entire cluster. Each node can manage the entire cluster. There is no need for a dedicated manager node."
+    ],
+    "sections": [
+      {
+        "heading": "Content Panels",
+        "text": "When you select an item from the resource tree, the corresponding object displays configuration and status information in the content panel. The following sections provide a brief overview of this functionality. Please refer to the corresponding chapters in the reference documentation to get more detailed information."
+      },
+      {
+        "heading": "Tags",
+        "text": "Tags can be added, edited, and removed in the status line of the guest by clicking on the `pencil` icon. You can add multiple tags by pressing the `+` button and remove them by pressing the `-` button. To save or cancel the changes, you can use the `✓` and `x` button respectively."
+      },
+      {
+        "heading": "Consent Banner",
+        "text": "A custom consent banner that has to be accepted before login can be configured in Datacenter → Options → Consent Text. If there is no content, the consent banner will not be displayed. The text will be stored as a base64 string in the `/etc/pve/datacenter.cfg` config file."
+      }
+    ],
+    "title": "Graphical User Interface"
+  },
+  {
+    "about": "Join several nodes into one cluster",
+    "icon": "graph",
+    "intro": [
+      "The Proxmox VE cluster manager `pvecm` is a tool to create a group of physical servers. Such a group is called a cluster. We use the Corosync Cluster Engine for reliable group communication. There’s no explicit limit for the number of nodes in a cluster. In practice, the actual possible node count may be limited by the host and network performance. Currently (2021), there are reports of clusters (using high-end enterprise hardware) with over 50 nodes in production.",
+      "`pvecm` can be used to create a new cluster, join nodes to a cluster, leave the cluster, get status information, and do various other cluster-related tasks. The Proxmox Cluster File System (“pmxcfs”) is used to transparently distribute the cluster configuration to all cluster nodes."
+    ],
+    "sections": [
+      {
+        "heading": "Preparing Nodes",
+        "text": "First, install Proxmox VE on all nodes. Make sure that each node is installed with the final hostname and IP configuration. Changing the hostname and IP is not possible after cluster creation."
+      },
+      {
+        "heading": "Create a Cluster",
+        "text": "You can either create a cluster on the console (login via `ssh`), or through the API using the Proxmox VE web interface (Datacenter → Cluster)."
+      },
+      {
+        "heading": "Cluster ID",
+        "text": "Since Proxmox VE 9.3, each cluster has a random cluster ID in the same format as the `uid` of a guest identity. A node that is not part of a cluster has an ID of its own. Guests in different clusters can have the same `uid`, for example after a migration to another cluster that kept the source guest. The cluster ID tells tools to which cluster the `uid` of a guest belongs."
+      },
+      {
+        "heading": "Quorum",
+        "text": "Proxmox VE use a quorum-based technique to provide a consistent state among all cluster nodes."
+      }
+    ],
+    "title": "Cluster Manager"
+  },
+  {
+    "about": "Storage types and how to set them up",
+    "icon": "database",
+    "intro": [
+      "The Proxmox VE storage model is very flexible. Virtual machine images can either be stored on one or several local storages, or on shared storage like NFS or iSCSI (NAS, SAN). There are no limits, and you may configure as many storage pools as you like. You can use all storage technologies available for Debian Linux.",
+      "One major benefit of storing VMs on shared storage is the ability to live-migrate running machines without any downtime, as all nodes in the cluster have direct access to VM disk images. There is no need to copy VM image data, so live migration is very fast in that case."
+    ],
+    "sections": [
+      {
+        "heading": "Storage Configuration",
+        "text": "Sharing storage configuration makes perfect sense for shared storage, because the same “shared” storage is accessible from all nodes. But it is also useful for local storage types. In this case such local storage is available on all nodes, but it is physically different and can have totally different content."
+      },
+      {
+        "heading": "Using the Command-line Interface",
+        "text": "It is recommended to familiarize yourself with the concept behind storage pools and volume identifiers, but in real life, you are not forced to do any of those low level operations on the command line. Normally, allocation and removal of volumes is done by the VM and Container management tools."
+      },
+      {
+        "heading": "Multipath",
+        "text": "Multipath lets a node reach a SAN LUN over several connections, called paths, so that I/O continues when one of them fails. Device-mapper multipath combines the paths of a LUN into one block device, a map, which every node identifies by the World Wide Identifier (WWID) of the LUN. Use it for shared LVM on iSCSI or Fibre Channel."
+      }
+    ],
+    "title": "Proxmox VE Storage"
+  },
+  {
+    "about": "Create, configure and migrate VMs",
+    "icon": "desktop",
+    "intro": [
+      "QEMU (short form for Quick Emulator) is an open source hypervisor that emulates a physical computer. From the perspective of the host system where QEMU is running, QEMU is a user program which has access to a number of local resources like partitions, files, network cards which are then passed to an emulated computer which sees them as if they were real devices.",
+      "A guest operating system running in the emulated computer accesses these devices, and runs as if it were running on real hardware. For instance, you can pass an ISO image as a parameter to QEMU, and the OS running in the emulated computer will see a real CD-ROM inserted into a CD drive."
+    ],
+    "sections": [
+      {
+        "heading": "Virtual Machines Settings",
+        "text": "Generally speaking Proxmox VE tries to choose sane defaults for virtual machines (VM). Make sure you understand the meaning of the settings you change, as it could incur a performance slowdown, or putting your data at risk."
+      },
+      {
+        "heading": "Copies and Clones",
+        "text": "An easy way to deploy many VMs of the same type is to copy an existing VM. We use the term clone for such copies, and distinguish between linked and full clones."
+      },
+      {
+        "heading": "Virtual Machine Templates",
+        "text": "One can convert a VM into a Template. Such templates are read-only, and you can use them to create linked clones."
+      },
+      {
+        "heading": "VM Generation ID",
+        "text": "Proxmox VE supports Virtual Machine Generation ID (vmgenid) [Official vmgenid Specification https://docs.microsoft.com/en-us/windows/desktop/hyperv_v2/virtual-machine-generation-identifier] for virtual machines. This can be used by the guest operating system to detect any event resulting in a time shift event, for example, restoring a backup or a snapshot rollback."
+      }
+    ],
+    "title": "QEMU/KVM Virtual Machines"
+  },
+  {
+    "about": "Create and run Linux containers",
+    "icon": "cube",
+    "intro": [
+      "Containers are a lightweight alternative to fully virtualized machines (VMs). They use the kernel of the host system that they run on, instead of emulating a full operating system (OS). This means that containers can access resources on the host system directly."
+    ],
+    "sections": [
+      {
+        "heading": "Supported Distributions",
+        "text": "List of officially supported distributions can be found below."
+      },
+      {
+        "heading": "Container Images",
+        "text": "Container images, sometimes also referred to as “templates” or “appliances”, are `tar` archives which contain everything to run a container. Proxmox VE can utilize two main types of images: System Container Templates for creating full virtual environments, and Application Container Images based on the OCI standard for running specific applications."
+      },
+      {
+        "heading": "Security Considerations",
+        "text": "Containers use the kernel of the host system. This exposes an attack surface for malicious users. In general, full virtual machines provide better isolation. This should be considered if containers are provided to unknown or untrusted people."
+      },
+      {
+        "heading": "Container Storage",
+        "text": "The Proxmox VE LXC container storage model is more flexible than traditional container storage models. A container can have multiple mount points. This makes it possible to use the best suited storage for each application."
+      }
+    ],
+    "title": "Proxmox Container Toolkit"
+  },
+  {
+    "about": "Rules for the datacenter, nodes and guests",
+    "icon": "shield",
+    "intro": [
+      "Proxmox VE Firewall provides an easy way to protect your IT infrastructure. You can setup firewall rules for all hosts inside a cluster, or define rules for virtual machines and containers. Features like firewall macros, security groups, IP sets and aliases help to make that task easier.",
+      "While all configuration is stored on the cluster file system, the `iptables`-based firewall service runs on each cluster node, and thus provides full isolation between virtual machines. The distributed nature of this system also provides much higher bandwidth than a central firewall solution."
+    ],
+    "sections": [
+      {
+        "heading": "Directions & Zones",
+        "text": "The Proxmox VE firewall groups the network into multiple logical zones. You can define rules for each zone independently. Depending on the zone, you can define rules for incoming, outgoing or forwarded traffic."
+      },
+      {
+        "heading": "Configuration Files",
+        "text": "All firewall related configuration is stored on the proxmox cluster file system. So those files are automatically distributed to all cluster nodes, and the `pve-firewall` service updates the underlying `iptables` rules automatically on changes."
+      },
+      {
+        "heading": "Firewall Rules",
+        "text": "Firewall rules consists of a direction (`IN`, `OUT` or `FORWARD`) and an action (`ACCEPT`, `DENY`, `REJECT`). You can also specify a macro name. Macros contain predefined sets of rules and options. Rules can be disabled by prefixing them with `|`."
+      },
+      {
+        "heading": "Security Groups",
+        "text": "A security group is a collection of rules, defined at cluster level, which can be used in all VMs' rules. For example you can define a group named “webserver” with rules to open the http and https ports."
+      }
+    ],
+    "title": "Proxmox VE Firewall"
+  },
+  {
+    "about": "Back guests up and restore them",
+    "icon": "archive",
+    "intro": [
+      "Backups are a requirement for any sensible IT deployment, and Proxmox VE provides a fully integrated solution, using the capabilities of each storage and each guest system type. This allows the system administrator to fine tune via the `mode` option between consistency of the backups and downtime of the guest system.",
+      "Proxmox VE backups are always full backups - containing the VM/CT configuration and all data. Backups can be started via the GUI or via the `vzdump` command-line tool."
+    ],
+    "sections": [
+      {
+        "heading": "Backup Modes",
+        "text": "There are several ways to provide consistency (option `mode`), depending on the guest type."
+      },
+      {
+        "heading": "Backup File Names",
+        "text": "Newer versions of vzdump encode the guest type and the backup time into the filename, for example"
+      },
+      {
+        "heading": "Backup File Compression",
+        "text": "The backup file can be compressed with one of the following algorithms: `lzo` [Lempel–Ziv–Oberhumer a lossless data compression algorithm https://en.wikipedia.org/wiki/Lempel-Ziv-Oberhumer], `gzip` [gzip - based on the DEFLATE algorithm https://en.wikipedia.org/wiki/Gzip] or `zstd` [Zstandard a lossless data compression algorithm https://en.wikipedia.org/wiki/Zstandard]."
+      },
+      {
+        "heading": "Backup Encryption",
+        "text": "For Proxmox Backup Server storages, you can optionally set up client-side encryption of backups, see the corresponding section."
+      }
+    ],
+    "title": "Backup and Restore"
+  }
+]

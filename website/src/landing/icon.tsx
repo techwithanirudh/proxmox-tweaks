@@ -1,5 +1,6 @@
 import dots from "@phosphor-icons/core/assets/bold/dots-three-bold.svg?raw";
 import warning from "@phosphor-icons/core/assets/fill/warning-fill.svg?raw";
+import archive from "@phosphor-icons/core/assets/regular/archive.svg?raw";
 import arrowClockwise from "@phosphor-icons/core/assets/regular/arrow-clockwise.svg?raw";
 import reset from "@phosphor-icons/core/assets/regular/arrow-counter-clockwise.svg?raw";
 import newWindow from "@phosphor-icons/core/assets/regular/arrow-square-out.svg?raw";
@@ -26,9 +27,11 @@ import file from "@phosphor-icons/core/assets/regular/file.svg?raw";
 import folder from "@phosphor-icons/core/assets/regular/folder.svg?raw";
 import gearSix from "@phosphor-icons/core/assets/regular/gear-six.svg?raw";
 import github from "@phosphor-icons/core/assets/regular/github-logo.svg?raw";
+import graph from "@phosphor-icons/core/assets/regular/graph.svg?raw";
 import hardDrive from "@phosphor-icons/core/assets/regular/hard-drive.svg?raw";
 import hardDrives from "@phosphor-icons/core/assets/regular/hard-drives.svg?raw";
 import key from "@phosphor-icons/core/assets/regular/key.svg?raw";
+import layout from "@phosphor-icons/core/assets/regular/layout.svg?raw";
 import lightning from "@phosphor-icons/core/assets/regular/lightning.svg?raw";
 import listChecks from "@phosphor-icons/core/assets/regular/list-checks.svg?raw";
 import search from "@phosphor-icons/core/assets/regular/magnifying-glass.svg?raw";
@@ -55,6 +58,7 @@ import x from "@phosphor-icons/core/assets/regular/x.svg?raw";
 
 const ICONS = {
   addBox,
+  archive,
   arrowClockwise,
   arrowsLeftRight,
   book,
@@ -79,9 +83,11 @@ const ICONS = {
   folder,
   gearSix,
   github,
+  graph,
   hardDrive,
   hardDrives,
   key,
+  layout,
   lightning,
   listChecks,
   moon,
