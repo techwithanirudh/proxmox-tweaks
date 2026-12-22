@@ -11,10 +11,10 @@ export function Logo() {
       >
         <path
           d="M20.5 5h7l-5.78 7.94-3.5-4.81ZM11.5 27h-7l5.78-7.94 3.5 4.81Z"
-          fill="currentColor"
-          stroke="currentColor"
+          fill="#fb923c"
+          stroke="#fb923c"
         />
-        <path d="M4.5 5h7l16 22h-7Z" fill="#f97316" stroke="#f97316" />
+        <path d="M4.5 5h7l16 22h-7Z" fill="#ea580c" stroke="#ea580c" />
       </svg>
       Proxmox Tweaks
     </span>
