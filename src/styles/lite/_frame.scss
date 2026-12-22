@@ -578,6 +578,27 @@ $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
     width: calc(100% - 48px) !important;
     height: calc(100% - 24px) !important;
   }
+  // A console (a guest's Console, a node's Shell) fills the page area edge to edge, as in the
+  // userscript; Ext would keep its frame at the height it measured for the stock layout.
+  > [id^="pveNoVncConsole"] {
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    :is(
+      .x-panel-bodyWrap,
+      .x-panel-body,
+      .x-box-inner,
+      .x-box-target,
+      .x-component,
+      iframe
+    ) {
+      position: relative !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+  }
 }
 
 // The status bar, folded: the open tab's name and its newest line, as "Tasks • Shell 16:23".

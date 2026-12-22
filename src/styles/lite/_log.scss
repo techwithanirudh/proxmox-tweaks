@@ -195,3 +195,93 @@ $panes: "#{$viewer} .x-tabpanel-child";
     font: 13px / 24px $mono !important;
   }
 }
+
+// A firewall log, as the userscript draws it: titled, Live alone at the right until a time span
+// is picked, each date with its time on one line, and the lines on a card that fills the page,
+// with Proxmox's "no content" quiet in the middle.
+$plain: "#{page.$page}[id^='proxmoxLogView']";
+$plain-bar: "#{$plain} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
+
+#{$plain-bar} {
+  &::before {
+    content: "Log";
+  }
+  &:has(.x-segmented-button > .x-btn:first-child.x-btn-pressed)
+    > .x-box-inner
+    > .x-box-target
+    > :not(.x-segmented-button) {
+    display: none !important;
+  }
+  > .x-box-inner > .x-box-target {
+    > .x-form-fieldcontainer {
+      order: 2;
+    }
+    > .x-form-fieldcontainer ~ .x-form-fieldcontainer {
+      order: 1;
+    }
+    > .x-btn {
+      order: 0;
+    }
+  }
+  .x-form-fieldcontainer .x-form-item-label {
+    display: none !important;
+  }
+  .x-form-fieldcontainer :is(.x-box-inner, .x-box-target) {
+    position: static !important;
+    display: flex !important;
+    gap: 8px;
+    width: auto !important;
+    height: 32px !important;
+    overflow: visible !important;
+  }
+  // Ext leaves the time 80px, too narrow for "10:42" beside its arrows.
+  .x-form-fieldcontainer [id^="timefield"] {
+    width: 104px !important;
+    .x-form-trigger-wrap {
+      display: flex !important;
+    }
+    .x-form-text-wrap {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .x-form-trigger {
+      display: block !important;
+      flex: none;
+      width: 32px !important;
+    }
+  }
+}
+#{page.$config}:has(
+    .x-treelist-item-selected-parent > .x-treelist-row .fa-shield
+  )
+  > .x-panel-bodyWrap
+  > .x-panel-body
+  > [id^="proxmoxLogView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top::before {
+  content: "Firewall log";
+}
+#{$plain} > .x-panel-bodyWrap > .x-panel-body {
+  top: 0 !important;
+  width: 100% !important;
+  height: calc(100% - 72px) !important;
+  border: 0;
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  .x-autocontainer-innerCt {
+    padding: 16px 20px !important;
+  }
+  .x-component {
+    color: var(--text);
+    font: 13px / 24px $mono !important;
+  }
+  .x-autocontainer-innerCt:not(:has(br)) {
+    vertical-align: middle;
+    text-align: center;
+    .x-component {
+      color: var(--subtle);
+      font: 14px / 21px $sans !important;
+    }
+  }
+}

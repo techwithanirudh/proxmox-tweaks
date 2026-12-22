@@ -399,7 +399,12 @@ $item: 33px;
 // The menu's tab wears the plate while one of its pages is open.
 @mixin menu-current($all, $trigger, $icons) {
   #{$all}
-    .x-treelist:has(#{rows-of($icons, ".x-treelist-item-selected")})
+    .x-treelist:has(
+      #{rows-of(
+        $icons,
+        ":is(.x-treelist-item-selected, .x-treelist-item-selected-parent)"
+      )}
+    )
     #{$trigger} {
     background: var(--base) !important;
     box-shadow: var(--ring), var(--lift-tab);

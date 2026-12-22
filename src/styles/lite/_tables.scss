@@ -315,12 +315,28 @@ $pagebar: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   )
 );
 
-// Storage: ID, type, content, path, shared, enabled; no bandwidth limit.
-@include columns(
-  "pveStorageView",
-  (180px, 130px, 442px, 180px, 100px, 100px, 0),
-  (180px, 130px, 442px, 180px, 100px, 100px, 0)
+// Storage: ID, type, content, path, shared, enabled; no bandwidth limit. The content takes the
+// room left, at least 100px as in the userscript, so a narrow window keeps the later columns.
+@include plan(
+  "#{$cards} > [id^='pveStorageView']",
+  (
+    (1, 1, 180px, null, null),
+    (2, 2, 130px, null, null),
+    (3, 3, auto, null, null),
+    (4, 4, 180px, null, null),
+    (5, 5, 100px, null, null),
+    (6, 6, 100px, null, null),
+    (7, 7, 0, null, null)
+  )
 );
+#{$cards}
+  > [id^="pveStorageView"]
+  :is(
+    .x-grid-header-ct .x-column-header:nth-child(3),
+    .x-grid-item td:nth-child(3)
+  ) {
+  min-width: 100px;
+}
 #{$cards} > [id^="pveStorageView"] .x-grid-item {
   td:is(:nth-child(3), :nth-child(6)) .x-grid-cell-inner {
     color: var(--text);
@@ -413,6 +429,11 @@ $empty: (
     tray,
     "No IP sets",
     "An IP set groups addresses to use in rules.",
+  ),
+  "pveIPSetGrid": (
+    tray,
+    "No entries",
+    "Select an IP set to see its addresses.",
   ),
   "pveSecurityGroupList": (
     shield,
