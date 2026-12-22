@@ -55,6 +55,10 @@ const buildIcons = () =>
       .map((name) => [name, iconPath(name)])
   );
 
+// The lite style restyles the main page only, "/" with its hash: not the consoles Proxmox opens
+// in frames and windows ("/?console=…"), nor the manual or the API viewer.
+const litePages = "https://[^/]+:8006/([?](?!console=)[^#]*)?(#.*)?";
+
 // The lite style's Inter also knows the userscript's wording: see tools/lite-font.py.
 const liteFont = () =>
   readFileSync(join(root, "src/styles/lite/inter-lite.woff2")).toString(
@@ -124,7 +128,7 @@ const buildLite = () => {
   const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${liteFont()}) format("woff2")}${blankFaces()}:root{${icons}}${css}`;
   writeFileSync(
     join(root, `dist/${liteName}`),
-    `${header}\n@-moz-document regexp("https://[^/]+:8006/.*") {\n${body}\n}\n`
+    `${header}\n@-moz-document regexp("${litePages}") {\n${body}\n}\n`
   );
 };
 
