@@ -137,6 +137,17 @@ $any: ".x-window:not(.x-toast)";
     font-family: "Blank Colon", $sans;
   }
 }
+// Beside a checkbox or plain text, whose rows are shorter than a text box's.
+#{$window}
+  :is(.x-form-type-checkbox, .x-form-type-radio, .x-form-radio-group)
+  > .x-form-item-label:not(.x-form-item-label-top) {
+  padding-top: 2px;
+}
+#{$window}
+  .x-form-item:has(> .x-form-display-field-body)
+  > .x-form-item-label:not(.x-form-item-label-top) {
+  padding-top: 0;
+}
 #{$window} .x-form-display-field {
   color: var(--subtle);
   @include type(14px, 400, 21px);
@@ -145,9 +156,42 @@ $any: ".x-window:not(.x-toast)";
   color: var(--text);
   @include type(14px, 400, 21px);
 }
+// Words after a box: 8px from it and on its middle, where Ext leaves 4px and sets them 2px low.
+#{$window} > .x-window-bodyWrap > .x-window-body .x-form-cb-label-after {
+  margin: 2px 0;
+  padding-left: 23px;
+}
+// A table that needs a choice: red all round, where Ext marks only its rows.
+#{$window}
+  .x-grid:not([id^="vmselector"], [id^="pveNodePrioritySelector"]):has(
+    > .x-panel-bodyWrap > .x-form-trigger-wrap-invalid
+  )
+  > .x-panel-bodyWrap {
+  > .x-form-trigger-wrap-invalid {
+    box-shadow: none !important;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px var(--danger);
+    pointer-events: none;
+  }
+}
+// Trees in a dialog, such as a matcher's rules, have no lines, as those in a page.
+#{$window} .x-tree-panel .x-tree-elbow-img:not(.x-tree-expander) {
+  background: none !important;
+}
 #{$window} .x-fieldset {
   border-color: var(--line);
   border-radius: 8px;
+}
+// Folded, it is a line with its name: Ext leaves a stub of each side.
+#{$window} .x-fieldset-collapsed {
+  border-width: 1px 0 0 !important;
+  border-radius: 0;
 }
 #{$window} .x-fieldset-header-text {
   color: var(--subtle);
@@ -278,9 +322,13 @@ $any: ".x-window:not(.x-toast)";
     @include type(14px, 400, 21px);
   }
   > .x-window-bodyWrap > .x-toolbar-footer > .x-box-inner > .x-box-target {
-    justify-content: space-between;
     > .x-btn:not([style*="none"]):has(~ .x-btn:not([aria-hidden="true"])) {
       order: 2;
+    }
+    // The last of two or more backs out. A lone OK stays at the right.
+    > .x-btn:not([aria-hidden="true"])
+      ~ .x-btn:not(:has(~ .x-btn:not([aria-hidden="true"]))) {
+      margin-right: auto !important;
     }
   }
   .x-tool:has(> .x-tool-close) {
@@ -294,6 +342,21 @@ $any: ".x-window:not(.x-toast)";
     ~ .x-btn:not([aria-hidden="true"])
   ) {
   @include raised(var(--danger));
+}
+// A middle answer, as No between Yes and Cancel: plain, before the main one.
+#{$box}
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  > .x-box-inner
+  > .x-box-target
+  > .x-btn.x-btn-default-small:not([aria-hidden="true"])
+  ~ .x-btn.x-btn-default-small:has(~ .x-btn:not([aria-hidden="true"])) {
+  order: 1;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  .x-btn-inner {
+    color: var(--text);
+  }
 }
 // The ask to destroy a guest or a storage: its one answer, Remove, red too.
 .x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])
@@ -383,4 +446,65 @@ $any: ".x-window:not(.x-toast)";
 }
 .x-fieldset-collapsed .x-fieldset-header .x-tool-toggle {
   rotate: -90deg;
+}
+
+// The state of a ZFS pool, as the userscript draws it: Reload, its health in a card, then its
+// devices in another. The colon stays before the pool's name.
+$zfs: "#{$window}[id^='pmxZFSDetail']";
+#{$zfs} {
+  > .x-window-header .x-title-text {
+    font-family: $sans;
+  }
+  > .x-window-bodyWrap > .x-window-body {
+    padding: 0 18px 18px !important;
+  }
+  > .x-window-bodyWrap > .x-toolbar {
+    border: 0 !important;
+    padding: 0 18px 12px !important;
+    // The card's sides, which the header and the body draw around themselves.
+    box-shadow:
+      1px 0 0 var(--fill),
+      -1px 0 0 var(--fill);
+    .x-btn {
+      height: 32px;
+      .x-btn-wrap,
+      .x-btn-button {
+        height: 100%;
+      }
+    }
+  }
+  .x-panel-header {
+    height: 0 !important;
+    padding: 0 !important;
+    visibility: hidden;
+    > .x-box-inner {
+      display: none;
+    }
+  }
+  .x-panel.x-grid {
+    border: 0;
+    .x-grid-body {
+      border: 0 !important;
+    }
+    > .x-panel-bodyWrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 1px var(--hairline);
+      pointer-events: none;
+    }
+    > .x-panel-bodyWrap {
+      clip-path: inset(0 round 8px);
+    }
+    // The room between the cards.
+    &:not(.x-tree-panel) {
+      padding-bottom: 12px;
+    }
+  }
+  .x-grid-cell-inner {
+    padding-block: 9.5px !important;
+    @include type(14px, 400, 21px);
+  }
 }

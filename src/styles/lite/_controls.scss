@@ -305,12 +305,14 @@
   background:
     var(--check) center / 11px no-repeat,
     var(--contrast);
+  background-position: center !important; // Ext moves its sprite on focus, and the tick with it
   box-shadow: 0 0 0 1px var(--contrast);
 }
 .x-form-cb-checked .x-form-radio-default {
   background:
     radial-gradient(var(--on-contrast) 0 3px, transparent 3.5px),
     var(--contrast);
+  background-position: center !important;
   box-shadow: 0 0 0 1px var(--contrast);
 }
 .x-form-checkbox-default:has(> .x-form-cb-input:focus-visible),

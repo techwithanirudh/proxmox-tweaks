@@ -1088,7 +1088,7 @@ $listed: ();
 // The other trees in a page (directory mappings, IPAM, fabrics), as the userscript's: no
 // lines and no icons, each level 18px in, a chevron before a name that opens, down when open.
 $page-tree: ":is(#{$cards}, #{page.$stack}) > .x-tree-panel:not([id^='pveGuestSnapshotTree'])";
-#{$page-tree} .x-grid-item td {
+@mixin tree-cell {
   .x-grid-cell-inner-treecolumn {
     display: flex;
     align-items: center;
@@ -1115,6 +1115,9 @@ $page-tree: ":is(#{$cards}, #{page.$stack}) > .x-tree-panel:not([id^='pveGuestSn
   .x-tree-node-text {
     padding: 0 0 0 4px !important;
   }
+}
+#{$page-tree} .x-grid-item td {
+  @include tree-cell;
 }
 // A disk shows its icon, and its partitions a file's.
 #{$page-tree}[id^="pmxDiskList"] .x-grid-item td .x-tree-icon {
@@ -1143,6 +1146,48 @@ $page-tree: ":is(#{$cards}, #{page.$stack}) > .x-tree-panel:not([id^='pveGuestSn
   td
   .x-tree-elbow-img.x-tree-expander {
   rotate: 0deg;
+}
+
+// The devices to map in a PCI mapping: Proxmox leaves 50px for "IOMMU group" and "Mediated
+// devices", so the device's name gives them room.
+$pci: ".x-window [id^='pveMultiPCISelector']";
+#{$pci} .x-grid-header-ct {
+  .x-box-target {
+    display: flex;
+    width: calc(100% - 15px) !important; // the scrollbar's room, which the list always keeps
+  }
+  .x-column-header {
+    position: static !important;
+  }
+}
+#{$pci} .x-grid-view {
+  overflow-y: scroll !important;
+}
+#{$pci} :is(.x-grid-item, .x-grid-item > tbody) {
+  display: block;
+  width: 100% !important;
+}
+@include plan(
+  $pci,
+  (
+    (1, 1, 24px, null, null),
+    (2, 2, 130px, null, null),
+    (3, 3, 116px, null, null),
+    (4, 4, 140px, null, null),
+    (5, 5, auto, null, null),
+    (6, 6, 140px, null, null)
+  )
+);
+
+// The devices of a ZFS pool, in its state window.
+.x-window[id^="pmxZFSDetail"] .x-grid-item td {
+  @include tree-cell;
+  .x-tree-elbow-img:not(.x-tree-expander) ~ .x-tree-icon {
+    display: block;
+  }
+  .x-tree-elbow-img.x-tree-expander {
+    rotate: 0deg;
+  }
 }
 
 // Snapshots: no tree lines, a camera before each, and the current state as a green dot.

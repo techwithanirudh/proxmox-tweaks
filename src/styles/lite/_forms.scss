@@ -14,8 +14,9 @@
 $seen: ":not(.x-hidden-display, .x-hidden-offsets, [aria-hidden='true'])";
 $shown: ':not(.x-hidden-display, .x-hidden-offsets, [style*="display: none"])';
 // Tables Ext sizes from their box keep the dialog in Proxmox's layout. A node priority list,
-// as in an HA node affinity rule, is a plain last row, so its dialog joins the grid.
-$sized: ".x-grid#{$seen}:not([id^='pveNodePrioritySelector'])";
+// as in an HA node affinity rule, is a plain last row, so its dialog joins the grid. So do a
+// webhook's headers and secrets, each a field with a list in it.
+$sized: ".x-grid#{$seen}:not([id^='pveNodePrioritySelector'], [id^='pmxWebhookKeyValueList'] *)";
 $hidden: ':is(.x-hidden-display, .x-hidden-offsets, [style*="display: none"])';
 $dlg: '.x-window:not(.x-message-box, .x-toast):has(> .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt .x-form-item):not([id*="Wizard"], :has(.x-fieldset, .x-form-radio-group, #{$sized}))';
 $grid: "#{$dlg} > .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt > .x-autocontainer-innerCt";
@@ -109,7 +110,9 @@ $fit-body: "> .x-window-bodyWrap > .x-window-body > .x-fit-item > .x-panel-bodyW
 $cols: '.x-window:not(.x-message-box, .x-toast):has(#{$fit-body} > .x-box-inner > .x-box-target > .x-container + .x-container > .x-autocontainer-outerCt .x-form-item):not([id*="Wizard"], :has(.x-fieldset, .x-form-radio-group, .x-grid#{$seen}))';
 // Destroying a guest or a storage asks for its name or ID.
 $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
-:is(#{$dlg}, #{$wizard}, #{$cols}, #{$destroy}) {
+// A CPU type is taller than the window Proxmox gives it, which cuts its table of flags.
+$cpu: '.x-window[id^="pveCpuTypeEdit"]';
+@mixin flow {
   display: flex !important;
   flex-direction: column;
   height: auto !important;
@@ -128,7 +131,7 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
       position: relative !important;
       top: 0 !important;
       width: auto !important;
-      height: auto !important;
+      height: var(--body-height, auto) !important;
       padding: 6px 18px 0 !important;
       > .x-autocontainer-outerCt {
         display: block;
@@ -158,6 +161,26 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
       }
     }
   }
+}
+:is(#{$dlg}, #{$wizard}, #{$cols}, #{$destroy}) {
+  @include flow;
+}
+#{$cpu} {
+  @include flow;
+  > .x-window-bodyWrap > .x-window-body {
+    max-height: calc(100vh - 140px);
+    padding: 0 8px !important;
+    overflow-y: auto !important;
+  }
+}
+// Where a tab holds a table, as a notification matcher's rules, the dialog leaves the grid while
+// that tab is open. It stays in the middle: Ext would read the 50% back as its own place.
+.x-window:not(.x-message-box, .x-toast):has(
+    > .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt .x-tab-bar
+  ):has(.x-grid) {
+  left: 50% !important;
+  top: 50% !important;
+  translate: -50% -50%;
 }
 // A dialog taller than the window, such as an OpenID realm's, stops 16px short of each edge and
 // scrolls its fields, keeping its title and buttons in view.
@@ -279,19 +302,55 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
   // A field that turns into plain text once saved, such as a token's user: Ext sizes its parts
   // to nothing, so they fill the field, under the field's one label.
   // The part around them has no class, so its width is set for every dialog, below.
+  .x-form-fieldcontainer:not(.x-form-item-no-label)
+    > .x-form-item-body
+    > *
+    > .x-field
+    > .x-form-item-label {
+    display: none !important;
+  }
+  // Where the parts have names and the field has none, as a mapping's path and comment.
+  .x-form-fieldcontainer.x-form-item-no-label > .x-form-item-label,
+  // Plain text without a name, such as the link to a certificate authority's terms.
+  .x-form-readonly.x-form-item-no-label:not(:is(#{$pair}) *)
+    > .x-form-item-label {
+    display: none !important;
+  }
   .x-form-fieldcontainer > .x-form-item-body > * {
     > .x-field#{$shown} {
       display: block !important;
       width: 100% !important;
       margin: 0 !important;
-      > .x-form-item-label {
-        display: none !important;
-      }
       > .x-form-item-body {
         display: block !important;
         width: 100% !important;
       }
     }
+  }
+  // Ext holds a name above its field at 24px, and a tall text at its own height.
+  .x-form-item-label-top {
+    height: auto !important;
+    > .x-form-item-label-inner {
+      padding: 0 !important;
+    }
+  }
+  .x-form-text-heighted {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  // A webhook's method, beside its address.
+  .x-form-fieldcontainer
+    .x-box-target
+    > [id^="proxmoxKVComboBox"]:first-child:not(:last-child) {
+    flex: 0 0 112px !important;
+  }
+  // A button that fills the field above it from a file.
+  #{$item}:has(+ .x-form-file-btn) {
+    margin-bottom: 8px !important;
+  }
+  .x-form-file-btn:not(.x-form-item *) {
+    order: 200;
+    margin: 0 calc(100% - 200px) 20px 0 !important;
   }
   // The checkboxes start a line of their own: a box with no height, drawn by a box that gave up
   // its own, ends the line of fields. Rows are spaced by the fields' own margins, not a gap, so
@@ -458,6 +517,50 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
     flex-basis: 100%;
     > .x-form-item-label:has(.x-form-item-label-text:empty) {
       display: none !important;
+    }
+  }
+  // The same as a bare line of text, as a VLAN's naming rules.
+  .pmx-hint.x-component:not(.x-form-item, .x-form-item *) {
+    order: 450;
+    flex: 1 1 100%;
+    margin: 0 0 20px !important;
+  }
+  // A webhook's headers and secrets: only the button until one is added, then plain rows of
+  // fields over it, without the box and its empty room.
+  [id^="pmxWebhookKeyValueList"] {
+    .x-grid:not(:has(.x-grid-item)) {
+      display: none !important;
+    }
+    .x-grid,
+    .x-grid-body,
+    .x-grid-view {
+      position: relative !important;
+      top: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      border: 0 !important;
+      background: none;
+      box-shadow: none !important;
+      overflow: visible !important;
+    }
+    .x-grid .x-panel-bodyWrap {
+      overflow: visible;
+    }
+    .x-grid-item {
+      border: 0;
+      box-shadow: none !important;
+      background: none;
+    }
+    .x-grid-item-container::after {
+      content: none !important;
+    }
+    .x-grid-cell-inner {
+      padding: 0 8px 8px 0 !important;
+      overflow: visible;
+    }
+    // The bin at the height of the fields beside it.
+    .x-grid-cell-inner > .x-btn {
+      margin-top: 6px;
     }
   }
   // A node priority list, in an HA node affinity rule, closes the form at its full width,
@@ -695,10 +798,6 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
     }
     .x-box-target:has(> .x-form-type-checkbox) {
       gap: 4px;
-    }
-    // Ext sets the box 5px down and its words 4px, which leaves the box 2px above the words.
-    .x-form-type-checkbox .x-form-checkbox {
-      margin-top: 7px;
     }
     .x-form-type-text {
       display: flex !important;
@@ -983,7 +1082,21 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
   left: 18px !important;
   top: auto !important;
   bottom: 61px;
+  z-index: 1;
+  display: flex !important;
+  width: calc(100% - 36px) !important;
   height: 21px !important;
+  > .x-form-item-body {
+    flex: none;
+  }
+  // Fields that scroll by end 8px above it.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -8px -2px 0;
+    z-index: -1;
+    background: var(--base);
+  }
   .x-form-item-body,
   .x-form-cb-wrap-inner {
     height: 21px;
@@ -1401,10 +1514,12 @@ $ct-net: "#{$step}[id^='pveLxcNetworkInputPanel'] > .x-panel-bodyWrap > .x-panel
 $types: ".x-tabpanel-child[id^='pveStorageTypeList']";
 $storage: "#{$wizard}[id^='pveStorageAddWizard']:has(#{$types})";
 #{$storage} {
+  // Read by the shared rule, which would outweigh a height set here and let the list run off
+  // the screen. A short window gets a shorter list.
+  --body-height: min(489px, calc(100vh - 143px));
   width: 760px !important;
   > .x-window-bodyWrap > .x-window-body {
     width: auto !important;
-    height: 489px !important;
     > .x-panel,
     > .x-panel > .x-panel-bodyWrap > .x-panel-body,
     > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-panel {
@@ -1432,6 +1547,15 @@ $storage: "#{$wizard}[id^='pveStorageAddWizard']:has(#{$types})";
     height: calc(100% - 32px) !important;
     border: 0;
   }
+}
+// The shared LVM steps start under the title; Ext reads the padding when it lays them out. The
+// LUN step keeps Proxmox's inset: Ext sizes its boxes without asking, so more would cut them.
+.x-window[id^="pveStorageAddWizard"]
+  .x-tabpanel-child[style*="padding: 10px"]:not(
+    [id^="pveStorageWizardLunSelect"],
+    :has(#{$types} *)
+  ) {
+  padding-inline: 18px !important;
 }
 // The type list: the search field, then the types in a card that scrolls.
 #{$storage} #{$types} {
