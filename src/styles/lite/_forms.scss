@@ -9,8 +9,11 @@
 @use "../theme/mixins" as *;
 
 $shown: ':not(.x-hidden-display, .x-hidden-offsets, [style*="display: none"])';
+// Tables Ext sizes from their box keep the dialog in Proxmox's layout. A node priority list,
+// as in an HA node affinity rule, is a plain last row, so its dialog joins the grid.
+$sized: ".x-grid#{$shown}:not([id^='pveNodePrioritySelector'])";
 $hidden: ':is(.x-hidden-display, .x-hidden-offsets, [style*="display: none"])';
-$dlg: '.x-window:not(.x-message-box, .x-toast):has(> .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt .x-form-item):not([id*="Wizard"], :has(.x-fieldset, .x-form-radio-group, .x-grid#{$shown}))';
+$dlg: '.x-window:not(.x-message-box, .x-toast):has(> .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt .x-form-item):not([id*="Wizard"], :has(.x-fieldset, .x-form-radio-group, #{$sized}))';
 $grid: "#{$dlg} > .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt > .x-autocontainer-innerCt";
 // A wizard, or a dialog of tabs: its form holds a tab panel. The container wizard has no
 // telling id, so the shape tells.
@@ -449,6 +452,24 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
       display: none !important;
     }
   }
+  // A node priority list, in an HA node affinity rule, closes the form at its full width,
+  // after the checkboxes.
+  .x-grid[id^="pveNodePrioritySelector"] {
+    order: 760 !important;
+    flex: 1 1 100%;
+    width: 100% !important;
+    margin-bottom: 20px;
+    // Its priority boxes are fields too, which the grid would stack under an empty label.
+    td .x-form-item.x-field {
+      display: block !important;
+      flex: none;
+      width: 100% !important;
+      margin: 0 !important;
+      > .x-form-item-label {
+        display: none !important;
+      }
+    }
+  }
   // The two columns, woven together: the first field of each, then the second, and so on.
   @include weave("", 100, 300);
   // Group titles and the advanced options' title: a full row with a rule above.
@@ -686,6 +707,79 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
     }
     .pmx-hint {
       align-self: flex-start;
+    }
+  }
+}
+
+// The node priority list's columns share the form's width: the box, the node, its usage
+// and the priority, as the userscript's.
+$priority: ".x-window .x-grid[id^='pveNodePrioritySelector']";
+#{$priority} {
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > :is(.x-grid-header-ct, .x-panel-body),
+  > .x-panel-bodyWrap > .x-grid-header-ct > .x-box-inner,
+  > .x-panel-bodyWrap > .x-panel-body > .x-grid-view,
+  .x-grid-item-container,
+  .x-grid-item {
+    width: 100% !important;
+  }
+  .x-grid-header-ct .x-box-target {
+    display: flex !important;
+    width: 100% !important;
+  }
+  .x-grid-header-ct .x-column-header {
+    position: static !important;
+  }
+  .x-grid-item tr {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+  }
+  // One card, header and rows, at the rows' height; red all round while no node is picked.
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px var(--hairline);
+  &:has(> .x-panel-bodyWrap > .x-form-trigger-wrap-invalid) {
+    box-shadow: 0 0 0 1px var(--danger);
+  }
+  height: auto !important;
+  > .x-panel-bodyWrap {
+    display: flex;
+    flex-direction: column;
+  }
+  > .x-panel-bodyWrap > .x-grid-header-ct {
+    position: relative !important;
+    top: 0 !important;
+    border: 0 !important;
+    box-shadow: inset 0 -1px var(--hairline);
+  }
+  > .x-panel-bodyWrap > .x-panel-body {
+    position: relative !important;
+    top: 0 !important;
+    height: auto !important;
+    border: 0 !important;
+    border-radius: 0 0 8px 8px;
+    box-shadow: none !important;
+  }
+  .x-grid-view {
+    height: auto !important;
+  }
+  .x-grid-item-container::after {
+    content: none;
+  }
+  .x-grid-cell-special {
+    border: 0 !important;
+  }
+  @each $n, $width in (1: 44px, 2: auto, 3: 140px, 4: 120px, 5: 96px) {
+    .x-grid-header-ct .x-column-header:nth-child(#{$n}),
+    .x-grid-item td:nth-child(#{$n}) {
+      @if $width == auto {
+        flex: 1 1 0 !important;
+        width: auto !important;
+        min-width: 0;
+      } @else {
+        flex: none !important;
+        width: $width !important;
+      }
     }
   }
 }

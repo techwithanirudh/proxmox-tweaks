@@ -387,6 +387,16 @@ const SHOTS_BY_NAME = {
     });
     await sleep(1200);
   },
+  "ha-rule-resource": async () => {
+    await go("root", "ha-rules");
+    await run(() => {
+      const view = Ext.ComponentQuery.query(
+        "pveHAResourceAffinityRulesView"
+      )[0];
+      view.down("button[text=" + gettext("Add") + "]").handler();
+    });
+    await sleep(1200);
+  },
   "token-add": async () => {
     await go("root", "apitokens");
     await click("Add");

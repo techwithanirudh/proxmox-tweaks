@@ -103,6 +103,7 @@ const SHOTS = [
     "dc-ha-rules",
     "ha-rule-menu",
     "ha-rule-node",
+    "ha-rule-resource",
     "notes-edit",
     "token-add",
     "token-edit",
