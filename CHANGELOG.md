@@ -1,5 +1,11 @@
 # proxmox-tweaks
 
+## v0.7.4
+
+### Improved and fixed
+
+- The script has a new icon: two arrows facing each other.
+
 ## v0.7.3
 
 ### Improved and fixed
