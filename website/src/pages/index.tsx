@@ -1,6 +1,6 @@
 import type { WakuRouteConfig } from "fumapress";
 
-import { Hero } from "../components/hero";
+import { Landing } from "../landing/landing";
 import { Shell } from "../landing/shell";
 
 export function getConfig() {
@@ -15,8 +15,8 @@ export function getConfig() {
 export default function Home() {
   return (
     <Shell>
-      <main className="mx-auto w-full max-w-(--fd-layout-width) px-4 py-16">
-        <Hero />
+      <main className="w-full">
+        <Landing />
       </main>
     </Shell>
   );
