@@ -1,6 +1,7 @@
 {
   "pages": [
     "index",
+    "install",
     "update",
     "troubleshooting",
     "---Project---",

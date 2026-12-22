@@ -1,0 +1,21 @@
+---
+title: Install
+description: Add the script to your browser and reload Proxmox.
+icon: download-simple
+---
+
+## Add the script
+
+1. Install [Tampermonkey](https://www.tampermonkey.net) or [Violentmonkey](https://violentmonkey.github.io).
+2. Open [proxmox-tweaks.user.js](https://proxmox-tweaks.vercel.app/proxmox-tweaks.user.js) and confirm.
+3. Reload Proxmox.
+
+In Chromium browsers, turn on Tampermonkey's **Allow User Scripts** switch under `chrome://extensions`.
+
+## Another port or a domain
+
+The script runs on `https://…:8006`. For any other address, add it to the script's user includes in the manager, for example `https://pve.example.com/*`, and reload.
+
+## Requirements
+
+Proxmox VE 9.2 or 9.3, a Chromium browser, and a window at least 1100 px wide. The script follows the **Color theme** you pick in Proxmox's user menu.

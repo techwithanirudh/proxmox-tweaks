@@ -1,32 +1,58 @@
 ---
-title: Install
-description: Add the script to your browser and reload Proxmox.
+title: Overview
+description: A userscript that restyles the Proxmox VE web interface.
+icon: book-open
 ---
 
-<Callout title="Read it first">
-  This is a personal project, and it runs on the page where you manage your
-  server. Read the [code](https://github.com/techwithanirudh/proxmox-tweaks)
-  before you install it on a server you care about.
-</Callout>
+import { Step, Steps } from "fumadocs-ui/components/steps";
 
-## Add the script
+import { Compare } from "../../src/components/compare";
 
-1. Install a userscript manager: [Tampermonkey](https://www.tampermonkey.net) or [Violentmonkey](https://violentmonkey.github.io).
-2. Open [proxmox-tweaks.user.js](https://proxmox-tweaks.vercel.app/proxmox-tweaks.user.js) and confirm the install.
-3. Reload Proxmox.
+Proxmox Tweaks redesigns the Proxmox VE web interface. It runs in your browser and installs nothing on the server.
 
-In Chrome, Edge, Brave and other Chromium browsers, Tampermonkey also needs the **Allow User Scripts** switch. You find it on the extension's details page under `chrome://extensions`.
+<Compare />
 
-## Another port or a domain
+## Install
 
-The script runs on any `https://…:8006` address. If you open Proxmox on another port or behind a proxy, add that address in your userscript manager:
+<Steps>
+<Step>
 
-1. Open the script's settings in the manager.
-2. Add your address to the user includes, for example `https://pve.example.com/*`.
-3. Reload Proxmox.
+### Add a userscript manager
 
-## What it works with
+[Tampermonkey](https://www.tampermonkey.net) or [Violentmonkey](https://violentmonkey.github.io).
 
-I test it on Proxmox VE 9.2 and 9.3 in Chromium browsers. It needs a window at least 1100 px wide.
+</Step>
+<Step>
 
-The script follows the theme you picked in Proxmox. To change it, open the menu under your user name and pick **Color theme**.
+### Install the script
+
+Open [proxmox-tweaks.user.js](https://proxmox-tweaks.vercel.app/proxmox-tweaks.user.js) and confirm in the manager.
+
+</Step>
+<Step>
+
+### Reload Proxmox
+
+It runs on any `https://…:8006` address. For anything else, see [Install](/docs/install).
+
+</Step>
+</Steps>
+
+## Next
+
+<Cards>
+  <Card title="Install" href="/docs/install">
+    Other ports, domains and browsers.
+  </Card>
+  <Card title="Update and remove" href="/docs/update">
+    New versions, and going back to stock.
+  </Card>
+  <Card title="Troubleshooting" href="/docs/troubleshooting">
+    When the page looks stock or broken.
+  </Card>
+  <Card title="How it works" href="/docs/how-it-works">
+    What the script changes.
+  </Card>
+</Cards>
+
+Not affiliated with Proxmox Server Solutions GmbH.

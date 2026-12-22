@@ -3,7 +3,7 @@
 A userscript that restyles the Proxmox VE web interface.
 
 > [!NOTE]
-> This is a personal project and not affiliated with Proxmox Server Solutions GmbH. Read the code before you install it on a server you care about.
+> This is a personal project and not affiliated with Proxmox Server Solutions GmbH.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="website/public/shots/after-dark.jpg">
@@ -16,7 +16,7 @@ A userscript that restyles the Proxmox VE web interface.
 2. Open [proxmox-tweaks.user.js](https://proxmox-tweaks.vercel.app/proxmox-tweaks.user.js) and confirm.
 3. Reload Proxmox.
 
-The [docs](https://proxmox-tweaks.vercel.app/docs) explain how to use another port or domain, how to update or remove the script, and what to check when something looks wrong.
+The [docs](https://proxmox-tweaks.vercel.app) explain how to use another port or domain, how to update or remove the script, and what to check when something looks wrong.
 
 ## What it changes
 
