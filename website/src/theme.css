@@ -237,3 +237,10 @@
     background: var(--color-fd-border);
   }
 }
+
+/* Fumadocs' theme switch starts a view transition. Without animations the theme changes at once. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}

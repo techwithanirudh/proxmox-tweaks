@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { LIVE_LINES, LOG_LINES } from "./data";
 import { Icon } from "./icon";
+import { Select } from "./menu";
 import { Segmented } from "./segmented";
 import { useToast } from "./toast";
 
@@ -12,7 +13,7 @@ const SPANS = [
   { label: "Last 5 minutes", minutes: 5 },
   { label: "Last 15 minutes", minutes: 15 },
   { label: "Last hour", minutes: 60 },
-];
+] as const;
 
 /** Minutes past 11:00 for a "Dec 22 11:47:31" stamp. */
 const minuteOf = (time: string) => Number(time.slice(10, 12));
@@ -78,24 +79,23 @@ function SpanSelect({
   value: number;
   onChange: (minutes: number) => void;
 }) {
+  const find = (test: (option: (typeof SPANS)[number]) => boolean) =>
+    SPANS.find(test) ?? SPANS[0];
   return (
-    <select
-      aria-label="Time span"
-      value={value}
-      onChange={(event) => onChange(Number(event.target.value))}
-      className="lp-select w-40!"
-    >
-      {SPANS.map((option) => (
-        <option key={option.minutes} value={option.minutes}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+    <Select
+      label="Time span"
+      options={SPANS.map((option) => option.label)}
+      value={find((option) => option.minutes === value).label}
+      onChange={(label) =>
+        onChange(find((option) => option.label === label).minutes)
+      }
+      className="w-40!"
+    />
   );
 }
 
 const BOX =
-  "rounded-lg bg-(--canvas) shadow-[0_0_0_1px_var(--hairline)] px-5 py-4 font-mono text-[13px] leading-6 overflow-auto";
+  "rounded-lg bg-(--base) shadow-[var(--ring),var(--lift)] px-5 py-4 font-mono text-[13px] leading-6 overflow-auto";
 
 /** A firewall's log. It has no filter, and stays empty until a rule logs something. */
 export function FirewallLog({ title, text }: { title: string; text?: string }) {
@@ -205,7 +205,11 @@ export function LogView({
         role="log"
         aria-label={title || "Log"}
         tabIndex={0}
-        className={`lp-fade ${flush ? "min-h-0 flex-1 overflow-auto border-t border-(--hairline) px-5 py-4 font-mono text-[13px] leading-6" : BOX}`}
+        className={
+          flush
+            ? "lp-fade min-h-0 flex-1 overflow-auto border-t border-(--hairline) px-5 py-4 font-mono text-[13px] leading-6"
+            : BOX
+        }
         style={grow ? { flex: 1 } : { height: flush ? undefined : height }}
       >
         {lines.map((line, i) => (

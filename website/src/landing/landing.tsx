@@ -38,16 +38,15 @@ const STEPS = [
   {
     body: (
       <>
-        Install{" "}
+        Get{" "}
+        <a className="lp-link" href="https://violentmonkey.github.io">
+          Violentmonkey
+        </a>
+        , or{" "}
         <a className="lp-link" href="https://www.tampermonkey.net">
           Tampermonkey
         </a>{" "}
-        or{" "}
-        <a className="lp-link" href="https://violentmonkey.github.io">
-          Violentmonkey
-        </a>{" "}
-        in your browser. In Chromium browsers, Tampermonkey also needs its Allow
-        User Scripts switch.
+        with its Allow User Scripts switch on.
       </>
     ),
     title: "Add a userscript manager",
@@ -59,7 +58,7 @@ const STEPS = [
         <a className="lp-link" href={asset("proxmox-tweaks.user.js")}>
           proxmox-tweaks.user.js
         </a>{" "}
-        and confirm in the manager.
+        and confirm the install in the window that opens.
       </>
     ),
     title: "Install the script",

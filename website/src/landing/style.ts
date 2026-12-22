@@ -1,4 +1,5 @@
 import { FRAME } from "./frame";
+import { GROUPS } from "./groupstyle";
 import { PAGE } from "./pagestyle";
 
 /**
@@ -379,8 +380,6 @@ html:not(.lp-keys) .lp :focus-visible:not(input, textarea) {
   color: var(--placeholder);
 }
 .lp-select {
-  appearance: none;
-  border: 0;
   width: 128px;
   height: 32px;
   padding: 0 32px 0 12px;
@@ -390,6 +389,7 @@ html:not(.lp-keys) .lp :focus-visible:not(input, textarea) {
   color: var(--text);
   font-size: 14px;
   line-height: 20px;
+  text-align: left;
   cursor: pointer;
 }
 
@@ -397,4 +397,4 @@ html:not(.lp-keys) .lp :focus-visible:not(input, textarea) {
 `;
 
 /** Everything the demo needs, for one <style> tag. */
-export const CSS = CONTROLS + FRAME + PAGE;
+export const CSS = CONTROLS + FRAME + PAGE + GROUPS;

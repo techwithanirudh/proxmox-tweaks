@@ -284,6 +284,14 @@ function openRows(rows: Row[], shut: Set<string>) {
   });
 }
 
+function toggled(names: Set<string>, name: string) {
+  const next = new Set(names);
+  if (!next.delete(name)) {
+    next.add(name);
+  }
+  return next;
+}
+
 /** A table (ui/_table.scss): the header stays put while the rows scroll. Click a row, or use the arrow keys, to choose it. Double-click it, or press Enter, to open it. */
 export function Table({
   part,
@@ -308,13 +316,6 @@ export function Table({
   const tree = rows.some((row) => levelOf(row) > 1);
   const order = groups.flatMap((group) => group.rows.map(([index]) => index));
 
-  const fold = (name: string) => {
-    const next = new Set(shut);
-    if (!next.delete(name)) {
-      next.add(name);
-    }
-    setShut(next);
-  };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Enter" && event.target === event.currentTarget) {
       event.preventDefault();
@@ -342,10 +343,15 @@ export function Table({
       tabIndex={0}
       onKeyDown={onKeyDown}
       style={{ width, maxWidth: "100%" }}
-      className={`lp-rows ${groups[0]?.title ? "grouped" : ""}`}
+      className={`lp-rows ${groups[0]?.title ? "grouped lp-fade" : ""}`}
     >
       {groups.map((group, n) => (
-        <div key={group.title ?? n} role="rowgroup" className="group">
+        <div
+          key={group.title ?? n}
+          role="rowgroup"
+          className="group"
+          style={{ minWidth: style.minWidth }}
+        >
           {group.title && <p className="lp-group">{group.title}</p>}
           <div className="body">
             {!part.plain && <Head cols={cols} style={style} />}
@@ -373,7 +379,7 @@ export function Table({
                     bold={Boolean(part.bold)}
                     tree={tree && i === 0}
                     shut={shut.has(textOf(cells[0]))}
-                    onFold={() => fold(textOf(cells[0]))}
+                    onFold={() => setShut(toggled(shut, textOf(cells[0])))}
                   />
                 ))}
               </div>

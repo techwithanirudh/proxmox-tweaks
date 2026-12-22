@@ -112,32 +112,6 @@ export const PAGE = `
   background: var(--base);
   box-shadow: 0 0 0 1px var(--hairline);
 }
-.lp-rows.grouped {
-  overflow-x: hidden;
-  margin: -2px;
-  padding: 2px;
-  background: none;
-  box-shadow: none;
-}
-.lp-rows.grouped > .group {
-  border-radius: 8px;
-  background: var(--elevated);
-  box-shadow: 0 0 0 1px var(--hairline);
-}
-.lp-rows.grouped > .group + .group {
-  margin-top: 20px;
-}
-.lp-rows.grouped .body {
-  overflow-x: auto;
-  border-radius: 8px;
-  background: var(--base);
-  box-shadow: var(--ring-fill);
-}
-.lp-group {
-  height: 37px;
-  padding: 8px 20px;
-  color: var(--subtle);
-}
 .lp-row {
   display: grid;
   align-items: center;
@@ -162,9 +136,6 @@ export const PAGE = `
   font-size: 13px;
   font-weight: 500;
   line-height: 18px;
-}
-.lp-rows.grouped .lp-row.head {
-  position: static;
 }
 .lp-cell {
   min-width: 0;

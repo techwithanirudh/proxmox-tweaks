@@ -61,11 +61,12 @@ export interface Item {
 /** A menu's row, or a line between two of them. */
 export type MenuEntry = Item | "-";
 
-/** A dropdown menu, 8px under its button. From the keyboard it focuses the first row; arrow keys, Home and End move, Escape closes. */
+/** A dropdown menu, 8px under its button, or the list of a select. From the keyboard it focuses the first row; arrow keys, Home and End move, Escape closes. */
 export function Menu({
   label,
   items,
   current,
+  select = false,
   style,
   onPick,
   onClose,
@@ -73,15 +74,14 @@ export function Menu({
   label: string;
   items: MenuEntry[];
   current?: string;
+  select?: boolean;
   style?: CSSProperties;
   onPick: (key: string) => void;
   onClose: (refocus: boolean) => void;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const all = () => [
-    ...(list.current?.querySelectorAll<HTMLElement>(
-      "[role=menuitem]:not(:disabled)"
-    ) ?? []),
+    ...(list.current?.querySelectorAll<HTMLElement>("button:enabled") ?? []),
   ];
 
   useEffect(() => {
@@ -120,7 +120,7 @@ export function Menu({
   return (
     <div
       ref={list}
-      role="menu"
+      role={select ? "listbox" : "menu"}
       aria-label={label}
       tabIndex={-1}
       onKeyDown={onKeyDown}
@@ -136,7 +136,8 @@ export function Menu({
           <button
             key={item.key}
             type="button"
-            role="menuitem"
+            role={select ? "option" : "menuitem"}
+            aria-selected={select ? on : undefined}
             tabIndex={-1}
             data-on={on}
             disabled={item.off}
@@ -163,10 +164,13 @@ export function MenuButton({
   align = "right",
   side = "bottom",
   iconOnly = false,
+  value,
 }: {
   align?: "left" | "right";
   side?: "top" | "bottom";
   iconOnly?: boolean;
+  /** The chosen item. Makes the menu a select. */
+  value?: string;
   label: string;
   items: (string | MenuEntry)[];
   onPick: (item: string) => void;
@@ -176,14 +180,16 @@ export function MenuButton({
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const select = value !== undefined;
+  const name = select ? `${label}: ${value}` : label;
   useOutside(root, open, () => setOpen(false));
   return (
     <div ref={root} className="relative flex">
       <button
         ref={button}
         type="button"
-        aria-label={iconOnly ? label : undefined}
-        aria-haspopup="menu"
+        aria-label={iconOnly || select ? name : undefined}
+        aria-haspopup={select ? "listbox" : "menu"}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         onKeyDown={(event) => {
@@ -199,12 +205,15 @@ export function MenuButton({
       {open && (
         <Menu
           label={label}
+          current={value}
+          select={select}
           items={items.map((item) =>
             typeof item === "string" && item !== "-"
               ? { key: item, label: item }
               : item
           )}
           style={{
+            ...(select && { minWidth: "100%", top: "calc(100% + 4px)" }),
             ...(side === "top" && { bottom: "calc(100% + 8px)", top: "auto" }),
             ...(align === "right" ? { right: 0 } : { left: 0 }),
           }}
@@ -222,5 +231,33 @@ export function MenuButton({
         />
       )}
     </div>
+  );
+}
+
+/** Kumo's Select: a field with both carets, and a list under it that checks the chosen option. */
+export function Select({
+  label,
+  options,
+  value,
+  onChange,
+  className = "",
+}: {
+  label: string;
+  options: string[];
+  value: string;
+  onChange: (option: string) => void;
+  className?: string;
+}) {
+  return (
+    <MenuButton
+      label={label}
+      items={options}
+      value={value}
+      align="left"
+      onPick={onChange}
+      className={`lp-select ${className}`}
+    >
+      {value}
+    </MenuButton>
   );
 }

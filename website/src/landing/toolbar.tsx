@@ -1,6 +1,6 @@
 "use client";
 import { Icon } from "./icon";
-import { MenuButton } from "./menu";
+import { MenuButton, Select } from "./menu";
 import type { MenuEntry } from "./menu";
 import type { Tool } from "./pagedata";
 import { Segmented } from "./segmented";
@@ -142,9 +142,12 @@ function ToolView({
   }
   if (tool.pick) {
     return (
-      <select aria-label="Storage" className="lp-select">
-        <option>{tool.pick}</option>
-      </select>
+      <Select
+        label="Storage"
+        options={[tool.pick]}
+        value={tool.pick}
+        onChange={() => {}}
+      />
     );
   }
   if (tool.note) {

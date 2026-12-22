@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Chart } from "./chart";
 import type { Line } from "./chart";
 import { minuteLabel, series } from "./data";
+import { Select } from "./menu";
 import { Segmented } from "./segmented";
 
 export const BLUE = "oklch(0.65 0.17 250)";
@@ -80,16 +81,12 @@ export function Usage({
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h2 className="text-base leading-6 font-semibold">Usage</h2>
         <div className="flex items-center gap-2">
-          <select
-            aria-label="Time range"
+          <Select
+            label="Time range"
+            options={["Last hour", "Last day", "Last week"]}
             value={range}
-            onChange={(event) => setRange(event.target.value)}
-            className="lp-select"
-          >
-            {Object.keys(RANGES).map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
+            onChange={setRange}
+          />
           <Segmented
             label="Values"
             options={["Maximum", "Average"]}

@@ -140,7 +140,7 @@ const VIEWS = `
 .fx-view { display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 2px 18px 18px; }
 .fx-view > .bar { flex: none; display: flex; align-items: center; gap: 8px; }
 .fx-view > .bar > .lp-tabs { margin-right: auto; }
-.fx-log { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px; border-radius: 8px; box-shadow: 0 0 0 1px var(--hairline); font: 13px/20px var(--font-mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fx-log { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px; border-radius: 8px; box-shadow: var(--ring), var(--lift); font: 13px/24px var(--font-mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
 .fx-view.log > div > div:first-child > label { order: -1; margin-right: auto; }
 .fx-pairs { flex: none; padding: 8px 0; border-radius: 8px; box-shadow: 0 0 0 1px var(--hairline); }
 .fx-pairs > div { display: grid; grid-template-columns: 232px minmax(0, 1fr); align-items: center; min-height: 40px; padding: 4px 20px; }

@@ -287,8 +287,10 @@ export const FRAME = `
 }
 /* a page shown in a card, which has its own padding */
 .lp-bare > .lp-page {
-  height: auto;
   padding: 2px;
+}
+.lp-bare {
+  --page: var(--base);
 }
 .lp-bare .lp-banner {
   margin-top: 0;
@@ -299,6 +301,9 @@ export const FRAME = `
 .lp-bare .lp-pagebar {
   min-height: 48px;
   padding: 0 0 16px;
+}
+.lp-bare .lp-part + .lp-part > .lp-pagebar {
+  padding-top: 24px;
 }
 /* theme/_mixins.scss: scrollers fade at an edge that has more to show */
 @supports (animation-timeline: scroll()) {

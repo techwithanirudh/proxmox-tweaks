@@ -48,7 +48,7 @@ function Task({ task }: { task: Extract<Opened, { kind: "task" }> }) {
         </button>
       </div>
       {tab === "Output" ? (
-        <pre role="log" className="fx-log lp-fade">
+        <pre role="log" className="fx-log">
           {outputOf(task)}
         </pre>
       ) : (
