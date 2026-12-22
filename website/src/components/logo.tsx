@@ -9,12 +9,8 @@ export function Logo() {
         strokeWidth="2"
         strokeLinejoin="round"
       >
-        <path
-          d="M20.5 5h7l-5.78 7.94-3.5-4.81ZM11.5 27h-7l5.78-7.94 3.5 4.81Z"
-          fill="#fdba74"
-          stroke="#fdba74"
-        />
-        <path d="M4.5 5h7l16 22h-7Z" fill="#f97316" stroke="#f97316" />
+        <path d="M4 6v20l10-10Z" fill="#f97316" stroke="#f97316" />
+        <path d="M28 6v20L18 16Z" fill="#fdba74" stroke="#fdba74" />
       </svg>
       Proxmox Tweaks
     </span>
