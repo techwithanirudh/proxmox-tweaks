@@ -2,6 +2,7 @@
 // recessed, with 13px labels; rows are 40px; each table gets the userscript's column widths,
 // its first column in bold, and the other columns dimmed.
 @use "sass:list";
+@use "sass:map";
 @use "../theme/mixins" as *;
 
 $config: "#content > .x-panel";
@@ -493,24 +494,36 @@ $hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([style*=
     }
   }
 }
-@each $id, $card in $empty {
-  #{$hollow}[id^="#{$id}"] {
-    @include hollow(list.nth($card, 1));
-    > .x-panel-bodyWrap > .x-panel-body > :is(.x-grid-view, .x-tree-view) {
-      &::before {
-        content: "#{list.nth($card, 2)}";
-        color: var(--text);
-        font: 600 20px / 28px $sans;
-      }
-      &::after {
-        content: "#{list.nth($card, 3)}";
-        max-width: 560px;
-        color: var(--subtle);
-        font: 400 14px / 21px $sans;
-        text-wrap: pretty;
-      }
+@mixin empty-card($card) {
+  @include hollow(list.nth($card, 1));
+  > .x-panel-bodyWrap > .x-panel-body > :is(.x-grid-view, .x-tree-view) {
+    &::before {
+      content: "#{list.nth($card, 2)}";
+      color: var(--text);
+      font: 600 20px / 28px $sans;
+    }
+    &::after {
+      content: "#{list.nth($card, 3)}";
+      max-width: 560px;
+      color: var(--subtle);
+      font: 400 14px / 21px $sans;
+      text-wrap: pretty;
     }
   }
+}
+@each $id, $card in $empty {
+  #{$hollow}[id^="#{$id}"] {
+    @include empty-card($card);
+  }
+}
+// Replication on a lone node: Proxmox greys the page under "needs at least two nodes", where
+// the userscript shows its empty card, whose note says as much.
+$lone: "#{$grid}[id^='pveReplicaView']:not(:has(.x-grid-item, .x-mask[role='progressbar']:not([style*='none'])))";
+#{$lone} > .x-mask:not([role="progressbar"]) {
+  display: none !important;
+}
+#{$lone}:has(> .x-mask:not([role="progressbar"], [style*="none"])) {
+  @include empty-card(map.get($empty, "pveReplicaView"));
 }
 // Any other empty table with Ext's empty text: a tray, and that text as the title.
 $listed: ();
