@@ -441,6 +441,23 @@ $split: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-panel-body.x-border-layou
     }
   }
 }
+// HA fencing has no bar either: the title sits where a bar's would, over its card.
+#{$cards} > [id^="pveFencingView"] {
+  > .x-panel-bodyWrap {
+    top: 72px !important;
+  }
+  &::before {
+    content: "Fencing";
+    position: absolute;
+    left: 0;
+    top: 24px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    color: var(--text);
+    font: 600 16px / 24px $sans;
+  }
+}
 // SDN's firewall: its VNets have no bar to carry a title, so the page's top row does; the rules
 // beside them wait, greyed, for a VNet, where the userscript shows a card that says so.
 $sdn-fw: "#{$split}:has(> [id^='pveSDNFirewallVnetView'])";

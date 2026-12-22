@@ -353,6 +353,20 @@ $members: "#{$cards} > [id^='pvePoolMembers']";
     (13, 13, auto, null, null)
   )
 );
+// SAN's nodes: the names and states narrow, the two long identifiers sharing the rest, and the
+// row's chevron at the card's edge.
+@include plan(
+  "#{$cards} > [id^='pveDcSAN'] .x-box-target > .x-grid:first-child",
+  (
+    (1, 1, 112px, null, null),
+    (2, 2, 170px, null, null),
+    (3, 3, 116px, null, null),
+    (4, 4, auto, null, null),
+    (5, 5, auto, null, null),
+    // Two hidden columns sit before the chevron's in the header, with no cells.
+    (8, 6, 50px, null, null)
+  )
+);
 // Permissions: who and the role in the text colour.
 #{$cards}
   > [id^="pveACLView"]
@@ -665,6 +679,10 @@ $lone: "#{$grid}[id^='pveReplicaView']:not(:has(.x-grid-item, .x-mask[role='prog
 }
 #{$lone}:has(> .x-mask:not([role="progressbar"], [style*="none"])) {
   @include empty-card(map.get($empty, "pveReplicaView"));
+}
+// SAN's LUNs have no empty text of their own; the userscript's card names them.
+#{$hollow}:is([id^="pveDcSAN"] *):last-child {
+  @include empty-card((tray, "No LUNs", ""));
 }
 // Any other empty table with Ext's empty text: a tray, and that text as the title.
 $listed: ();
