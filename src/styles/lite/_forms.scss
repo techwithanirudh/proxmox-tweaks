@@ -397,6 +397,7 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
     display: block !important;
     width: auto !important;
     padding: 0 0 8px !important;
+    text-align: left; // some, as a USB mapping's, are set to the right of their column
     @include type(14px, 500, 21px);
     > .x-form-item-label-inner {
       width: auto !important;

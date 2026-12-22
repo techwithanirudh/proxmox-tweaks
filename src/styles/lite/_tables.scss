@@ -1148,6 +1148,53 @@ $page-tree: ":is(#{$cards}, #{page.$stack}) > .x-tree-panel:not([id^='pveGuestSn
   rotate: 0deg;
 }
 
+// A container's network devices and the SDN zones: the userscript's widths, so "net0", "MTU" and
+// a MAC address show in full, and a long address takes a second line. Narrower windows keep
+// Proxmox's widths and scroll.
+$ct-net: "#{$cards} > [id^='pveLxcNetworkView']";
+@media (min-width: 1410px) {
+  @include plan(
+    $ct-net,
+    (
+      (1, 1, 64px, null, null),
+      (2, 2, 72px, null, null),
+      (3, 3, 80px, null, null),
+      (4, 4, 80px, null, null),
+      (5, 5, 90px, null, null),
+      (6, 6, 164px, null, null),
+      (7, 7, auto, null, null),
+      (8, 8, 110px, null, null),
+      (9, 9, 60px, null, null),
+      (10, 10, 124px, null, null)
+    )
+  );
+  #{$ct-net} .x-grid-item {
+    tr {
+      align-items: center;
+    }
+    td:nth-child(7) .x-grid-cell-inner {
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+@media (min-width: 1200px) {
+  @include plan(
+    "#{$cards} > [id^='pveSDNZoneView']",
+    (
+      (1, 1, 100px, null, null),
+      (2, 2, 100px, null, null),
+      (3, 3, 64px, null, null),
+      (4, 4, 150px, null, null),
+      (5, 5, 150px, null, null),
+      (6, 6, 150px, null, null),
+      (7, 7, 150px, null, null),
+      (8, 8, 150px, null, null),
+      (9, 9, auto, null, null)
+    )
+  );
+}
+
 // The devices to map in a PCI mapping: Proxmox leaves 50px for "IOMMU group" and "Mediated
 // devices", so the device's name gives them room.
 $pci: ".x-window [id^='pveMultiPCISelector']";
