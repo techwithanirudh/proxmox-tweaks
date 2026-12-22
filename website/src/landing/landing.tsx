@@ -86,13 +86,7 @@ function Install() {
       id="install"
       className="scroll-mt-20 border-t border-(--hairline) py-20"
     >
-      <div className="flex flex-col gap-2">
-        <h2 className="text-2xl font-semibold tracking-tight">Install</h2>
-        <p className="text-pretty text-(--subtle)">
-          Tested on Proxmox VE 9.2 and 9.3 in Chromium browsers. It needs a
-          window at least 1100 px wide.
-        </p>
-      </div>
+      <h2 className="text-2xl font-semibold tracking-tight">Install</h2>
       <ol className="mt-8 grid gap-4 md:grid-cols-3">
         {STEPS.map((step, i) => (
           <li key={step.title} className="lp-plain flex flex-col gap-2 p-5">

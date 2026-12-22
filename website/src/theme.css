@@ -131,7 +131,8 @@
   }
 }
 
-:is(button, a):focus-visible {
+/* The home page's demo sets its own rings, which this rule would override from outside a layer. */
+:is(button, a):where(:not(.lp *)):focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 0;
 }

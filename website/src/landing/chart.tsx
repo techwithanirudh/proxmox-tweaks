@@ -34,7 +34,7 @@ function Legend({
   onToggle: (name: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap justify-end gap-x-4 gap-y-1">
+    <div className="flex flex-wrap gap-x-4 gap-y-1">
       {lines.map((line) => {
         const off = hidden.has(line.name);
         const value = line.values[at] ?? 0;
@@ -300,11 +300,11 @@ function Plot({
             />
           )}
         </div>
-        <div className="relative mt-1.5 h-4 text-[11px] text-(--subtle) tabular-nums">
+        <div className="@container relative mt-1.5 h-4 text-[11px] text-(--subtle) tabular-nums">
           {[0, 10, 20, 30, 40, 50].map((minute) => (
             <span
               key={minute}
-              className={`absolute ${minute ? "-translate-x-1/2" : "font-semibold"}`}
+              className={`absolute ${minute ? "-translate-x-1/2" : "font-semibold"} ${minute % 20 ? "@max-[340px]:hidden" : ""}`}
               style={{ left: `${xOf(minute)}%` }}
             >
               {label(minute)}
@@ -352,11 +352,13 @@ export function Chart({
       <header
         className={
           flush
-            ? "flex h-[37px] items-center justify-between gap-2 px-5 text-(--subtle)"
+            ? "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-2 text-(--subtle)"
             : undefined
         }
       >
-        <h3 className="text-sm font-medium">{title}</h3>
+        <h3 className="text-sm leading-[21px] font-medium whitespace-nowrap">
+          {title}
+        </h3>
         <Legend
           lines={lines}
           hidden={hidden}
