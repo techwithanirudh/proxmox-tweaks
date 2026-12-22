@@ -15,8 +15,8 @@ $autocontainer-inner: "> .x-autocontainer-outerCt > .x-autocontainer-innerCt";
   -webkit-mask: var(--i-#{$name}) center / contain no-repeat;
   mask: var(--i-#{$name}) center / contain no-repeat;
 }
-@mixin raised($color) {
-  color: #fff;
+@mixin raised($color, $text: #fff) {
+  color: #{$text};
   background: linear-gradient(
     color-mix(in oklab, #{$color}, #fff 15%),
     #{$color}

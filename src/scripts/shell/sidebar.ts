@@ -1,3 +1,4 @@
+import { openSettings } from "../dialogs/settings.ts";
 import {
   attempt,
   block,
@@ -106,7 +107,7 @@ function viewSwitch(selector: any) {
 
 function accountMenu(user: any) {
   const items: any[] = user?.menu ? user.getMenu().items.items : [];
-  const entries = items.filter(isShown).map((item, i): MenuItem | "-" => {
+  return items.filter(isShown).map((item, i): MenuItem | "-" => {
     const text = strip(item.text);
     if (item.isXType("menuseparator") || !text) {
       return "-";
@@ -117,15 +118,12 @@ function accountMenu(user: any) {
     return {
       icon: known?.[0] ?? "ph:gear-six",
       label: sentence(text),
-      run: () => press(item),
+      run:
+        text.toLowerCase() === gettext("Color Theme").toLowerCase()
+          ? () => openSettings("appearance")
+          : () => press(item),
     };
   });
-  entries.splice(entries.lastIndexOf("-"), 0, "-", {
-    icon: "ph:download-simple",
-    label: "Update Proxmox Tweaks",
-    run: openUpdate,
-  });
-  return entries;
 }
 
 function footer(ws: any, north: any) {

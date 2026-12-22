@@ -58,7 +58,7 @@ const buildCss = () => {
     style: "compressed",
     charset: false, // the byte order mark it would add breaks the rule after it
   });
-  const unknown = names(css, /var\(--(?!i-)([a-z0-9-]+)/gu).filter(
+  const unknown = names(css, /var\(--(?!i-|tc-|sketch-)([a-z0-9-]+)/gu).filter(
     (name) => !css.includes(`--${name}:`) && !scripts().includes(`--${name}`)
   );
   if (unknown.length) {

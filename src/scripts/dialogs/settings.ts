@@ -1,6 +1,10 @@
+import release from "virtual:release";
+
 import { onCreate } from "../lib/ext.ts";
 import type { Config } from "../lib/ext.ts";
 import { say } from "../lib/wording.ts";
+import { checksDaily, openUpdate, setChecksDaily } from "../shell/update.ts";
+import { appearanceTab } from "./appearance.ts";
 import { formRows } from "./form.ts";
 
 const everyConfig = (items: any): Config[] =>
@@ -62,6 +66,32 @@ const tab = (title: string, items: Config[], more?: Config) => ({
   xtype: "container",
   ...more,
 });
+
+const updatesTab = () =>
+  tab("Updates", [
+    {
+      items: [
+        {
+          fieldLabel: "Proxmox Tweaks",
+          flex: 1,
+          margin: 0,
+          value: `Version ${release.version}`,
+          xtype: "displayfield",
+        },
+        { handler: openUpdate, text: "Check now", xtype: "button" },
+      ],
+      layout: { align: "middle", type: "hbox" },
+      margin: "0 0 12 0",
+      xtype: "container",
+    },
+    {
+      boxLabel: "Automatically check for updates",
+      cls: "pt-check",
+      listeners: { change: (_: unknown, on: boolean) => setChecksDaily(on) },
+      value: checksDaily(),
+      xtype: "checkbox",
+    },
+  ]);
 
 function arrange(win: Config) {
   const { button, setting } = settingsIn(win);
@@ -131,7 +161,8 @@ function arrange(win: Config) {
       bodyPadding: "20 0 0 0",
       border: false,
       deferredRender: false,
-      items: [webInterface, terminal, vnc],
+      activeTab: win.ptTab ?? 0,
+      items: [appearanceTab(), webInterface, terminal, vnc, updatesTab()],
       listeners: {
         afterlayout: {
           delay: 50,
@@ -148,8 +179,11 @@ function arrange(win: Config) {
     },
   ];
   win.layout = { align: "stretch", type: "vbox" };
-  win.width = 576;
+  win.width = 640;
 }
+
+export const openSettings = (ptTab?: string) =>
+  Ext.create("PVE.window.Settings", { ptTab }).show();
 
 export function installSettings() {
   onCreate(PVE.window.Settings, { before: arrange });

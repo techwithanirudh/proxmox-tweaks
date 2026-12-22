@@ -3,6 +3,7 @@ import release from "virtual:release";
 import { block } from "../lib/dom.ts";
 
 const KEY = "pt-update";
+const AUTO_KEY = "pt-update-auto";
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const CHANGES = `${release.site}/docs/changelog`;
@@ -33,6 +34,12 @@ const save = (version?: string) => {
 };
 let draw = () => {};
 
+export const checksDaily = () => localStorage.getItem(AUTO_KEY) !== "off";
+export const setChecksDaily = (on: boolean) =>
+  on
+    ? localStorage.removeItem(AUTO_KEY)
+    : localStorage.setItem(AUTO_KEY, "off");
+
 export const newVersion = () => {
   const { version = "" } = saved();
   return newer(version, release.version) ? version : "";
@@ -57,7 +64,7 @@ async function newest() {
 
 export async function lookForUpdate() {
   const { at = 0, version } = saved();
-  if (!Proxmox.UserName) {
+  if (!Proxmox.UserName || !checksDaily()) {
     return;
   }
   draw();

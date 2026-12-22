@@ -99,3 +99,48 @@
   @include dark;
   color-scheme: dark;
 }
+:root {
+  --on-brand: #fff;
+}
+html:root[data-palette] {
+  --canvas: var(--tc-background);
+  --base: var(--tc-card);
+  --elevated: color-mix(in oklab, var(--tc-card), var(--tc-background));
+  --recessed: color-mix(in oklab, var(--tc-muted) 60%, var(--tc-background));
+  --tint: var(--tc-muted);
+  --row-over: color-mix(in oklab, var(--tc-accent) 20%, var(--tc-card));
+  --row-on: color-mix(in oklab, var(--tc-accent) 40%, var(--tc-card));
+  --contrast: var(--tc-foreground);
+  --on-contrast: var(--tc-background);
+  --control: var(--tc-card);
+  --interact: color-mix(
+    in oklab,
+    var(--tc-muted-foreground) 45%,
+    var(--tc-background)
+  );
+  --fill: var(--tc-border);
+  --line: var(--tc-border);
+  --hairline: color-mix(in oklab, var(--tc-border) 60%, var(--tc-card));
+  --focus: var(--tc-ring);
+  --brand: var(--tc-primary);
+  --on-brand: var(--tc-primary-foreground);
+  --link: var(--tc-primary);
+  --switch: var(--tc-primary);
+  --switch-ring: var(--tc-primary);
+  --switch-off: var(--tc-input);
+  --switch-off-ring: var(--tc-border);
+  --switch-thumb: var(--tc-primary-foreground);
+  --danger: var(--tc-destructive);
+  --text-danger: var(--tc-destructive);
+  --text: var(--tc-foreground);
+  --subtle: var(--tc-muted-foreground);
+  --placeholder: var(--tc-muted-foreground);
+  --inactive: color-mix(
+    in oklab,
+    var(--tc-muted-foreground) 50%,
+    var(--tc-background)
+  );
+  --badge: var(--tc-muted);
+  --badge-text: var(--tc-foreground);
+  --mask: color-mix(in oklab, var(--tc-background) 80%, transparent);
+}
