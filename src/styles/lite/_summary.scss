@@ -293,6 +293,9 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
     flex-direction: column;
     gap: 2px;
     line-height: 0;
+    overflow: hidden;
+    -webkit-mask: linear-gradient(to left, transparent, #000 20px);
+    mask: linear-gradient(to left, transparent, #000 20px);
   }
   .left-aligned {
     color: var(--text);
@@ -307,6 +310,10 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
     text-indent: -66px;
     color: var(--subtle);
     white-space: normal;
+    // Wide enough that the rest never wraps onto the same height in a narrow tile; the tile
+    // cuts it off with a fade instead.
+    width: 480px !important;
+    max-width: none;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "ss12", "tnum" !important; // drops the brackets
     @include type(13px, 400, 0);
@@ -495,7 +502,7 @@ $no-bar: ':has(.x-progress[style*="display: none"])';
   position: relative !important;
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: $tile-height 20px 37px 16px repeat(7, auto) 1fr;
+  grid-template-rows: $tile-height 20px 37px 16px repeat(8, auto) 1fr;
   column-gap: 20px;
   height: calc(var(--status) + var(--swap)) !important;
   overflow: visible !important;
@@ -1478,4 +1485,23 @@ $chart: "#{page.$page} .x-panel[id^='proxmoxRRDChart']";
     background: var(--base) !important;
     box-shadow: var(--ring-fill);
   }
+}
+
+// A stopped container's boot disk has no bar either, so it becomes a row: the one after
+// Unprivileged. A container's system, addresses and swap sit one row lower than a VM's for
+// it; while the container runs, that row is empty and takes no height.
+$lxc: "[id^='pveLXCConfig'] :is(#{$guest-status})";
+#{$lxc} > .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target {
+  > :nth-child(11)#{$no-bar} {
+    grid-row: 9;
+  }
+  > [id^="pveIPView"] {
+    grid-row: 11;
+  }
+  > :nth-child(10) {
+    grid-row: 12;
+  }
+}
+#{$lxc} > .x-panel-header .right-aligned {
+  grid-row: 10;
 }
