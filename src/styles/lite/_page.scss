@@ -359,6 +359,50 @@ $alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has
     }
   }
 }
+// Backups in a storage: the filter, then Restore, Edit notes and Remove at the right, as the
+// userscript has them; what it tucks under "…" stays to the left of the filter.
+#{$cards}
+  > [id^="pveStorageBackupView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  > .x-box-inner > .x-box-target {
+    // Remove keeps the page bar's -10, the furthest right.
+    > .x-btn:nth-child(3) {
+      order: -8;
+    }
+    > .x-btn:first-child {
+      order: -6;
+    }
+    > [id^="pveRecordSearchField"] {
+      order: -4;
+    }
+  }
+}
+// A page's filter field leads with a magnifying glass, as the userscript's does, without the
+// "Search:" label before it.
+#{$pagebar} .x-toolbar-text:has(~ [id^="pveRecordSearchField"]) {
+  display: none;
+}
+#{$pagebar} [id^="pveRecordSearchField"] {
+  .x-form-text-wrap {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: calc(50% - 7px);
+      width: 14px;
+      height: 14px;
+      background: var(--subtle);
+      pointer-events: none;
+      @include glyph(magnifying-glass, 14px);
+    }
+  }
+  input {
+    padding-left: 32px !important;
+  }
+}
+
 // Firewall rules: Copy, Edit, Remove, Insert security group, Add.
 #{$cards}
   > [id^="pveFirewallRules"]
@@ -595,6 +639,8 @@ $titles: (
 );
 $counted: (
   "pveBackupView",
+  "pveStorageBackupView",
+  "pveStorageImageView",
   "pveStorageView",
   "pveDcBackupView",
   "pveUserView",
@@ -608,6 +654,35 @@ $counted: (
     > .x-panel-bodyWrap
     > .x-toolbar.x-docked-top::before {
     content: "#{$title}";
+  }
+}
+// A storage's content pages share their views, so the icon of the open tab picks the title.
+$by-tab: (
+  "pveStorageImageView": (
+    ".fa-hdd-o:not(.lxc)": "VM disks",
+    ".fa-hdd-o.lxc": "CT volumes",
+  ),
+  "pveStorageContentView": (
+    ".pve-itype-treelist-item-icon-cdrom": "ISO images",
+    ".fa-file-code-o": "Snippets",
+    ".fa-cloud-download": "Import",
+    ".fa-desktop": "Virtual guests",
+  ),
+);
+@each $id, $tabs in $by-tab {
+  @each $icon, $title in $tabs {
+    #{$config}:has(
+        .x-treelist-item-selected
+          > .x-treelist-row
+          .x-treelist-item-icon#{$icon}
+      )
+      > .x-panel-bodyWrap
+      > .x-panel-body
+      > [id^="#{$id}"]
+      > .x-panel-bodyWrap
+      > .x-toolbar.x-docked-top::before {
+      content: "#{$title}";
+    }
   }
 }
 
