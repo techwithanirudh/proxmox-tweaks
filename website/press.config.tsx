@@ -6,9 +6,10 @@ import { metaSchema, pageSchema } from "fumapress/schema";
 import { remarkChangelog } from "./src/changelog";
 import { asset } from "./src/components/asset";
 import { Logo } from "./src/components/logo";
+import { flattenDocs, phosphorIcons } from "./src/icons";
 
 const docs = defineDocs({
-  dir: "content",
+  dir: "content/docs",
   docs: {
     mdxOptions: applyMdxPreset({
       remarkPlugins: (defaults) => [remarkChangelog, ...defaults],
@@ -20,7 +21,9 @@ const docs = defineDocs({
 
 const NAME = "Proxmox Tweaks";
 
-export const app = createPress(docs.toFumadocsSource());
+export const app = createPress(docs.toFumadocsSource({ baseDir: "docs" }), {
+  loaderPlugins: [phosphorIcons(), flattenDocs()],
+});
 
 export default app.config({
   async head({ page }) {
@@ -37,14 +40,6 @@ export default app.config({
   },
   ui: {
     layoutProps: {
-      links: [
-        { active: "url", text: "Changelog", url: "/changelog" },
-        {
-          text: "Install script",
-          type: "button",
-          url: asset("proxmox-tweaks.user.js"),
-        },
-      ],
       nav: { title: <Logo /> },
     },
     renderRoot: ({ head, children }) => (
@@ -57,7 +52,13 @@ export default app.config({
       </html>
     ),
     renderPage(props) {
-      return props.renderDefault({ layout: "notebook" });
+      return props.renderDefault({
+        layout: "notebook",
+        layoutProps: {
+          nav: { mode: "top" },
+          sidebar: { collapsible: false },
+        },
+      });
     },
   },
 });

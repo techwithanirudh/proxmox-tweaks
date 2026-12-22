@@ -1,0 +1,26 @@
+---
+title: Update and remove
+description: Get new versions, or go back to the stock interface.
+icon: arrows-clockwise
+---
+
+## Update
+
+When a new version is out, a blue download button appears next to the Proxmox logo.
+
+1. Choose it, then **Install**.
+2. Confirm in your userscript manager. Proxmox reloads by itself.
+
+Updates never install themselves. To check now, choose **Update Proxmox Tweaks** in your user menu. If neither shows up, [install the script again](/docs/install).
+
+The check downloads the script from this site once a day and reads only its version. This site then sees your IP address. To stop it, block `proxmox-tweaks.vercel.app`.
+
+## Older versions
+
+- **Before 0.7.0:** your manager updates to 0.7.0 once, then stops.
+- **Before 0.6.0:** [install the script again](/docs/install).
+- **Proxmox Restyled:** the old name, 0.3.0 to 0.6.5. If both are listed, delete Proxmox Restyled.
+
+## Remove
+
+Switch the script off, or delete it, and reload Proxmox. Nothing is left on the server.

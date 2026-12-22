@@ -1,0 +1,58 @@
+---
+title: Overview
+description: A userscript that restyles the Proxmox VE web interface.
+icon: book-open
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps";
+
+import { Compare } from "../../src/components/compare";
+
+Proxmox Tweaks redesigns the Proxmox VE web interface. It runs in your browser and installs nothing on the server.
+
+<Compare />
+
+## Install
+
+<Steps>
+<Step>
+
+### Add a userscript manager
+
+[Tampermonkey](https://www.tampermonkey.net) or [Violentmonkey](https://violentmonkey.github.io).
+
+</Step>
+<Step>
+
+### Install the script
+
+Open [proxmox-tweaks.user.js](https://proxmox-tweaks.vercel.app/proxmox-tweaks.user.js) and confirm in the manager.
+
+</Step>
+<Step>
+
+### Reload Proxmox
+
+It runs on any `https://…:8006` address. For anything else, see [Install](/docs/install).
+
+</Step>
+</Steps>
+
+## Next
+
+<Cards>
+  <Card title="Install" href="/docs/install">
+    Other ports, domains and browsers.
+  </Card>
+  <Card title="Update and remove" href="/docs/update">
+    New versions, and going back to stock.
+  </Card>
+  <Card title="Troubleshooting" href="/docs/troubleshooting">
+    When the page looks stock or broken.
+  </Card>
+  <Card title="How it works" href="/docs/how-it-works">
+    What the script changes.
+  </Card>
+</Cards>
+
+Not affiliated with Proxmox Server Solutions GmbH.

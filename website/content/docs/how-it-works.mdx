@@ -1,0 +1,20 @@
+---
+title: How it works
+description: What the script changes, and what it leaves alone.
+icon: gear-six
+---
+
+Proxmox's interface is an [Ext JS](https://www.sencha.com/products/extjs/) app. The script loads before it:
+
+- `src/styles` restyles it with the colors and sizes of Cloudflare's [Kumo](https://github.com/cloudflare/kumo).
+- `src/scripts` changes Ext JS classes where CSS isn't enough: layout, table columns, dialog forms.
+
+Forms send the same requests as stock, and the server still checks your permissions.
+
+## Nothing from a CDN
+
+The font and icons are inside the script, so it works offline and tells no CDN when you open Proxmox. The only request it makes is the daily [update check](/docs/update).
+
+## When Proxmox changes
+
+Each part loads on its own. If one breaks on a newer Proxmox, that control stays stock and the rest keeps working.

@@ -1,0 +1,51 @@
+---
+title: Contributing
+description: Build the script, test it and send a change.
+icon: git-pull-request
+---
+
+You need [Bun](https://bun.sh), and [Node.js](https://nodejs.org) 24 or newer for the website.
+
+```bash
+git clone https://github.com/techwithanirudh/proxmox-tweaks
+cd proxmox-tweaks
+bun install
+```
+
+## Build
+
+| Command             | What it does                              |
+| ------------------- | ----------------------------------------- |
+| `bun run build`     | Writes `dist/proxmox-tweaks.user.js`      |
+| `bun run watch`     | Builds again on every change              |
+| `bun run check`     | Checks lint and formatting with Ultracite |
+| `bun run fix`       | Fixes what it can                         |
+| `bun run typecheck` | Checks the types                          |
+| `bun run website`   | Runs this site                            |
+
+To try a build, open the file from `dist` in your browser.
+
+Ext JS and Proxmox ship no types. `bun run types <folder>` writes them to `src/scripts/types` from `ext-all-debug.js`, `proxmoxlib.js` and `pvemanagerlib.js`. Run it for each new Proxmox version.
+
+## Test
+
+These use the [Aside](https://aside.com) browser. Set `PT_HOST` to a test server and `PT_PW` to a file with its root password.
+
+| Command | What it does |
+| --- | --- |
+| `bun tests/crawl/crawl.ts press <run>` | Opens every page, menu and dialog and looks for layout faults, without changing anything. |
+| `bun tests/crawl/crawl.ts act <run> tests/crawl/acts/datacenter.js` | Adds, edits and removes things, and checks the result with the API. |
+| `bun tests/compare/compare.ts snap <build> <name>` | Saves what a build looks like. Run `record` once first. |
+| `bun tests/compare/compare.ts diff <name> <name>` | Lists every difference between two builds. |
+
+## Send a change
+
+Use [Conventional Commits](https://www.conventionalcommits.org). A Git hook checks them.
+
+For a change people will notice, run `bun run changeset` and describe it in one sentence for the [changelog](/docs/changelog).
+
+## Release
+
+A workflow on `main` opens a release pull request. Merging it tags the version, publishes a GitHub release and redeploys this site, where the update check finds it.
+
+To roll back, run `git checkout v0.3.0 -- src`, add a changeset and release as a new version. Managers only install higher versions.
