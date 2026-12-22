@@ -200,6 +200,19 @@ const SHOTS_BY_NAME = {
   "dc-tfa": () => go("root", "tfa"),
   "dc-groups": () => go("root", "groups"),
   "dc-pools": () => go("root", "pools"),
+  "pool-summary": () => go("/pool/prod", "summary"),
+  "pool-members": async () => {
+    await go("/pool/prod", "summary");
+    const spot = await run(() =>
+      [...document.querySelectorAll(".x-treelist-item-text, .pt-tab")]
+        .find((e) => e.textContent.trim() === "Members")
+        ?.getBoundingClientRect()
+        .toJSON()
+    );
+    await m.mouse.click(spot.left + 10, spot.top + spot.height / 2);
+    await sleep(1200);
+  },
+  "dc-search": () => go("root", "search"),
   "dc-roles": () => go("root", "roles"),
   "dc-realms": () => go("root", "domains"),
   "dc-acme": () => go("root", "acme"),
@@ -237,7 +250,13 @@ const SHOTS_BY_NAME = {
   "dc-sg": () => go("root", "firewall-sg"),
   "tasks-filter": async () => {
     await go("node/pt-test", "tasks");
-    await click("Filter");
+    // Proxmox remembers the toggle, so press it only when the filters are hidden.
+    const open = await run(() =>
+      [...document.querySelectorAll("#content .x-btn-pressed")].some(
+        (b) => b.innerText.trim() === "Filter"
+      )
+    );
+    if (!open) await click("Filter");
     await sleep(500);
   },
   "vm-permissions": () => go("qemu/200", "permissions"),
