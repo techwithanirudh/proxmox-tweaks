@@ -8,10 +8,14 @@
 @use "sass:list";
 @use "../theme/mixins" as *;
 
+// A style check inside :has() makes the browser restyle the page at every inline style Ext sets,
+// which is all of its layout. There, Ext's aria-hidden tells instead: a hidden table, button or
+// tab has it, and so does the input of a hidden field.
+$seen: ":not(.x-hidden-display, .x-hidden-offsets, [aria-hidden='true'])";
 $shown: ':not(.x-hidden-display, .x-hidden-offsets, [style*="display: none"])';
 // Tables Ext sizes from their box keep the dialog in Proxmox's layout. A node priority list,
 // as in an HA node affinity rule, is a plain last row, so its dialog joins the grid.
-$sized: ".x-grid#{$shown}:not([id^='pveNodePrioritySelector'])";
+$sized: ".x-grid#{$seen}:not([id^='pveNodePrioritySelector'])";
 $hidden: ':is(.x-hidden-display, .x-hidden-offsets, [style*="display: none"])';
 $dlg: '.x-window:not(.x-message-box, .x-toast):has(> .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt .x-form-item):not([id*="Wizard"], :has(.x-fieldset, .x-form-radio-group, #{$sized}))';
 $grid: "#{$dlg} > .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt > .x-autocontainer-innerCt";
@@ -20,12 +24,16 @@ $grid: "#{$dlg} > .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt
 $wizard: ".x-window:not(.x-message-box):is([id*='Wizard'], :has(> .x-window-bodyWrap > .x-window-body > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-panel > .x-panel-bodyWrap > .x-tab-bar))";
 $wrappers: ".x-container, .x-panel, .x-panel-bodyWrap, .x-panel-body, .x-box-inner, .x-box-target, .x-autocontainer-outerCt, .x-autocontainer-innerCt";
 $item: ".x-form-item#{$shown}:not(.x-form-item *)";
+// The input of a field that shows. The second part matches nothing: it gives the groups the
+// weight to win over the order of the advanced options.
+$input: ":not([aria-hidden='true'], .x-form-item.x-form-item.x-form-item)";
 // Boxes kept whole: fields, tab bars, tables and group boxes.
 $whole: ".x-form-item, .x-tab-bar, .x-grid, .x-fieldset";
 // Proxmox's two columns: two panels side by side in a row container.
 $pair: ".x-box-target:has(> .x-panel + .x-panel)";
 // The advanced options: a container that opens with a rule.
 $advanced: ".x-container:has(> * > * > hr, > * > hr)";
+$rule: ".x-container > * > * > hr, .x-container > * > hr";
 // The userscript's groups, by field name, and their titles.
 $groups: (
   "Start and shutdown": (
@@ -98,7 +106,7 @@ $groups: (
 // A form of two columns in a panel that fills the window, as the clone window's: each column a
 // grid of its own, side by side.
 $fit-body: "> .x-window-bodyWrap > .x-window-body > .x-fit-item > .x-panel-bodyWrap > .x-panel-body.x-box-layout-ct";
-$cols: '.x-window:not(.x-message-box, .x-toast):has(#{$fit-body} > .x-box-inner > .x-box-target > .x-container + .x-container > .x-autocontainer-outerCt .x-form-item):not([id*="Wizard"], :has(.x-fieldset, .x-form-radio-group, .x-grid#{$shown}))';
+$cols: '.x-window:not(.x-message-box, .x-toast):has(#{$fit-body} > .x-box-inner > .x-box-target > .x-container + .x-container > .x-autocontainer-outerCt .x-form-item):not([id*="Wizard"], :has(.x-fieldset, .x-form-radio-group, .x-grid#{$seen}))';
 // Destroying a guest or a storage asks for its name or ID.
 $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
 :is(#{$dlg}, #{$wizard}, #{$cols}, #{$destroy}) {
@@ -270,8 +278,8 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
   }
   // A field that turns into plain text once saved, such as a token's user: Ext sizes its parts
   // to nothing, so they fill the field, under the field's one label.
-  .x-form-fieldcontainer > .x-form-item-body > [id$="-containerEl"] {
-    width: 100% !important;
+  // The part around them has no class, so its width is set for every dialog, below.
+  .x-form-fieldcontainer > .x-form-item-body > * {
     > .x-field#{$shown} {
       display: block !important;
       width: 100% !important;
@@ -472,11 +480,12 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
   }
   // The two columns, woven together: the first field of each, then the second, and so on.
   @include weave("", 100, 300);
-  // Group titles and the advanced options' title: a full row with a rule above.
+  // Group titles and the advanced options' title: a full row with a rule above. The advanced
+  // one is drawn on Proxmox's own rule, which hides with the options.
   &::before,
-  &::after {
+  :is(#{$rule}) {
     flex: 1 1 100%;
-    margin-bottom: 14px;
+    margin: 0 0 14px;
     padding-top: 18px;
     border-top: 1px solid var(--hairline);
     color: var(--text);
@@ -489,22 +498,24 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
     order: 760;
   }
   @include weave("#{$advanced} ", 700, 740);
-  &::after {
+  :is(#{$rule}) {
+    display: block !important;
     order: 690;
-  }
-  &:has(
-      .x-container#{$shown} > * > * > hr,
-      .x-container#{$shown} > * > hr
-    )::after {
-    content: "Advanced";
+    overflow: visible;
+    &::before {
+      content: "Advanced";
+    }
   }
   @include groups;
+}
+.x-window .x-form-fieldcontainer > .x-form-item-body > [id$="-containerEl"] {
+  width: 100% !important;
 }
 @mixin groups {
   @each $title, $names in $groups {
     $one: list.nth($names, 1);
     $two: list.nth($names, 2);
-    &:has(#{$item} [name="#{$one}"]):has(#{$item} [name="#{$two}"]) {
+    &:has([name="#{$one}"]#{$input}):has([name="#{$two}"]#{$input}) {
       &::before {
         content: "#{$title}";
       }
@@ -517,7 +528,7 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
     }
   }
   // A disk: its SCSI controller beside the bus, the cache on the next row.
-  &:has(#{$item} [name="cache"]) {
+  &:has([name="cache"]#{$input}) {
     #{$item}:has(> .x-form-item-body > .x-form-display-field) {
       order: 102 !important;
     }
@@ -527,7 +538,7 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
   }
   // A network device: the model, then its bridge; the address, then the VLAN; the advanced
   // rate, MTU and queues in thirds.
-  &:has(#{$item} [name="bridge"]):has(#{$item} [name="model"]) {
+  &:has([name="bridge"]#{$input}):has([name="model"]#{$input}) {
     #{$item}:has([name="model"]) {
       order: 101 !important;
     }
@@ -546,7 +557,7 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
   }
   // A guest's addresses, after its other fields: each version's mode as one row, its name and
   // then its radios, and under it the address and gateway side by side.
-  &:has(#{$item} [name="ipv4mode"]) {
+  &:has([name="ipv4mode"]#{$input}) {
     $modes: ".x-panel:has(> .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target > .x-form-type-radio)";
     #{$modes}#{$shown} {
       order: 121;
@@ -608,7 +619,7 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
     }
   }
   // Start and shutdown: the box on a line of its own, the three fields in thirds.
-  &:has(#{$item} [name="onboot"]):has(#{$item} [name="order"]) {
+  &:has([name="onboot"]#{$input}):has([name="order"]#{$input}) {
     #{$item}:has([name="onboot"]) {
       flex-basis: 100%;
     }
@@ -787,7 +798,7 @@ $priority: ".x-window .x-grid[id^='pveNodePrioritySelector']";
 // A wizard's step: the same grid, inside the step, which scrolls in Ext's fixed height. Steps
 // that hold a radio set or show a table keep Proxmox's layout: Ext sizes a table from its box.
 $step: "#{$wizard} > .x-window-bodyWrap > .x-window-body > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-tabpanel-child";
-$step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-grid#{$shown})), [id^='pveQemuOSPanel'], [id^='pveQemuProcessorPanel']) > .x-panel-bodyWrap > .x-panel-body";
+$step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-grid#{$seen})), [id^='pveQemuOSPanel'], [id^='pveQemuProcessorPanel']) > .x-panel-bodyWrap > .x-panel-body";
 // The steps sit flush under the tabs, with no edge of their own.
 #{$wizard} .x-panel-body:has(> .x-tabpanel-child) {
   border-width: 0 !important;
@@ -1492,9 +1503,9 @@ $storage: "#{$wizard}[id^='pveStorageAddWizard']:has(#{$types})";
   }
 }
 // The list has no advanced options, and the first step no way back.
-#{$storage}:has(#{$types}#{$shown}) > .x-window-bodyWrap > .x-toolbar-footer {
+#{$storage}:has(#{$types}#{$seen}) > .x-window-bodyWrap > .x-toolbar-footer {
   .x-form-type-checkbox,
-  .x-btn.x-item-disabled:has(~ .x-btn#{$shown}) {
+  .x-btn.x-item-disabled:has(~ .x-btn#{$seen}) {
     display: none !important;
   }
 }

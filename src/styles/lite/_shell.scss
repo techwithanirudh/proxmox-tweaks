@@ -22,7 +22,8 @@
 }
 
 // Signed out, the sign-in box stands alone on the canvas instead of over a greyed-out app.
-.x-body:has(> .x-window input[name="saveusername"]) > .x-mask {
+.x-body > .x-mask:has(~ .x-window input[name="saveusername"]),
+.x-body > .x-window:has(input[name="saveusername"]) ~ .x-mask {
   background: var(--canvas);
 }
 

@@ -57,17 +57,12 @@ $grid: "#{$body} > .x-autocontainer-outerCt > .x-autocontainer-innerCt";
     }
   }
 }
-:root:has(> head > #{theme.$dark-sheet}:not([media])) #{$login}::before {
-  filter: invert(1) hue-rotate(180deg);
-}
-@media (prefers-color-scheme: dark) {
-  :root:has(> head > #{theme.$dark-sheet}[media]) #{$login}::before {
-    filter: invert(1) hue-rotate(180deg);
-  }
+#{$login}::before {
+  filter: var(--logo-dark, none);
 }
 // The breadcrumb, drawn from the document's head, has no page to name. :has() cannot hold
 // another :has(), so this finds the window by its Remember box alone.
-html:has(input[name="saveusername"]) > head {
+html > head:has(~ body input[name="saveusername"]) {
   display: none !important;
 }
 #{$grid} {

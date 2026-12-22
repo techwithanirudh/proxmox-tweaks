@@ -251,11 +251,12 @@ $plain-bar: "#{$plain} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     }
   }
 }
-#{page.$config}:has(
+#{page.$config}
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-left:has(
     .x-treelist-item-selected-parent > .x-treelist-row .fa-shield
   )
-  > .x-panel-bodyWrap
-  > .x-panel-body
+  ~ .x-panel-body
   > [id^="proxmoxLogView"]
   > .x-panel-bodyWrap
   > .x-toolbar.x-docked-top::before {

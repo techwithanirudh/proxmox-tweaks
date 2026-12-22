@@ -7,6 +7,7 @@ import { compile } from "sass";
 
 import { version as packageVersion } from "./package.json";
 import { blankFont } from "./tools/blank-font.ts";
+import { quickSelectors } from "./tools/lite-selectors.ts";
 
 const root = import.meta.dirname;
 const version = process.env.VERSION ?? packageVersion;
@@ -125,7 +126,7 @@ const buildLite = () => {
 @license      MIT
 @preprocessor default
 ==/UserStyle== */`;
-  const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${liteFont()}) format("woff2")}${blankFaces()}:root{${icons}}${css}`;
+  const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${liteFont()}) format("woff2")}${blankFaces()}:root{${icons}}${quickSelectors(css)}`;
   writeFileSync(
     join(root, `dist/${liteName}`),
     `${header}\n@-moz-document regexp("${litePages}") {\n${body}\n}\n`

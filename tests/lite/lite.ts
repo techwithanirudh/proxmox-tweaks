@@ -185,7 +185,8 @@ const SHOTS = [
   ["create-hover"],
 ];
 const BUILDS: Record<string, string> = {
-  lite: "dist/proxmox-tweaks-lite.user.css",
+  // LITE_BUILD names another build, to compare two.
+  lite: process.env.LITE_BUILD ?? "dist/proxmox-tweaks-lite.user.css",
   script: "dist/proxmox-tweaks.user.js",
 };
 
@@ -204,10 +205,16 @@ const out = resolve(process.env.LITE_OUT ?? join(here, "out"));
 const only = new RegExp(values.only);
 const root = join(here, "../..");
 
+// A browser run ends after two minutes, room for about a dozen shots.
+const batches = (shots: string[]) =>
+  Array.from({ length: Math.ceil(shots.length / 12) }, (_, i) =>
+    shots.slice(i * 12, i * 12 + 12)
+  );
+
 const jobs = values.variants.split(",").flatMap((variant) =>
   values.modes.split(",").flatMap((mode) =>
     SHOTS.map((shots) => shots.filter((shot) => only.test(shot)))
-      .filter((shots) => shots.length)
+      .flatMap(batches)
       .map((shots) => ({ mode, shots, variant }))
   )
 );
@@ -228,7 +235,7 @@ await pool(jobs, Number(values.workers), async ({ mode, shots, variant }) => {
       VARIANT: variant,
       WIDE: Number(values.wide),
     },
-    files: build ? { build: join(root, build) } : {},
+    files: build ? { build: resolve(root, build) } : {},
     save: (name, body) => Bun.write(join(folder, name), body),
     title: "Proxmox Tweaks lite screenshots",
   });

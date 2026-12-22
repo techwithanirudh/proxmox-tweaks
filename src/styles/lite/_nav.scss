@@ -428,7 +428,7 @@ $tab-left: 260px + 24px;
 $more-tab: 71px;
 $tab-gap: 24px;
 @function shown($icon) {
-  @return ":has(> .x-panel-bodyWrap > .x-toolbar .x-btn:not(.x-btn-disabled, .x-hidden-display) .#{$icon})";
+  @return ":has(.x-btn:not(.x-btn-disabled, .x-hidden-display) .#{$icon})";
 }
 // A guest's actions: the tag, Start or Shutdown, Console, "⋯" and "?", and Migrate in a cluster.
 // Each wider set of buttons also matches the narrower ones, folds at least as many tabs, and
@@ -461,7 +461,7 @@ $guest-actions: (
 @mixin fold($config, $tabs, $widths, $more, $more-width, $groups, $actions) {
   $n: list.length($tabs);
   @each $state, $room in $actions {
-    $all: "#{$config}#{$state} > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
+    $all: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-top#{$state} ~ .x-toolbar.x-docked-left";
     $list: "#{$all} .x-treelist-root-container";
     $items: $more;
     @for $k from 1 through $n - 2 {

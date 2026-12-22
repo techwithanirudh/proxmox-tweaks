@@ -200,7 +200,7 @@ $any: ".x-window:not(.x-toast)";
   > .x-window-bodyWrap
   > .x-toolbar-footer
   .x-btn.x-btn-default-small:not(:has(.fa-question-circle)):has(
-    ~ .x-btn:not(.x-hidden-display, .x-hidden-offsets, [style*="none"])
+    ~ .x-btn:not(.x-hidden-display, .x-hidden-offsets, [aria-hidden="true"])
   ) {
   background: var(--base);
   box-shadow: var(--ring), var(--lift);
@@ -268,7 +268,7 @@ $any: ".x-window:not(.x-toast)";
   }
   > .x-window-bodyWrap > .x-toolbar-footer > .x-box-inner > .x-box-target {
     justify-content: space-between;
-    > .x-btn:not([style*="none"]):has(~ .x-btn:not([style*="none"])) {
+    > .x-btn:not([style*="none"]):has(~ .x-btn:not([aria-hidden="true"])) {
       order: 2;
     }
   }
@@ -280,7 +280,7 @@ $any: ".x-window:not(.x-toast)";
   > .x-window-bodyWrap
   > .x-toolbar-footer
   .x-btn.x-btn-default-small:not([style*="none"]):has(
-    ~ .x-btn:not([style*="none"])
+    ~ .x-btn:not([aria-hidden="true"])
   ) {
   @include raised(var(--danger));
 }

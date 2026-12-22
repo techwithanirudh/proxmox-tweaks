@@ -410,7 +410,7 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
   font-feature-settings: "ss12" !important;
 }
 // Swap, once some is in use. Proxmox draws no swap at all ("N/A") and unused swap alike.
-$swap: 'tr:nth-child(5) > td:nth-child(2) .x-progress-bar:not([style*="width: 0%"], [style*="width:0%"])';
+$swap: 'tr:nth-child(5) > td:nth-child(2) .x-progress:not([aria-valuenow="0"])';
 #{cell(5, 2)} {
   display: none;
   grid-row: 9;
@@ -484,7 +484,7 @@ $rows: "#{$guest-status} > .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x
 @function guest-height($rows) {
   @return $card-top + 37px + 16px + $rows * $fact + 8px;
 }
-$no-bar: ':has(.x-progress[style*="display: none"])';
+$no-bar: ':has(.x-progress[aria-hidden="true"])';
 
 #{$guest-wrap} {
   --status: #{guest-height(5)};
@@ -677,7 +677,7 @@ $no-bar: ':has(.x-progress[style*="display: none"])';
   }
   > :nth-child(10) {
     grid-row: 11;
-    &:has(.x-progress-bar:is([style*="width: 0%"], [style*="width:0%"])) {
+    &:has(.x-progress[aria-valuenow="0"]) {
       display: none;
     }
   }
@@ -849,14 +849,13 @@ $no-bar: ':has(.x-progress[style*="display: none"])';
     }
     .x-autocontainer-innerCt {
       padding: 16px 20px !important;
-      &:not(:has(.pmx-md *))::before {
-        content: "No notes yet.";
-        color: var(--subtle);
-        @include type(14px, 400, 21px);
-      }
     }
     .pmx-md {
       @include type(14px, 400, 21px);
+      &:empty::before {
+        content: "No notes yet.";
+        color: var(--subtle);
+      }
       > :first-child {
         margin-top: 0;
       }
@@ -961,7 +960,9 @@ $dc-nodes: "#{$dc} > [id^='pveDcNodeView']";
     grid-column: 1 / -1;
   }
 }
-:is(#{$dc-health}, #{$dc-guests}, #{$dc-gauges}) {
+#{$dc-health},
+#{$dc-guests},
+#{$dc-gauges} {
   &,
   > .x-panel-bodyWrap,
   > .x-panel-bodyWrap > .x-panel-body,
@@ -1507,12 +1508,12 @@ $lxc: "[id^='pveLXCConfig'] :is(#{$guest-status})";
     grid-row: 12;
   }
   // That leaves two tiles, which share the row.
-  &:has(> :nth-child(11) .x-progress[style*="display: none"])
+  &:has(> :nth-child(11) .x-progress[aria-hidden="true"])
     > :is(:nth-child(7), :nth-child(8)) {
     grid-column: 1 / -1;
     width: calc(50% - 10px) !important;
   }
-  &:has(> :nth-child(11) .x-progress[style*="display: none"]) > :nth-child(8) {
+  &:has(> :nth-child(11) .x-progress[aria-hidden="true"]) > :nth-child(8) {
     justify-self: end;
   }
 }

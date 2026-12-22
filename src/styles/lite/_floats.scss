@@ -384,8 +384,9 @@ $tools: (
 // The "…" menu by the help button, a guest's More drawn as "…" too: Ext lines its left edge up with the button, finds no room,
 // and pushes it flush to the window's edge. The userscript lines up the right edges instead:
 // the button ends 64px from the window's edge (help's 40px, 8px between, the page's 16px).
-html:has(.x-btn-menu-active + .x-btn .fa-question-circle)
-  body
-  > .x-menu.x-layer {
-  translate: -64px 0;
+:root:has(.x-btn-menu-active + .x-btn .fa-question-circle) {
+  --more-shift: -64px 0;
+}
+body > .x-menu.x-layer {
+  translate: var(--more-shift, none);
 }

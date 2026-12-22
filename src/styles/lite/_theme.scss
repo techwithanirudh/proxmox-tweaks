@@ -14,6 +14,7 @@ $dark-sheet: 'link[href*="theme-proxmox-dark"]';
   @include tokens.dark;
   color-scheme: dark;
   font-palette: --pt-dark;
+  --logo-dark: invert(1) hue-rotate(180deg);
   --check: var(--i-check-bold);
   --dots: var(--w-dots-three);
   --power: var(--w-power);
@@ -129,8 +130,14 @@ $stock-text: (
   font-feature-settings: "calt", "cv02", "cv03", "cv04";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  ::selection {
+  // Chrome hands the highlight down from the body; asked of every element, it styles each twice.
+  &::selection {
     background: color-mix(in oklab, var(--brand), transparent 72%);
+  }
+  @supports (-moz-appearance: none) {
+    ::selection {
+      background: color-mix(in oklab, var(--brand), transparent 72%);
+    }
   }
   * {
     scrollbar-width: thin;

@@ -62,7 +62,7 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     color: var(--text) !important;
     font: 500 14px / 20px $sans !important;
   }
-  &:has(.x-btn-icon-el[class*="fa-"]) {
+  &:has(.x-btn-icon-el:is(.fa, .x-fa)) {
     padding-left: 10px !important;
   }
   .x-btn-arrow-right::after,
@@ -140,7 +140,7 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 // A guest's tags: a square button, as the userscript's "Edit tags" (the tree already shows them
 // as dots). Proxmox edits them in place, which here opens as a card under the button.
 $tags: "#{$config-bar} > .x-box-inner > .x-box-target > [id^='pveTagEditContainer']";
-$editing: ":has(.x-btn .fa-check):not(:has(.x-btn[style*='display: none'] .fa-check))";
+$editing: ":has(.x-btn .fa-check):not(:has(.x-btn[aria-hidden='true'] .fa-check))";
 #{$tags} {
   display: flex !important;
   align-items: center;
@@ -532,12 +532,12 @@ $sdn-fw: "#{$split}:has(> [id^='pveSDNFirewallVnetView'])";
   }
 }
 // A picked VNet's rules: the tabs on the title row, the rules at the region's width.
-#{$sdn-fw} > [id^="tabpanel-"]:not(.x-item-disabled) {
+#{$sdn-fw} > .x-panel[id^="tabpanel-"]:not(.x-item-disabled) {
   margin-top: -48px !important; // over Ext's own margin, set on the element
   height: calc(100% + 48px) !important;
   > .x-panel-bodyWrap,
   > .x-panel-bodyWrap > *,
-  > .x-panel-bodyWrap > .x-panel-body > *,
+  > .x-panel-bodyWrap > .x-panel-body > .x-tabpanel-child,
   > .x-panel-bodyWrap > .x-panel-body > * > .x-panel-bodyWrap,
   > .x-panel-bodyWrap > .x-panel-body > * > .x-panel-bodyWrap > * {
     width: 100% !important;
@@ -547,7 +547,7 @@ $sdn-fw: "#{$split}:has(> [id^='pveSDNFirewallVnetView'])";
 // rules' own count, and the page's background behind the tabs.
 $sdn-tab: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *";
 $sdn-rules: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > [id^='pveFirewallRules']";
-#{$sdn-fw} > [id^="tabpanel-"]:not(.x-item-disabled) {
+#{$sdn-fw} > .x-panel[id^="tabpanel-"]:not(.x-item-disabled) {
   &,
   > .x-panel-bodyWrap,
   > .x-panel-bodyWrap > .x-panel-body,
@@ -568,20 +568,38 @@ $sdn-rules: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body >
   > .x-toolbar.x-docked-top::before {
   content: "Options";
 }
-#{$sdn-rules} {
-  --rows: "0";
-  @for $n from 1 through 99 {
-    &:has(.x-grid-item:nth-child(#{$n}):last-child) {
-      --rows: "#{$n}";
+// A count after the title. The rows come after the title in the page, and the view that holds
+// them scrolls and clips, so a counter cannot reach the title: the page instead learns its row
+// count from which row is last, and the title bar shows it. A digit at a time, tens then ones,
+// so 99 counts take 19 checks. `$skip` leaves out rows that do not count, as "Now" in Snapshots.
+@mixin count($skip: 0) {
+  --tens: "";
+  --ones: "0";
+  @for $n from 0 through 9 {
+    &:has(.x-grid-item:nth-child(10n + #{($n + $skip) % 10}):last-child) {
+      --ones: "#{$n}";
     }
   }
+  @for $n from 1 through 9 {
+    $from: $n * 10 + $skip;
+    &:has(
+      .x-grid-item:nth-child(n + #{$from}):nth-child(
+          -n + #{$from + 9}
+        ):last-child
+    ) {
+      --tens: "#{$n}";
+    }
+  }
+}
+#{$sdn-rules} {
+  @include count;
   > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
     &::before {
       content: "Rules";
       margin-right: 0;
     }
     > .x-box-inner::before {
-      content: var(--rows);
+      content: var(--tens) var(--ones);
       order: 99;
       margin-right: auto;
       color: var(--subtle);
@@ -1031,13 +1049,14 @@ $by-tab: (
 );
 @each $id, $tabs in $by-tab {
   @each $icon, $title in $tabs {
-    #{$config}:has(
+    #{$config}
+      > .x-panel-bodyWrap
+      > .x-toolbar.x-docked-left:has(
         .x-treelist-item-selected
           > .x-treelist-row
           .x-treelist-item-icon#{$icon}
       )
-      > .x-panel-bodyWrap
-      > .x-panel-body
+      ~ .x-panel-body
       > [id^="#{$id}"]
       > .x-panel-bodyWrap
       > .x-toolbar.x-docked-top::before {
@@ -1080,21 +1099,13 @@ $by-tab: (
   }
 }
 
-// A count after the title. The rows come after the title in the page, and the view that holds
-// them scrolls and clips, so a counter cannot reach the title: the page instead learns its row
-// count from which row is last, and the title bar shows it. Snapshots leave out "Now".
-#{$page} {
-  @for $n from 1 through 99 {
-    &:has(.x-grid-item:nth-child(#{$n}):last-child) {
-      --rows: "#{$n}";
-      --snapshots: "#{$n - 1}";
-    }
-  }
-}
 @each $id in list.append($counted, "pveGuestSnapshotTree") {
+  #{$cards} > [id^="#{$id}"] {
+    @include count(if(sass($id == "pveGuestSnapshotTree"): 1; else: 0));
+  }
   #{$cards} > [id^="#{$id}"] > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
     > .x-box-inner::before {
-      content: var(--rows, "0");
+      content: var(--tens) var(--ones);
       order: 99;
       margin-right: auto;
       color: var(--subtle);
@@ -1103,14 +1114,6 @@ $by-tab: (
     &::before {
       margin-right: 0;
     }
-  }
-}
-#{$cards}
-  > [id^="pveGuestSnapshotTree"]
-  > .x-panel-bodyWrap
-  > .x-toolbar.x-docked-top {
-  > .x-box-inner::before {
-    content: var(--snapshots, "0");
   }
 }
 
@@ -1331,7 +1334,7 @@ $by-tab: (
       height: 100% !important;
     }
     // The details, a card that says to pick a run until one is picked.
-    > .x-panel:not(.x-grid):has(.x-grid-empty:not([style*="display: none"])) {
+    > .x-grid:not(:has(.x-grid-item-selected)) ~ .x-panel {
       height: 253px !important;
       max-height: 253px;
       > .x-panel-bodyWrap,
@@ -1365,7 +1368,7 @@ $by-tab: (
 }
 // A picked run, as the userscript draws it: what changed as a title, how it went and when, the
 // command in a box, then the tabs with the packages' buttons at their right.
-$run: "#{$cards} > [id^='proxmoxNodeAPTHistory'] > .x-panel-bodyWrap > .x-panel-body > .x-panel:not(.x-grid):not(:has(.x-grid-empty:not([style*='display: none']))) > .x-panel-bodyWrap";
+$run: "#{$cards} > [id^='proxmoxNodeAPTHistory'] > .x-panel-bodyWrap > .x-panel-body > .x-grid:has(.x-grid-item-selected) ~ .x-panel > .x-panel-bodyWrap";
 #{$cards}
   > [id^="proxmoxNodeAPTHistory"]
   > .x-panel-bodyWrap
@@ -1567,7 +1570,7 @@ $run: "#{$cards} > [id^='proxmoxNodeAPTHistory'] > .x-panel-bodyWrap > .x-panel-
       height: auto !important;
       min-height: 0;
     }
-    > :is([id^="pveSDNZoneContentView"], .x-grid:first-child) {
+    > .x-panel:is([id^="pveSDNZoneContentView"], .x-grid:first-child) {
       flex: none !important;
       max-height: 45%;
       > .x-panel-bodyWrap {

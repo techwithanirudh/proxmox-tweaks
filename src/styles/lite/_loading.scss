@@ -34,7 +34,7 @@ $dark-sheet: 'link[href*="theme-proxmox-dark"]';
 
 // Ext's load mask, which a table or page shows while its store loads, is a progress bar.
 $load: ".x-mask[role='progressbar']";
-$shown: ":not([style*='display: none'], .x-hidden-display, .x-hidden-offsets)";
+$shown: ":not([aria-hidden='true'], .x-hidden-display, .x-hidden-offsets)";
 #{$load} {
   background: none;
   outline: none;

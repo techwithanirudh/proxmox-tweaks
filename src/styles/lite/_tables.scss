@@ -864,7 +864,7 @@ $empty: (
     "Refresh to check again.",
   ),
 );
-$hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([style*='none'])))";
+$hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([aria-hidden='true'])))";
 // An empty table is a card: its icon, a title and a note, with no header.
 @mixin hollow($icon) {
   > .x-panel-bodyWrap > .x-grid-header-ct {
@@ -925,11 +925,11 @@ $hollow: "#{$grid}:not(:has(.x-grid-item, .x-grid-group-hd, .x-mask:not([style*=
 }
 // Replication on a lone node: Proxmox greys the page under "needs at least two nodes", where
 // the userscript shows its empty card, whose note says as much.
-$lone: "#{$grid}[id^='pveReplicaView']:not(:has(.x-grid-item, .x-mask[role='progressbar']:not([style*='none'])))";
+$lone: "#{$grid}[id^='pveReplicaView']:not(:has(.x-grid-item, .x-mask[role='progressbar']:not([aria-hidden='true'])))";
 #{$lone} > .x-mask:not([role="progressbar"]) {
   display: none !important;
 }
-#{$lone}:has(> .x-mask:not([role="progressbar"], [style*="none"])) {
+#{$lone}:has(> .x-mask:not([role="progressbar"], [aria-hidden="true"])) {
   @include empty-card(map.get($empty, "pveReplicaView"));
 }
 // SAN's LUNs have no empty text of their own; the userscript's card names them.
@@ -947,10 +947,12 @@ $lone: "#{$grid}[id^='pveReplicaView']:not(:has(.x-grid-item, .x-mask[role='prog
       ".fa-file-code-o": (file, "No snippets", "")
     )
 {
-  #content
-    > .x-panel:has(
+  #{$config}
+    > .x-panel-bodyWrap
+    > .x-toolbar.x-docked-left:has(
       .x-treelist-item-selected > .x-treelist-row .x-treelist-item-icon#{$icon}
     )
+    ~ .x-panel-body
     #{$hollow}[id^="pveStorageContentView"] {
     @include empty-card($card);
   }
@@ -960,23 +962,26 @@ $listed: ();
 @each $id, $card in $empty {
   $listed: list.append($listed, '[id^="#{$id}"]', $separator: comma);
 }
+@mixin empty-title {
+  display: block;
+  padding: 0 !important;
+  background: none !important;
+  color: var(--text) !important;
+  font: 600 20px / 28px $sans !important;
+}
 #{$hollow}:not(#{$listed}):has(.x-grid-empty) {
   @include hollow(tray);
   > .x-panel-bodyWrap
     > .x-panel-body
     > :is(.x-grid-view, .x-tree-view)
-    > .x-grid-empty,
-  > .x-panel-bodyWrap
-    > .x-panel-body
-    > :is(.x-grid-view, .x-tree-view)
-    > .x-grid-empty
-    * {
-    display: block;
-    padding: 0 !important;
-    background: none !important;
-    color: var(--text) !important;
-    font: 600 20px / 28px $sans !important;
+    > .x-grid-empty {
+    @include empty-title;
   }
+}
+// What is in the text, apart from the rule above: a bare "*" after a :has() would make the
+// browser restyle the whole page at every change in it.
+#{$grid}:not(#{$listed}) .x-grid-empty * {
+  @include empty-title;
 }
 
 // The other trees in a page (directory mappings, IPAM, fabrics), as the userscript's: no

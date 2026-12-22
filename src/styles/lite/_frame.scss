@@ -10,8 +10,10 @@ $side: 260px;
 $bar: 58px;
 $foot: 48px;
 $ws: ".x-viewport > .x-body";
-$north: "#{$ws} > .x-border-item:has([id^='proxmoxLogoSvg'])";
-$west: "#{$ws} > .x-border-item:has([id^='pveResourceTree'])";
+// The page is a border item too: left out before :has(), so that a change in it is not theirs.
+$edge: "#{$ws} > .x-border-item:where(:not(#content))";
+$north: "#{$edge}:has([id^='proxmoxLogoSvg'])";
+$west: "#{$edge}:has([id^='pveResourceTree'])";
 $south: "#{$ws} > [id^='pveStatusPanel']";
 $kids: "#{$north} > .x-plain-bodyWrap > .x-plain-body > .x-box-inner > .x-box-target";
 $config: "#content > .x-panel";
@@ -268,7 +270,7 @@ $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 // below it as a menu while the pointer is over it.
 $create-vm: "#{$kids} > a.x-btn:has(.fa-desktop)";
 $create-ct: "#{$kids} > a.x-btn:has(.fa-cube)";
-$trigger: "#{$kids} > [id^='pveGlobalSearchField'] + [id^='panel-']";
+$trigger: "#{$kids} > [id^='pveGlobalSearchField'] + .x-box-item[id^='panel-']";
 $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
 #{$trigger} {
   left: auto !important;
@@ -680,7 +682,7 @@ $open: 274px;
     border: 0;
     background: none;
     pointer-events: none;
-    > * {
+    > .x-tabpanel-child {
       pointer-events: auto;
     }
   }
@@ -782,8 +784,7 @@ $open: 274px;
         display: none;
       }
     }
-    .proxmox-invalid-row td:nth-child(6),
-    .x-grid-row:has(.x-grid-cell-inner[style*="red"]) td:nth-child(6) {
+    .proxmox-invalid-row td:nth-child(6) {
       background: var(--danger) !important;
     }
     .x-grid-row:has(td:nth-child(2) > .x-grid-cell-inner:empty)
@@ -1109,9 +1110,9 @@ html > head {
   clip-path: inset(63px -10px 63px 0);
   color: var(--text);
   font:
-    500 14px / 21px "Blank Brackets",
-    "Blank Quote",
+    500 14px / 21px var(--crumb-font, "Blank Brackets", "Blank Quote"),
     $sans !important;
+  font-feature-settings: var(--crumb-dot, normal) !important;
   word-spacing: 999px;
   white-space: normal !important;
   &::before {
@@ -1126,7 +1127,8 @@ html > head {
   }
 }
 // The status dot after a guest's or a node's name, as the userscript's: the font draws the
-// closing bracket or quote as the dot, in the colour of the tree's selected row.
+// closing bracket or quote as the dot, in the colour of the tree's selected row. The root only
+// sets the variables: were the title styled from its :has(), any change would restyle the page.
 $selected: "[id^='pveResourceTree'] .x-grid-item-selected .x-tree-icon";
 $crumb-states: (
   ss01: ":is(.fa-desktop, .fa-cube).stopped",
@@ -1135,9 +1137,9 @@ $crumb-states: (
   ss05: ".fa-building:is(.offline, .unknown)",
 );
 @each $tag, $state in $crumb-states {
-  :root:has(#{$selected}#{$state}) #{$title} {
-    font-family: $sans !important;
-    font-feature-settings: "#{$tag}" !important;
+  :root:has(#{$selected}#{$state}) {
+    --crumb-font: #{$sans};
+    --crumb-dot: "#{$tag}";
   }
 }
 // Which line names the page, by kind: VM, container and storage name the node last.
@@ -1159,17 +1161,19 @@ $crumb-states: (
 #{$title}:is(#content > [id^="PVE-storage-Browser"] *) {
   @include crumb-line(2);
 }
+// Asked of the head, whose page comes after it, and not of the root: a change in the page then
+// restyles the head alone. An extension may put its styles between the two.
 // A node's own page, a pool's and the datacenter: the stock title alone, without the document
 // title. A pool's reads "Resource Pool: prod", so its name is the third line.
-html:has(
-    #content
+head:has(
+    ~ body
+      > #content
       > :is(
         [id^="PVE-node-Config"],
         [id^="PVE-dc-Config"],
         [id^="pvePoolConfig"]
       )
   )
-  > head
   > title {
   display: none !important;
 }
@@ -1193,8 +1197,8 @@ html:has(
     @include glyph(buildings, 16px);
   }
 }
-html:has(#content > [id^="PVE-dc-Config"]) > head::after,
-html:has(#content > [id^="PVE-dc-Config"]) > head::before {
+html > head:has(~ body > #content > [id^="PVE-dc-Config"])::after,
+html > head:has(~ body > #content > [id^="PVE-dc-Config"])::before {
   content: none;
 }
 
