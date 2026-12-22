@@ -3,6 +3,7 @@
 // subpages opens them as a menu. The treelist turns into a grid: tabs fill the first row, and
 // the pages of a menu stack in rows under it, shown while the pointer is over the menu.
 @use "sass:list";
+@use "sass:map";
 @use "../theme/mixins" as *;
 
 $nav: "#content > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
@@ -30,6 +31,18 @@ $item: 33px;
   > .x-box-inner,
   > .x-box-inner > .x-box-target {
     overflow: visible !important;
+  }
+  // Ext counts the hidden menus as the toolbar's height and, when they outgrow the page,
+  // adds scroll arrows and pushes the tabs down to make room for them.
+  &.x-vertical-scroller {
+    padding: 0 !important;
+    > .x-box-inner {
+      top: 0 !important;
+      margin: 0 !important;
+    }
+  }
+  > .x-box-scroller {
+    display: none !important;
   }
   .x-treelist {
     left: 24px !important;
@@ -249,92 +262,115 @@ $item: 33px;
 // One page type: $tabs in order, then "More" holding $more. $groups maps a tab's icon to the
 // pages its menu holds, as the userscript's Cluster tab does. Menu pages stack in their tab's
 // column, under the first row; the grid packs them densely so each menu starts at row 2.
-@mixin menu-items($list, $column, $icons, $width) {
-  $first: list.nth($icons, 1);
-  $last: list.nth($icons, -1);
+@mixin menu-look($width, $menu) {
+  grid-row: auto;
+  justify-self: start;
+  // The userscript's menu is as wide as its longest page. Here the width is the
+  // userscript's, and the negative margin keeps the card from widening its tab's column.
+  width: $width;
+  margin-right: -$width;
+  position: relative;
+  z-index: 20;
+  padding: 0 6px;
+  background: var(--popover);
+  box-shadow: var(--ring);
+  clip-path: inset(0 -1px);
+  visibility: var(--#{$menu}-shown, hidden);
+  opacity: var(--#{$menu}-opacity, 0);
+  transition:
+    opacity 0.12s,
+    visibility 0.12s;
+  > .x-treelist-row {
+    anchor-name: none !important; // the plate goes to the menu's tab instead
+    height: $item;
+    margin: 0 !important;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: none !important;
+    box-shadow: none !important;
+    .x-treelist-item-text {
+      color: var(--text) !important;
+      font: 400 14px / #{$item} $sans !important;
+    }
+    .x-treelist-item-wrap::after {
+      content: none !important;
+    }
+    &.x-treelist-row-over {
+      background: var(--tint) !important;
+    }
+  }
+  // A page's subpages follow it in the same list, as in the userscript.
+  > .x-treelist-container {
+    position: static !important;
+    display: block !important;
+    width: auto !important; // so a subpage's hover spans the card
+    height: auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    visibility: inherit !important;
+    opacity: 1 !important;
+    transition: none !important;
+    .x-treelist-item {
+      background: none; // the dark theme's grey
+    }
+    .x-treelist-row {
+      padding: 0 8px;
+      border-radius: 6px;
+    }
+  }
+}
+// The card opens 8px under the tab, its padding drawn by the first and last pages. The gap
+// belongs to the first page, so the pointer keeps the menu open on its way down.
+@mixin menu-first {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-radius: 8px 8px 0 0;
+  clip-path: inset(-1px -1px 0);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -9px 0 auto;
+    height: 9px;
+  }
+}
+@mixin menu-last {
+  padding-bottom: 6px;
+  border-radius: 0 0 8px 8px;
+  box-shadow: var(--ring), var(--float);
+  clip-path: inset(0 -1px -40px);
+}
+@mixin menu-middle {
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-radius: 0;
+  box-shadow: var(--ring);
+  clip-path: inset(0 -1px);
+  &::before {
+    content: none;
+  }
+}
+@function item-of($list, $icon) {
+  @return "#{$list} > .x-treelist-item:has(> .x-treelist-row .#{$icon})";
+}
+@mixin menu-items($list, $column, $icons, $width, $menu) {
+  #{$list} > .x-treelist-item:is(#{join-icons($icons)}) {
+    grid-column: $column;
+    @include menu-look($width, $menu);
+  }
   @each $icon in $icons {
-    #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
-      grid-column: $column;
-      grid-row: auto;
+    #{item-of($list, $icon)} {
       order: list.index($icons, $icon); // Proxmox's own order mixes the menus' pages
-      justify-self: start;
-      // The userscript's menu is as wide as its longest page. Here the width is the
-      // userscript's, and the negative margin keeps the card from widening its tab's column.
-      width: $width;
-      margin-right: -$width;
-      position: relative;
-      z-index: 20;
-      padding: 0 6px;
-      background: var(--popover);
-      box-shadow: var(--ring);
-      clip-path: inset(0 -1px);
-      visibility: hidden;
-      opacity: 0;
-      transition:
-        opacity 0.12s,
-        visibility 0.12s;
-      > .x-treelist-row {
-        anchor-name: none !important; // the plate goes to the menu's tab instead
-        height: $item;
-        margin: 0 !important;
-        padding: 0 8px;
-        border-radius: 6px;
-        background: none !important;
-        box-shadow: none !important;
-        .x-treelist-item-text {
-          color: var(--text) !important;
-          font: 400 14px / #{$item} $sans !important;
-        }
-        .x-treelist-item-wrap::after {
-          content: none !important;
-        }
-        &.x-treelist-row-over {
-          background: var(--tint) !important;
-        }
-      }
-      // A page's subpages follow it in the same list, as in the userscript.
-      > .x-treelist-container {
-        position: static !important;
-        display: block !important;
-        width: auto !important; // so a subpage's hover spans the card
-        height: auto !important;
-        min-width: 0 !important;
-        padding: 0 !important;
-        border: 0 !important;
-        background: none !important;
-        box-shadow: none !important;
-        visibility: inherit !important;
-        opacity: 1 !important;
-        transition: none !important;
-        .x-treelist-item {
-          background: none; // the dark theme's grey
-        }
-        .x-treelist-row {
-          padding: 0 8px;
-          border-radius: 6px;
-        }
-      }
     }
   }
-  // The card opens 8px under the tab, its padding drawn by the first and last pages. The gap
-  // belongs to the first page, so the pointer keeps the menu open on its way down.
-  #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$first}) {
-    margin-top: 8px;
-    padding-top: 6px;
-    border-radius: 8px 8px 0 0;
-    clip-path: inset(-1px -1px 0);
-    &::before {
-      content: "";
-      position: absolute;
-      inset: -9px 0 auto;
-      height: 9px;
-    }
+  #{item-of($list, list.nth($icons, 1))} {
+    @include menu-first;
   }
-  #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$last}) {
-    padding-bottom: 6px;
-    border-radius: 0 0 8px 8px;
-    box-shadow: var(--ring), var(--float);
-    clip-path: inset(0 -1px -40px);
+  #{item-of($list, list.nth($icons, -1))} {
+    @include menu-last;
   }
 }
 
@@ -351,12 +387,17 @@ $item: 33px;
   }
   @return $out;
 }
-@mixin menu-open($all, $trigger, $hover, $icons) {
-  $items: ".x-treelist-root-container > .x-treelist-item:is(#{join-icons($icons)})";
-  #{$all} .x-treelist:has(#{$hover}, #{rows-of($icons, ":hover")}) #{$items} {
-    visibility: visible;
-    opacity: 1;
+// An open menu sets its own variables on the list; its pages read them, so a page folded in
+// later only adds itself to what keeps the menu open.
+@mixin menu-open($all, $trigger, $hover, $icons, $menu) {
+  #{$all} .x-treelist:has(#{$hover}, #{rows-of($icons, ":hover")}) {
+    --#{$menu}-shown: visible;
+    --#{$menu}-opacity: 1;
   }
+  @include menu-current($all, $trigger, $icons);
+}
+// The menu's tab wears the plate while one of its pages is open.
+@mixin menu-current($all, $trigger, $icons) {
   #{$all}
     .x-treelist:has(#{rows-of($icons, ".x-treelist-item-selected")})
     #{$trigger} {
@@ -374,7 +415,93 @@ $item: 33px;
   }
 }
 
-@mixin row($config, $tabs, $more, $more-width, $groups: ()) {
+// The userscript moves tabs into "More", last first, until the row clears the page's actions.
+// Here each fold has its own window width: the sidebar, the kept tabs, "More", the gaps, and
+// the actions, whose width depends on which buttons Proxmox shows. A folded tab joins the top
+// of the menu, its subpages or its menu's pages after it.
+$tab-left: 260px + 24px;
+$more-tab: 71px;
+$tab-gap: 24px;
+@function shown($icon) {
+  @return ":has(> .x-panel-bodyWrap > .x-toolbar .x-btn:not(.x-btn-disabled, .x-hidden-display) .#{$icon})";
+}
+// A guest's actions: the tag, Start or Shutdown, Console, "⋯" and "?", and Migrate in a cluster.
+// Each wider set of buttons also matches the narrower ones, folds at least as many tabs, and
+// wins by its more specific selector, so the sets need not exclude each other.
+$guest-actions: (
+  "": 317px,
+  shown(fa-power-off): 374px,
+  shown(fa-send-o): 418px,
+  "#{shown(fa-power-off)}#{shown(fa-send-o)}": 475px,
+);
+
+@function sum-first($widths, $count) {
+  $out: 0px;
+  @for $i from 1 through $count {
+    $out: $out + list.nth($widths, $i);
+  }
+  @return $out;
+}
+
+@function rest($list) {
+  $out: ();
+  @if list.length($list) > 1 {
+    @for $i from 2 through list.length($list) {
+      $out: list.append($out, list.nth($list, $i), comma);
+    }
+  }
+  @return $out;
+}
+
+@mixin fold($config, $tabs, $widths, $more, $more-width, $groups, $actions) {
+  $n: list.length($tabs);
+  @each $state, $room in $actions {
+    $all: "#{$config}#{$state} > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
+    $list: "#{$all} .x-treelist-root-container";
+    $items: $more;
+    @for $k from 1 through $n - 2 {
+      $icon: list.nth($tabs, $n - $k + 1);
+      $moved: ($icon,);
+      @if map.has-key($groups, $icon) {
+        $moved: list.join($moved, map.get($groups, $icon));
+      }
+      $was-first: list.nth($items, 1);
+      $items: list.join($moved, $items);
+      $limit: $tab-left + sum-first($widths, $n - $k + 1) + $more-tab +
+        $tab-gap + $room + 24px;
+      @media (width < $limit) {
+        #{$all} .x-treelist {
+          --more-at: #{$n - $k + 1};
+        }
+        #{$list} > .x-treelist-item:is(#{join-icons($moved)}) {
+          grid-column: var(--more-at);
+          @include menu-look($more-width, more);
+        }
+        @each $page in $moved {
+          #{item-of($list, $page)} {
+            order: -10 * $k + list.index($moved, $page);
+          }
+        }
+        #{$list}
+          > .x-treelist-item:is(
+            #{join-icons(list.join(rest($moved), ($was-first,)))}
+          ) {
+          @include menu-middle;
+        }
+        #{item-of($list, $icon)} {
+          @include menu-first;
+        }
+        #{$all} .x-treelist:has(#{rows-of($moved, ":hover")}) {
+          --more-shown: visible;
+          --more-opacity: 1;
+        }
+        @include menu-current($all, ".x-treelist-toolstrip", $moved);
+      }
+    }
+  }
+}
+
+@mixin row($config, $tabs, $widths, $more, $more-width, $actions, $groups: ()) {
   $all: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
   $list: "#{$all} .x-treelist-root-container";
   @each $icon in $tabs {
@@ -383,29 +510,38 @@ $item: 33px;
       grid-column: $i;
     }
   }
-  $column: list.length($tabs) + 1;
+  #{$all} .x-treelist {
+    --more-at: #{list.length($tabs) + 1};
+  }
   #{$all} .x-treelist-toolstrip {
     display: flex !important;
-    grid-column: $column;
+    grid-column: var(--more-at);
     position: relative;
     z-index: 1;
   }
   #{$all} .x-treelist::before {
     position: static;
-    grid-column: 1 / span $column;
+    grid-column: 1 / span var(--more-at);
   }
-  @include menu-items($list, $column, $more, $more-width);
+  @include menu-items($list, var(--more-at), $more, $more-width, more);
   @include menu-open(
     $all,
     ".x-treelist-toolstrip",
     ".x-treelist-toolstrip:hover",
-    $more
+    $more,
+    more
   );
   @each $anchor, $members in $groups {
     $at: list.index($tabs, $anchor);
     $trigger: ".x-treelist-root-container > .x-treelist-item:has(> .x-treelist-row .#{$anchor}) > .x-treelist-row";
-    @include menu-items($list, $at, $members, 144px);
-    @include menu-open($all, $trigger, rows-of(($anchor,), ":hover"), $members);
+    @include menu-items($list, $at, $members, 144px, group);
+    @include menu-open(
+      $all,
+      $trigger,
+      rows-of(($anchor,), ":hover"),
+      $members,
+      group
+    );
     #{$all} #{$trigger} .x-treelist-item-wrap::after {
       content: "";
       width: 12px;
@@ -416,6 +552,7 @@ $item: 33px;
       @include glyph(caret-down, 12px);
     }
   }
+  @include fold($config, $tabs, $widths, $more, $more-width, $groups, $actions);
 }
 
 @function join-icons($icons) {
@@ -437,8 +574,10 @@ $item: 33px;
     fa-floppy-o,
     fa-history
   ),
+  (84px, 75px, 85px, 86px, 72px, 71px, 90px),
   (fa-list-alt, fa-eye, fa-retweet, fa-shield, fa-unlock),
-  144px
+  144px,
+  $guest-actions
 );
 @include row(
   "#content > [id^='pveLXCConfig']",
@@ -452,12 +591,15 @@ $item: 33px;
     fa-floppy-o,
     fa-history
   ),
+  (84px, 75px, 90px, 77px, 50px, 72px, 70px, 91px),
   (fa-list-alt, fa-retweet, fa-shield, fa-unlock),
-  144px
+  144px,
+  $guest-actions
 );
 @include row(
   "#content > [id^='PVE-node-Config']",
   (fa-book, fa-terminal, fa-cogs, fa-refresh, fa-shield, fa-hdd-o),
+  (84px, 53px, 86px, 92px, 87px, 73px),
   (
     fa-search,
     fa-sticky-note-o,
@@ -467,7 +609,10 @@ $item: 33px;
     fa-list-alt,
     fa-support
   ),
-  152px
+  152px,
+  (
+    "": 220px,
+  )
 );
 @include row(
   "#content > [id^='PVE-dc-Config']",
@@ -481,6 +626,7 @@ $item: 33px;
     fa-shield,
     fa-server
   ),
+  (84px, 67px, 72px, 70px, 118px, 93px, 88px, 84px),
   (
     fa-sticky-note-o,
     fa-gear,
@@ -494,6 +640,9 @@ $item: 33px;
     fa-comments-o
   ),
   165px,
+  (
+    "": 72px,
+  ),
   (
     fa-server: (
       fa-ceph,
