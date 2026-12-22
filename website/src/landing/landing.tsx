@@ -122,8 +122,7 @@ function Footer() {
   return (
     <footer className="flex flex-col justify-between gap-4 border-t border-(--hairline) py-8 text-sm text-(--subtle) sm:flex-row">
       <p className="max-w-md text-pretty">
-        An unofficial, personal project under the MIT license. Not affiliated
-        with Proxmox Server Solutions GmbH.
+        Not affiliated with Proxmox Server Solutions GmbH.
       </p>
       <nav aria-label="Footer" className="flex gap-5">
         <a className="hover:text-(--text)" href="/docs">
