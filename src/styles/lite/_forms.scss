@@ -408,6 +408,41 @@ $groups: (
       width: auto !important;
     }
   }
+  // A box with a name of its own as well, such as the next guest ID's Unique: the name above, as
+  // a field's, and the box with its words under it, which wrap.
+  #{$item}.x-form-type-checkbox:has(.x-form-cb-label:not(:empty)):has(
+      > .x-form-item-label .x-form-item-label-text:not(:empty)
+    ) {
+    flex-direction: column;
+    align-items: stretch;
+    > .x-form-item-label {
+      @include type(14px, 500, 21px);
+    }
+    .x-form-item-body,
+    .x-form-cb-wrap,
+    .x-form-cb-wrap-inner {
+      width: auto !important;
+      min-width: 0 !important;
+      height: auto !important;
+    }
+    .x-form-cb-wrap-inner {
+      align-items: flex-start !important;
+      > .x-form-cb {
+        margin-top: 3px !important;
+      }
+    }
+    .x-form-cb-label {
+      white-space: normal !important;
+    }
+  }
+  // A hint after the boxes, as the userscript has it, without the room of its empty name.
+  #{$item}:is(.pmx-hint, :has(.pmx-hint)) {
+    order: 450;
+    flex-basis: 100%;
+    > .x-form-item-label:has(.x-form-item-label-text:empty) {
+      display: none !important;
+    }
+  }
   // The two columns, woven together: the first field of each, then the second, and so on.
   @include weave("", 100, 300);
   // Group titles and the advanced options' title: a full row with a rule above.
@@ -1151,7 +1186,10 @@ $ct-net: "#{$step}[id^='pveLxcNetworkInputPanel'] > .x-panel-bodyWrap > .x-panel
 
 // Proxmox 9.3's Add storage wizard opens on a list of storage types, 960 by 760 in stock. The
 // userscript makes it 760 by 600: every Ext box between the window and the list fills it again.
-$storage: "#{$wizard}[id^='pveStorageAddWizard']";
+// The SAN page's shared LVM wizard opens on its own steps, laid out by Ext at the stock size,
+// so it keeps that size.
+$types: ".x-tabpanel-child[id^='pveStorageTypeList']";
+$storage: "#{$wizard}[id^='pveStorageAddWizard']:has(#{$types})";
 #{$storage} {
   width: 760px !important;
   > .x-window-bodyWrap > .x-window-body {
@@ -1186,7 +1224,6 @@ $storage: "#{$wizard}[id^='pveStorageAddWizard']";
   }
 }
 // The type list: the search field, then the types in a card that scrolls.
-$types: ".x-tabpanel-child[id^='pveStorageTypeList']";
 #{$storage} #{$types} {
   box-sizing: border-box;
   height: 100% !important;

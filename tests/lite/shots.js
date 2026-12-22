@@ -234,6 +234,42 @@ const SHOTS_BY_NAME = {
     await click("OpenID Connect Server", "body", ".x-menu-item");
     await sleep(900);
   },
+  "san-iscsi": async () => {
+    await go("root", "san");
+    await click("Add shared LVM");
+    await click("iSCSI", "body", ".x-menu-item");
+    await sleep(1200);
+  },
+  "san-fc": async () => {
+    await go("root", "san");
+    await click("Add shared LVM");
+    await click("Fibre Channel", "body", ".x-menu-item");
+    await sleep(1500);
+  },
+  "ha-add": async () => {
+    await go("root", "ha");
+    const spot = await run(() =>
+      [...document.querySelectorAll("#content .x-btn")]
+        .filter(CR.shown)
+        .filter((b) => b.innerText.trim() === "Add")
+        .at(-1)
+        ?.getBoundingClientRect()
+        .toJSON()
+    );
+    await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
+    await sleep(1000);
+  },
+  "dc-nextid": async () => {
+    await go("root", "options");
+    await run(() => {
+      const grid = CR.grids()[0];
+      grid
+        .getSelectionModel()
+        .select(grid.getStore().findExact("key", "next-id"));
+      grid.run_editor?.();
+    });
+    await sleep(900);
+  },
   "token-add": async () => {
     await go("root", "apitokens");
     await click("Add");

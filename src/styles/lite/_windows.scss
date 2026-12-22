@@ -300,3 +300,33 @@ $any: ".x-window:not(.x-toast)";
     margin: 0 !important;
   }
 }
+
+// Hints and warnings, as the userscript draws them: amber words on a soft amber card. Ext
+// measures the card with this padding, so the fields after it move down to make room.
+.x-window .pmx-hint {
+  box-sizing: border-box;
+  padding: 8px 12px !important;
+  border-radius: 8px;
+  background: var(--warning-tint) !important;
+  color: var(--text-warning) !important;
+  @include type(13px, 400, 19px);
+  .pmx-hint {
+    padding: 0 !important;
+    background: none !important;
+  }
+  .x-form-display-field {
+    color: inherit !important;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  a {
+    color: inherit !important;
+  }
+}
+// "Note:" and "Tip:" before a line lose their yellow highlight.
+.x-window span.pmx-hint {
+  padding: 0 !important;
+  border-radius: 0;
+  background: none !important;
+  font-weight: 500;
+}
