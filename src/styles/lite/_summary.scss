@@ -548,6 +548,10 @@ $no-bar: ':has(.x-progress[style*="display: none"])';
     .x-title-text {
       display: contents !important;
     }
+    // Until the status loads, the title is a bare "Status", which would take a free cell.
+    .x-title-text {
+      font-size: 0 !important;
+    }
     &::before {
       content: "VM details";
       z-index: 1;

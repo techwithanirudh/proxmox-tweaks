@@ -79,7 +79,9 @@ html:has(input[name="saveusername"]) > head {
     text-align: left;
   }
 }
-#{$body} {
+// The dialog rules pad a form's body 18px at the sides through :is() with the wizard, which
+// outweighs this selector; :not(#_) adds an id's weight so the fields line up with the title.
+#{$body}:not(#_) {
   padding: 0 !important;
   border-radius: 0;
   background: none;
