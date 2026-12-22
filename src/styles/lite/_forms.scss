@@ -240,6 +240,23 @@ $groups: (
       }
     }
   }
+  // A field that turns into plain text once saved, such as a token's user: Ext sizes its parts
+  // to nothing, so they fill the field, under the field's one label.
+  .x-form-fieldcontainer > .x-form-item-body > [id$="-containerEl"] {
+    width: 100% !important;
+    > .x-field#{$shown} {
+      display: block !important;
+      width: 100% !important;
+      margin: 0 !important;
+      > .x-form-item-label {
+        display: none !important;
+      }
+      > .x-form-item-body {
+        display: block !important;
+        width: 100% !important;
+      }
+    }
+  }
   // The checkboxes start a line of their own: a box with no height, drawn by a box that gave up
   // its own, ends the line of fields. Rows are spaced by the fields' own margins, not a gap, so
   // the empty line adds no space.
@@ -254,6 +271,7 @@ $groups: (
     order: 739;
   }
   :is(#{$wrappers})#{$hidden}:not(.x-form-item *),
+  .x-menu-item-separator,
   hr {
     display: none !important;
   }
@@ -443,6 +461,69 @@ $groups: (
     }
     #{$item}:has(:is([name="rate"], [name="mtu"], [name="queues"])) {
       flex-basis: calc((100% - 32px) / 3);
+    }
+  }
+  // A guest's addresses, after its other fields: each version's mode as one row, its name and
+  // then its radios, and under it the address and gateway side by side.
+  &:has(#{$item} [name="ipv4mode"]) {
+    $modes: ".x-panel:has(> .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target > .x-form-type-radio)";
+    #{$modes}#{$shown} {
+      order: 121;
+      flex: 1 1 100%;
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      display: block !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 0 20px !important;
+      > .x-panel-bodyWrap,
+      > .x-panel-bodyWrap > .x-panel-body,
+      > .x-panel-bodyWrap > .x-panel-body > .x-box-inner {
+        display: contents !important;
+      }
+      .x-box-target {
+        position: static !important;
+        display: flex !important;
+        align-items: baseline;
+        gap: 20px;
+        width: auto !important;
+        height: auto !important;
+        > * {
+          position: static !important;
+          order: 0 !important;
+          flex: none !important;
+          width: auto !important;
+          height: auto !important;
+          margin: 0 !important;
+        }
+        .x-form-item-label {
+          display: none !important;
+        }
+        // Each radio's words on the line of the version's name, the dot in their middle.
+        .x-form-cb-label {
+          margin-top: 0 !important;
+        }
+        .x-form-radio {
+          margin-top: 3px !important;
+        }
+        > :not(.x-form-item) {
+          margin-right: 4px !important;
+          color: var(--text);
+          font:
+            500 14px / 21px "Blank Colon",
+            $sans;
+        }
+      }
+    }
+    #{$modes}:has([name="ipv6mode"]) {
+      order: 124;
+    }
+    @each $name, $at in (ip: 122, gw: 123, ip6: 125, gw6: 126) {
+      #{$item}:has([name="#{$name}"]) {
+        order: $at !important;
+        flex-basis: calc(50% - 8px);
+      }
     }
   }
   // Start and shutdown: the box on a line of its own, the three fields in thirds.

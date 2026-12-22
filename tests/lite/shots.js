@@ -197,6 +197,34 @@ const SHOTS_BY_NAME = {
   "dc-notes": () => go("root", "notes"),
   "dc-replication": () => go("root", "replication"),
   "dc-tokens": () => go("root", "apitokens"),
+  "ct-net-edit": async () => {
+    await go("lxc/102", "network");
+    await run(() => {
+      const grid = CR.grids()[0];
+      grid.getSelectionModel().select(0);
+    });
+    await click("Edit");
+    await sleep(900);
+  },
+  "notes-edit": async () => {
+    await go("root", "notes");
+    await click("Edit");
+    await sleep(700);
+  },
+  "token-add": async () => {
+    await go("root", "apitokens");
+    await click("Add");
+    await sleep(700);
+  },
+  "token-edit": async () => {
+    await go("root", "apitokens");
+    await run(() => {
+      const grid = CR.grids()[0];
+      grid.getSelectionModel().select(0);
+    });
+    await click("Edit");
+    await sleep(900);
+  },
   "dc-tfa": () => go("root", "tfa"),
   "dc-groups": () => go("root", "groups"),
   "dc-pools": () => go("root", "pools"),

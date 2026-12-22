@@ -284,3 +284,19 @@ $any: ".x-window:not(.x-toast)";
   ) {
   @include raised(var(--danger));
 }
+
+// A window that is one text box, such as notes: Proxmox leaves 10px under the box and 18px at
+// its sides, so 8px moves from above it to below, and the box keeps its height.
+.x-window
+  > .x-window-bodyWrap
+  > .x-window-body
+  > .x-fit-item
+  > .x-panel-bodyWrap
+  > .x-panel-body
+  > .x-autocontainer-outerCt
+  > .x-autocontainer-innerCt:has(> .x-form-item:only-child .x-form-textarea) {
+  padding: 2px 10px 18px !important;
+  > .x-form-item {
+    margin: 0 !important;
+  }
+}
