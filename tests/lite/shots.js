@@ -410,6 +410,15 @@ const SHOTS_BY_NAME = {
   "dc-ha-fencing": () => go("root", "ha-fencing"),
   "dc-cputypes": () => go("root", "cputypes"),
   "dc-directories": () => go("root", "directories"),
+  "sdnfw-picked": async () => {
+    await go("root", "sdnfirewall");
+    await run(() => {
+      Ext.ComponentQuery.query("pveSDNFirewallVnetView")[0]
+        .getSelectionModel()
+        .select(0);
+    });
+    await sleep(1200);
+  },
   "token-add": async () => {
     await go("root", "apitokens");
     await click("Add");

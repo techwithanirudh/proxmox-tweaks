@@ -117,6 +117,7 @@ const SHOTS = [
     "dc-ha-fencing",
     "dc-cputypes",
     "dc-directories",
+    "sdnfw-picked",
     "notes-edit",
     "token-add",
     "token-edit",
