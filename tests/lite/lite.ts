@@ -93,6 +93,8 @@ const SHOTS = [
     "dc-nextid",
     "user-edit",
     "bulk-start",
+    "dots-dc",
+    "dots-ct",
     "notes-edit",
     "token-add",
     "token-edit",

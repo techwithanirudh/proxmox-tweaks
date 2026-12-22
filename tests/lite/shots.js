@@ -291,6 +291,40 @@ const SHOTS_BY_NAME = {
     });
     await sleep(1500);
   },
+  // The datacenter's "…" menu of bulk actions, by the tabs.
+  "dots-dc": async () => {
+    await go("root", "summary");
+    const spot = await run(() =>
+      [...document.querySelectorAll(".x-btn")]
+        .filter(CR.shown)
+        .map((b) => [b, b.getBoundingClientRect()])
+        .filter(
+          ([b, r]) =>
+            r.top > 40 &&
+            r.top < 130 &&
+            r.width < 60 &&
+            !b.innerText.trim() &&
+            !b.querySelector(".fa-question-circle")
+        )
+        .sort((a, b) => b[1].left - a[1].left)[0]?.[1]
+        .toJSON()
+    );
+    await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
+    await sleep(700);
+  },
+  "dots-ct": async () => {
+    await go("lxc/102", "summary");
+    await sleep(800);
+    const spot = await run(() =>
+      [...document.querySelectorAll(".x-btn")]
+        .filter(CR.shown)
+        .find((b) => b.nextElementSibling?.querySelector(".fa-question-circle"))
+        ?.getBoundingClientRect()
+        .toJSON()
+    );
+    await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
+    await sleep(700);
+  },
   "token-add": async () => {
     await go("root", "apitokens");
     await click("Add");
