@@ -1,5 +1,11 @@
 # proxmox-tweaks
 
+## v0.7.6
+
+### Improved and fixed
+
+- Fixed 17 small layout faults in Proxmox's windows. Notes sit in one box instead of two pieces, units like MiB/s line up with their field, long checkbox text no longer runs over the next row, and empty tag tables are hidden until you add a row. Bulk actions show every tag, the CPU type window has room for its flag names, and a question with three answers keeps Yes and No together.
+
 ## v0.7.5
 
 ### Improved and fixed
