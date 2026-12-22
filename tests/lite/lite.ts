@@ -91,6 +91,8 @@ const SHOTS = [
     "san-fc",
     "ha-add",
     "dc-nextid",
+    "user-edit",
+    "bulk-start",
     "notes-edit",
     "token-add",
     "token-edit",

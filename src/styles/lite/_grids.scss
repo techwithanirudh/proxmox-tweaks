@@ -77,11 +77,13 @@
   border-color: transparent;
 }
 .x-grid-item-over,
-.x-grid-item.x-grid-item-over {
+.x-grid-item.x-grid-item-over,
+.x-grid-with-row-lines .x-grid-item.x-grid-item-over {
   background-color: var(--row-over);
 }
 .x-grid-item-selected,
-.x-grid-item.x-grid-item-selected {
+.x-grid-item.x-grid-item-selected,
+.x-grid-with-row-lines .x-grid-item.x-grid-item-selected {
   background-color: var(--row-on);
   color: var(--text);
 }
@@ -104,6 +106,10 @@
 .x-grid-cell-row-numberer {
   border-color: var(--hairline);
   background: var(--base);
+}
+// A row's checkbox cell takes the row's colours, so a picked or hovered row is one band.
+:is(.x-grid-item-selected, .x-grid-item-over) .x-grid-cell-special {
+  background: none;
 }
 .x-grid-empty {
   color: var(--subtle);

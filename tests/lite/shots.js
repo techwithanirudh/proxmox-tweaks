@@ -270,6 +270,27 @@ const SHOTS_BY_NAME = {
     });
     await sleep(900);
   },
+  "user-edit": async () => {
+    await go("root", "users");
+    await run(() => CR.grids()[0].getSelectionModel().select(0));
+    await click("Edit");
+    await sleep(900);
+    // Away from the group field, so its list closes and its triggers show at rest.
+    await run(() => {
+      for (const p of Ext.ComponentQuery.query("pveGroupSelector"))
+        p.collapse();
+      document.activeElement?.blur();
+    });
+    await sleep(300);
+  },
+  "bulk-start": async () => {
+    await go("root", "summary");
+    await run(() => {
+      const menu = Ext.create("PVE.dc.CmdMenu");
+      menu.down("#bulkstart").handler.call(menu.down("#bulkstart"));
+    });
+    await sleep(1500);
+  },
   "token-add": async () => {
     await go("root", "apitokens");
     await click("Add");

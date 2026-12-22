@@ -330,3 +330,34 @@ $any: ".x-window:not(.x-toast)";
   background: none !important;
   font-weight: 500;
 }
+
+// Buttons inside a dialog's form, such as Clear filters or Randomize, are secondary: plain, as
+// the userscript draws them. Only the footer keeps the blue main action.
+#{$window} > .x-window-bodyWrap > .x-window-body .x-btn.x-btn-default-small {
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  .x-btn-inner,
+  .x-btn-icon-el {
+    color: var(--text);
+  }
+  &.x-btn-over {
+    background: var(--tint);
+  }
+  &.x-btn-pressed {
+    background: var(--fill);
+  }
+}
+
+// A group box that folds, such as a bulk action's filters: a chevron before its name, turned
+// while folded, instead of Ext's plus and minus.
+.x-fieldset-header .x-tool-toggle {
+  width: 16px;
+  height: 16px;
+  background: var(--subtle) !important;
+  -webkit-mask: var(--i-caret-down) center / 14px no-repeat !important; // over the close tool's x
+  mask: var(--i-caret-down) center / 14px no-repeat !important;
+  transition: rotate 0.15s;
+}
+.x-fieldset-collapsed .x-fieldset-header .x-tool-toggle {
+  rotate: -90deg;
+}

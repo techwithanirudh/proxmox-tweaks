@@ -247,7 +247,7 @@
 .x-form-date-trigger.x-form-trigger-default::after {
   @include glyph(calendar-blank, 16px);
 }
-.x-form-clear-trigger.x-form-trigger-default::after {
+:is(.x-form-clear-trigger, .pmx-clear-trigger).x-form-trigger-default::after {
   @include glyph(x, 12px);
 }
 .x-form-search-trigger.x-form-trigger-default::after {
