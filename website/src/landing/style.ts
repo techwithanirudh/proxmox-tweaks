@@ -1,4 +1,5 @@
 import { FRAME } from "./frame";
+import { PAGE } from "./pagestyle";
 
 /**
  * The userscript's tokens the site's theme.css leaves out (src/styles/theme/_tokens.scss), and its controls, ported
@@ -34,6 +35,14 @@ const CONTROLS = `
   --ring-fill: 0 0 0 1px var(--fill);
   --ring-focus: 0 0 0 1.5px color-mix(in oklab, var(--focus) 50%, transparent);
   --layer: var(--base);
+  --shadow-edge: oklch(0 0 0 / 0.12);
+  --shadow-drop: oklch(0 0 0 / 0.08);
+  --switch: oklch(0.623 0.214 259.815);
+  --switch-ring: oklch(0.546 0.245 262.881);
+  --switch-thumb: #fff;
+  --switch-thumb-off: #fff;
+  --switch-off: oklch(0.922 0 0);
+  --switch-off-ring: oklch(0.87 0 0);
 }
 .dark .lp {
   --elevated: oklch(0.12 0 0);
@@ -54,6 +63,14 @@ const CONTROLS = `
   --mask: oklch(0.1 0 0 / 0.8);
   --float: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --layer: var(--control);
+  --shadow-edge: oklch(1 0 0 / 0.1);
+  --shadow-drop: oklch(0 0 0 / 0.3);
+  --switch: oklch(0.546 0.245 262.881);
+  --switch-ring: oklch(0.623 0.214 259.815);
+  --switch-thumb: oklch(0.809 0.105 251.813);
+  --switch-thumb-off: oklch(0.17 0 0);
+  --switch-off: oklch(0.371 0 0);
+  --switch-off-ring: oklch(0.439 0 0);
 }
 .lp {
   font-feature-settings: "calt", "cv02", "cv03", "cv04";
@@ -114,6 +131,22 @@ html:not(.lp-keys) .lp :focus-visible:not(input, textarea) {
 .lp-btn.square:has(> .lp-i:first-child) {
   width: 32px;
   padding: 0;
+}
+.lp-btn.lg {
+  height: 36px;
+}
+.lp-btn.danger {
+  color: var(--text-danger);
+}
+.lp-btn:disabled {
+  background: var(--base);
+  color: color-mix(in oklab, currentColor 70%, transparent);
+  opacity: 0.5;
+  transform: none;
+  cursor: not-allowed;
+}
+.lp-btn.danger:disabled {
+  color: color-mix(in oklab, var(--text-danger) 70%, transparent);
 }
 .lp-btn.primary {
   color: #fff;
@@ -274,6 +307,23 @@ html:not(.lp-keys) .lp :focus-visible:not(input, textarea) {
 .lp-item > .lp-i {
   color: var(--subtle);
 }
+.lp-item:disabled {
+  background: none;
+  opacity: 0.4;
+}
+.lp-item.danger,
+.lp-item.danger > .lp-i {
+  color: var(--text-danger);
+}
+.lp-item.danger:is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--danger) 5%, transparent);
+}
+.lp-sep {
+  height: 1px;
+  margin: 4px -4px;
+  border: 0;
+  background: var(--hairline);
+}
 .lp-item > .end {
   margin-left: auto;
   color: var(--text);
@@ -310,6 +360,21 @@ html:not(.lp-keys) .lp :focus-visible:not(input, textarea) {
 .lp-field > .lp-i + input {
   padding-left: 8px;
 }
+.lp-field input::-webkit-search-cancel-button {
+  appearance: none;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: 8px;
+  background: var(--subtle);
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z'/%3E%3C/svg%3E") center / contain;
+}
+.lp-field input::-webkit-search-cancel-button:hover {
+  background: var(--text);
+}
 .lp-field input::placeholder {
   color: var(--placeholder);
 }
@@ -332,4 +397,4 @@ html:not(.lp-keys) .lp :focus-visible:not(input, textarea) {
 `;
 
 /** Everything the demo needs, for one <style> tag. */
-export const CSS = CONTROLS + FRAME;
+export const CSS = CONTROLS + FRAME + PAGE;

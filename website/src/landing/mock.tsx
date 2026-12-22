@@ -1,117 +1,34 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, lazy } from "react";
 
-import { byId } from "./data";
-import type { Kind, Resource } from "./data";
-import { Dialog, GroupedForm } from "./form";
+import { Actions } from "./actions";
+import type { Resource } from "./data";
 import { Icon } from "./icon";
 import { MenuButton } from "./menu";
-import { NodePage } from "./pages";
-import { ResourceSummary } from "./resource";
+import { pageName, tabsOf } from "./nav";
+import { Summary } from "./resource";
 import { Dot, QuickSearch } from "./search";
 import { Sidebar } from "./sidebar";
-import { NodeSummary } from "./summary";
-import { NODE_TABS, TabBar } from "./tabs";
-import type { Tab } from "./tabs";
+import { SpecialPage, isSpecial } from "./special";
+import { useDemo } from "./state";
+import { TabBar } from "./tabs";
 import { Tasks } from "./tasks";
+import { ToastArea } from "./toast";
 
-const GUEST_TABS: Partial<Record<Kind, string[]>> = {
-  lxc: [
-    "Summary",
-    "Console",
-    "Resources",
-    "Network",
-    "DNS",
-    "Options",
-    "Backup",
-    "Snapshots",
-  ],
-  qemu: [
-    "Summary",
-    "Console",
-    "Hardware",
-    "Cloud-Init",
-    "Options",
-    "Backup",
-    "Snapshots",
-  ],
-};
-
-const tabsOf = (item: Resource): Tab[] =>
-  item.kind === "node"
-    ? NODE_TABS
-    : (GUEST_TABS[item.kind] ?? ["Summary"]).map((name) => ({ name }));
-
-function useToast() {
-  const [toast, setToast] = useState<string | null>(null);
-  useEffect(() => {
-    if (!toast) {
-      return;
-    }
-    const timer = setTimeout(() => setToast(null), 3200);
-    return () => clearTimeout(timer);
-  }, [toast]);
-  return [toast, setToast] as const;
-}
+const PageView = lazy(() => import("./page"));
+const Windows = lazy(() => import("./window"));
 
 function Content({ item, page }: { item: Resource; page: string }) {
-  if (page !== "Summary") {
-    return <NodePage id={page} item={item} />;
+  if (page === "summary") {
+    return <Summary item={item} />;
   }
-  return item.kind === "node" ? (
-    <NodeSummary />
-  ) : (
-    <ResourceSummary item={item} />
-  );
-}
-
-function CreateDialog({
-  kind,
-  onClose,
-  onDone,
-}: {
-  kind: string;
-  onClose: () => void;
-  onDone: () => void;
-}) {
-  const ct = kind === "Create CT";
+  if (isSpecial(page)) {
+    return <SpecialPage item={item} page={page} />;
+  }
   return (
-    <Dialog
-      title={ct ? "Create container" : "Create virtual machine"}
-      action="Create"
-      onClose={onClose}
-      onDone={onDone}
-    >
-      <GroupedForm
-        groups={[
-          {
-            fields: [
-              { label: ct ? "CT ID" : "VM ID", value: ct ? "103" : "201" },
-              {
-                label: ct ? "Hostname" : "Name",
-                placeholder: ct ? "cache" : "runner",
-              },
-            ],
-          },
-          ...(ct
-            ? [
-                {
-                  fields: [
-                    { label: "Password", type: "password" },
-                    { label: "Confirm password", type: "password" },
-                  ],
-                  heading: "Sign-in",
-                },
-              ]
-            : []),
-          {
-            fields: [{ label: "Resource pool", placeholder: "prod" }],
-            folded: true,
-            heading: "Advanced",
-          },
-        ]}
-      />
-    </Dialog>
+    <Suspense fallback={null}>
+      <PageView key={`${item.id}#${page}`} id={item.id} page={page} />
+    </Suspense>
   );
 }
 
@@ -138,17 +55,22 @@ const SEPARATOR = (
 function TopBar({
   item,
   onRoot,
+  onNode,
   onCreate,
 }: {
   item: Resource;
   onRoot: () => void;
+  onNode: () => void;
   onCreate: (kind: string) => void;
 }) {
   const root = item.kind === "root";
+  const inNode = !root && item.kind !== "node" && item.kind !== "pool";
+  const crumb =
+    "flex items-center gap-1 whitespace-nowrap text-(--subtle) transition-colors duration-[120ms] hover:text-(--text)";
   const datacenter = (
     <>
       <Icon name="buildings" />
-      Datacenter
+      <span className={inNode ? "max-sm:sr-only" : ""}>Datacenter</span>
     </>
   );
   return (
@@ -160,14 +82,22 @@ function TopBar({
           </b>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={onRoot}
-              className="flex items-center gap-1 whitespace-nowrap text-(--subtle) transition-colors duration-[120ms] hover:text-(--text)"
-            >
+            <button type="button" onClick={onRoot} className={crumb}>
               {datacenter}
             </button>
             {SEPARATOR}
+            {inNode && (
+              <>
+                <button
+                  type="button"
+                  onClick={onNode}
+                  className={`${crumb} max-sm:hidden`}
+                >
+                  pt-test
+                </button>
+                <span className="flex max-sm:hidden">{SEPARATOR}</span>
+              </>
+            )}
             <b className="truncate font-medium">{item.name}</b>
           </>
         )}
@@ -194,54 +124,12 @@ function TopBar({
   );
 }
 
-function Actions({ onToast }: { onToast: (text: string) => void }) {
-  return (
-    <div className="flex shrink-0 items-center gap-2 max-sm:hidden">
-      <MenuButton
-        label="Power"
-        items={["Reboot", "Shutdown"]}
-        onPick={(what) =>
-          onToast(`${what} is off in the demo. pt-test keeps running.`)
-        }
-        className="lp-btn"
-      >
-        <Icon name="power" size={14} />
-        Power
-        <Icon name="caretDown" size={12} className="dim" />
-      </MenuButton>
-      <MenuButton
-        label="More actions"
-        items={["Bulk start", "Bulk shutdown", "Bulk migrate"]}
-        onPick={(what) => onToast(`${what} is off in the demo.`)}
-        iconOnly
-        className="lp-btn square"
-      >
-        <Icon name="dots" size={14} />
-      </MenuButton>
-    </div>
-  );
-}
-
-/** The restyled node page, live: tree, quick search, tabs and menus, meters and charts. */
-export function Mock() {
-  const [selected, setSelected] = useState("pt-test");
-  const [page, setPage] = useState("Summary");
-  const [dialog, setDialog] = useState<string | null>(null);
-  const [toast, setToast] = useToast();
-  const item = byId(selected) ?? {
-    id: "root",
-    kind: "root" as const,
-    name: "Datacenter",
-  };
-  const select = (id: string) => {
-    setSelected(id);
-    setPage("Summary");
-  };
-
+function Window() {
+  const { item, page, open, opened, select, show } = useDemo();
   return (
     <div className="relative flex h-full min-h-0 bg-(--canvas) text-(--text)">
       <Sidebar
-        selected={selected}
+        selected={item.id}
         onSelect={select}
         onSearch={(found) => select(found.id)}
       />
@@ -249,43 +137,40 @@ export function Mock() {
         <TopBar
           item={item}
           onRoot={() => select("root")}
-          onCreate={setDialog}
+          onNode={() => select("pt-test")}
+          onCreate={(name) =>
+            show({ guest: name === "Create VM" ? "VM" : "CT", kind: "create" })
+          }
         />
         <div className="border-b border-(--line) p-3 md:hidden">
           <QuickSearch onPick={(found) => select(found.id)} />
         </div>
         <div className="flex h-[58px] shrink-0 items-center justify-between gap-6 border-b border-(--line) px-6">
-          <TabBar tabs={tabsOf(item)} page={page} onSelect={setPage} />
-          {item.kind === "node" && <Actions onToast={setToast} />}
+          <TabBar tabs={tabsOf(item)} page={page} onSelect={open} />
+          <Actions item={item} />
         </div>
         <section
           className="min-h-0 flex-1 [scrollbar-width:none] overflow-auto"
-          aria-label={`${item.name}: ${page}`}
+          aria-label={`${item.name}: ${pageName(item, page)}`}
         >
           <Content item={item} page={page} />
         </section>
         <Tasks />
       </div>
-      {dialog && (
-        <CreateDialog
-          kind={dialog}
-          onClose={() => setDialog(null)}
-          onDone={() => {
-            setDialog(null);
-            setToast("Nothing was created. This is a demo.");
-          }}
-        />
+      {opened && (
+        <Suspense fallback={null}>
+          <Windows />
+        </Suspense>
       )}
-      <div
-        role="status"
-        className="pointer-events-none absolute right-4 bottom-4 z-50"
-      >
-        {toast && (
-          <p className="lp-pop rounded-lg bg-(--layer) px-3.5 py-2.5 text-sm shadow-[var(--ring),var(--float)]">
-            {toast}
-          </p>
-        )}
-      </div>
     </div>
+  );
+}
+
+/** The restyled interface, live: tree, quick search, every tab and page, menus, meters and charts. */
+export function Mock() {
+  return (
+    <ToastArea>
+      <Window />
+    </ToastArea>
   );
 }

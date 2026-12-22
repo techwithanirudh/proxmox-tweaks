@@ -77,6 +77,8 @@ function cancelButton(win: any, stock: any, main: any) {
 function actionButton(win: any, button: any, isMain: boolean) {
   const words = wordsFor(win);
   const text = textOf(button);
+  const submit =
+    typeof words?.submit === "function" ? words.submit(win) : words?.submit;
   const primary =
     (isMain && !words?.readOnly) || (isWizard(win) && button.itemId === "next");
   const danger =
@@ -86,9 +88,7 @@ function actionButton(win: any, button: any, isMain: boolean) {
     cls: primary ? look : "pt-dlg-plain",
     iconCls: button.isComponent ? undefined : "",
     text:
-      isMain && words?.submit
-        ? words.submit
-        : say(CLEARER[text] ?? sentence(text), text),
+      isMain && submit ? submit : say(CLEARER[text] ?? sentence(text), text),
   });
 }
 

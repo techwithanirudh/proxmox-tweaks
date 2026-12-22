@@ -2,11 +2,12 @@
 import { useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
-import { RESOURCES, TAG_COLORS, TYPE_NAMES } from "./data";
+import { TAG_COLORS, TYPE_NAMES } from "./data";
 import type { Kind, Resource } from "./data";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { useOutside } from "./menu";
+import { useDemo } from "./state";
 
 export const KIND_ICONS: Record<Kind, IconName> = {
   lxc: "cube",
@@ -99,6 +100,53 @@ function Row({
   );
 }
 
+function Results({
+  base,
+  inline,
+  query,
+  found,
+  at,
+  onHover,
+  onPick,
+}: {
+  base: string;
+  inline: boolean;
+  query: string;
+  found: Resource[];
+  at: number;
+  onHover: (index: number) => void;
+  onPick: (item: Resource) => void;
+}) {
+  return (
+    <ul
+      id={`${base}-list`}
+      role="listbox"
+      aria-label="Results"
+      className={
+        inline
+          ? "lp-fade mt-2 flex min-h-0 flex-1 [scrollbar-width:none] flex-col overflow-auto overscroll-contain px-4 pb-4 sm:px-5 sm:pb-5"
+          : "lp-menu lp-fade top-[calc(100%+2px)] left-0 flex max-h-[360px] w-[min(400px,80vw)] flex-col overflow-auto"
+      }
+    >
+      {found.map((item, i) => (
+        <Row
+          key={item.id}
+          id={`${base}-${item.id}`}
+          item={item}
+          on={i === at}
+          onHover={() => onHover(i)}
+          onPick={() => onPick(item)}
+        />
+      ))}
+      {found.length === 0 && (
+        <li className="px-2 py-1.5 text-sm text-(--subtle)">
+          Nothing matches “{query}”.
+        </li>
+      )}
+    </ul>
+  );
+}
+
 /** The sidebar's quick search: every guest, storage and network, with its type and a status dot. */
 export function QuickSearch({
   inline = false,
@@ -112,7 +160,8 @@ export function QuickSearch({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(inline);
   const [at, setAt] = useState(0);
-  const found = RESOURCES.filter((item) => matches(item, query));
+  const { resources } = useDemo();
+  const found = resources.filter((item) => matches(item, query));
   const shown = inline || open;
   useOutside(root, open && !inline, () => setOpen(false));
 
@@ -133,7 +182,11 @@ export function QuickSearch({
     if (step && found.length) {
       event.preventDefault();
       setOpen(true);
-      setAt((at + step + found.length) % found.length);
+      const next = (at + step + found.length) % found.length;
+      setAt(next);
+      document
+        .querySelector(`#${CSS.escape(`${base}-${found[next]?.id}`)}`)
+        ?.scrollIntoView({ block: "nearest" });
     } else if (event.key === "Enter") {
       pick(found[at]);
     } else if (event.key === "Escape" && !inline) {
@@ -142,8 +195,10 @@ export function QuickSearch({
   };
 
   return (
-    <div ref={root} className="relative">
-      <label className="lp-field h-9">
+    <div ref={root} className={inline ? "flex h-full flex-col" : "relative"}>
+      <label
+        className={`lp-field h-9 flex-none ${inline ? "mx-4 mt-4 sm:mx-5 sm:mt-5" : ""}`}
+      >
         <Icon name="search" size={18} />
         <input
           type="text"
@@ -168,32 +223,15 @@ export function QuickSearch({
         />
       </label>
       {shown && (
-        <ul
-          id={`${base}-list`}
-          role="listbox"
-          aria-label="Results"
-          className={
-            inline
-              ? "mt-2 flex flex-col"
-              : "lp-menu lp-fade top-[calc(100%+2px)] left-0 flex max-h-[360px] w-[min(400px,80vw)] flex-col overflow-auto"
-          }
-        >
-          {found.map((item, i) => (
-            <Row
-              key={item.id}
-              id={`${base}-${item.id}`}
-              item={item}
-              on={i === at}
-              onHover={() => setAt(i)}
-              onPick={() => pick(item)}
-            />
-          ))}
-          {found.length === 0 && (
-            <li className="px-2 py-1.5 text-sm text-(--subtle)">
-              Nothing matches “{query}”.
-            </li>
-          )}
-        </ul>
+        <Results
+          base={base}
+          inline={inline}
+          query={query}
+          found={found}
+          at={at}
+          onHover={setAt}
+          onPick={pick}
+        />
       )}
     </div>
   );

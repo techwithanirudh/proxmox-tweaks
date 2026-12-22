@@ -1,38 +1,50 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-const BANNER = [
-  "Linux pt-test 7.0.14-35-pve #1 SMP PREEMPT_DYNAMIC PMX 7.0.14-35 x86_64",
+const NODE = "pt-test";
+
+const DEBIAN = [
+  "Linux pt-test 7.0.14-35-pve #1 SMP PREEMPT_DYNAMIC PMX 7.0.14-35 (2026-12-14T19:49Z) x86_64",
   "",
-  "This is a demo with sample data. Try pveversion, uptime, pct list or qm list.",
+  "This is a demo with sample data. Type help to see what it answers.",
   "",
 ];
 
-const ANSWERS: Record<string, string[]> = {
-  help: ["Commands in this demo: pveversion, uptime, pct list, qm list, clear"],
-  hostname: ["pt-test"],
+const alpine = (host: string) => [
+  "Welcome to Alpine Linux 3.23",
+  `Kernel 7.0.14-35-pve on an x86_64 (${host})`,
+  "",
+];
+
+const NODE_ANSWERS: Record<string, string[]> = {
+  help: ["pveversion, uptime, pct list, qm list, hostname, whoami, clear"],
   "pct list": [
     "VMID       Status     Lock         Name",
     "100        running                 web",
     "101        running                 db",
-    "102        stopped                 made-here",
+    "102        running                 made-here",
   ],
   pveversion: [
     "pve-manager/9.3.1/4cbab754a7da645d (running kernel: 7.0.14-35-pve)",
   ],
   "qm list": [
     "      VMID NAME                 STATUS     MEM(MB)    BOOTDISK(GB) PID",
-    "       200 builder              running    2048              32.00 1187",
+    "       200 builder              stopped    128                1.00 0",
   ],
-  uptime: [" 02:56:12 up  5:09,  1 user,  load average: 0.69, 0.66, 0.68"],
-  whoami: ["root"],
+  uptime: [" 11:56:12 up 18:56,  1 user,  load average: 0.70, 0.49, 0.41"],
 };
 
-const PROMPT = "root@pt-test:~# ";
+const GUEST_ANSWERS: Record<string, string[]> = {
+  "cat /etc/alpine-release": ["3.23.0"],
+  help: ["uptime, cat /etc/alpine-release, hostname, whoami, clear"],
+  uptime: [" 11:56:12 up 18:58,  load average: 0.02, 0.01, 0.00"],
+};
 
-/** The node's shell, with a handful of commands that answer from the sample data. */
-export function Terminal() {
-  const [lines, setLines] = useState(BANNER);
+/** The console, edge to edge as Proxmox shows it, with a handful of commands that answer from the sample data. */
+export function Terminal({ host = NODE }: { host?: string }) {
+  const node = host === NODE;
+  const prompt = node ? `root@${host}:~# ` : `${host}:~# `;
+  const [lines, setLines] = useState(node ? DEBIAN : alpine(host));
   const [input, setInput] = useState("");
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -51,12 +63,15 @@ export function Terminal() {
       setLines([]);
       return;
     }
-    const answer =
-      ANSWERS[command] ??
-      (command
-        ? [`${command}: command not found. Type help to see the commands.`]
-        : []);
-    setLines([...lines, PROMPT + command, ...answer]);
+    const answers: Record<string, string[]> = {
+      hostname: [host],
+      whoami: ["root"],
+      ...(node ? NODE_ANSWERS : GUEST_ANSWERS),
+    };
+    const unknown = command
+      ? [`${command}: command not found. Type help to see the commands.`]
+      : [];
+    setLines([...lines, prompt + command, ...(answers[command] ?? unknown)]);
   };
 
   return (
@@ -64,11 +79,11 @@ export function Terminal() {
     // biome-ignore lint/a11y/useKeyWithClickEvents: as above
     <div
       ref={box}
-      onClick={() => field.current?.focus()}
-      className="h-full overflow-auto rounded-lg bg-[oklch(0.13_0_0)] p-4 font-mono text-[12.5px] leading-5 text-[oklch(0.9_0_0)] ring ring-(--line)"
+      onClick={() => field.current?.focus({ preventScroll: true })}
+      className="h-full overflow-auto bg-black p-1 font-mono text-[15px] leading-[18px] text-white"
     >
       {lines.map((line, i) => (
-        <div key={`${i}-${line}`} className="min-h-5 whitespace-pre-wrap">
+        <div key={`${i}-${line}`} className="min-h-[18px] whitespace-pre-wrap">
           {line}
         </div>
       ))}
@@ -79,17 +94,16 @@ export function Terminal() {
           run();
         }}
       >
-        <span className="whitespace-pre text-[oklch(0.8_0.15_150)]">
-          {PROMPT}
-        </span>
+        <span className="whitespace-pre">{prompt}</span>
         <input
           ref={field}
           aria-label="Shell command"
+          autoCapitalize="off"
           autoComplete="off"
           spellCheck={false}
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent caret-[oklch(0.9_0_0)] outline-none"
+          className="min-w-0 flex-1 bg-transparent caret-white outline-none [caret-shape:block]"
         />
       </form>
     </div>

@@ -4,44 +4,12 @@ import type { KeyboardEvent } from "react";
 
 import { Icon } from "./icon";
 import { Menu, useOutside } from "./menu";
+import { pagesOf } from "./nav";
+import type { Tab } from "./nav";
 import { usePlate } from "./segmented";
 
-export interface Tab {
-  name: string;
-  pages?: string[];
-}
-
-/** A node's tabs, as the script groups them: the second sidebar's pages behind five menus. */
-export const NODE_TABS: Tab[] = [
-  { name: "Summary" },
-  { name: "Shell" },
-  {
-    name: "System",
-    pages: [
-      "Services",
-      "Network",
-      "Certificates",
-      "DNS",
-      "Hosts",
-      "Options",
-      "Time",
-      "System log",
-    ],
-  },
-  { name: "Updates", pages: ["Available updates", "Repositories"] },
-  { name: "Firewall", pages: ["Rules", "Options", "Log"] },
-  { name: "Disks", pages: ["Overview", "LVM", "LVM-Thin", "Directory", "ZFS"] },
-  {
-    name: "More",
-    pages: ["Search", "Notes", "Replication", "Task history", "Subscription"],
-  },
-];
-
-/** A page's id: the tab name, or "Tab/Page" for a page behind a menu. */
-export const pageId = (tab: string, page?: string) =>
-  page ? `${tab}/${page}` : tab;
-
-export const pageTitle = (id: string) => id.split("/").at(-1) ?? id;
+/** What a menu needs to its right, so one near the edge of a phone stays on it. */
+const MENU_ROOM = 190;
 
 /** Arrow keys, Home and End move along the tabs, and open a plain tab as they reach it (src/scripts/shell/slider.ts). */
 function moveAlong(
@@ -67,8 +35,8 @@ function moveAlong(
   event.preventDefault();
   next.focus();
   const tab = tabs.find((item) => item.name === next.dataset.tab);
-  if (tab && !tab.pages) {
-    onSelect(tab.name);
+  if (tab?.id) {
+    onSelect(tab.id);
   }
 }
 
@@ -120,7 +88,8 @@ export function TabBar({
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<{ name: string; left: number } | null>(null);
-  const chosen = page.split("/")[0] ?? page;
+  const chosen =
+    tabs.find((tab) => pagesOf(tab).some(([id]) => id === page))?.name ?? "";
   usePlate(track, chosen);
   const close = (refocus = false) => {
     if (refocus && open) {
@@ -133,16 +102,19 @@ export function TabBar({
   useOutside(root, open !== null, () => setOpen(null));
 
   const toggle = (tab: Tab, button: HTMLElement) => {
-    if (!tab.pages) {
+    if (tab.id) {
       setOpen(null);
-      onSelect(tab.name);
+      onSelect(tab.id);
       return;
     }
     const bar = track.current;
-    const left =
+    const start = root.current?.getBoundingClientRect().left ?? 0;
+    const left = Math.min(
       button.offsetLeft +
-      (bar?.offsetLeft ?? 0) -
-      (bar?.parentElement?.scrollLeft ?? 0);
+        (bar?.offsetLeft ?? 0) -
+        (bar?.parentElement?.scrollLeft ?? 0),
+      window.innerWidth - start - MENU_ROOM
+    );
     setOpen(open?.name === tab.name ? null : { left, name: tab.name });
   };
 
@@ -172,10 +144,10 @@ export function TabBar({
         <Menu
           label={open.name}
           items={(tabs.find((tab) => tab.name === open.name)?.pages ?? []).map(
-            (name) => ({ key: pageId(open.name, name), label: name })
+            ([key, label]) => ({ key, label })
           )}
           current={page}
-          style={{ left: open.left }}
+          style={{ left: open.left, minWidth: 144 }}
           onClose={close}
           onPick={(id) => {
             setOpen(null);

@@ -3,12 +3,14 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { asset } from "../components/asset";
-import { TREE_ORDER, byId } from "./data";
+import { treeOf } from "./data";
 import type { Resource } from "./data";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { MenuButton } from "./menu";
 import { Dot, KIND_ICONS, QuickSearch, Tags } from "./search";
+import { useDemo } from "./state";
+import { useToast } from "./toast";
 
 /** Proxmox's own logo, sized and recolored for dark mode as the script does (sidebar/_sidebar.scss). */
 export function Wordmark() {
@@ -117,7 +119,8 @@ function Tree({
 }) {
   const [root, setRoot] = useState(true);
   const [node, setNode] = useState(true);
-  const prod = byId("prod");
+  const { resources } = useDemo();
+  const prod = resources.find((item) => item.id === "prod");
   return (
     <ul className="lp-tree">
       <Row
@@ -143,18 +146,15 @@ function Tree({
             </span>
           </Row>
           {node &&
-            TREE_ORDER.map((id) => {
-              const item = byId(id);
-              return item ? (
-                <Leaf
-                  key={id}
-                  item={item}
-                  depth={2}
-                  selected={selected}
-                  onSelect={onSelect}
-                />
-              ) : null;
-            })}
+            treeOf(resources).map((item) => (
+              <Leaf
+                key={item.id}
+                item={item}
+                depth={2}
+                selected={selected}
+                onSelect={onSelect}
+              />
+            ))}
           {prod && (
             <Leaf
               item={prod}
@@ -182,6 +182,7 @@ export function Sidebar({
   onSearch: (item: Resource) => void;
 }) {
   const [view, setView] = useState(VIEWS[0] ?? "");
+  const toast = useToast();
   return (
     <aside
       aria-label="Resources"
@@ -208,6 +209,7 @@ export function Sidebar({
         <button
           type="button"
           aria-label="Tree settings"
+          onClick={() => toast("Tree settings are off in the demo.")}
           className="lp-btn ghost sm square"
         >
           <Icon name="sliders" size={12} />
@@ -225,20 +227,22 @@ export function Sidebar({
           align="left"
           side="top"
           items={["My settings", "Password", "Two factor", "Log out"]}
-          onPick={() => {}}
+          onPick={(what) => toast(`${what} is off in the demo.`)}
           className="lp-btn ghost sm"
         >
           <Icon name="user" size={14} />
           root@pam
           <Icon name="caretUpDown" size={12} />
         </MenuButton>
-        <button
-          type="button"
+        <a
+          href="https://pve.proxmox.com/pve-docs/"
+          target="_blank"
+          rel="noreferrer"
           aria-label="Documentation"
           className="lp-btn ghost sm square"
         >
           <Icon name="book" size={12} />
-        </button>
+        </a>
       </div>
     </aside>
   );

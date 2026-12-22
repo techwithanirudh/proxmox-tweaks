@@ -5,7 +5,7 @@ interface Words {
   title: string | ((win: any) => string);
   note?: (win: any) => string;
   steps?: string[];
-  submit?: string;
+  submit?: string | ((win: any) => string);
   width?: number;
   readOnly?: boolean;
   fields?: Record<string, Record<string, unknown>>;
@@ -78,11 +78,13 @@ const WORDS: Record<string, Words> = {
       },
       vmstate: { boxLabel: "Include memory", cls: "pt-as-switch" },
     },
-    note: () =>
-      `Saves the state of ${selectedName()} so you can roll back to it.`,
+    note: (win) =>
+      win.isCreate
+        ? `Saves the state of ${selectedName()} so you can roll back to it.`
+        : "",
     order: ["snapname", "description", "vmstate"],
-    submit: "Take snapshot",
-    title: "Take snapshot",
+    submit: (win) => (win.isCreate ? "Take snapshot" : "Save"),
+    title: (win) => (win.isCreate ? "Take snapshot" : "Edit snapshot"),
   },
   "Proxmox.window.TaskProgress": {
     readOnly: true,

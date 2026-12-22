@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-import { TASKS } from "./data";
 import { Icon } from "./icon";
 import { Segmented } from "./segmented";
+import { useDemo } from "./state";
+import { keepSelection } from "./table";
 
 const TASK_COLUMNS: [name: string, width: number][] = [
   ["Start time", 152],
@@ -30,6 +31,7 @@ const shortName = (text: string) =>
   text.replace(/ - (\w)/, (_, letter: string) => ` ${letter.toLowerCase()}`);
 
 function Grid({ log }: { log: boolean }) {
+  const { tasks, show } = useDemo();
   return (
     <div className="min-h-0 flex-1 overflow-auto bg-(--base)">
       <table className="lp-grid">
@@ -46,8 +48,16 @@ function Grid({ log }: { log: boolean }) {
           </tr>
         </thead>
         <tbody>
-          {TASKS.map(([start, end, text]) => (
-            <tr key={start}>
+          {tasks.map(([start, end, text], i) => (
+            <tr
+              key={tasks.length - i}
+              onMouseDown={keepSelection}
+              onDoubleClick={() => {
+                if (!log) {
+                  show({ end, kind: "task", start, text });
+                }
+              }}
+            >
               <td className="lp-sub tabular-nums">{start}</td>
               {!log && <td className="lp-sub tabular-nums">{end}</td>}
               <td className="lp-sub">pt-test</td>
@@ -63,7 +73,16 @@ function Grid({ log }: { log: boolean }) {
                 </span>
               </td>
               <td>
-                <Icon name="caretRight" size={12} className="text-(--subtle)" />
+                {!log && (
+                  <button
+                    type="button"
+                    aria-label={`Open ${text}`}
+                    onClick={() => show({ end, kind: "task", start, text })}
+                    className="lp-btn ghost sm square text-(--subtle)"
+                  >
+                    <Icon name="caretRight" size={12} />
+                  </button>
+                )}
               </td>
             </tr>
           ))}
@@ -88,8 +107,9 @@ export function Tasks() {
     moved.current = true;
     setOpen(opened);
   };
-  const [, , newest = ""] = TASKS[0] ?? [];
-  const time = TASKS[0]?.[0].slice(7, 12) ?? "";
+  const { tasks } = useDemo();
+  const [start = "", , newest = ""] = tasks[0] ?? [];
+  const time = start.slice(7, 12);
   if (!open) {
     return (
       <section aria-label="Tasks" className="shrink-0 max-md:hidden">

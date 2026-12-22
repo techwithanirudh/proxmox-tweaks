@@ -54,7 +54,12 @@ export interface Item {
   key: string;
   label: string;
   icon?: IconName;
+  off?: boolean;
+  danger?: boolean;
 }
+
+/** A menu's row, or a line between two of them. */
+export type MenuEntry = Item | "-";
 
 /** A dropdown menu, 8px under its button. From the keyboard it focuses the first row; arrow keys, Home and End move, Escape closes. */
 export function Menu({
@@ -66,7 +71,7 @@ export function Menu({
   onClose,
 }: {
   label: string;
-  items: Item[];
+  items: MenuEntry[];
   current?: string;
   style?: CSSProperties;
   onPick: (key: string) => void;
@@ -74,7 +79,9 @@ export function Menu({
 }) {
   const list = useRef<HTMLDivElement>(null);
   const all = () => [
-    ...(list.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? []),
+    ...(list.current?.querySelectorAll<HTMLElement>(
+      "[role=menuitem]:not(:disabled)"
+    ) ?? []),
   ];
 
   useEffect(() => {
@@ -120,7 +127,10 @@ export function Menu({
       style={{ top: "calc(100% + 8px)", ...style }}
       className="lp-menu"
     >
-      {items.map((item) => {
+      {items.map((item, i) => {
+        if (item === "-") {
+          return <hr key={i} className="lp-sep" />;
+        }
         const on = item.key === current;
         return (
           <button
@@ -129,7 +139,8 @@ export function Menu({
             role="menuitem"
             tabIndex={-1}
             data-on={on}
-            className="lp-item"
+            disabled={item.off}
+            className={`lp-item ${item.danger ? "danger" : ""}`}
             onClick={() => onPick(item.key)}
           >
             {item.icon && <Icon name={item.icon} />}
@@ -157,7 +168,7 @@ export function MenuButton({
   side?: "top" | "bottom";
   iconOnly?: boolean;
   label: string;
-  items: (string | Item)[];
+  items: (string | MenuEntry)[];
   onPick: (item: string) => void;
   className: string;
   children: ReactNode;
@@ -189,7 +200,9 @@ export function MenuButton({
         <Menu
           label={label}
           items={items.map((item) =>
-            typeof item === "string" ? { key: item, label: item } : item
+            typeof item === "string" && item !== "-"
+              ? { key: item, label: item }
+              : item
           )}
           style={{
             ...(side === "top" && { bottom: "calc(100% + 8px)", top: "auto" }),

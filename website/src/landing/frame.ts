@@ -285,47 +285,21 @@ export const FRAME = `
 .lp-sub {
   color: var(--subtle);
 }
-.lp-table {
-  overflow-x: auto;
-  border-radius: 8px;
-  background: var(--base);
-  box-shadow: 0 0 0 1px var(--hairline);
+/* a page shown in a card, which has its own padding */
+.lp-bare > .lp-page {
+  height: auto;
+  padding: 2px;
 }
-.lp-table table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  line-height: 21px;
+.lp-bare .lp-banner {
+  margin-top: 0;
 }
-.lp-table th {
-  padding: 8px 12px;
-  background: var(--elevated);
-  border-bottom: 1px solid var(--fill);
-  color: var(--subtle);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
-  text-align: left;
-  white-space: nowrap;
+.lp-bare .lp-logpage {
+  padding: 2px;
 }
-.lp-table td {
-  height: 40px;
-  padding: 9px 12px;
-  white-space: nowrap;
+.lp-bare .lp-pagebar {
+  min-height: 48px;
+  padding: 0 0 16px;
 }
-.lp-table tr > :first-child {
-  padding-left: 20px;
-}
-.lp-table tr > :last-child {
-  padding-right: 20px;
-}
-.lp-table tbody tr + tr {
-  border-top: 1px solid var(--hairline);
-}
-.lp-table tbody tr:hover {
-  background: var(--row-over);
-}
-
 /* theme/_mixins.scss: scrollers fade at an edge that has more to show */
 @supports (animation-timeline: scroll()) {
   .lp-fade {
