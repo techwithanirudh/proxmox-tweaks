@@ -43,6 +43,7 @@ const FIELDS = `
 .fx-form > * { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); margin: 0; }
 .fx-label { font-weight: 500; white-space: nowrap; }
 .fx-tick + .fx-label { width: auto; font-weight: 400; cursor: pointer; }
+.fx-tick + .fx-label.tall { width: var(--w); white-space: normal; }
 .fx-tick.off + .fx-label { color: color-mix(in oklab, var(--text) 50%, transparent); cursor: default; }
 .fx-field { display: flex; align-items: center; border-radius: 8px; background: var(--control); box-shadow: var(--ring); transition: box-shadow 0.12s; }
 .fx-field:is(:focus-within, .open) { box-shadow: var(--ring-focus); }
