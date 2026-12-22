@@ -29,6 +29,9 @@ where the userscript rewrites text:
 - ss13, task status: a coloured dot before OK, an error and warnings, which go red and amber.
 - ss14, interface types: the node's Network type column, reworded, with the userscript's
   icon for the type drawn far to the left of the word, in front of the interface's name.
+- cv91 and cv92, waits: a mask's "Loading..." or "Please wait..." goes (cv91, where the style
+  draws the ring itself) or becomes the userscript's ring (cv92), a COLRv1 glyph that turns
+  once round as a hidden SPIN axis goes from 0 to 1, which the style animates.
 
 Run it after changing wording.ts, with fontTools and brotli installed:
 
@@ -48,7 +51,10 @@ from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.svgLib.path import parse_path
+from fontTools.ttLib.tables import otTables as ot
+from fontTools.ttLib.tables._f_v_a_r import Axis
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
+from fontTools.varLib.builder import buildVarData, buildVarRegionList, buildVarStore
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
@@ -105,6 +111,11 @@ NODECELLS = {"0": "\u2013", "-": "No subscription"}
 ZEROS = {"0 B": "0"}
 # A dialog's main button, which dialogs/footer.ts renames, for cv90: only the whole word.
 FOOTER = {"OK": "Save", "Finish": "Create"}
+# A mask's wait, which the userscript shows as a spinning ring with no words: cv91 drops the
+# words where the style draws the ring itself, cv92 turns them into the ring, which turns as
+# the SPIN axis goes from 0 to 1 (lite/_loading.scss animates it).
+WAITS = ["Loading...", "Please wait..."]
+RING, RING_LINE = 24, 24  # px: the ring's box, and the line the style sets it on
 # The value rewrite key-value.ts does with a regular expression.
 VALUE_EXTRA = {"1 sockets": "1 socket", "1 cores": "1 core"}
 # Table cells the userscript's table plans reword (tables/plans/*.ts), for ss17: only a phrase
@@ -354,6 +365,95 @@ def icon(font, name):
     return pen.glyph()
 
 
+def spinner(font):
+    """cv92's ring: a faint track and an arc that the SPIN axis turns once round, both in the
+    subtle colour, RING px across at the 14px a mask's words are set in. It adds the axis, and
+    returns the glyph's COLRv1 paint, its clip box and the variations the paint reads."""
+    unit = font["head"].unitsPerEm / FONT_SIZE
+    ascent, descent = font["hhea"].ascent / unit, -font["hhea"].descent / unit
+    # Half-leading puts the content area in the middle of the line: the ring's centre is the
+    # line's middle, above the baseline.
+    baseline = (RING_LINE - ascent - descent) / 2 + ascent
+    cy = (baseline - RING_LINE / 2) * unit
+    half = RING / 2
+
+    def outline(d):
+        pen = TTGlyphPen(font.getGlyphSet())
+        flat = Cu2QuPen(pen, max_err=1, reverse_direction=True)
+        parse_path(d, TransformPen(flat, (unit, 0, 0, -unit, 0, cy + half * unit)))
+        return pen.glyph()
+
+    def at(r, degrees):
+        a = math.radians(degrees)
+        return f"{half + r * math.cos(a):.3f} {half + r * math.sin(a):.3f}"
+
+    r, w = 9.5, 1
+    track = (
+        f"M {at(r + w, 0)} A {r + w} {r + w} 0 1 0 {at(r + w, 180)} A {r + w} {r + w} 0 1 0 {at(r + w, 0)} Z "
+        f"M {at(r - w, 0)} A {r - w} {r - w} 0 1 1 {at(r - w, 180)} A {r - w} {r - w} 0 1 1 {at(r - w, 0)} Z"
+    )
+    start, end = -90, 30
+    arc = (
+        f"M {at(r + w, start)} A {r + w} {r + w} 0 0 1 {at(r + w, end)} A {w} {w} 0 0 1 {at(r - w, end)} "
+        f"A {r - w} {r - w} 0 0 0 {at(r - w, start)} A {w} {w} 0 0 1 {at(r + w, start)} Z"
+    )
+    advance = round(RING * unit)
+    for name, d in (("pt.ring", track), ("pt.arc", arc)):
+        shape = outline(d)
+        shape.recalcBounds(font["glyf"])
+        font.setGlyphOrder(font.getGlyphOrder() + [name])
+        font["glyf"].glyphs[name] = shape
+        font["hmtx"].metrics[name] = (advance, shape.xMin)
+        font["gvar"].variations[name] = []
+    base = Glyph()
+    base.numberOfContours = -1
+    part = GlyphComponent()
+    part.glyphName, part.x, part.y, part.flags = "pt.ring", 0, 0, 0
+    base.components = [part]
+    font.setGlyphOrder(font.getGlyphOrder() + ["pt.spin"])
+    font["glyf"].glyphs["pt.spin"] = base
+    base.recalcBounds(font["glyf"])
+    font["hmtx"].metrics["pt.spin"] = (advance, base.xMin)
+    font["gvar"].variations["pt.spin"] = []
+
+    # The axis, hidden from font pickers, and the regions every variation store already holds,
+    # which now name it too.
+    axis = Axis()
+    axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue, axis.flags = "SPIN", 0, 0, 1, 1
+    axis.axisNameID = font["name"].addMultilingualName({"en": "Spin"}, ttFont=font, minNameID=256)
+    font["fvar"].axes.append(axis)
+    for instance in font["fvar"].instances:
+        instance.coordinates["SPIN"] = 0
+    font["avar"].segments["SPIN"] = {-1.0: -1.0, 0.0: 0.0, 1.0: 1.0}
+    for store in (font["GDEF"].table.VarStore, font["MVAR"].table.VarStore):
+        for region in store.VarRegionList.Region:
+            still = ot.VarRegionAxis()
+            still.StartCoord = still.PeakCoord = still.EndCoord = 0
+            region.VarRegionAxis.append(still)
+        store.VarRegionList.RegionAxisCount = len(font["fvar"].axes)
+    tags = [a.axisTag for a in font["fvar"].axes]
+    # A turn is two half turns, the most one rotation's angle can vary by; clockwise is negative.
+    # The rotation reads three variations, its angle and centre: only the angle moves.
+    store = buildVarStore(
+        buildVarRegionList([{"SPIN": (0, 1, 1)}], tags), [buildVarData([0], [[-16384], [0], [0]])]
+    )
+    centre = {"centerX": round(half * unit), "centerY": round(cy)}
+    solid = lambda alpha: {"Format": ot.PaintFormat.PaintSolid, "PaletteIndex": SUBTLE, "Alpha": alpha}
+    turn = lambda paint: {
+        "Format": ot.PaintFormat.PaintVarRotateAroundCenter, "Paint": paint, "angle": 0, **centre, "VarIndexBase": 0,
+    }
+    paint = {
+        "Format": ot.PaintFormat.PaintColrLayers,
+        "Layers": [
+            {"Format": ot.PaintFormat.PaintGlyph, "Glyph": "pt.ring", "Paint": solid(0.1)},
+            turn(turn({"Format": ot.PaintFormat.PaintGlyph, "Glyph": "pt.arc", "Paint": solid(1.0)})),
+        ],
+    }
+    ring = font["glyf"].glyphs["pt.ring"]
+    clip = (ring.xMin, ring.yMin, ring.xMax, ring.yMax)
+    return paint, clip, store
+
+
 def schedules(glyph, seq):
     """ss10 and ss09: a backup job's schedule and next run, worded as the userscript does."""
     space, colon, hyphen = glyph[" "], glyph[":"], glyph["-"]
@@ -567,7 +667,15 @@ def main():
     printable = [glyph[chr(c)] for c in range(32, 127) if chr(c) in glyph]
     red = [tint(g, TEXT_DANGER) for g in printable]
     amber = [tint(g, TEXT_WARNING) for g in printable]
-    font["COLR"] = buildCOLR({n: [(base, entry)] for n, (base, entry) in paint.items()}, version=0)
+    ring, clip, store = spinner(font)
+    font["COLR"] = buildCOLR(
+        {**{n: [(base, entry)] for n, (base, entry) in paint.items()}, "pt.spin": ring},
+        glyphMap=font.getReverseGlyphMap(),
+        clipBoxes={"pt.spin": clip},
+    )
+    # Given the store, buildCOLR would write the coloured words as COLRv1 too, which fewer
+    # browsers draw: they stay COLRv0 layers, and only the ring reads the store.
+    font["COLR"].table.VarStore = store
     font["CPAL"] = buildCPAL(palettes())
 
     def painted(text):
@@ -752,6 +860,14 @@ def main():
         "feature ss14 { lookup TCOLLAPSE; lookup EXPAND; } ss14;",
         "feature ss11 { lookup UNBRACKET; } ss11;",
         "feature cv90 { lookup FCOLLAPSE; lookup EXPAND; } cv90;",
+        "lookup UNWAIT {",
+        *(f"  sub {seq(w)} by pt.none;" for w in WAITS),
+        "} UNWAIT;",
+        "lookup WAIT {",
+        *(f"  sub {seq(w)} by pt.spin;" for w in WAITS),
+        "} WAIT;",
+        "feature cv91 { lookup UNWAIT; } cv91;",
+        "feature cv92 { lookup WAIT; } cv92;",
         "feature ss12 { lookup ZCOLLAPSE; lookup SCOLLAPSE; lookup LOADS; lookup EXPAND; } ss12;",
         f"@PLAIN = [{' '.join(printable)}];",
         f"@RED = [{' '.join(red)}];",
