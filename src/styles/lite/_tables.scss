@@ -665,6 +665,44 @@ $listed: ();
   }
 }
 
+// The other trees in a page (directory mappings, IPAM, fabrics), as the userscript's: no
+// lines and no icons, each level 18px in, a chevron before a name that opens, down when open.
+$page-tree: "#{$cards} > .x-tree-panel:not([id^='pveGuestSnapshotTree'])";
+#{$page-tree} .x-grid-item td {
+  .x-grid-cell-inner-treecolumn {
+    display: flex;
+    align-items: center;
+  }
+  .x-tree-elbow-img {
+    flex: none;
+    width: 18px;
+    height: 16px;
+    margin: 0;
+    background: none !important;
+    filter: none;
+  }
+  .x-tree-elbow-img.x-tree-expander {
+    background: var(--subtle) !important;
+    -webkit-mask: var(--i-caret-down) center / 12px no-repeat;
+    mask: var(--i-caret-down) center / 12px no-repeat;
+    rotate: -90deg;
+    cursor: pointer;
+    transition: rotate 0.15s var(--ease);
+  }
+  .x-tree-icon {
+    display: none;
+  }
+  .x-tree-node-text {
+    padding: 0 0 0 4px !important;
+  }
+}
+#{$page-tree}
+  .x-grid-item:is(.x-grid-tree-node-expanded, :has(.x-grid-tree-node-expanded))
+  td
+  .x-tree-elbow-img.x-tree-expander {
+  rotate: 0deg;
+}
+
 // Snapshots: no tree lines, a camera before each, and the current state as a green dot.
 // Each level 24px in from the last, the camera 16px and 8px before the name, as the userscript's.
 #{$cards} > [id^="pveGuestSnapshotTree"] .x-grid-item td:first-child {
