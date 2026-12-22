@@ -514,7 +514,7 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   );
 }
 @include plan(
-  "#{$cards} > [id^='pveStorageContentView']:has(.x-column-header:nth-child(4):last-child)",
+  "#{$cards} > :is([id^='pveStorageContentView'], [id^='pveStorageTemplateView']):has(.x-column-header:nth-child(4):last-child)",
   (
     (1, 1, auto, null, null),
     (2, 2, 190px, null, null),

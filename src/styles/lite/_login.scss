@@ -62,7 +62,9 @@ $grid: "#{$body} > .x-autocontainer-outerCt > .x-autocontainer-innerCt";
 }
 // The breadcrumb, drawn from the document's head, has no page to name. :has() cannot hold
 // another :has(), so this finds the window by its Remember box alone.
-html > head:has(~ body input[name="saveusername"]) {
+html > head:has(~ body input[name="saveusername"]),
+// Nor has the empty page before Proxmox starts.
+html > head:not(:has(~ body > #content)) {
   display: none !important;
 }
 #{$grid} {

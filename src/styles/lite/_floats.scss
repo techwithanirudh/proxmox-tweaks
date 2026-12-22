@@ -338,6 +338,21 @@ $tools: (
 .x-mask {
   background: var(--mask);
 }
+// Inside a dialog the shade is the dialog's own colour, as the userscript's: Ext sizes it for its
+// own layout, and any other colour shows where it stops short.
+.x-window-body {
+  --mask: color-mix(in oklab, var(--base), transparent 20%);
+}
+// Proxmox turns off a group of fields, as the ISO's where a VM starts with no media. The form's
+// layout has no box for the group, and the shade fell on the whole step: its fields fade instead.
+.x-window .x-container.x-item-disabled:not(.x-panel) {
+  > .x-mask {
+    background: none;
+  }
+  > .x-box-inner .x-form-item:not(.x-form-item *) {
+    opacity: 0.5;
+  }
+}
 .x-mask-msg {
   @include card(8px);
 }
