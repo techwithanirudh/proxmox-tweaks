@@ -1048,6 +1048,11 @@ $open: 274px;
 // the document title, "pt-test - Proxmox Virtual Environment", drawn in the title bar with only
 // its first line at full size; the page's name is anchored to its end.
 $title: "#{$config-bar} > .x-box-inner > .x-box-target > .x-panel-header-text";
+// Ext fixes the body in place, which makes it a layer of its own under the head: the breadcrumb
+// then stood over every dialog and its shade.
+html.x-viewport > body {
+  position: absolute !important;
+}
 html > head {
   display: block !important;
   position: fixed;

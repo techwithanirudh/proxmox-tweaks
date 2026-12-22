@@ -167,6 +167,23 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
     }
   }
 }
+@mixin fits {
+  max-height: calc(100vh - 32px);
+  > .x-window-bodyWrap {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    > .x-window-body:not(.x-border-layout-ct) {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto !important;
+    }
+    > .x-toolbar-footer {
+      flex: none;
+    }
+  }
+}
 :is(#{$dlg}, #{$wizard}, #{$cols}, #{$destroy}, #{$bulk}) {
   @include flow;
 }
@@ -191,19 +208,21 @@ $cpu: '.x-window[id^="pveCpuTypeEdit"]';
 // A dialog taller than the window, such as an OpenID realm's, stops 16px short of each edge and
 // scrolls its fields, keeping its title and buttons in view.
 :is(#{$dlg}, #{$bulk}) {
-  max-height: calc(100vh - 32px);
-  > .x-window-bodyWrap {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
-    min-height: 0;
-    > .x-window-body:not(.x-border-layout-ct) {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto !important;
-    }
-    > .x-toolbar-footer {
-      flex: none;
+  @include fits;
+}
+// The dialogs that keep Proxmox's own layout (a backup job, a mount point, a PCI mapping) do the
+// same in a window too short for them.
+@media (height < 720px) {
+  .x-window:not(.x-message-box, .x-toast, [id*="Wizard"]):has(
+      > .x-window-bodyWrap > .x-window-body > .x-autocontainer-outerCt
+    ):has(> .x-window-bodyWrap > .x-toolbar-footer) {
+    @include flow;
+    @include fits;
+    // The form in it stands off the sides by itself.
+    &:not(:is(#{$dlg}, #{$cols}, #{$destroy}, #{$bulk}))
+      > .x-window-bodyWrap
+      > .x-window-body {
+      padding: 2px 8px 0 !important;
     }
   }
 }

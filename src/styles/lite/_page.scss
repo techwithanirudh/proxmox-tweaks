@@ -10,7 +10,8 @@ $page: "#{$cards} > .x-panel";
 // A table is a page of its own, the one table in a page split into regions (Network), or one
 // of the tables a page stacks (High availability). The :not() of an id no element has holds
 // the weight at that of "#{$cards} > .x-grid" (1,4).
-$stacked: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN'], [id^='proxmoxNodeAPTRepositories-']) > .x-panel-bodyWrap > .x-panel-body";
+$stacked-frame: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN'], [id^='proxmoxNodeAPTRepositories-']) > .x-panel-bodyWrap";
+$stacked: "#{$stacked-frame} > .x-panel-body";
 // The box that holds a page's stacked tables. ACME's, a node's certificates and the resource
 // mappings stand in other boxes of Ext's than the rest.
 $stack: ":is(#{$stacked} > .x-box-inner > .x-box-target, #{$cards} > [id^='pveACMEClusterView'] > .x-panel-bodyWrap > .x-panel-body > .x-autocontainer-outerCt > .x-autocontainer-innerCt, #{$cards} > [id^='pveCertificatesView'] > .x-autocontainer-outerCt > .x-autocontainer-innerCt, #{$cards} > [id^='container-'] > .x-box-inner > .x-box-target)";
@@ -1949,6 +1950,16 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
   }
 }
 
+// Such a page scrolls as one when the window is too short for its tables. The 2px on each side
+// keep the cards' outlines inside the box that cuts.
+#{$stacked-frame} {
+  position: relative;
+  width: auto !important;
+  margin: 0 -2px;
+  padding: 0 2px 2px;
+  height: 100% !important;
+  overflow-y: auto !important;
+}
 // A page of stacked tables (High availability), as the userscript lays it out: each table
 // under a title row of its own, which carries the table's actions on the right.
 #{$stacked} {
