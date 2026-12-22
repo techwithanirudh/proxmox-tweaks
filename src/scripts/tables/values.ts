@@ -16,13 +16,14 @@ const asDate = (value: unknown) => {
     ? new Date(value * 1000)
     : new Date(String(value).replace(" ", "T"));
 };
-function when(value: any): string {
+/** A date, or the value as it came when it is not one. */
+function when(value: string | number) {
   const date = value ? asDate(value) : undefined;
   return date && !Number.isNaN(+date)
     ? Ext.Date.format(date, "M d H:i:s")
     : value || "";
 }
-export const whenCell = (value: unknown) => num(when(value));
+export const whenCell = (value: string | number) => num(when(value));
 
 const dayOf = (seconds: number) =>
   Ext.Date.format(new Date(seconds * 1000), "M j, Y");
@@ -30,7 +31,7 @@ export const day = (seconds: number) =>
   hint(when(seconds), num(dayOf(seconds)));
 
 const WEEK = 7 * 86_400;
-export function expiry(end: number, { data }: any) {
+export function expiry(end: number, { data }: Ext.data.Model) {
   const left = end - Date.now() / 1000;
   if (left > Math.min(WEEK, (end - data.notbefore) / 4)) {
     return day(end);
@@ -41,7 +42,7 @@ export function expiry(end: number, { data }: any) {
 export const share = (used: number, max: number) =>
   used > 0 && max > 0 ? usage(used / max) : none;
 
-export function taskStatus(task: any) {
+export function taskStatus(task: { status?: string }) {
   const status = taskState(task);
   if (status === "run") {
     return state("warn", say("Running", gettext("running")), true);
@@ -62,10 +63,11 @@ export const guestNames = (ids: unknown) =>
     })
     .join(", ");
 
+/** Undefined for a day it does not know; dayNames checks for that first. */
 const dayName = (short: string) =>
-  (Ext.Date as any).dayNames.find(
+  Ext.Date.dayNames.find(
     (name: string) => name.slice(0, 3).toLowerCase() === short
-  );
+  ) as string;
 
 function dayNames(days: string) {
   const ranges = days.split(",").map((range) => range.split("..").map(dayName));
@@ -103,7 +105,7 @@ export function schedule(value: unknown): string {
 }
 
 const KEEP = ["last", "hourly", "daily", "weekly", "monthly", "yearly"];
-export function retention(value: any) {
+export function retention(value?: string | Record<string, unknown>) {
   const rules =
     typeof value === "string"
       ? Object.fromEntries(value.split(",").map((rule) => rule.split("=")))

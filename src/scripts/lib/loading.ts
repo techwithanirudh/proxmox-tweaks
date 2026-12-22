@@ -7,7 +7,10 @@ export const asking = (since: number) =>
   performance.now() - since < 60 ||
   [...open].some((r) => r.at >= since - 50 && r.at <= since + 1200);
 
-export const whenAnswered = (page: any, fn: () => void) => {
+export const whenAnswered = (
+  page: Pick<Ext.Component, "on">,
+  fn: () => void
+) => {
   watching.add(fn);
   page.on("destroy", () => watching.delete(fn));
 };

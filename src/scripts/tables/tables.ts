@@ -13,6 +13,7 @@ import { dressKeyValue, isKeyValue } from "./key-value.ts";
 import { installNames, installSavedColumns } from "./names.ts";
 import { installOffTables } from "./off.ts";
 import { preparePicker } from "./picker.ts";
+import type { PickerGrid } from "./picker.ts";
 import { planColumns } from "./plan.ts";
 import type { Plan } from "./plan.ts";
 import { planFor } from "./plans/plans.ts";
@@ -67,7 +68,7 @@ const splitHeading = (column: Config) =>
       }))
     : column;
 
-function arrangeColumns(grid: any, plan?: Plan) {
+function arrangeColumns(grid: Ext.panel.Table, plan?: Plan) {
   if (plan && grid.columns) {
     grid.stateful = false;
     grid.columns = planColumns(plan, grid.columns);
@@ -88,7 +89,7 @@ function arrangeColumns(grid: any, plan?: Plan) {
   }
 }
 
-function prepareCard(grid: any) {
+function prepareCard(grid: Ext.panel.Table) {
   const table = tableOf(grid);
   if (grid.floating || (grid.hideHeaders && !table.grouped)) {
     return;
@@ -97,13 +98,16 @@ function prepareCard(grid: any) {
   setEmptyText(grid, card(table.card));
 }
 
-const isOurs = (grid: any) =>
+const isOurs = (grid: Ext.panel.Table) =>
   grid.xtype !== "pveResourceTree" && !grid.floating && !grid.up("window");
 
-const reportsFailures = (grid: any) =>
+/** Ceph service lists carry these on their config. */
+type Ceph = Ext.panel.Table & { showCephInstallMask?: boolean; type?: string };
+
+const reportsFailures = (grid: Ceph) =>
   /ceph/i.test(grid.xtype) && !(grid.type && !grid.showCephInstallMask);
 
-function followLayout(grid: any) {
+function followLayout(grid: Ext.panel.Table) {
   grid.on("afterlayout", () => {
     const style = grid.body?.dom.style;
     style?.setProperty("--pt-room", style.height || "100%");
@@ -113,7 +117,7 @@ function followLayout(grid: any) {
   });
 }
 
-function followRows(grid: any) {
+function followRows(grid: Ext.panel.Table) {
   const table = tableOf(grid);
   const refit = Ext.Function.createBuffered(
     () => attempt("table", () => fit(grid)),
@@ -147,7 +151,7 @@ function followRows(grid: any) {
   }
 }
 
-function dressTable(grid: any) {
+function dressTable(grid: Ext.panel.Table) {
   const table = tableOf(grid);
   table.ours = true;
   table.headings = !grid.hideHeaders;
@@ -181,13 +185,13 @@ export function installTables() {
   attempt("ACME", () =>
     // Without an answer Proxmox throws here.
     wrap(
-      (PVE.node.ACME.prototype as any).config.controller,
+      PVE.node.ACME.prototype.config.controller,
       "onAccountsLoad",
       (stock, store, records, ...rest) => stock(store, records ?? [], ...rest)
     )
   );
-  onCreate(Ext.panel.Table as any, {
-    after(grid: any) {
+  onCreate(Ext.panel.Table, {
+    after(grid: Ext.panel.Table) {
       if (tableOf(grid).grouped) {
         orderGroups(grid);
       }
@@ -202,14 +206,14 @@ export function installTables() {
         { single: true }
       );
     },
-    before(grid: any) {
+    before(grid: Ext.panel.Table) {
       const plan = planFor(grid);
       tableOf(grid).planned = !!plan;
       attempt("field rows", () => dressFieldRows(grid));
       attempt("columns", () => arrangeColumns(grid, plan));
       attempt("empty card", () => prepareCard(grid));
       if (grid.floating && grid.pickerField) {
-        attempt("picker", () => preparePicker(grid));
+        attempt("picker", () => preparePicker(grid as PickerGrid));
       }
     },
   });

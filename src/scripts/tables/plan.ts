@@ -3,7 +3,20 @@ import { listOf } from "../lib/ext.ts";
 import type { Config } from "../lib/ext.ts";
 import { say, sentence } from "../lib/wording.ts";
 
-type Cell = (this: any, value: any, record: any, stock: string) => string;
+/** The grid a cell is drawn in; Ceph's service lists carry their type. */
+type Grid = Ext.panel.Table & { type?: string };
+interface Meta {
+  tdAttr?: string;
+}
+type Args = [value: unknown, meta: Meta, ...rest: unknown[]];
+/** Fields hold values of any type, and each cell names the one it reads. */
+type Cell = (
+  this: Grid,
+  // oxlint-disable-next-line typescript/no-explicit-any -- see above
+  value: any,
+  record: Ext.data.Model,
+  stock: string
+) => string;
 
 export type PlanColumn = [
   heading: string,
@@ -14,7 +27,7 @@ export type PlanColumn = [
 ];
 export type Plan = PlanColumn[];
 
-function stockText(scope: any, column: Config, args: any[]) {
+function stockText(scope: Grid, column: Config, args: Args) {
   const { renderer } = column;
   const [value, meta, ...rest] = args;
   if (!renderer) {
@@ -25,7 +38,7 @@ function stockText(scope: any, column: Config, args: any[]) {
   try {
     const fn =
       typeof renderer === "string"
-        ? (scope.resolveListenerScope?.(scope)?.[renderer] ??
+        ? ((scope.resolveListenerScope?.(scope) as Config)?.[renderer] ??
           ((v: unknown) => v))
         : renderer;
     const owner =
@@ -66,19 +79,20 @@ function plannedColumn(
   };
   if (cell) {
     column.renderer = function (
-      value: any,
-      meta: any,
-      record: any,
-      ...rest: any[]
+      this: Grid,
+      value: unknown,
+      meta: Meta,
+      record: Ext.data.Model,
+      ...rest: unknown[]
     ) {
-      const args = [value, meta, record, ...rest];
+      const args: Args = [value, meta, record, ...rest];
       return cell.call(this, value, record, stockText(this, stock ?? {}, args));
     };
   }
   return column;
 }
 
-export function planColumns(plan: Plan, stock: any): Config[] {
+export function planColumns(plan: Plan, stock?: Config | Config[]): Config[] {
   const all: Config[] = listOf(stock)
     .flatMap((column) =>
       Array.isArray(column.columns) ? column.columns : column

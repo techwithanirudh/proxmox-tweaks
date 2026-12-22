@@ -12,7 +12,20 @@ const interrupted = (running?: boolean) => {
     : say("Interrupted or running", gettext("Interrupted"));
 };
 
-export const runState = (run: any) => {
+/** A transaction in the APT history, as Proxmox reports it. */
+interface Run {
+  comment?: string;
+  "command-line"?: string;
+  duration: number;
+  "end-time"?: number;
+  error?: string;
+  packages: unknown;
+  "requested-by"?: string;
+  running?: boolean;
+  "start-time": number;
+}
+
+export const runState = (run: Run) => {
   if (run.error) {
     return state("error", run.error);
   }
@@ -21,7 +34,7 @@ export const runState = (run: any) => {
     : state("on", gettext("OK"), true);
 };
 
-function runHtml(run: any, id: string) {
+function runHtml(run: Run, id: string) {
   const { durationText, renderChanges } = Proxmox.node.APTUtils;
   const started = new Date(run["start-time"] * 1000);
   const facts = [
@@ -54,10 +67,10 @@ export function installHistory() {
   );
 }
 
-function dressTabs(tabs: any) {
+function dressTabs(tabs: Ext.tab.Panel) {
   tabs.minHeight = 220;
   tabs.addCls("pt-tab-rows");
-  const bars = tabs.items.items.flatMap((tab: any) =>
+  const bars = tabs.items.items.flatMap((tab: Ext.panel.Panel) =>
     tab.getDockedItems('toolbar[dock="top"]')
   );
   for (const bar of bars) {
@@ -78,7 +91,7 @@ export function dressHistory(page: Ext.panel.Panel) {
     field.fieldLabel = "";
     field.hideLabel = true;
   }
-  page.items.each((part: any) => {
+  page.items.each((part: Ext.panel.Panel) => {
     if (part.region === "center") {
       part.flex = 5;
       return;

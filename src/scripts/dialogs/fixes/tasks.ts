@@ -31,8 +31,8 @@ export function fixTasks() {
         items: [stop, download],
         xtype: "toolbar",
       });
-      tabs.items.each((tab: any) =>
-        tab.getDockedItems("toolbar").forEach((bar: any) => bar.hide())
+      tabs.items.each((tab: Ext.panel.Panel) =>
+        tab.getDockedItems("toolbar").forEach((bar) => bar.hide())
       );
     },
   });

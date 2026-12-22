@@ -1,5 +1,5 @@
 const SHARES = [62, 84, 48, 72, 56, 90, 40];
-const seen = new Map();
+const seen = new Map<string, { count: number; height: number }>();
 
 interface Column {
   at: number;
@@ -22,8 +22,11 @@ const rows = (cols: Column[], count: number, height: number) =>
         .join("")}</div>`
   ).join("");
 
+type Placed = HTMLElement & { ptHtml?: string };
+type GridColumn = Ext.grid.column.Column;
+
 function place(root: Element, html: string, at = "") {
-  let el: any = root.querySelector(":scope > .pt-skeleton");
+  let el = root.querySelector<Placed>(":scope > .pt-skeleton");
   if (!el) {
     el = document.createElement("div");
     el.className = "pt-skeleton";
@@ -40,12 +43,15 @@ function place(root: Element, html: string, at = "") {
 export const clearSkeleton = (root: Element) =>
   root.querySelector(":scope > .pt-skeleton")?.remove();
 
-const keyOf = (grid: any) => `${grid.xtype} ${grid.itemId ?? ""}`;
+const keyOf = (grid: Ext.panel.Table) => `${grid.xtype} ${grid.itemId ?? ""}`;
 
-export const remember = (grid: any, count: number, height: number) =>
-  seen.set(keyOf(grid), { count, height: height / count });
+export const remember = (
+  grid: Ext.panel.Table,
+  count: number,
+  height: number
+) => seen.set(keyOf(grid), { count, height: height / count });
 
-export function tableSkeleton(grid: any) {
+export function tableSkeleton(grid: Ext.panel.Table) {
   const root = grid.el.dom;
   const box = root.getBoundingClientRect();
   const head = grid.headerCt.el.dom.getBoundingClientRect();
@@ -59,8 +65,8 @@ export function tableSkeleton(grid: any) {
   const count = Math.max(1, Math.min(last.count, fits));
   const cols = grid.headerCt
     .getGridColumns()
-    .filter((c) => !c.hidden && c.el)
-    .map((c, i) => {
+    .filter((c: GridColumn) => !c.hidden && c.el)
+    .map((c: GridColumn, i: number) => {
       const pad = i ? 12 : 20;
       return {
         at: c.el.dom.getBoundingClientRect().left - head.left + pad,
@@ -68,7 +74,7 @@ export function tableSkeleton(grid: any) {
         end: /right|end/.test(c.align),
       };
     })
-    .filter((c) => c.room > 12);
+    .filter((c: Column) => c.room > 12);
   place(
     root,
     rows(cols, count, height),

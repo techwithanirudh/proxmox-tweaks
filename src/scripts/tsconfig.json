@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
-    "noImplicitAny": false,
+    "noImplicitAny": true,
     "types": []
   },
   "include": ["."]

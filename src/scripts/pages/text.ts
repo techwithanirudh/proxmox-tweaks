@@ -6,7 +6,7 @@ export const waitingText = [320, 240, 280]
   .map((width) => `<p>${bone(width)}</p>`)
   .join("");
 
-export function dressErrors(page: any) {
+export function dressErrors(page: Ext.panel.Panel) {
   const start = `${gettext("Error")} `;
   wrap(page, "update", (stock, html, ...rest) => {
     const failed = typeof html === "string" && html.startsWith(start);

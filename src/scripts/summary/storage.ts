@@ -6,7 +6,7 @@ import type { SummaryPage } from "./page.ts";
 
 const ALMOST_FULL = 0.9;
 
-export function storagePage(page: any): SummaryPage {
+export function storagePage(page: PVE.storage.Summary): SummaryPage {
   const store = page.down("pveStorageStatusView").rstore;
   const value = reader(store);
   const usage = say("Usage", gettext("Usage"));

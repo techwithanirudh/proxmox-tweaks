@@ -21,7 +21,7 @@ const idleCard = (name: string, template: boolean) => {
   return `<div class="pt-empty-card">${icon(template ? "ph:stack" : "ph:power", 40)}<div><h2>${esc(name)} ${template ? "is a template" : "is stopped"}</h2><p>${template ? "Clone it to create a new guest." : "Start it to see usage and open the console."}</p></div>${template ? "" : start}</div>`;
 };
 
-function addresses(view: any) {
+function addresses(view?: Ext.container.Container) {
   const html = view?.down("#ipBox")?.el?.dom.innerHTML ?? "";
   const all = strip(html.replaceAll("<br>", ", "))
     .split(", ")
@@ -30,7 +30,7 @@ function addresses(view: any) {
   return (real.length ? real : all).join(", ");
 }
 
-function unprivileged(page: any) {
+function unprivileged(page: PVE.guest.Summary) {
   const row = page.down("#unprivileged");
   const shown = row
     ?.getEl?.()
@@ -44,7 +44,11 @@ const labels = () => ({
   memory: say("Memory", gettext("Memory")),
 });
 
-function usageTiles(value: (key: string) => any, node: string, vm: boolean) {
+function usageTiles(
+  value: ReturnType<typeof reader>,
+  node: string,
+  vm: boolean
+) {
   const { bootDisk, hostMemory, memory } = labels();
   const host = PVE.data.ResourceStore.getById(`node/${node}`)?.data;
   const tile = (label: string, used: string, most: number, when = true) =>
@@ -79,7 +83,7 @@ function notesCard(title: string, note: string) {
   );
 }
 
-export function guestPage(page: any, type?: string): SummaryPage {
+export function guestPage(page: PVE.guest.Summary, type?: string): SummaryPage {
   const value = reader(page.statusStore);
   const { data } = page.pveSelNode;
   const vm = type === "qemu";

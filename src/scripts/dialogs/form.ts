@@ -1,4 +1,5 @@
 import { isCheckbox, listOf } from "../lib/ext.ts";
+import type { Config } from "../lib/ext.ts";
 import { english } from "../lib/wording.ts";
 
 const GROUPS: { title: string; names: string[]; only?: RegExp }[] = [
@@ -25,18 +26,18 @@ const GROUPS: { title: string; names: string[]; only?: RegExp }[] = [
   },
 ];
 
-const isHidden = (item: any) =>
+const isHidden = (item: Config) =>
   item.hidden === true || /hidden/.test(item.xtype ?? "");
-const isSpacer = (item: any) =>
+const isSpacer = (item: Config) =>
   item.xtype === "displayfield" && Object.keys(item).length === 1;
-const isHeading = (item: any) =>
+const isHeading = (item: Config) =>
   item.xtype === "displayfield" &&
   !item.name &&
   !item.fieldLabel &&
   !item.bind &&
   typeof item.value === "string" &&
   item.value.length < 24;
-const needsColumns = (items: any[]): boolean =>
+const needsColumns = (items: Config[]): boolean =>
   items.some(
     (item) =>
       /radio|grid$/i.test(item.xtype ?? "") ||
@@ -44,7 +45,7 @@ const needsColumns = (items: any[]): boolean =>
       (Array.isArray(item.items) && needsColumns(item.items))
   );
 
-const grid = (cls: string, items: any[], more = {}) => ({
+const grid = (cls: string, items: Config[], more = {}) => ({
   cls: `pt-form-grid ${cls}`,
   defaultType: "panel",
   items,
@@ -53,7 +54,7 @@ const grid = (cls: string, items: any[], more = {}) => ({
   ...more,
 });
 
-function spreadCells(container: any) {
+function spreadCells(container: Ext.container.Container) {
   const inner = container.el.dom.querySelector(".x-autocontainer-innerCt");
   const cells = [...inner.children]
     .flatMap((cell) =>
@@ -82,9 +83,9 @@ function spreadCells(container: any) {
   }
 }
 
-function interleave(columns: any[][]) {
+function interleave(columns: Config[][]) {
   const runs = columns.map((column) => {
-    const out: any[][] = [];
+    const out: Config[][] = [];
     for (const item of column) {
       if (isHidden(item) && out.length) {
         out.at(-1)?.push(item);
@@ -100,7 +101,7 @@ function interleave(columns: any[][]) {
   ).flat();
 }
 
-export function formRows(left: any, right: any) {
+export function formRows(left?: Items, right?: Items) {
   const columns = [left, right].map((column) =>
     listOf(column).filter((item) => !isSpacer(item))
   );
@@ -131,13 +132,13 @@ export function formRows(left: any, right: any) {
   ].filter((row) => row.items.length);
 }
 
-function hideEmptyGroup(container: any) {
+function hideEmptyGroup(container: Ext.container.Container) {
   const [title, ...rest] = container.items.items;
   const empty = !rest.some(
-    (item: any) =>
+    (item: Ext.container.Container) =>
       item.isVisible() &&
       (!item.items ||
-        item.query("component").some((c: any) => c.isVisible(true)))
+        item.query("component").some((c: Ext.Component) => c.isVisible(true)))
   );
   if (title.el.isVisible() === empty) {
     title.el.setDisplayed(!empty);
@@ -147,7 +148,7 @@ function hideEmptyGroup(container: any) {
   }
 }
 
-const group = (title: string, items: any[]) => ({
+const group = (title: string, items: Config[]) => ({
   cls: "pt-group",
   defaultType: "container",
   items: [{ cls: "pt-group-title", html: title, xtype: "box" }, ...items],
@@ -156,7 +157,12 @@ const group = (title: string, items: any[]) => ({
   xtype: "container",
 });
 
-function splitGroups(panel: any, left: any, right: any, always: boolean) {
+function splitGroups(
+  panel: Ext.Component,
+  left: Items | undefined,
+  right: Items | undefined,
+  always: boolean
+) {
   const columns = [listOf(left), listOf(right)];
   const names = new Set(columns.flat().map((item) => item.name));
   const present = GROUPS.filter(
@@ -164,7 +170,10 @@ function splitGroups(panel: any, left: any, right: any, always: boolean) {
       (!known.only || known.only.test(panel.$className)) &&
       known.names.filter((name) => names.has(name)).length > 1
   );
-  const owner = new Map<any, { at: number; group: (typeof GROUPS)[number] }>();
+  const owner = new Map<
+    Config,
+    { at: number; group: (typeof GROUPS)[number] }
+  >();
   for (const column of columns) {
     let last;
     for (const item of column) {
@@ -198,7 +207,7 @@ function splitGroups(panel: any, left: any, right: any, always: boolean) {
 
 const TEXT_FIELD = /^(textarea|textareafield|textfield|proxmoxtextfield|box)$/;
 
-function arrangeMain(panel: any) {
+function arrangeMain(panel: Proxmox.panel.InputPanel) {
   const { groups, rest } = splitGroups(
     panel,
     panel.column1,
@@ -221,7 +230,7 @@ function arrangeMain(panel: any) {
   ];
 }
 
-function arrangeAdvanced(panel: any) {
+function arrangeAdvanced(panel: Proxmox.panel.InputPanel) {
   if (panel.advancedItems) {
     panel.advancedItems = [
       group(gettext("Advanced"), listOf(panel.advancedItems)),
@@ -248,27 +257,27 @@ function arrangeAdvanced(panel: any) {
   ];
 }
 
-export function arrangeForm(panel: any) {
+export function arrangeForm(panel: Proxmox.panel.InputPanel) {
   if (!panel.items && panel.column1 && !panel.column4) {
     arrangeMain(panel);
   }
   arrangeAdvanced(panel);
 }
 
-export function arrangeSides(form: any) {
+export function arrangeSides(form: Ext.container.Container) {
   const columns = form.items.items;
-  const simple = (column: any) =>
+  const simple = (column: Ext.container.Container) =>
     column.xtype === "container" &&
     column.items?.getCount() &&
     column.items.items.every(
-      (item: any) =>
+      (item: Ext.Component) =>
         item.isXType("field") || item.isXType("pveDiskStorageSelector")
     );
   if (columns.length !== 2 || !columns.every(simple)) {
     return;
   }
-  const [left, right] = columns.map((column: any) =>
-    column.items.getRange().map((field: any) => {
+  const [left, right] = columns.map((column: Ext.container.Container) =>
+    column.items.getRange().map((field: Ext.form.field.Base) => {
       column.remove(field, false);
       field.anchor = undefined;
       return field;

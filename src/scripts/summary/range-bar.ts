@@ -55,8 +55,8 @@ export function rangeBar(title: string) {
     draw();
   };
   on(el, "click", ({ target }) => {
-    const select = target.closest(".pt-select");
-    const kind = target.closest("[data-cf]");
+    const select = target.closest<HTMLElement>(".pt-select");
+    const kind = target.closest<HTMLElement>("[data-cf]");
     if (select) {
       const { timeframe } = chosen();
       openMenu(

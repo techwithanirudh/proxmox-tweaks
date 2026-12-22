@@ -1,7 +1,7 @@
 import { esc, on } from "../dom.ts";
 import { sentence } from "../wording.ts";
 import { EDGE, seriesOf, viewOf } from "./data.ts";
-import type { Row, View } from "./data.ts";
+import type { Chart, Row, View } from "./data.ts";
 import { chartSvg, cursorHtml, legendHtml, tipHtml } from "./draw.ts";
 
 const TIP_GAP = 12;
@@ -39,7 +39,7 @@ function followPointer(
   });
 }
 
-export function chartCard(chart: any) {
+export function chartCard(chart: Chart) {
   const series = seriesOf(chart);
   const id = `pt-g${uid++}`;
   const el = document.createElement("section");
@@ -68,7 +68,7 @@ export function chartCard(chart: any) {
     if (!button || series.length < 2) {
       return;
     }
-    const picked = series[button.dataset.i];
+    const picked = series[button.dataset.i as `${number}`];
     picked.off = !picked.off;
     if (series.every((s) => s.off)) {
       picked.off = false;

@@ -21,7 +21,7 @@ const STACKED = new Set([
   "pveSDNOptions",
   "pveSDNStatus",
 ]);
-const STACKED_ROOT = new Set(["domains", "resources"]);
+const STACKED_ROOT = new Set<string | undefined>(["domains", "resources"]);
 const SIDE_BY_SIDE = new Set([
   "pveIPSet",
   "pveSDNFirewall",
@@ -49,16 +49,16 @@ const TITLES: Record<string, string> = {
   pveSecurityGroupList: "Security groups",
 };
 
-const titleOf = (part: any) => {
+const titleOf = (part: Ext.panel.Panel & { type?: string }) => {
   const stock = strip(part.title);
-  const ours = TITLES[part.xtype] ?? TITLES[part.type];
+  const ours = TITLES[part.xtype] ?? TITLES[part.type as string];
   return ours ? say(ours, stock || ours) : sentence(stock);
 };
 
-const hasToolbar = (panel: any) =>
+const hasToolbar = (panel: Ext.panel.Panel) =>
   panel.getDockedItems?.('toolbar[dock="top"]').length > 0;
 
-function stack(page: any) {
+function stack(page: Ext.panel.Panel) {
   page.setMargin(0);
   if (page.layout?.isLayout) {
     page.layout.setOwner(null);
@@ -87,7 +87,7 @@ function stack(page: any) {
   });
 }
 
-function dressTabPart(tabs: any) {
+function dressTabPart(tabs: Ext.tab.Panel) {
   tabs.addCls("pt-part-tabs");
   tabs.padding = `${PAD} 0 0 0`;
   tabs.on("afterrender", () =>
@@ -100,14 +100,14 @@ function dressTabPart(tabs: any) {
       ])
     )
   );
-  tabs.items.each((tab: any) => {
+  tabs.items.each((tab: Ext.panel.Panel) => {
     if (hasToolbar(tab)) {
       attempt("part bar", () => pageBar(tab, sentence(strip(tab.title))));
     }
   });
 }
 
-function dressTextPart(part: any) {
+function dressTextPart(part: Ext.panel.Panel) {
   part.addCls("pt-part-text");
   dressErrors(part);
   part.bodyPadding = "16 20";
@@ -117,7 +117,7 @@ function dressTextPart(part: any) {
   }
 }
 
-function dressPart(part: any, stacked: boolean, pageName: string) {
+function dressPart(part: Ext.panel.Panel, stacked: boolean, pageName: string) {
   const isList = part.region === "west";
   const name = titleOf(part) || pageName;
   part.split = false;
@@ -155,7 +155,7 @@ function dressPart(part: any, stacked: boolean, pageName: string) {
   attempt("part bar", () => pageBar(part, name));
 }
 
-export function dressParts(page: any, type: string, name: string) {
+export function dressParts(page: Ext.panel.Panel, type: string, name: string) {
   const stacked =
     STACKED.has(page.xtype) ||
     (type === "root" && STACKED_ROOT.has(page.itemId));

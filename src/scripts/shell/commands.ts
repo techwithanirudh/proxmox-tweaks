@@ -1,8 +1,20 @@
 import { strip } from "../lib/dom.ts";
 
-export const isShown = (c: any) => !c.hidden && !c.isHidden?.();
+/** A toolbar button or menu item, as far as these helpers read it. */
+export type Command = Pick<
+  Ext.Component,
+  "disabled" | "fireEvent" | "hidden" | "isHidden" | "isXType"
+> &
+  Partial<
+    Pick<
+      Ext.button.Button,
+      "fireHandler" | "handler" | "iconCls" | "menu" | "scope" | "text"
+    >
+  > & { isMenuItem?: boolean };
 
-export const press = (c: any) => {
+export const isShown = (c: Command) => !c.hidden && !c.isHidden?.();
+
+export const press = (c: Command) => {
   if (!c.isMenuItem && c.fireHandler) {
     c.fireHandler();
   } else if (c.handler || !c.isMenuItem) {
@@ -12,9 +24,9 @@ export const press = (c: any) => {
   }
 };
 
-export const textOf = (c: any) => strip(c.text);
+export const textOf = (c: { text?: string }) => strip(c.text);
 
-export const menuItems = (button: any): any[] =>
+export const menuItems = (button: Command): Command[] =>
   (button?.menu?.items?.items ?? []).filter(
-    (item: any) => item.text && isShown(item)
+    (item: Command) => item.text && isShown(item)
   );

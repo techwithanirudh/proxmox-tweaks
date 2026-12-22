@@ -8,13 +8,15 @@ import { AFTER, BEFORE } from "./extras.ts";
 import { dressParts } from "./parts.ts";
 
 const dressed = new WeakSet<object>();
+/** A plain panel, not the APT grid class, whose title cannot be null. */
+type Grid = Ext.panel.Panel | undefined;
 
-const isConsole = ({ xtype, itemId }: any) =>
+const isConsole = ({ xtype, itemId }: Ext.Component) =>
   /Console|xterm/i.test(xtype) ||
   /^(console|consolejs|jsconsole)$/.test(itemId);
 
-function addBar(page: any, name: string) {
-  const repositories = page.down?.("proxmoxNodeAPTRepositoriesGrid");
+function addBar(page: Ext.panel.Panel, name: string) {
+  const repositories: Grid = page.down?.("proxmoxNodeAPTRepositoriesGrid");
   if (repositories) {
     repositories.header = false;
     repositories.title = null;
@@ -22,7 +24,7 @@ function addBar(page: any, name: string) {
   pageBar(repositories ?? page, name);
 }
 
-export function dressPage(panel: any, page: any) {
+export function dressPage(panel: Ext.Component, page: Ext.panel.Panel) {
   if (dressed.has(page)) {
     return;
   }
@@ -39,7 +41,7 @@ export function dressPage(panel: any, page: any) {
   }
   page.setMargin("0 24 24 24");
   page.addCls("pt-inset-page");
-  const ours = title(type, page.itemId);
+  const ours = title(type, page.itemId as string);
   const stock = strip(page.title);
   const plainLog = page.isXType("proxmoxLogView");
   if (plainLog || page.isXType("proxmoxJournalView")) {

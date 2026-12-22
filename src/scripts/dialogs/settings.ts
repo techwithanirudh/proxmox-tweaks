@@ -3,7 +3,7 @@ import type { Config } from "../lib/ext.ts";
 import { say } from "../lib/wording.ts";
 import { formRows } from "./form.ts";
 
-const everyConfig = (items: any): Config[] =>
+const everyConfig = (items?: Config | Config[]): Config[] =>
   [items ?? []].flat().flatMap((c: Config) => [c, ...everyConfig(c.items)]);
 
 function settingsIn(win: Config) {

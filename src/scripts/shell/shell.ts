@@ -6,7 +6,7 @@ import { mountTree } from "./tree.ts";
 
 const ABOVE_TITLE_BAR = 30;
 
-export function mountShell(ws: any) {
+export function mountShell(ws: PVE.StdWorkspace) {
   const north = ws.down("[region=north]");
   const west = ws.down("[region=west]");
   const south = ws.down("pveStatusPanel");
@@ -29,7 +29,7 @@ export function mountShell(ws: any) {
     splitter.addCls("pt-gone");
   }
   mountSidebar(ws, west, north);
-  north.items.each((item: any) => {
+  north.items.each((item: Ext.Component) => {
     item.hide();
     item.minWidth = 0;
     item.flex = undefined;

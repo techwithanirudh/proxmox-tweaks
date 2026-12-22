@@ -7,13 +7,17 @@ import { tableOf } from "./state.ts";
 import { capital } from "./values.ts";
 
 const loaded = new WeakSet<object>();
-const grown = new WeakMap<object, number | null>();
+const grown = new WeakMap<object, number | string | null>();
 
-const isPage = (cmp: any) =>
+/** Proxmox masks pages, grids and grid views alike. */
+type Masked = Ext.panel.Table &
+  Partial<Pick<Ext.view.Table, "getNodes" | "isTableView">>;
+
+const isPage = (cmp: Masked) =>
   cmp.isPanel && (cmp.hasCls("pt-page") || cmp.hasCls("pt-part"));
 
 /** Some lists clear their mask before they ask, so a cleared mask alone does not mean they loaded. */
-const hasContent = (cmp: any) => {
+const hasContent = (cmp: Masked) => {
   const view = cmp.isTableView ? cmp : cmp.getView?.();
   return view?.getNodes ? view.getNodes().length > 0 : true;
 };
@@ -25,7 +29,7 @@ export const failureCard = (message: unknown) =>
     capital(strip(message)),
   ]);
 
-function shrink(cmp: any) {
+function shrink(cmp: Masked) {
   const height = grown.get(cmp);
   if (height !== undefined) {
     grown.delete(cmp);
@@ -33,7 +37,7 @@ function shrink(cmp: any) {
   }
 }
 
-function placeCard(cmp: any) {
+function placeCard(cmp: Masked) {
   const el = cmp.el.dom;
   const top =
     cmp.body.dom.getBoundingClientRect().top -
@@ -54,19 +58,23 @@ function placeCard(cmp: any) {
   }, 1);
 }
 
-const gridOf = (cmp: any) =>
+const gridOf = (cmp?: Masked) =>
   cmp?.isTableView && cmp.ownerGrid && tableOf(cmp.ownerGrid).ours
     ? cmp.ownerGrid
     : undefined;
 
-const hasFailed = (cmp: any, grid: any, message: unknown) =>
+const hasFailed = (
+  cmp: Masked,
+  grid: Ext.panel.Table | undefined,
+  message: unknown
+) =>
   typeof message === "string" &&
   !!message &&
   !grid?.getViewModel()?.get("loadingOlder") &&
   !(loaded.has(cmp) && hasContent(cmp));
 
 export function installFailures() {
-  wrap(Proxmox.Utils as any, "setErrorMask", (stock, cmp, message) => {
+  wrap(Proxmox.Utils, "setErrorMask", (stock, cmp, message) => {
     // Proxmox's log pages pass their controller by mistake, so it never shows their errors.
     const page = cmp && !cmp.el && cmp.getView?.();
     if (page) {
@@ -97,11 +105,11 @@ type Loaded = (
   store: unknown,
   records: unknown[],
   ok: boolean,
-  operation: any
+  operation: Ext.data.operation.Operation
 ) => void;
 
 /** Without a storage to choose, the backups of a guest are never asked for. */
-function followStorages(grid: any, onFailure: Loaded) {
+function followStorages(grid: Ext.panel.Table, onFailure: Loaded) {
   const storages = grid.down("pveStorageSelector")?.store;
   if (!storages) {
     return;
@@ -119,7 +127,7 @@ function followStorages(grid: any, onFailure: Loaded) {
   grid.mon(storages, "load", onStorages);
 }
 
-export function reportFailures(grid: any) {
+export function reportFailures(grid: Ext.panel.Table) {
   const onLoad: Loaded = (_store, _records, ok, operation) => {
     if (ok) {
       if (grid.hasCls("pt-failed")) {

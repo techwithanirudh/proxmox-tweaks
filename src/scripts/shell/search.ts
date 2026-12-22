@@ -24,7 +24,7 @@ const STATUS: Record<string, string> = {
   suspended: "warn",
 };
 
-function hit(_: unknown, __: unknown, { data }: any) {
+function hit(_: unknown, __: unknown, { data }: Ext.data.Model) {
   const [ours, stock] = KIND[data.type] ?? [data.type, ""];
   const onNode = isGuest(data) || data.type === "node";
   const where =
@@ -41,7 +41,7 @@ function hit(_: unknown, __: unknown, { data }: any) {
   return `<span class="pt-hit">${icon(resourceIcon(data))}<b>${esc(resourceName(data, data.text))}</b>${meta ? `<span class="meta">${esc(meta)}</span>` : ""}${tags ?? ""}<span class="end">${esc(say(ours, gettext(stock)))}${status}</span></span>`;
 }
 
-function fitToResults(grid: any) {
+function fitToResults(grid: Ext.grid.Panel) {
   const fit = () => {
     const rows = Math.max(grid.store.getCount(), 1) * ROW;
     const room = Ext.getBody().getHeight() - 180;
@@ -68,7 +68,7 @@ export function installSearch() {
         const { store } = this.grid;
         const known = PVE.data.ResourceStore;
         if (!store.getDataSource().getCount() && known.getCount()) {
-          store.setData(known.getRange().map(({ data }: any) => ({ ...data })));
+          store.setData(known.getRange().map(({ data }) => ({ ...data })));
           this.grid.getSelectionModel().select(0);
         }
         return stock(...args);

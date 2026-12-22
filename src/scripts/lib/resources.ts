@@ -1,5 +1,32 @@
 import { dot, strip } from "./dom.ts";
 
+/** A row of the cluster resource store: a guest, node, storage, pool or folder. */
+export interface Resource {
+  cpu: number;
+  disk: number;
+  hastate?: string;
+  id: string;
+  lock?: string;
+  maxcpu: number;
+  maxdisk: number;
+  maxmem: number;
+  mem: number;
+  name?: string;
+  network?: string;
+  node?: string;
+  qmpstatus?: string;
+  sdn?: string;
+  shared?: number;
+  status?: string;
+  storage?: string;
+  tags?: string;
+  template?: number;
+  text?: string;
+  type: string;
+  uptime: number;
+  vmid?: number;
+}
+
 const ICONS: Record<string, string> = {
   lxc: "ph:cube",
   network: "ph:tree-structure",
@@ -11,12 +38,12 @@ const ICONS: Record<string, string> = {
   tag: "ph:tag",
 };
 
-export const isGuest = (d: any) => d.type === "qemu" || d.type === "lxc";
+export const isGuest = (d: Resource) => d.type === "qemu" || d.type === "lxc";
 
-export const resourceIcon = (d: any) =>
+export const resourceIcon = (d: Resource) =>
   ICONS[d.type] ?? (d.id === "root" ? "ph:buildings" : "ph:folder-simple");
 
-export const resourceName = (d: any, otherwise?: string): string =>
+export const resourceName = (d: Resource, otherwise?: string): string =>
   isGuest(d)
     ? d.name || String(d.vmid)
     : d.storage ||
@@ -27,7 +54,7 @@ export const resourceName = (d: any, otherwise?: string): string =>
 
 const GUEST_TEXT = { off: "Stopped", on: "Running", warn: "Paused" };
 
-const guestStatus = (d: any) => {
+const guestStatus = (d: Resource) => {
   if (d.template) {
     return;
   }
@@ -37,7 +64,7 @@ const guestStatus = (d: any) => {
   return d.status === "unknown" ? "warn" : "off";
 };
 
-export const statusOf = (d: any) => {
+export const statusOf = (d: Resource) => {
   if (d.type === "node") {
     return d.status === "offline"
       ? { name: "error", text: "Offline" }
@@ -47,7 +74,7 @@ export const statusOf = (d: any) => {
   return name ? { name, text: GUEST_TEXT[name] } : undefined;
 };
 
-export const statusDot = (d: any) => {
+export const statusDot = (d: Resource) => {
   const status = statusOf(d);
   return status ? dot(status.name, status.text) : "";
 };

@@ -1,28 +1,35 @@
 import { icon, strip, whenRendered } from "../lib/dom.ts";
 import { say, sentence } from "../lib/wording.ts";
 import { textOf } from "../shell/commands.ts";
+import type { Command } from "../shell/commands.ts";
+
+/** A toolbar item of any kind: the members of one kind are optional. */
+export type Item = Ext.Component &
+  Partial<
+    Pick<Ext.button.Button, "enableToggle" | "isButton" | "menu" | "text">
+  >;
 
 const FILTER: Record<string, string> = {
   proxmoxNodeAPTHistory: "Filter by command or user",
   pveResourceGrid: "Filter by name, ID or tag",
 };
 
-const isAny = (item: any, ...types: string[]) =>
+const isAny = (item: Item, ...types: string[]) =>
   types.some((type) => item.isXType(type));
-export const isSpacer = (item: any) =>
+export const isSpacer = (item: Item) =>
   isAny(item, "tbfill", "tbseparator", "tbspacer");
-export const isConsole = (item: any) => item.isXType("pveConsoleButton");
-export const isRemove = (item: any) =>
+export const isConsole = (item: Item) => item.isXType("pveConsoleButton");
+export const isRemove = (item: Command) =>
   item.isXType("proxmoxStdRemoveButton") ||
   /^(Remove( Entry)?|Wipe Disk|Destroy|Delete)$/.test(textOf(item));
 export const isAdd = (name: string) =>
   /^(Add|Create|Take Snapshot|Backup now|Upload)\b/.test(name);
-const boundTo = (item: any) => item.initialConfig?.bind ?? item.bind;
+const boundTo = (item: Item) => item.initialConfig?.bind ?? item.bind;
 
-export const hide = (item: any) => item.addCls("pt-gone");
+export const hide = (item: Item) => item.addCls("pt-gone");
 
-function findFilter(items: any[]) {
-  return items.find((item) => {
+function findFilter(items: Item[]) {
+  return items.find((item): item is Ext.form.field.Text => {
     if (!item.isXType("textfield") || isAny(item, "combobox", "datefield")) {
       return false;
     }
@@ -40,7 +47,7 @@ function findFilter(items: any[]) {
   });
 }
 
-function dressFilter(field: any, host: any) {
+function dressFilter(field: Ext.form.field.Text, host: Ext.Component) {
   field.setFieldLabel?.("");
   field.hideLabel = true;
   field.setWidth(224);
@@ -56,7 +63,7 @@ function dressFilter(field: any, host: any) {
   );
 }
 
-function dressButton(button: any) {
+function dressButton(button: Ext.button.Button) {
   if (!button.text && !boundTo(button)?.text) {
     return;
   }
@@ -85,7 +92,7 @@ function dressButton(button: any) {
   }
 }
 
-export const dressCombo = (combo: any) => {
+export const dressCombo = (combo: Ext.form.field.ComboBox) => {
   combo.setFieldLabel?.("");
   combo.hideLabel = true;
   combo.setWidth(128);
@@ -93,16 +100,16 @@ export const dressCombo = (combo: any) => {
 };
 
 export interface Controls {
-  filter?: any;
-  combo?: any;
-  buttons: any[];
-  names: Map<any, string>;
+  filter?: Ext.form.field.Text;
+  combo?: Ext.form.field.ComboBox;
+  buttons: Ext.button.Button[];
+  names: Map<Item, string>;
 }
 
-export function findControls(items: any[]): Controls {
+export function findControls(items: Item[]): Controls {
   const buttons = items.filter(
     (item) => item.isButton && !item.isXType("segmentedbutton")
-  );
+  ) as Ext.button.Button[];
   return {
     buttons,
     combo: items.find((item) => item.isXType("combobox")),
@@ -112,8 +119,8 @@ export function findControls(items: any[]): Controls {
 }
 
 export function dressItems(
-  host: any,
-  items: any[],
+  host: Ext.Component,
+  items: Item[],
   { buttons, filter }: Controls
 ) {
   if (filter) {

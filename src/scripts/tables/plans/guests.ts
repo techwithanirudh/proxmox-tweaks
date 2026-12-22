@@ -18,7 +18,7 @@ import { capital, guestNames, share, whenCell } from "../values.ts";
 const fileName = (volume: unknown) => String(volume).replace(/^.*[:/]/, "");
 const fileSize = (bytes: number) => num(Proxmox.Utils.format_size(bytes));
 
-function resourceState(value: string | undefined, { data }: any) {
+function resourceState(value: string | undefined, { data }: Ext.data.Model) {
   const word = capital(value || "unknown");
   if (isGuest(data)) {
     return state(
@@ -98,7 +98,7 @@ export const DISK_IMAGES: Plan = [
   ["Size", "size", 130, fileSize, { align: "right" }],
 ];
 
-const isNow = ({ data }: any) => data.name === "current";
+const isNow = ({ data }: Ext.data.Model) => data.name === "current";
 const now = () =>
   `<span class="pt-state">${dot("on")}<span class="pt-strong">${say("Now", gettext("NOW"))}</span></span>`;
 

@@ -68,7 +68,7 @@ function shortenType(type: HTMLElement) {
 }
 
 function partsOf(option: Element) {
-  const [name, type] = option.children as any as HTMLElement[];
+  const [name, type] = option.children as HTMLCollectionOf<HTMLElement>;
   const isOption =
     name?.matches(".monospaced") &&
     type?.matches(".monospaced") &&

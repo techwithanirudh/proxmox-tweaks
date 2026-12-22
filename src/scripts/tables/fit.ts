@@ -6,14 +6,14 @@ import { placeGroups } from "./groups.ts";
 import { tableOf } from "./state.ts";
 import { widen } from "./widths.ts";
 
-const layoutSoon = (grid: any) =>
+const layoutSoon = (grid: Ext.panel.Table) =>
   Ext.defer(() => {
     if (!grid.destroyed) {
       grid.updateLayout();
     }
   }, 1);
 
-export function showWaiting(grid: any) {
+export function showWaiting(grid: Ext.panel.Table) {
   const table = tableOf(grid);
   const height = tableSkeleton(grid);
   if (grid.hasCls("pt-auto") && height && !table.held) {
@@ -22,7 +22,7 @@ export function showWaiting(grid: any) {
   }
 }
 
-export function stopWaiting(grid: any) {
+export function stopWaiting(grid: Ext.panel.Table) {
   if (!grid.hasCls("pt-wait")) {
     return;
   }
@@ -33,7 +33,7 @@ export function stopWaiting(grid: any) {
   }
 }
 
-function hasLoaded(grid: any) {
+function hasLoaded(grid: Ext.panel.Table) {
   const store = grid.getStore?.();
   if (store?.isLoading?.()) {
     return false;
@@ -44,7 +44,7 @@ function hasLoaded(grid: any) {
   );
 }
 
-function showCard(grid: any) {
+function showCard(grid: Ext.panel.Table) {
   const { card: own, off } = tableOf(grid);
   const view = grid.getView();
   if (view.el.dom.querySelector(".pt-empty-card")) {
@@ -72,7 +72,7 @@ function showCard(grid: any) {
   }
 }
 
-function hideLoneHeading(grid: any, rows: Element) {
+function hideLoneHeading(grid: Ext.panel.Table, rows: Element) {
   const headings = rows.querySelectorAll(".x-grid-group-hd");
   const row = headings[0]?.closest("tr");
   if (
@@ -86,20 +86,20 @@ function hideLoneHeading(grid: any, rows: Element) {
   }
 }
 
-function isUnsure(grid: any) {
+function isUnsure(grid: Ext.panel.Table) {
   const table = tableOf(grid);
   const unsure = !table.off && !table.known && asking(table.born);
   table.known ||= !unsure;
   return unsure;
 }
 
-function isEmpty(grid: any, count: number, loaded: boolean) {
+function isEmpty(grid: Ext.panel.Table, count: number, loaded: boolean) {
   const table = tableOf(grid);
   const idle = !!table.idle && !grid.getStore?.()?.isLoading?.();
   return !!table.off || (!count && ((loaded && !!table.card) || idle));
 }
 
-function placeCards(grid: any, empty: boolean) {
+function placeCards(grid: Ext.panel.Table, empty: boolean) {
   if (empty) {
     showCard(grid);
   }
@@ -112,7 +112,7 @@ function placeCards(grid: any, empty: boolean) {
   }
 }
 
-function markEmpty(grid: any, empty: boolean) {
+function markEmpty(grid: Ext.panel.Table, empty: boolean) {
   const table = tableOf(grid);
   grid.el.toggleCls("pt-empty", empty);
   grid.el.toggleCls("pt-static", !!table.off);
@@ -121,7 +121,7 @@ function markEmpty(grid: any, empty: boolean) {
   }
 }
 
-function arrangeGroups(grid: any, rows: Element | null) {
+function arrangeGroups(grid: Ext.panel.Table, rows: Element | null) {
   if (tableOf(grid).grouped) {
     attempt("group headings", () => placeGroups(grid, rows));
   } else if (rows) {
@@ -129,7 +129,7 @@ function arrangeGroups(grid: any, rows: Element | null) {
   }
 }
 
-function drawOnce(grid: any) {
+function drawOnce(grid: Ext.panel.Table) {
   const table = tableOf(grid);
   const view = grid.getView();
   if (!view.refreshCounter && !table.redrawn) {
@@ -138,7 +138,11 @@ function drawOnce(grid: any) {
   }
 }
 
-function holdHeight(grid: any, count: number, rows: Element | null) {
+function holdHeight(
+  grid: Ext.panel.Table,
+  count: number,
+  rows: Element | null
+) {
   const height = rows ? Math.ceil(rows.getBoundingClientRect().height) : 0;
   grid.body.dom.style.setProperty("--pt-rows", height ? `${height}px` : "none");
   if (height) {
@@ -146,9 +150,10 @@ function holdHeight(grid: any, count: number, rows: Element | null) {
   }
 }
 
-const drawsRowsBeforeAnswer = (grid: any) => grid.xtype === "pveCiPanel";
+const drawsRowsBeforeAnswer = (grid: Ext.panel.Table) =>
+  grid.xtype === "pveCiPanel";
 
-export function fit(grid: any) {
+export function fit(grid: Ext.panel.Table) {
   if (grid.destroyed || !grid.body?.dom) {
     return;
   }

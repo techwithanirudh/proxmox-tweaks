@@ -1,6 +1,7 @@
 import { attempt, block, esc } from "../lib/dom.ts";
 import { isCheckbox } from "../lib/ext.ts";
 import { english } from "../lib/wording.ts";
+import type { Item, Controls } from "./controls.ts";
 import {
   dressCombo,
   dressItems,
@@ -11,7 +12,6 @@ import {
   isRemove,
   isSpacer,
 } from "./controls.ts";
-import type { Controls } from "./controls.ts";
 import { countBeside } from "./count.ts";
 import { moreButton } from "./more.ts";
 import type { Hidden } from "./more.ts";
@@ -49,7 +49,7 @@ const BARS: Record<string, string[]> = {
   pveUserView: ["Password", "Edit", "Remove", "Add"],
 };
 
-function usualRank(item: any, name: string) {
+function usualRank(item: Item, name: string) {
   if (!item.isButton) {
     return 20;
   }
@@ -68,9 +68,9 @@ function planBar(xtype: string, { combo, filter, names }: Controls) {
   const usable =
     english() || wanted?.every((entry) => entry[0] === "@" || all.has(entry));
   const plan = usable ? wanted : undefined;
-  const nameOf = (item: any) => names.get(item) ?? "";
+  const nameOf = (item: Item) => names.get(item) ?? "";
 
-  const stays = (item: any) => {
+  const stays = (item: Item) => {
     if (!plan || item === combo) {
       return true;
     }
@@ -79,7 +79,7 @@ function planBar(xtype: string, { combo, filter, names }: Controls) {
     }
     return !(item.isButton || isCheckbox(item)) || plan.includes(nameOf(item));
   };
-  const rank = (item: any) => {
+  const rank = (item: Item) => {
     if (item === filter) {
       return -2;
     }
@@ -95,8 +95,8 @@ function planBar(xtype: string, { combo, filter, names }: Controls) {
   return { rank, stays };
 }
 
-function divide(items: any[], stays: (item: any) => boolean) {
-  const shown: any[] = [];
+function divide(items: Item[], stays: (item: Item) => boolean) {
+  const shown: Item[] = [];
   const hidden: Hidden[] = [];
   let apart = false;
   for (const item of items.filter((c) => !c.hasCls("pt-gone"))) {
@@ -114,7 +114,7 @@ function divide(items: any[], stays: (item: any) => boolean) {
   return { hidden, shown };
 }
 
-export function pageBar(host: any, name: string) {
+export function pageBar(host: Ext.panel.Panel, name: string) {
   const toolbars = host.getDockedItems('toolbar[dock="top"]');
   const toolbar =
     toolbars[0] ??
@@ -124,7 +124,7 @@ export function pageBar(host: any, name: string) {
   }
   makeRoom(host, toolbar);
 
-  const items: any[] = [...toolbar.items.items];
+  const items: Item[] = [...toolbar.items.items];
   const controls = findControls(items);
   dressItems(host, items, controls);
   const { rank, stays } = planBar(host.xtype, controls);

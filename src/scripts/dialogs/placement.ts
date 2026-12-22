@@ -2,7 +2,7 @@ import { isWizard } from "./wizard.ts";
 
 const MARGIN = 16;
 
-export function keepInPlace(win: any) {
+export function keepInPlace(win: Ext.window.Window) {
   const form = win instanceof Proxmox.window.Edit;
   let theirs = false;
   let inUse = false;
@@ -36,7 +36,7 @@ export function keepInPlace(win: any) {
   };
 
   if (form) {
-    win.formPanel.on("resize", (_: any, __: any, height: number) => {
+    win.formPanel.on("resize", (_: unknown, __: unknown, height: number) => {
       const around = win.getHeight() - win.body.getHeight();
       if (scrolls && height + around < screen() - 2 * MARGIN) {
         scrolls = false;

@@ -1,9 +1,11 @@
+import type { Chart } from "../lib/chart/data.ts";
+
 export interface SummaryPage {
-  stores: any[];
+  stores: Ext.data.Store[];
   ready: () => unknown;
   parts: (() => string)[];
   wait: (() => string)[];
-  charts: any[];
+  charts: Chart[];
   chartsOn?: () => boolean;
   bar?: string;
   tall?: boolean;
@@ -11,8 +13,9 @@ export interface SummaryPage {
   acts: Record<string, (el: HTMLElement) => void>;
 }
 
-export const reader = (store: any) => (key: string) =>
-  store.getById(key)?.data.value;
+export const reader =
+  (store: Pick<Ext.data.Store, "getById">) => (key: string) =>
+    store.getById(key)?.data.value;
 
 export const percent = (fraction: number, digits = 2) => ({
   percent: fraction * 100,

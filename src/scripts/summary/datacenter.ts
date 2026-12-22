@@ -9,6 +9,7 @@ import {
 } from "../lib/blocks.ts";
 import { badge, num, usage } from "../lib/cells.ts";
 import { dot, esc, q } from "../lib/dom.ts";
+import type { Resource } from "../lib/resources.ts";
 import { count, percent } from "./page.ts";
 import type { SummaryPage } from "./page.ts";
 
@@ -28,12 +29,12 @@ const SUPPORT: Record<string, string> = {
   s: "Standard",
 };
 
-const resources = (type: string): any[] =>
+const resources = (type: string): Resource[] =>
   PVE.data.ResourceStore.getRange()
-    .map(({ data }: any) => data)
-    .filter((d: any) => d.type === type);
+    .map(({ data }) => data)
+    .filter((d: Resource) => d.type === type);
 
-const sum = (list: any[], of: (d: any) => number) =>
+const sum = (list: Resource[], of: (d: Resource) => number) =>
   list.reduce((total, d) => total + (of(d) || 0), 0);
 
 function guestTile(label: string, type: string) {
@@ -54,7 +55,7 @@ function countedStorages() {
   const picked = (Ext.state.Manager.get("dash-storages") || "")
     .split(",")
     .filter(Boolean);
-  const counted = new Map<string, any>();
+  const counted = new Map<string | undefined, Resource>();
   for (const d of resources("storage")) {
     const shared = d.shared && d.storage !== "local";
     const key = picked.length || !shared ? d.id : d.storage;
@@ -94,9 +95,9 @@ function usageTiles() {
   ]);
 }
 
-export function datacenterPage(page: any): SummaryPage {
-  const cluster = page.down("#nodeview").getStore().rstore;
-  const members = (): any[] => cluster.getRange().map(({ data }: any) => data);
+export function datacenterPage(page: Ext.panel.Panel): SummaryPage {
+  const cluster: Ext.data.Store = page.down("#nodeview").getStore().rstore;
+  const members = () => cluster.getRange().map(({ data }) => data);
 
   const health = () => {
     const all = members();
@@ -106,7 +107,7 @@ export function datacenterPage(page: any): SummaryPage {
       (d) => d.online || d.status === "online"
     ).length;
     const failed = PVE.data.ResourceStore.getRange().filter(
-      ({ data }: any) => data.hastate === "error"
+      ({ data }) => data.hastate === "error"
     ).length;
     let state = online < nodes.length ? "Degraded" : "Healthy";
     let note = head ? `cluster ${head.name}` : "standalone node";

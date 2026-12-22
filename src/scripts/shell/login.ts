@@ -10,7 +10,7 @@ const welcome = () => {
   return `<img class="pt-login-logo" src="${LOGO}" alt="Proxmox"><h1>${say("Log in", gettext("Login"))}</h1><p>Virtual Environment${node ? ` on ${esc(node)}` : ""}</p>`;
 };
 
-function arrange(win: any) {
+function arrange(win: PVE.window.LoginWindow) {
   const [form] = win.items;
   const [user, password, realm, language] = form.items;
   const [save, submit] = form.buttons;

@@ -47,7 +47,7 @@ function waitFor<T>(
 }
 
 function reselect(tree: PVE.tree.ResourceTree) {
-  const selection: any = tree.getSelectionModel();
+  const selection = tree.getSelectionModel();
   const [selected] = tree.getSelection();
   if (selected) {
     tree.suspendEvent("selectionchange");
@@ -101,7 +101,7 @@ export function restyle(show: () => void) {
       show();
       return;
     }
-    content.on("add", (_: unknown, panel: any) => {
+    content.on("add", (_: unknown, panel: PVE.panel.Config) => {
       if (panel.down?.("treelist#menu")) {
         attempt("tabs", () => mountTabs(panel));
       }

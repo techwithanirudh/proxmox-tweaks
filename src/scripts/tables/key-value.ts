@@ -3,6 +3,15 @@ import { esc, strip } from "../lib/dom.ts";
 import type { Config } from "../lib/ext.ts";
 import { say, sentence } from "../lib/wording.ts";
 
+type Renderer = (...args: unknown[]) => unknown;
+/** What Ext hands a renderer: the value, the cell's meta, then the record. */
+type Row = [
+  value: unknown,
+  meta: object,
+  record?: Ext.data.Model,
+  ...rest: unknown[],
+];
+
 const HARDWARE: [key: RegExp, icon: string][] = [
   [/^memory/, "ph:database"],
   [/^(sockets|cpu|machine|vga-)/, "ph:gear-six"],
@@ -34,33 +43,37 @@ const iconFor = (key: string, name: string) =>
     ? "ph:cloud"
     : (HARDWARE.find(([pattern]) => pattern.test(key))?.[1] ?? "ph:gear-six");
 
-export const isKeyValue = (columns: any) =>
+export const isKeyValue = (columns: unknown) =>
   Array.isArray(columns) &&
   columns.length === 2 &&
   columns[0].dataIndex === "key" &&
   columns[1].dataIndex === "value";
 
-export function dressKeyValue(grid: any) {
+export function dressKeyValue(grid: Ext.panel.Table) {
   const [key, value]: Config[] = grid.columns;
   const hardware = /HardwareView|RessourceView/.test(grid.$className);
-  const draw = (renderer: any, scope: any, args: any[]): string => {
+  const draw = (
+    renderer: string | Renderer | undefined,
+    scope: Config | undefined,
+    args: unknown[]
+  ): string => {
     const fn =
       typeof renderer === "string"
-        ? (grid[renderer] ?? scope?.[renderer])
+        ? ((grid as Config)[renderer] ?? scope?.[renderer])
         : renderer;
     return fn?.apply(grid, args) ?? esc(args[0]);
   };
   const stock = { key: key.renderer, value: value.renderer };
   delete key.flex;
   key.width = 256;
-  key.renderer = function (...args: any[]) {
+  key.renderer = function (this: Config, ...args: Row) {
     const name = sentence(strip(draw(stock.key, this, args)));
     return hardware
       ? named(iconFor(args[2]?.data.key, name), name)
       : strong(name);
   };
   value.flex = 1;
-  value.renderer = function (...args: any[]) {
+  value.renderer = function (this: Config, ...args: Row) {
     const text = String(draw(stock.value, this, args) ?? "").replaceAll(
       /\b1 (socket|core)s\b/g,
       "1 $1"
