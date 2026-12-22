@@ -14,12 +14,8 @@ export const PAGE = `
   height: auto;
   min-height: 100%;
 }
-.lp-bare > .lp-page {
-  padding: 2px;
-}
-.lp-bare .lp-pagebar {
-  min-height: 48px;
-  padding: 0 0 16px;
+.lp-logpage {
+  padding: 24px 24px 16px;
 }
 .lp-part {
   display: flex;

@@ -360,6 +360,21 @@ html:not(.lp-keys) .lp :focus-visible:not(input, textarea) {
 .lp-field > .lp-i + input {
   padding-left: 8px;
 }
+.lp-field input::-webkit-search-cancel-button {
+  appearance: none;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-left: 8px;
+  background: var(--subtle);
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z'/%3E%3C/svg%3E") center / contain;
+}
+.lp-field input::-webkit-search-cancel-button:hover {
+  background: var(--text);
+}
 .lp-field input::placeholder {
   color: var(--placeholder);
 }

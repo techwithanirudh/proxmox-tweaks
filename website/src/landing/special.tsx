@@ -88,7 +88,7 @@ export function SpecialPage({ item, page }: { item: Resource; page: string }) {
   }
   if (page === "syslog" || page === "firewall-fwlog") {
     return (
-      <div className="flex h-full flex-col px-6 pt-6 pb-4">
+      <div className="lp-logpage flex h-full flex-col">
         {page === "syslog" ? (
           <LogView grow />
         ) : (

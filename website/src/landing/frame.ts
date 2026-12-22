@@ -285,6 +285,21 @@ export const FRAME = `
 .lp-sub {
   color: var(--subtle);
 }
+/* a page shown in a card, which has its own padding */
+.lp-bare > .lp-page {
+  height: auto;
+  padding: 2px;
+}
+.lp-bare .lp-banner {
+  margin-top: 0;
+}
+.lp-bare .lp-logpage {
+  padding: 2px;
+}
+.lp-bare .lp-pagebar {
+  min-height: 48px;
+  padding: 0 0 16px;
+}
 /* theme/_mixins.scss: scrollers fade at an edge that has more to show */
 @supports (animation-timeline: scroll()) {
   .lp-fade {

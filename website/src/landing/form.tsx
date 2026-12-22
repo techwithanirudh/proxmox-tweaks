@@ -41,6 +41,13 @@ function Input({ field }: { field: Field }) {
 
 function GroupView({ group }: { group: Group }) {
   const [open, setOpen] = useState(!group.folded);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open && group.folded) {
+      const scroller = root.current?.closest(".lp-fade");
+      scroller?.scrollTo({ behavior: "smooth", top: scroller.scrollHeight });
+    }
+  }, [open, group.folded]);
   const heading = group.folded ? (
     <button
       type="button"
@@ -59,7 +66,10 @@ function GroupView({ group }: { group: Group }) {
     <h4 className="text-[15px] leading-5 font-semibold">{group.heading}</h4>
   );
   return (
-    <div className="flex flex-col gap-3.5 border-t border-(--hairline) pt-[18px] first:border-0 first:pt-0">
+    <div
+      ref={root}
+      className="flex flex-col gap-3.5 border-t border-(--hairline) pt-[18px] first:border-0 first:pt-0"
+    >
       {group.heading && <div className="flex">{heading}</div>}
       {open && (
         <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">

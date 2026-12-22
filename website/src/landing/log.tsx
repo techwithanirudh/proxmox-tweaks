@@ -203,9 +203,7 @@ export function LogView({
         aria-label={title || "Log"}
         tabIndex={0}
         className={`lp-fade ${flush ? "min-h-0 flex-1 overflow-auto border-t border-(--hairline) px-5 py-4 font-mono text-[13px] leading-6" : BOX}`}
-        style={
-          grow ? { flex: 1 } : { [flush ? "flexBasis" : "height"]: height }
-        }
+        style={grow ? { flex: 1 } : { height: flush ? undefined : height }}
       >
         {lines.map((line, i) => (
           <Line key={`${line[0]}-${i}`} line={line} query={q} />

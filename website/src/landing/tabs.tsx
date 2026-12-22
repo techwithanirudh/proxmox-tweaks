@@ -8,6 +8,9 @@ import { pagesOf } from "./nav";
 import type { Tab } from "./nav";
 import { usePlate } from "./segmented";
 
+/** What a menu needs to its right, so one near the edge of a phone stays on it. */
+const MENU_ROOM = 190;
+
 /** Arrow keys, Home and End move along the tabs, and open a plain tab as they reach it (src/scripts/shell/slider.ts). */
 function moveAlong(
   event: KeyboardEvent<HTMLDivElement>,
@@ -105,10 +108,13 @@ export function TabBar({
       return;
     }
     const bar = track.current;
-    const left =
+    const start = root.current?.getBoundingClientRect().left ?? 0;
+    const left = Math.min(
       button.offsetLeft +
-      (bar?.offsetLeft ?? 0) -
-      (bar?.parentElement?.scrollLeft ?? 0);
+        (bar?.offsetLeft ?? 0) -
+        (bar?.parentElement?.scrollLeft ?? 0),
+      window.innerWidth - start - MENU_ROOM
+    );
     setOpen(open?.name === tab.name ? null : { left, name: tab.name });
   };
 
