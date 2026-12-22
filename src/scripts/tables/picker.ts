@@ -49,7 +49,7 @@ export function preparePicker(grid: any) {
     10
   );
   grid.on({
-    afterrender: () => grid.getView().on("refresh", later),
+    afterrender: () => grid.getView().on({ itemupdate: later, refresh: later }),
     show: later,
   });
 }

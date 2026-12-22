@@ -1,5 +1,5 @@
-import { listOf, onCreate, wrap } from "../../lib/ext.ts";
-import { renamed } from "../../lib/wording.ts";
+import { addClass, listOf, onCreate, wrap } from "../../lib/ext.ts";
+import { renamed, say } from "../../lib/wording.ts";
 import { inset } from "../spacing.ts";
 
 export function fixForms() {
@@ -27,6 +27,20 @@ export function fixForms() {
         win.width = 576;
       }
     },
+  });
+  onCreate(PVE.FirewallLograteInputPanel, {
+    after(panel) {
+      const unit = panel.down("[name=unit]");
+      const slash = unit?.previousSibling("box");
+      if (slash) {
+        slash.hide();
+        unit.setFieldLabel(say("Per", "/"));
+        unit.setMargin("0 0 0 16");
+      }
+    },
+  });
+  onCreate(PVE.container.TwoColumnContainer, {
+    before: (row) => addClass(row, "pt-two"),
   });
   onCreate(Ext.tab.Panel, {
     before(tabs) {
