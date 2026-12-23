@@ -1198,6 +1198,10 @@ $crumb-states: (
     --crumb-dot: "#{$tag}";
   }
 }
+// A guest that is off has no uptime, so its details start with the next row (_summary.scss).
+:root:has(#{$selected}:is(.fa-desktop, .fa-cube):is(.stopped, .unknown)) {
+  --uptime: 0px;
+}
 // Which line names the page, by kind: VM, container, storage and network name the node last.
 @mixin crumb-line($n) {
   top: 18px - 21px * ($n - 1) !important;

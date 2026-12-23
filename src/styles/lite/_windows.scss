@@ -123,6 +123,16 @@ $any: ".x-window:not(.x-toast)";
     overflow: clip !important;
     overflow-clip-margin: 8px;
   }
+  // A toolbar's box is as tall as its fields, which shaves their outline off: a service's log.
+  .x-toolbar.x-docked-top > .x-box-scroller-body-horizontal {
+    box-sizing: content-box;
+    margin-block: -1px;
+    padding-block: 1px;
+  }
+  // Access log statistics: "Last seen" is a hair too narrow for a full date.
+  .x-tabpanel-child.x-grid .x-grid-cell-last > .x-grid-cell-inner {
+    padding-right: 0;
+  }
   .x-panel-default {
     border-color: transparent;
     background: none;
@@ -306,6 +316,16 @@ $any: ".x-window:not(.x-toast)";
   // Ext pads the text 10px and keeps 10px for the hidden icon; the userscript drops both.
   .x-window-item {
     padding: 0 !important;
+  }
+  // The boxes around a checkbox, as when a guest is stopped, start where it does and would cut
+  // its outline off.
+  .x-window-item,
+  .x-window-item .x-container-default,
+  .x-window-item .x-box-inner {
+    overflow: visible !important;
+  }
+  .x-window-item .x-form-cb-label-after {
+    padding-left: 23px;
   }
   .x-window-item .x-container-default {
     left: 0 !important;

@@ -224,8 +224,9 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
   tr {
     display: contents !important;
   }
-  // The stock title, "pt-test (Uptime: 09:12:57)", becomes the uptime's row: the node's name
-  // takes a first line of no size, and the font hides the words around the time.
+  // The stock title, "pt-test (Uptime: 2 days 09:12:57)", becomes the uptime's row: the node's
+  // name takes a first line of no size, and the font hides the words around the time. Both
+  // lines lie at the same height, as Chrome 152 ignores a line-height set on the first one.
   > .x-panel-header {
     &::before {
       content: "Node details";
@@ -255,16 +256,17 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
       display: block;
       grid-row: 5;
       grid-column: 3;
+      box-sizing: border-box;
       height: 21px;
       margin-left: 122px;
+      padding-top: 10.5px;
       overflow: hidden;
       color: var(--text);
       white-space: normal;
       font-feature-settings: "ss12" !important;
-      @include type(14px, 400, 21px);
+      @include type(14px, 400, 0);
       &::first-line {
         font-size: 0;
-        line-height: 0;
         word-spacing: 999px;
       }
     }
@@ -537,6 +539,18 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
   --status: #{guest-height(6)};
   --label: 84.05px;
 }
+// A guest that is off (Start works, Shutdown doesn't) has no uptime, so its details start with
+// the next row. Accounts that may use neither have the tree's state instead: see _frame.scss.
+#{page.$config}:has(
+  > .x-panel-bodyWrap
+    > .x-toolbar.x-docked-top
+    > .x-box-inner
+    > .x-box-target
+    > .x-btn:not(.x-btn-disabled)
+    + [id^="pveSplitButton"].x-btn-disabled
+) {
+  --uptime: 0px;
+}
 // A second address takes a line of its own, where the userscript joins them with a comma.
 #{$guest-wrap}:has([id^="pveIPView"] label br) {
   --swap: 21px;
@@ -604,28 +618,30 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
       color: var(--subtle);
       @include type(14px, 500, 37px);
     }
-    // The uptime, the card's first row: the name before it is a first line drawn at no size,
-    // and the font drops "(Uptime: ", so a stopped guest's row has no height and no label.
+    // The uptime, the card's first row: the name before it is a first line drawn at no size, at
+    // the same height, and the font drops "(Uptime: ". A stopped guest's row has no height.
     .left-aligned {
       z-index: 1;
       grid-row: 5;
       grid-column: 1 / 3;
       position: relative;
-      margin-bottom: 8px;
-      padding-left: calc(52px + var(--label));
+      box-sizing: border-box;
+      height: var(--uptime, 21px);
+      margin-bottom: calc(var(--uptime, 21px) / 21 * 8);
+      padding: calc(var(--uptime, 21px) / 2) 0 0 calc(52px + var(--label));
       clip-path: inset(0); // not overflow, which would let the grid squeeze the row
       color: var(--text);
       white-space: normal;
       font-feature-settings: "ss11", "tnum" !important;
-      @include type(14px, 400, 21px);
+      @include type(14px, 400, 0);
       &::first-line {
         font-size: 0;
-        line-height: 0;
         word-spacing: 999px;
       }
       &::before {
         content: "Uptime";
         position: absolute;
+        line-height: 21px;
         top: 0;
         left: 20px;
         color: var(--subtle);
