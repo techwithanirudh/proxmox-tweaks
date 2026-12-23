@@ -86,8 +86,18 @@ $groups: (
   ),
 );
 
-// The two columns, woven together: the first field of each, then the second, and so on. A box
-// of fields in a column, such as the disk's storage and size, takes its place in the column.
+// In the middle of the window, on whole pixels: on half of one, a plain screen shows a faint line
+// under the title.
+@mixin centred {
+  top: 50% !important;
+  left: 50% !important;
+  translate: -50% -50%;
+  @supports (translate: round(-50%, 1px)) {
+    top: round(50%, 1px) !important;
+    left: round(50%, 1px) !important;
+    translate: round(-50%, 1px) round(-50%, 1px);
+  }
+}
 // A plain button, as the userscript draws its secondary buttons.
 @mixin plain-button {
   border: 0 !important;
@@ -105,6 +115,8 @@ $groups: (
     background: var(--tint) !important;
   }
 }
+// The two columns, woven together: the first field of each, then the second, and so on. A box
+// of fields in a column, such as the disk's storage and size, takes its place in the column.
 @mixin weave($within, $fields, $checks) {
   @for $k from 1 through 20 {
     @for $side from 1 through 2 {
@@ -140,9 +152,7 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
   display: flex !important;
   flex-direction: column;
   height: auto !important;
-  left: 50% !important;
-  top: 50% !important;
-  translate: -50% -50%;
+  @include centred;
   > .x-window-header {
     position: relative !important;
     left: 0 !important;
@@ -220,9 +230,7 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
 .x-window:not(.x-message-box, .x-toast):has(
     > .x-window-bodyWrap > .x-window-body .x-tab-bar
   ) {
-  left: 50% !important;
-  top: 50% !important;
-  translate: -50% -50%;
+  @include centred;
 }
 // A dialog taller than the window, such as an OpenID realm's, stops 16px short of each edge and
 // scrolls its fields, keeping its title and buttons in view.
@@ -502,9 +510,24 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
     padding: 0 8px 8px 0 !important;
     overflow: visible;
   }
-  // The bin at the height of the fields beside it.
-  .x-grid-cell-inner > .x-btn {
-    margin-top: 6px;
+  // The bin is as tall as the fields beside it and ends where they do. Its cell is exactly as wide
+  // as it is, and would cut its outline.
+  .x-grid-item-container,
+  .x-grid-item {
+    width: 100% !important;
+  }
+  .x-grid-item td.x-grid-cell:last-child {
+    overflow: visible !important;
+    > .x-grid-cell-inner {
+      width: 40px;
+      margin-left: auto;
+      padding-right: 0 !important;
+      > .x-btn {
+        width: 40px !important;
+        height: 36px !important;
+        margin: 0;
+      }
+    }
   }
 }
 // Lists of tags: only the button until one is added, then plain rows over it, under the list's
@@ -523,6 +546,10 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
       order: 451 !important;
       flex: 1 1 100%;
       margin: 0 !important;
+    }
+    // Right under the title, as far from it as the button is from the foot.
+    &.x-container:not(.x-form-item + *) .x-grid.x-panel.x-panel-default {
+      margin-top: 2px !important;
     }
     .x-btn:not(.x-grid *) {
       @include plain-button;
@@ -1068,6 +1095,9 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
   // fields over it, without the box and its empty room.
   [id^="pmxWebhookKeyValueList"] {
     @include bare-rows;
+    .x-grid {
+      margin: 0 !important;
+    }
     .x-btn:not(td *) {
       @include plain-button;
       height: 36px !important;

@@ -161,6 +161,11 @@ $shown: ":not([aria-hidden='true'], .x-hidden-display, .x-hidden-offsets)";
 .x-window[id^="pveCephInstallWindow"]:not(.x-hidden-offsets) {
   top: calc(50vh + 27px) !important;
   translate: 0 -50%;
+  // On whole pixels, so a plain screen draws its text and button sharp.
+  @supports (translate: round(-50%, 1px)) {
+    top: round(50vh + 27px, 1px) !important;
+    translate: 0 round(-50%, 1px);
+  }
 }
 .x-window[id^="pveCephInstallWindow"] {
   width: 480px !important;

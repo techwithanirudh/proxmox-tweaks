@@ -1478,6 +1478,7 @@ $chart: "#{page.$page} .x-panel[id^='proxmoxRRDChart']";
       @include type(14px, 500, 21px);
     }
     .x-legend-container {
+      box-shadow: none;
       display: flex;
       gap: 16px;
       border: 0;
