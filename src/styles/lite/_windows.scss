@@ -128,6 +128,9 @@ $any: ".x-window:not(.x-toast)";
     box-sizing: content-box;
     margin-block: -1px;
     padding-block: 1px;
+    > .x-box-target {
+      top: 1px;
+    }
   }
   // Access log statistics: "Last seen" is a hair too narrow for a full date.
   .x-tabpanel-child.x-grid .x-grid-cell-last > .x-grid-cell-inner {
