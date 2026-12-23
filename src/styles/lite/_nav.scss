@@ -28,6 +28,9 @@ $item: 33px;
   overflow: visible !important;
   border: 0 !important;
   background: none !important;
+  &:hover {
+    z-index: 21; // and over the task list, at 20
+  }
   > .x-box-inner,
   > .x-box-inner > .x-box-target {
     overflow: visible !important;
@@ -46,7 +49,7 @@ $item: 33px;
   }
   .x-treelist {
     left: 24px !important;
-    top: 12.5px !important;
+    top: 12px !important;
     display: grid;
     grid-template-rows: 32px;
     grid-auto-rows: auto;
@@ -55,6 +58,16 @@ $item: 33px;
     width: 0 !important;
     overflow: visible;
     background: none;
+    // A page's height in "More": in a short window they shrink until the last one fits, and
+    // their text with them. The menu starts 116px down, and keeps 18px for its end.
+    --line: min(#{$item}, (100vh - 134px) / var(--more-lines, 9));
+    @supports (width: round(down, 1.5px, 1px)) {
+      --line: round(
+        down,
+        min(#{$item}, (100vh - 134px) / var(--more-lines, 9)),
+        1px
+      );
+    }
     // The track, from the first tab to the last. Page types with a "More" tab span their
     // columns instead.
     &::before {
@@ -79,6 +92,16 @@ $item: 33px;
     grid-row: 1;
     overflow: visible;
     background: none; // the dark theme's grey squares would cover the track's corners
+  }
+  // A page and its subpages take a grid row each, so a page with many in one menu does not
+  // stretch the rows of another.
+  @for $pages from 1 through 12 {
+    .x-treelist-root-container
+      > .x-treelist-item:has(
+        > .x-treelist-container > .x-treelist-item:nth-child(#{$pages})
+      ) {
+      --lines: #{$pages + 1};
+    }
   }
   .x-treelist-root-container > .x-treelist-item:first-child {
     anchor-name: --first;
@@ -211,11 +234,12 @@ $item: 33px;
   // Menu rows: the subpages, and the pages under "More".
   .x-treelist-container .x-treelist-row,
   .pt-more .x-treelist-row {
-    height: $item;
+    height: var(--row, #{$item});
     padding: 0 8px;
     .x-treelist-item-text {
       color: var(--text) !important;
-      font: 400 14px / #{$item} $sans !important;
+      font: 400 min(14px, var(--row, #{$item}) * 0.85) / var(--row, #{$item})
+        $sans !important;
     }
   }
   .x-treelist-container .x-treelist-row-over,
@@ -259,11 +283,24 @@ $item: 33px;
   }
 }
 
+// Each page reaches 1px under the next one: at a zoom that puts their edge between two pixels,
+// the page behind would show through it.
+@mixin menu-seam {
+  clip-path: inset(0 -1px -1px);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: var(--popover);
+  }
+}
+
 // One page type: $tabs in order, then "More" holding $more. $groups maps a tab's icon to the
 // pages its menu holds, as the userscript's Cluster tab does. Menu pages stack in their tab's
 // column, under the first row; the grid packs them densely so each menu starts at row 2.
 @mixin menu-look($width, $menu) {
-  grid-row: auto;
+  grid-row: span var(--lines, 1);
   justify-self: start;
   // The userscript's menu is as wide as its longest page. Here the width is the
   // userscript's, and the negative margin keeps the card from widening its tab's column.
@@ -274,15 +311,16 @@ $item: 33px;
   padding: 0 6px;
   background: var(--popover);
   box-shadow: var(--ring);
-  clip-path: inset(0 -1px);
+  @include menu-seam;
   visibility: var(--#{$menu}-shown, hidden);
   opacity: var(--#{$menu}-opacity, 0);
   transition:
     opacity 0.12s,
     visibility 0.12s;
+  --row: var(--line);
   > .x-treelist-row {
     anchor-name: none !important; // the plate goes to the menu's tab instead
-    height: $item;
+    height: var(--row);
     margin: 0 !important;
     padding: 0 8px;
     border-radius: 6px;
@@ -290,7 +328,7 @@ $item: 33px;
     box-shadow: none !important;
     .x-treelist-item-text {
       color: var(--text) !important;
-      font: 400 14px / #{$item} $sans !important;
+      font: 400 min(14px, var(--row) * 0.85) / var(--row) $sans !important;
     }
     .x-treelist-item-wrap::after {
       content: none !important;
@@ -328,7 +366,7 @@ $item: 33px;
   margin-top: 8px;
   padding-top: 6px;
   border-radius: 8px 8px 0 0;
-  clip-path: inset(-1px -1px 0);
+  clip-path: inset(-1px);
   &::before {
     content: "";
     position: absolute;
@@ -337,18 +375,22 @@ $item: 33px;
   }
 }
 @mixin menu-last {
+  margin-bottom: -6px; // its padding must not stretch the row other menus share
   padding-bottom: 6px;
   border-radius: 0 0 8px 8px;
   box-shadow: var(--ring), var(--float);
   clip-path: inset(0 -1px -40px);
+  &::after {
+    content: none;
+  }
 }
 @mixin menu-middle {
-  margin-top: 0;
+  margin-block: 0;
   padding-top: 0;
   padding-bottom: 0;
   border-radius: 0;
   box-shadow: var(--ring);
-  clip-path: inset(0 -1px);
+  @include menu-seam;
   &::before {
     content: none;
   }
@@ -428,7 +470,7 @@ $tab-left: 260px + 24px;
 $more-tab: 71px;
 $tab-gap: 24px;
 @function shown($icon) {
-  @return ":has(.x-btn:not(.x-btn-disabled, .x-hidden-display) .#{$icon})";
+  @return ':has(.x-btn:not(.x-btn-disabled, [aria-hidden="true"]) .#{$icon})';
 }
 // A guest's actions: the tag, Start or Shutdown, Console, "⋯" and "?", and Migrate in a cluster.
 // Each wider set of buttons also matches the narrower ones, folds at least as many tabs, and
@@ -458,6 +500,16 @@ $guest-actions: (
   @return $out;
 }
 
+// How many lines a menu's pages take, each with its subpages.
+@function lines-of($icons, $lines) {
+  $out: 0;
+  @each $icon in $icons {
+    $count: map.get($lines, $icon);
+    $out: $out + ($count or 1);
+  }
+  @return $out;
+}
+
 @mixin fold(
   $config,
   $tabs,
@@ -466,6 +518,7 @@ $guest-actions: (
   $more-width,
   $groups,
   $actions,
+  $lines: (),
   $when: ""
 ) {
   $n: list.length($tabs);
@@ -473,7 +526,7 @@ $guest-actions: (
     $all: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-top#{$state} ~ .x-toolbar.x-docked-left#{$when}";
     $list: "#{$all} .x-treelist-root-container";
     $items: $more;
-    @for $k from 1 through $n - 2 {
+    @for $k from 1 through $n - 1 {
       $icon: list.nth($tabs, $n - $k + 1);
       $moved: ($icon,);
       @if map.has-key($groups, $icon) {
@@ -489,6 +542,7 @@ $guest-actions: (
       @media (width < $limit) {
         #{$all} .x-treelist {
           --more-at: #{$n - $k + 1};
+          --more-lines: #{lines-of($items, $lines)};
         }
         #{$list} > .x-treelist-item:is(#{join-icons($moved)}) {
           grid-column: var(--more-at);
@@ -527,10 +581,30 @@ $guest-actions: (
         @include menu-current($all, ".x-treelist-toolstrip", $moved);
       }
     }
+    // Where the first tab and "More" still meet the actions, those keep their icons only.
+    @media (width < $tab-left + list.nth($widths, 1) + $more-tab + $tab-gap + $room + 24px) {
+      #{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-top#{$state} {
+        .x-btn-inner {
+          display: none;
+        }
+        [id^="tbfill"]::before {
+          font-size: 0;
+        }
+      }
+    }
   }
 }
 
-@mixin row($config, $tabs, $widths, $more, $more-width, $actions, $groups: ()) {
+@mixin row(
+  $config,
+  $tabs,
+  $widths,
+  $more,
+  $more-width,
+  $actions,
+  $lines,
+  $groups: ()
+) {
   $all: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
   $list: "#{$all} .x-treelist-root-container";
   @each $icon in $tabs {
@@ -541,6 +615,7 @@ $guest-actions: (
   }
   #{$all} .x-treelist {
     --more-at: #{list.length($tabs) + 1};
+    --more-lines: #{lines-of($more, $lines)};
   }
   #{$all} .x-treelist-toolstrip {
     display: flex !important;
@@ -581,7 +656,16 @@ $guest-actions: (
       @include glyph(caret-down, 12px);
     }
   }
-  @include fold($config, $tabs, $widths, $more, $more-width, $groups, $actions);
+  @include fold(
+    $config,
+    $tabs,
+    $widths,
+    $more,
+    $more-width,
+    $groups,
+    $actions,
+    $lines
+  );
 }
 
 @function join-icons($icons) {
@@ -606,7 +690,10 @@ $guest-actions: (
   (84px, 75px, 85px, 86px, 72px, 71px, 90px),
   (fa-list-alt, fa-eye, fa-retweet, fa-shield, fa-unlock),
   144px,
-  $guest-actions
+  $guest-actions,
+  (
+    fa-shield: 5,
+  )
 );
 @include row(
   "#content > [id^='pveLXCConfig']",
@@ -623,7 +710,10 @@ $guest-actions: (
   (84px, 75px, 90px, 77px, 50px, 72px, 70px, 91px),
   (fa-list-alt, fa-retweet, fa-shield, fa-unlock),
   144px,
-  $guest-actions
+  $guest-actions,
+  (
+    fa-shield: 5,
+  )
 );
 @include row(
   "#content > [id^='PVE-node-Config']",
@@ -640,7 +730,15 @@ $guest-actions: (
   ),
   152px,
   (
-    "": 220px,
+    "": 284px,
+  ),
+  (
+    fa-cogs: 9,
+    fa-refresh: 3,
+    fa-shield: 3,
+    fa-hdd-o: 5,
+    fa-cubes: 3,
+    fa-ceph: 7,
   )
 );
 @include row(
@@ -671,6 +769,12 @@ $guest-actions: (
   165px,
   (
     "": 72px,
+  ),
+  (
+    fa-unlock: 8,
+    fa-sdn: 9,
+    fa-shield: 5,
+    fa-heartbeat: 3,
   ),
   (
     fa-server: (
@@ -730,6 +834,7 @@ $full: ":has(.x-treelist-root-container > :nth-child(8))";
   (
     "": 34px,
   ),
+  (),
   $full
 );
 
@@ -737,7 +842,8 @@ $full: ":has(.x-treelist-root-container > :nth-child(8))";
 #content
   > [id^="PVE-dc-Config"]
   > .x-panel-bodyWrap
-  > .x-toolbar.x-docked-left
+  > .x-toolbar.x-docked-top // outweighs a folded page's font
+  ~ .x-toolbar.x-docked-left
   .x-treelist-root-container
   > .x-treelist-item:has(> .x-treelist-row .fa-sdn)
   > .x-treelist-row
@@ -748,7 +854,7 @@ $full: ":has(.x-treelist-root-container > :nth-child(8))";
     content: "Network";
     display: inline-block;
     vertical-align: top;
-    font-size: 14px;
+    font-size: min(14px, var(--row, #{$item}) * 0.85);
     line-height: 21px;
   }
 }

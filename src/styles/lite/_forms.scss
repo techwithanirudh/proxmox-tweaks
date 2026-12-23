@@ -1539,6 +1539,10 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
 #{$wizard} .x-panel-body:has(> .x-tabpanel-child) {
   border-width: 0 !important;
 }
+// A step scrolls down to the footer: Ext's padding under it would cut the fields 10px above.
+#{$step}:not(:has(> .x-panel-bodyWrap > .x-panel-body > .x-fit-item.x-grid)) {
+  padding-bottom: 0 !important;
+}
 // A label over the table that follows it, such as the extra CPU flags, and that table.
 @mixin flags {
   :is(label, .x-component)#{$shown}:not(
@@ -2012,6 +2016,14 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
 // laid out as a dialog's form, as the userscript does.
 #{$step}:is([id^="pveMultiHDPanel"], [id^="pveMultiMPPanel"])
   > .x-panel-bodyWrap
+  > .x-panel-body {
+  &,
+  > .x-panel {
+    height: 100% !important;
+  }
+}
+#{$step}:is([id^="pveMultiHDPanel"], [id^="pveMultiMPPanel"])
+  > .x-panel-bodyWrap
   > .x-panel-body
   > .x-panel
   > .x-panel-bodyWrap
@@ -2030,7 +2042,7 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
   > .x-panel-bodyWrap
   > .x-docked {
   box-sizing: border-box;
-  padding: 10px 0 1px 8px;
+  padding: 10px 0 11px 8px;
   > .x-box-inner,
   > .x-box-inner > .x-box-target {
     width: 100% !important;
@@ -2222,7 +2234,7 @@ $ct-net: "#{$step}[id^='pveLxcNetworkInputPanel'] > .x-panel-bodyWrap > .x-panel
   // A line of radios after its name, such as "IPv4: Static DHCP".
   .x-box-inner > .x-box-target.x-box-target:has(> .x-form-type-radio) {
     display: flex !important;
-    align-items: center;
+    align-items: flex-start; // the radios' boxes are 3px taller than their words
     gap: 16px;
     margin: 0 0 20px !important;
     > * {

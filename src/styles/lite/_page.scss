@@ -1828,13 +1828,13 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
     }
   }
   > [id^="proxmoxButton"]:has(.fa-undo) {
-    top: 12.5px + 32px + 4px;
+    top: 12px + 32px + 4px;
     border-bottom-width: 0 !important;
     border-radius: 8px 8px 0 0 !important;
     clip-path: inset(-40px -40px 0 -40px);
   }
   > [id^="proxmoxButton"]:has(.fa-power-off) {
-    top: 12.5px + 32px + 4px + 39px;
+    top: 12px + 32px + 4px + 39px;
     border-top-width: 0 !important;
     border-radius: 0 0 8px 8px !important;
     clip-path: inset(0 -40px -40px -40px);

@@ -126,7 +126,7 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
   > .x-box-inner > .x-box-target > .x-btn {
     position: absolute !important;
     top: calc(
-      #{$card-top + 5.5px - $status-height - 20px} - var(--swap)
+      #{$card-top + 5px - 20px} - var(--status) - var(--swap)
     ) !important;
     right: 12px !important;
     height: 26px !important;
@@ -422,6 +422,48 @@ $swap: 'tr:nth-child(5) > td:nth-child(2) .x-progress:not([aria-valuenow="0"])';
   --swap: 29px;
   .x-panel[id^="pveNodeStatus"] tr:nth-child(5) > td:nth-child(2) {
     display: block;
+  }
+}
+
+// Narrower, the right column would cut the uptime: its facts go under the others.
+@media (width < 1160px) {
+  #{$wrap}:has(.x-panel[id^="pveNodeStatus"]) {
+    --status: #{$status-height + 4 * $fact};
+  }
+  #{$status} {
+    grid-template-rows: $tile-height 20px 37px 16px repeat(8, $fact) var(
+        --swap
+      ) 8px;
+    > .x-panel-header {
+      &::after,
+      .x-title-text {
+        grid-row: 9;
+        grid-column: 1 / -1;
+      }
+      &::after {
+        padding-left: 20px;
+      }
+      .x-title-text {
+        margin-left: 20px + 111px + 32px;
+      }
+    }
+  }
+  @each $at in $left {
+    #{$at} {
+      grid-column: 1 / -1;
+      padding-right: 20px;
+    }
+  }
+  @each $at in list.append($right, cell(5, 2), comma) {
+    $i: list.index(list.append($right, cell(5, 2), comma), $at);
+    #{$at} {
+      grid-row: 9 + $i;
+      grid-column: 1 / -1;
+      padding-left: 20px;
+      .left-aligned {
+        width: 111px;
+      }
+    }
   }
 }
 
@@ -721,12 +763,16 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
       }
       > .x-container {
         flex: 1;
+        min-width: 0;
       }
     }
     label {
       flex: 1;
+      min-width: 0;
       max-height: 42px;
       overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       color: var(--text);
       text-align: left !important;
       @include type(14px, 400, 21px);
@@ -756,6 +802,7 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
         padding: 0;
         color: var(--text);
         font-size: 0;
+        line-height: 0; // the hidden word's line would lift the new one
         &::after {
           content: "All addresses";
           @include type(12px, 500, 16px);

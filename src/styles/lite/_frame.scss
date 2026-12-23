@@ -120,7 +120,7 @@ $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 }
 #{$kids} > [id^="proxmoxLogoSvg"] {
   left: 20px !important;
-  top: 20.5px !important;
+  top: 20px !important;
   width: auto !important;
   height: 16px !important;
   img {
@@ -131,7 +131,7 @@ $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 // "Virtual Environment 9.3.1": one word a line, and only the last line shows.
 #versioninfo {
   left: 20px !important;
-  top: 20.5px !important;
+  top: 20px !important;
   width: 220px !important;
   height: 16px !important;
   padding: 0 !important;
@@ -276,7 +276,7 @@ $tray: "#{$kids} > [id^='panel-']:has(+ [id^='pveGlobalSearchField'])";
 #{$trigger} {
   left: auto !important;
   right: 24px;
-  top: 12.5px !important;
+  top: 12px !important;
   width: 104.6px !important;
   height: 32px !important;
   border-radius: 8px;
@@ -705,7 +705,7 @@ $open: 274px;
   .x-tab-bar .x-tab {
     position: absolute !important;
     left: 0 !important;
-    top: 14.5px !important;
+    top: 14px !important;
     &:not(.x-tab-active) {
       display: none !important;
     }
