@@ -263,7 +263,7 @@ $row: 34px;
   :is(.fa-database, .fa-th, .fa-sdn) + .x-tree-node-text {
     color: transparent;
     text-align: left;
-    overflow-wrap: anywhere;
+    word-break: break-all; // not at a hyphen, which would leave "backup-" of a long name
     &::first-line {
       color: var(--text);
       font-size: 13px;
