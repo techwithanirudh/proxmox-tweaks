@@ -7,6 +7,7 @@
 @use "sass:list";
 @use "../theme/mixins" as *;
 @use "page";
+@use "bone" as *;
 
 $summary: "#{page.$page}:is([id^='pveNodeSummary'], [id^='pveGuestSummary'], [id^='pveStorageSummary'], [id^='pveDcSummary'])";
 $wrap: "#{$summary} > .x-panel-bodyWrap";
@@ -17,11 +18,11 @@ $status: "#{$wrap} .x-panel[id^='pveNodeStatus']";
 }
 $tiles: (cell(1, 1), cell(4, 1), cell(5, 1));
 $left: (cell(7), cell(8), cell(10), cell(9));
-$right: (cell(2), cell(1, 2), cell(4, 2)); // under the uptime, which the title holds
+$right: (cell(2), cell(1, 2), cell(4, 2), cell(5, 2)); // under the uptime, from the title
 $tile-height: 107px;
 $card-top: $tile-height + 20px;
 $fact: 29px;
-$status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
+$status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
 
 // The page scrolls as one, its toolbar with it: the wrapper scrolls rather than the body, and
 // Ext keeps measuring the body and the column container, so the charts keep their size.
@@ -30,7 +31,6 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
   overflow: visible !important;
 }
 #{$wrap} {
-  --swap: 0px;
   --status: #{$status-height};
   position: relative;
   box-sizing: border-box;
@@ -87,7 +87,7 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
 #{$wrap} > .x-toolbar.x-docked-top {
   position: absolute !important;
   left: 24px !important;
-  top: calc(44px + var(--status) + var(--swap)) !important;
+  top: calc(44px + var(--status)) !important;
   width: calc(100% - 48px) !important;
   height: 32px !important;
   min-height: 0 !important; // a narrow page gives its title rows a second line; this one fits
@@ -125,9 +125,7 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
   // Package versions: up in the details card's header, a small quiet button.
   > .x-box-inner > .x-box-target > .x-btn {
     position: absolute !important;
-    top: calc(
-      #{$card-top + 5px - 20px} - var(--status) - var(--swap)
-    ) !important;
+    top: calc(#{$card-top + 5px - 20px} - var(--status)) !important;
     right: 12px !important;
     height: 26px !important;
     padding: 0 8px !important;
@@ -193,9 +191,7 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
   display: grid !important;
 
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: $tile-height 20px 37px 16px repeat(4, $fact) var(
-      --swap
-    ) 8px;
+  grid-template-rows: $tile-height 20px 37px 16px repeat(5, $fact) 8px;
   column-gap: 20px;
   height: auto !important;
   border: 0 !important;
@@ -355,6 +351,17 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
     }
   }
 }
+// A tile's value on its way: the bar has the value's height, and its line keeps it.
+@mixin waiting-tile {
+  .right-aligned:empty {
+    padding: 8px 0;
+    text-indent: 0;
+    &::after {
+      display: block;
+      @include bone(88px);
+    }
+  }
+}
 @each $at in $tiles {
   #{$at} {
     grid-row: 1;
@@ -412,30 +419,13 @@ $status-height: $card-top + 37px + 16px + 4 * $fact + 8px;
 #{cell(4, 2)} .right-aligned {
   font-feature-settings: "ss12" !important;
 }
-// Swap, once some is in use. Proxmox draws no swap at all ("N/A") and unused swap alike.
-$swap: 'tr:nth-child(5) > td:nth-child(2) .x-progress:not([aria-valuenow="0"])';
-#{cell(5, 2)} {
-  display: none;
-  grid-row: 9;
-  grid-column: 3;
-  @include fact(90px);
-}
-#{$wrap}:has(#{$swap}) {
-  --swap: 29px;
-  .x-panel[id^="pveNodeStatus"] tr:nth-child(5) > td:nth-child(2) {
-    display: block;
-  }
-}
-
 // Narrower, the right column would cut the uptime: its facts go under the others.
 @media (width < 1160px) {
   #{$wrap}:has(.x-panel[id^="pveNodeStatus"]) {
     --status: #{$status-height + 4 * $fact};
   }
   #{$status} {
-    grid-template-rows: $tile-height 20px 37px 16px repeat(8, $fact) var(
-        --swap
-      ) 8px;
+    grid-template-rows: $tile-height 20px 37px 16px repeat(9, $fact) 8px;
     > .x-panel-header {
       &::after,
       .x-title-text {
@@ -456,8 +446,8 @@ $swap: 'tr:nth-child(5) > td:nth-child(2) .x-progress:not([aria-valuenow="0"])';
       padding-right: 20px;
     }
   }
-  @each $at in list.append($right, cell(5, 2), comma) {
-    $i: list.index(list.append($right, cell(5, 2), comma), $at);
+  @each $at in $right {
+    $i: list.index($right, $at);
     #{$at} {
       grid-row: 9 + $i;
       grid-column: 1 / -1;
@@ -519,6 +509,7 @@ $swap: 'tr:nth-child(5) > td:nth-child(2) .x-progress:not([aria-valuenow="0"])';
 // A guest: the status and the notes share a box. The box is the grid: tiles over the details
 // card, which takes two columns, and the notes card. Its height is fixed, so the toolbar knows
 // where the charts start; the rows inside are as many as the guest has.
+$untitled: ":not(:has(> .left-aligned))";
 $guest-wrap: "#{page.$page}[id^='pveGuestSummary'] > .x-panel-bodyWrap";
 $guest: "#{$guest-wrap} .x-column-layout-ct > .x-autocontainer-outerCt > .x-autocontainer-innerCt > .x-container.x-column";
 $guest-status: "#{$guest} .x-panel[id^='pveGuestStatusView']";
@@ -526,13 +517,20 @@ $rows: "#{$guest-status} > .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x
 // As the userscript: a running VM has five rows (uptime, node, HA, boot disk, addresses), a
 // container six (unprivileged and the system for the disk), and the labels' column is as wide
 // as the longest label, "IP address" or "Unprivileged".
+// The height is the same from the first frame to the last, so nothing under the card moves as
+// the answers come in: a running guest has room for two addresses, the most Proxmox lists, and
+// a container always says its swap. --on is 0 for a guest that is off, which has no uptime, no
+// swap in use and no addresses.
 @function guest-height($rows) {
-  @return $card-top + 37px + 16px + $rows * $fact + 8px;
+  @return calc(
+    #{$card-top + 37px + 16px + $rows * $fact + 8px} + 50px * var(--on, 1)
+  );
 }
 $no-bar: ':has(.x-progress[aria-hidden="true"])';
+$has-bar: ":has(.x-progress[role])"; // every row: only for the weight of the one above
 
 #{$guest-wrap} {
-  --status: #{guest-height(5)};
+  --status: #{guest-height(4)};
   --label: 69.86px;
 }
 [id^="pveLXCConfig"] :is(#{$guest-wrap}) {
@@ -541,27 +539,18 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
 }
 // A guest that is off (Start works, Shutdown doesn't) has no uptime, so its details start with
 // the next row. Accounts that may use neither have the tree's state instead: see _frame.scss.
-#{page.$config}:has(
-  > .x-panel-bodyWrap
-    > .x-toolbar.x-docked-top
-    > .x-box-inner
-    > .x-box-target
-    > .x-btn:not(.x-btn-disabled)
-    + [id^="pveSplitButton"].x-btn-disabled
-) {
-  --uptime: 0px;
+$off: ":has(> .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner > .x-box-target > .x-btn:not(.x-btn-disabled) + [id^='pveSplitButton'].x-btn-disabled)";
+#{page.$config}#{$off} {
+  --on: 0;
 }
-// A second address takes a line of its own, where the userscript joins them with a comma.
-#{$guest-wrap}:has([id^="pveIPView"] label br) {
-  --swap: 21px;
-}
+$running: ":has(> .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner > .x-box-target > .x-btn-disabled + [id^='pveSplitButton']:not(.x-btn-disabled))";
 #{$guest} {
   position: relative !important;
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: $tile-height 20px 37px 16px repeat(8, auto) 1fr;
   column-gap: 20px;
-  height: calc(var(--status) + var(--swap)) !important;
+  height: var(--status) !important;
   overflow: visible !important;
   // The userscript splits the details and the notes two to one, so the details end a third of
   // a gap before the middle tile does.
@@ -605,10 +594,6 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
     .x-title-text {
       display: contents !important;
     }
-    // Until the status loads, the title is a bare "Status", which would take a free cell.
-    .x-title-text {
-      font-size: 0 !important;
-    }
     &::before {
       content: "VM details";
       z-index: 1;
@@ -620,15 +605,18 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
     }
     // The uptime, the card's first row: the name before it is a first line drawn at no size, at
     // the same height, and the font drops "(Uptime: ". A stopped guest's row has no height.
-    .left-aligned {
+    // Until the status loads, the title is a bare "Status", which takes the row meanwhile.
+    .left-aligned,
+    .x-title-text#{$untitled} {
+      display: block !important;
       z-index: 1;
       grid-row: 5;
       grid-column: 1 / 3;
       position: relative;
       box-sizing: border-box;
-      height: var(--uptime, 21px);
-      margin-bottom: calc(var(--uptime, 21px) / 21 * 8);
-      padding: calc(var(--uptime, 21px) / 2) 0 0 calc(52px + var(--label));
+      height: calc(21px * var(--on, 1));
+      margin-bottom: calc(8px * var(--on, 1));
+      padding: calc(10.5px * var(--on, 1)) 0 0 calc(52px + var(--label));
       clip-path: inset(0); // not overflow, which would let the grid squeeze the row
       color: var(--text);
       white-space: normal;
@@ -647,9 +635,15 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
         color: var(--subtle);
       }
     }
+    .x-title-text#{$untitled}::after {
+      position: absolute;
+      top: 6.5px;
+      left: calc(52px + var(--label));
+      @include bone(120px);
+    }
     .right-aligned {
       z-index: 1;
-      grid-row: 9;
+      grid-row: 10;
       grid-column: 1 / 3;
       display: flex;
       padding: 0 20px 8px;
@@ -689,8 +683,7 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
   }
   > :nth-child(7),
   > :nth-child(8),
-  > :nth-child(9),
-  > :nth-child(11):not(#{$no-bar}) {
+  > :nth-child(9) {
     grid-row: 1;
     grid-column: 3;
     @include tile;
@@ -710,7 +703,7 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
     :nth-child(4),
     :nth-child(5),
     :nth-child(10),
-    :nth-child(11)#{$no-bar}
+    :nth-child(11)
   ) {
     grid-column: 1 / 3;
     padding: 0 20px 8px !important;
@@ -729,19 +722,19 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
   > :nth-child(4) {
     grid-row: 6;
   }
-  // Only a container says whether it is unprivileged, and only a VM's boot disk has no use.
+  // Only a container says whether it is unprivileged, and only a VM has its boot disk here.
   > :nth-child(5),
-  > :nth-child(11)#{$no-bar} {
+  > :nth-child(11) {
     grid-row: 8;
   }
-  > :nth-child(10) {
+  > :nth-child(10)#{$has-bar} {
     grid-row: 11;
-    &:has(.x-progress[aria-valuenow="0"]) {
-      display: none;
-    }
+    max-height: calc(#{$fact} * var(--on, 1));
+    padding-bottom: calc(8px * var(--on, 1)) !important;
+    overflow: hidden;
   }
   > [id^="pveIPView"] {
-    grid-row: 10;
+    grid-row: 12;
     grid-column: 1 / 3;
     width: auto !important;
     height: auto !important;
@@ -782,10 +775,16 @@ $no-bar: ':has(.x-progress[aria-hidden="true"])';
         min-width: 0;
       }
     }
+    label:empty::before {
+      display: inline-block;
+      vertical-align: middle;
+      @include bone(160px);
+    }
     label {
       flex: 1;
       min-width: 0;
-      max-height: 42px;
+      // Two addresses; one once the guest is off, as Proxmox leaves the old ones there.
+      max-height: calc(21px + 21px * var(--on, 1));
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1187,6 +1186,7 @@ $dc-space: 576em / 2048; // Inter's space
     @include type(14px, 400, 21px);
   }
   .x-autocontainer-innerCt > .x-component {
+    min-height: 18px; // the use comes late: its line is there from the start
     color: var(--subtle);
     @include type(13px, 400, 18px);
   }
@@ -1586,21 +1586,14 @@ $chart: "#{page.$page} .x-panel[id^='proxmoxRRDChart']";
   }
 }
 
-// A stopped container's boot disk has no bar either, so it becomes a row: the one after
-// Unprivileged. A container's system, addresses and swap sit one row lower than a VM's for
-// it; while the container runs, that row is empty and takes no height.
+// A container's boot disk is a tile, whose rules follow. One that is off has no use to show, so
+// its boot disk is a row, after Unprivileged, and leaves two tiles, which share the width.
 $lxc: "[id^='pveLXCConfig'] :is(#{$guest-status})";
-#{$lxc} > .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target {
+$lxc-rows: "> .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target";
+#{$lxc} #{$lxc-rows} {
   > :nth-child(11)#{$no-bar} {
     grid-row: 9;
   }
-  > [id^="pveIPView"] {
-    grid-row: 11;
-  }
-  > :nth-child(10) {
-    grid-row: 12;
-  }
-  // That leaves two tiles, which share the row.
   &:has(> :nth-child(11) .x-progress[aria-hidden="true"])
     > :is(:nth-child(7), :nth-child(8)) {
     grid-column: 1 / -1;
@@ -1610,6 +1603,151 @@ $lxc: "[id^='pveLXCConfig'] :is(#{$guest-status})";
     justify-self: end;
   }
 }
-#{$lxc} > .x-panel-header .right-aligned {
-  grid-row: 10;
+@mixin disk-tile {
+  grid-row: 1;
+  grid-column: 3;
+  @include tile;
+  .left-aligned {
+    width: auto;
+  }
+  .right-aligned {
+    flex: none;
+    overflow: visible;
+  }
+  .x-progress {
+    display: block !important;
+  }
+}
+#{$lxc} #{$lxc-rows} > :nth-child(11):nth-child(11):not(#{$no-bar}) {
+  @include disk-tile;
+}
+
+// Until the first status comes, no value and no bar is there, so a container that runs would
+// pass for one that is off. It starts with the tiles and rows it ends with, and grey bars where
+// the values go. One that runs and reports no use of its disk keeps the tile too.
+$waiting: ":not(:has(> .x-panel-header .left-aligned))";
+#{$guest-status}#{$waiting} {
+  .right-aligned:empty::after {
+    display: inline-block;
+    vertical-align: middle;
+    @include bone(88px);
+  }
+  #{$lxc-rows} > :is(:nth-child(7), :nth-child(8), :nth-child(9)) {
+    @include waiting-tile;
+  }
+}
+#{$guest-status}#{$waiting}:is(#content > [id^="pveLXCConfig"]:not(#{$off}) *),
+#{$guest-status}:is(#content > [id^="pveLXCConfig"]#{$running} *) {
+  #{$lxc-rows} {
+    > :nth-child(11):nth-child(11) {
+      @include disk-tile;
+    }
+    > :nth-child(7):nth-child(7) {
+      grid-column: 1;
+      width: auto !important;
+    }
+    > :nth-child(8):nth-child(8) {
+      grid-column: 2;
+      justify-self: auto;
+      width: auto !important;
+    }
+  }
+}
+#{$guest-status}#{$waiting}:is(#content > [id^="pveLXCConfig"]:not(#{$off}) *)
+  #{$lxc-rows}
+  > :nth-child(11):nth-child(11) {
+  @include waiting-tile;
+}
+// The system comes with the container's settings and is drawn at the next status. A container
+// whose system Proxmox doesn't manage never gets one, so the row says so once that is likely.
+#{$lxc} > .x-panel-header .x-title:not(:has(.right-aligned)) {
+  &::before,
+  &::after {
+    z-index: 1;
+    grid-row: 10;
+    grid-column: 1 / 3;
+    @include type(14px, 400, 21px);
+  }
+  &::before {
+    content: "OS type";
+    padding: 0 20px 8px;
+    color: var(--subtle);
+  }
+  &::after {
+    content: "Unmanaged";
+    margin-left: calc(52px + var(--label));
+    color: var(--text);
+    animation: pt-wait 0.2s ease 3s backwards;
+  }
+}
+#{$lxc}#{$waiting} > .x-panel-header .x-title:not(:has(.right-aligned))::after {
+  margin-top: 6.5px;
+  @include bone(64px);
+}
+
+// A node's rows keep their places from the start; only the values are missing. Swap is always
+// listed, in use or not, as its row would otherwise push the charts down when the status comes.
+#{$status} {
+  .right-aligned:empty::after {
+    display: inline-block;
+    vertical-align: middle;
+    @include bone(120px);
+  }
+  &:has(#{"tr:first-child .right-aligned:empty"})
+    > .x-panel-header
+    .x-title-text {
+    position: relative;
+    &::after {
+      position: absolute;
+      top: 6.5px;
+      left: 0;
+      @include bone(88px);
+    }
+  }
+}
+@each $at in $tiles {
+  #{$at} {
+    @include waiting-tile;
+  }
+}
+
+// The status is read again and again, so only its first load shows, as the grey bars above. An
+// error keeps its card, in the middle of the tiles and the details.
+:is(#{$guest-status}, #{$status}, #{$storage}) > .x-mask {
+  z-index: 2;
+  &[role="progressbar"] {
+    visibility: hidden;
+  }
+  > .x-mask-msg {
+    left: 50% !important;
+    top: 50% !important;
+    translate: -50% -50%;
+    // Nothing at the ring's width, all of it at the width of any words.
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 /
+      clamp(0px, (100% - 66px) * 99, 100%) 100% no-repeat;
+    mask: linear-gradient(#000 0 0) 0 0 / clamp(0px, (100% - 66px) * 99, 100%)
+      100% no-repeat no-clip;
+  }
+}
+// Notes that are on their way are not "No notes yet."
+#{$guest}
+  .x-panel[id^="pmxNotesView"]:has(
+    > .x-mask[role="progressbar"]:not([aria-hidden="true"])
+  ) {
+  > .x-mask {
+    visibility: hidden;
+  }
+  .pmx-md:empty::before {
+    display: block;
+    margin-top: 6.5px;
+    @include bone(140px);
+  }
+}
+// A chart waits for its first values rather than show an empty grid, which comes only when they
+// are late. Ext draws the legend anew with the values, which puts it after its focus guard.
+#{$chart}:has(.x-legend-inner + .x-tab-guard-after)
+  > .x-panel-bodyWrap
+  > .x-panel-body
+  > * {
+  animation: pt-wait 0.2s ease 1.5s backwards;
 }

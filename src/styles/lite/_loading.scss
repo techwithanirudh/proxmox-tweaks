@@ -23,6 +23,14 @@ $dark-sheet: 'link[href*="theme-proxmox-dark"]';
     opacity: 0;
   }
 }
+@keyframes pt-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
 // The font's ring turns once as its SPIN axis goes from 0 to 1 (tools/lite-font.py).
 @keyframes pt-spin {
   from {
@@ -85,18 +93,29 @@ $shown: ":not([aria-hidden='true'], .x-hidden-display, .x-hidden-offsets)";
 
 // Any other mask with words is Ext's own, which Proxmox uses for "Loading..." and for an error
 // alike. The font draws "Loading..." and "Please wait..." as the ring, and turns it. An error
-// lies over greyed rows, so it needs a card: the card's size is nothing at the ring's width and
-// full at any wider one, as CSS cannot tell the words apart.
+// lies over rows, so it needs a card: the card's size is nothing at the ring's width and
+// full at any wider one, as CSS cannot tell the words apart. The page under
+// either keeps its colours, or every page that loads would go dark and come back.
 .x-mask:not([role="progressbar"]) > .x-mask-msg {
   --card: clamp(0px, (100% - 64px) * 99, 100%) 100% no-repeat;
   padding: 8px 14px;
   border: 1px solid transparent;
   border-radius: 8px;
-  background:
-    linear-gradient(var(--popover) 0 0) 0 0 / var(--card) padding-box,
-    linear-gradient(var(--line) 0 0) 0 0 / var(--card) border-box;
+  background: none;
   box-shadow: none;
+  isolation: isolate;
   animation: pt-wait 0.2s ease 0.3s backwards;
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background:
+      linear-gradient(var(--popover) 0 0) 0 0 / var(--card) padding-box,
+      linear-gradient(var(--line) 0 0) 0 0 / var(--card) border-box;
+  }
   .x-mask-msg-inner,
   .x-mask-msg-text {
     padding: 0;
@@ -109,6 +128,11 @@ $shown: ":not([aria-hidden='true'], .x-hidden-display, .x-hidden-offsets)";
     font-feature-settings: "cv92";
     animation: pt-spin 1s linear infinite;
   }
+}
+// A mask with no words greys out something turned off, and keeps its shade.
+.x-masked:not([class*="disabled"])
+  > .x-mask:not([role="progressbar"], :empty, .x-window *) {
+  background: none;
 }
 // Ext places the words by the form's size before it is laid out, which can leave them outside
 // the window.
@@ -146,6 +170,13 @@ $shown: ":not([aria-hidden='true'], .x-hidden-display, .x-hidden-offsets)";
 .x-grid:has(#{$load}#{$shown}) .x-grid-item-container {
   opacity: 0.5;
   transition: opacity 0.2s ease 0.3s;
+}
+
+// A table with no rows yet shows its titles late, so one that turns out empty never flashes them.
+.x-grid:has(> .x-mask#{$shown}):not(:has(.x-grid-item))
+  > .x-panel-bodyWrap
+  > .x-grid-header-ct {
+  animation: pt-wait 0.2s ease 0.3s backwards;
 }
 
 // Ceph where it is not installed: the userscript's words and button in the middle of a clear

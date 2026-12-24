@@ -1158,7 +1158,10 @@ html > head {
   z-index: 10;
   top: 18px - 63px !important;
   left: calc(anchor(--node right) + 4px) !important;
-  width: 400px !important;
+  // Up to the buttons on the right, but never so wide that two words share a line.
+  right: 150px !important;
+  width: auto !important;
+  max-width: 900px;
   padding-left: 28px;
   clip-path: inset(63px -10px 63px 0);
   color: var(--text);
@@ -1200,7 +1203,7 @@ $crumb-states: (
 }
 // A guest that is off has no uptime, so its details start with the next row (_summary.scss).
 :root:has(#{$selected}:is(.fa-desktop, .fa-cube):is(.stopped, .unknown)) {
-  --uptime: 0px;
+  --on: 0;
 }
 // Which line names the page, by kind: VM, container, storage and network name the node last.
 @mixin crumb-line($n) {

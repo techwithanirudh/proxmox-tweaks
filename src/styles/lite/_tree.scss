@@ -3,9 +3,8 @@
 // right.
 //
 // Stock text reads "100 (web)" and "local (pt-test)". A word spacing wider than the row puts
-// each word on its own line, and a line height of 0 stacks the lines in one place. The first
-// line ("100") is right-aligned and dimmed through ::first-line, the last ("(web)") is
-// left-aligned through text-align-last, and a font with blank brackets drops "(" and ")".
+// each word on its own line, ::first-line tells the first from the others, and a font with blank
+// brackets drops "(" and ")".
 @use "../theme/mixins" as *;
 
 $tree: "[id^='pveResourceTree'] .x-tree-view";
@@ -14,6 +13,19 @@ $row: 34px;
 @mixin glyph($name, $size: 16px) {
   -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
   mask: var(--i-#{$name}) center / $size no-repeat;
+}
+
+// The icon, drawn at 40%.
+@mixin row-icon {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  width: 16px;
+  height: 16px;
+  background: var(--text);
+  opacity: 0.4;
+  @include glyph(folder-simple);
 }
 
 #{$tree} {
@@ -112,26 +124,18 @@ $row: 34px;
     padding: 17px 26px 0 34px;
     border-radius: 8px;
     color: var(--text);
-    font: 500 13px / 0 $sans;
+    font:
+      500 13px / 0 "Blank Brackets",
+      $sans;
     white-space: normal;
     overflow: hidden;
     text-align: left;
     > span:first-child {
       anchor-name: --name;
-      font-family: "Blank Brackets", $sans;
       word-spacing: 999px;
     }
-    // The icon, drawn at 40%.
     &::before {
-      content: "";
-      position: absolute;
-      left: 10px;
-      top: 9px;
-      width: 16px;
-      height: 16px;
-      background: var(--text);
-      opacity: 0.4;
-      @include glyph(folder-simple);
+      @include row-icon;
     }
   }
   .x-grid-item-over .x-tree-node-text {
@@ -153,6 +157,7 @@ $row: 34px;
     padding: 0;
     border: 0;
     font-size: 0;
+    line-height: 0;
     vertical-align: baseline;
     overflow: visible;
     + [class^="proxmox-tag-"] {
@@ -170,15 +175,60 @@ $row: 34px;
     }
   }
 
-  // Guests: the VMID on the right, dimmed.
+  // A node, a pool or the datacenter: a name alone, which ends in dots where it doesn't fit.
+  :is(.fa-server, .fa-building, .fa-tags, .fa-tag) + .x-tree-node-text {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    > span:first-child {
+      word-spacing: 0;
+    }
+  }
+  .x-tree-expander ~ .x-tree-node-text {
+    padding-right: 42px;
+  }
+
+  // Guests: the VMID on the right, dimmed. It is the line above the name, out of sight, and its
+  // digits come from a font that draws them a line lower (tools/lite-font.py). The name stops
+  // before them, at a float beside the second line, and ends in dots where it doesn't fit.
   :is(.fa-desktop, .fa-cube, .fa-file-o) + .x-tree-node-text {
-    text-align: right;
-    text-align-last: left;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    height: 2 * $row;
+    margin-top: -$row;
+    padding-top: 0;
+    clip-path: inset($row 0 0 round 8px);
+    line-height: $row;
+    word-break: break-all;
+    text-align: justify;
     &::first-line {
       color: var(--subtle);
+      font-family: "Inter Low", $sans;
       font-size: 12px;
       font-weight: 400;
-      font-variant-numeric: tabular-nums;
+    }
+    &::before {
+      position: static;
+      float: right;
+      width: 40px;
+      height: $row;
+      margin-top: $row;
+      shape-outside: border-box;
+      background: none;
+    }
+    &::after {
+      margin-top: $row;
+    }
+    > span:first-child {
+      // A space for the line to widen, which puts the VMID at its end.
+      &::before {
+        content: "\a0";
+        word-spacing: 0;
+      }
+      &::after {
+        @include row-icon;
+        top: 9px + $row;
+      }
     }
   }
   // The status dot.
@@ -203,7 +253,8 @@ $row: 34px;
   }
   .stopped + .x-tree-node-text {
     color: var(--subtle);
-    &::before {
+    &::before,
+    > span:first-child::after {
       opacity: 0.25;
     }
   }
@@ -212,11 +263,15 @@ $row: 34px;
   :is(.fa-database, .fa-th, .fa-sdn) + .x-tree-node-text {
     color: transparent;
     text-align: left;
+    overflow-wrap: anywhere;
     &::first-line {
       color: var(--text);
       font-size: 13px;
       font-weight: 500;
     }
+  }
+  .fa-database + .x-tree-node-text {
+    padding-right: 60px;
   }
   // Storage use, read out of the gauge's inline "height: 49%": a font with blank letters
   // leaves the number.
@@ -267,7 +322,8 @@ $icons: (
   "fa-file-o": file,
 );
 @each $class, $name in $icons {
-  #{$tree} .#{$class} + .x-tree-node-text::before {
+  #{$tree} .#{$class} + .x-tree-node-text::before,
+  #{$tree} .#{$class} + .x-tree-node-text > span:first-child::after {
     -webkit-mask-image: var(--i-#{$name});
     mask-image: var(--i-#{$name});
   }

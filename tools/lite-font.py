@@ -46,8 +46,9 @@ Run it after changing wording.ts, with fontTools and brotli installed:
 
     python3 tools/lite-font.py
 
-It writes src/styles/lite/inter-lite.woff2 and inter-tint.woff2, which build.ts embeds in the
-lite style.
+It writes src/styles/lite/inter-lite.woff2, inter-tint.woff2 and inter-low.woff2, which build.ts
+embeds in the lite style. The last holds only digits, drawn one row of the resource tree lower
+than their line: there a guest's ID and its name are two lines of one text, side by side.
 """
 
 import copy
@@ -57,11 +58,13 @@ from pathlib import Path
 
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.misc.transform import Transform
 from fontTools.ttLib import TTFont
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.filterPen import DecomposingFilterPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.subset import Options, Subsetter
 from fontTools.svgLib.path import parse_path
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.ttLib.tables._f_v_a_r import Axis
@@ -73,6 +76,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
 TARGET = ROOT / "src/styles/lite/inter-lite.woff2"
 TINTED = ROOT / "src/styles/lite/inter-tint.woff2"
+LOW = ROOT / "src/styles/lite/inter-low.woff2"
+# How far down its digits are, in ems: a 34px row at 12px (lite/_tree.scss).
+DROP = 34 / 12
 # The weight that draws a coloured letter as dark as a Mac draws the plain font's 400.
 HEAVY = 460
 # The palette entry that stands for the text's own colour.
@@ -628,7 +634,41 @@ def schedules(glyph, seq):
     ]
 
 
+def low():
+    font = instantiateVariableFont(TTFont(SOURCE), {"wght": 400})
+    options = Options()
+    options.layout_features = []
+    options.notdef_outline = False
+    # The digits of one width, which the font has as a feature.
+    tabular = {}
+    gsub = font["GSUB"].table
+    for record in gsub.FeatureList.FeatureRecord:
+        if record.FeatureTag == "tnum":
+            for index in record.Feature.LookupListIndex:
+                for sub in gsub.LookupList.Lookup[index].SubTable:
+                    tabular.update(getattr(sub, "ExtSubTable", sub).mapping)
+    for table in font["cmap"].tables:
+        for d in map(ord, "0123456789"):
+            if d in table.cmap:
+                table.cmap[d] = tabular.get(table.cmap[d], table.cmap[d])
+    subset = Subsetter(options)
+    subset.populate(text="0123456789")
+    subset.subset(font)
+    glyphs = font.getGlyphSet()
+    down = Transform(1, 0, 0, 1, 0, -round(DROP * font["head"].unitsPerEm))
+    moved = {}
+    for name in font.getBestCmap().values():
+        pen = TTGlyphPen(None)
+        glyphs[name].draw(TransformPen(DecomposingFilterPen(pen, glyphs), down))
+        moved[name] = pen.glyph()
+    font["glyf"].glyphs.update(moved)
+    font.flavor = "woff2"
+    font.save(LOW)
+    print(f"{LOW.relative_to(ROOT)}: {LOW.stat().st_size} bytes")
+
+
 def main():
+    low()
     font = TTFont(SOURCE)
     font.ensureDecompiled()
     cmap = font.getBestCmap()
