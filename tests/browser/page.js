@@ -180,9 +180,10 @@
     )
       .trim()
       .replace(/\s+/g, " ")
-      // Live values: a chart's number, the text of the log line under a menu.
+      // Live values: a chart's number, the last task, the log line under a menu.
       .replace(/ -?[\d.]+( ?(%|[KMGT]?i?B(\/s)?))?$/, "")
       .replace(/^(Filter by \w+) '.*'$/, "$1")
+      .replace(/^(Tasks) .*/, "$1")
       .slice(0, 60);
   const skip = /^(Log ?out|Last (hour|day|week|month|year)|Hour|Day)$/;
   C.controls = (scope) => {

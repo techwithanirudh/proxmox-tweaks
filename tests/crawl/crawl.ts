@@ -41,7 +41,7 @@ const { positionals, values } = parseArgs({
     only: { default: "", type: "string" },
     state: { default: "", type: "string" },
     wide: { default: "1440", type: "string" },
-    workers: { default: "3", type: "string" },
+    workers: { default: "6", type: "string" },
   },
 });
 const [command, name = "run", actsFile = ""] = positionals;
