@@ -12,7 +12,7 @@ const tidy = async () => {
   }
 };
 
-const seen = new Set();
+const seen = new Set(SEEN);
 const inspect = async (job, at, key, shot) => {
   const inside = await run(() => CR.dialog(AUDIT, true)).catch((error) => ({
     err: String(error).slice(0, 300),
@@ -42,14 +42,14 @@ const dialog = async (job, at) => {
     const win = CR.win();
     return {
       isMessage: win === Ext.Msg,
-      key: `${win.xtype || ""}|${win.title}`,
+      key: `${win.xtype || ""}|${win.title}`.replace(/<[^>]+>|\d+/g, ""),
     };
   });
   const found = await faults();
   const shot = `${job.k}--${shots++}`;
   await shoot(shot);
   say({ at, dialog: key, found, job: job.k, shot });
-  if (isMessage || !seen.has(key)) await inspect(job, at, key, shot);
+  if (!(isMessage || seen.has(key))) await inspect(job, at, key, shot);
   seen.add(key);
   // These two load the page again.
   if (!/Color theme|Language/.test(key)) await submit(job, at, shot);
@@ -82,6 +82,7 @@ const outcome = async (job, at) => {
 };
 
 const rowButtons = async (grid, { n, prop }, known) => {
+  await run(() => CR.unpick());
   const buttons = [];
   const rows = prop
     ? Array.from({ length: Math.min(n, 30) }, (_, i) => i)
@@ -134,6 +135,8 @@ const press = async ({ n, row, spot, t }) => {
   await click(at);
   return true;
 };
+// These end the session, or change the sidebar for every run after this one.
+const SKIP = /^Log ?out$|^(Server|Folder|Pool|Tag) view$/i;
 const pressMenu = async (job, target, first) => {
   const menu = await run(() => CR.items());
   const shot = `${job.k}--menu${shots++}`;
@@ -141,7 +144,7 @@ const pressMenu = async (job, target, first) => {
   say({ at: target.label, found: await faults(), job: job.k, menu, shot });
   for (let i = first; i < menu.length; i++) {
     const { dis, t } = menu[i];
-    if (dis || t === "Log out") continue;
+    if (dis || SKIP.test(t)) continue;
     if (left() < 16_000) return i;
     const at = `${target.label} > ${t}`;
     await tidy();
@@ -218,11 +221,16 @@ const showState = async (job) => {
 
 const discover = async () => {
   const nodes = [];
-  for (const [rid] of await run(() => CR.tree())) {
+  const kinds = new Set();
+  for (const [rid, type, status] of await run(() => CR.tree())) {
     try {
       await run((id) => CR.go(id), rid);
       await sleep(1100);
-      nodes.push({ rid, tabs: await run(() => CR.tabs()) });
+      const tabs = await run(() => CR.tabs());
+      const kind = [type, status, ...tabs].join();
+      if (kinds.has(kind)) continue;
+      kinds.add(kind);
+      nodes.push({ rid, tabs });
     } catch (error) {
       say({ err: String(error).slice(0, 200), job: rid });
     }

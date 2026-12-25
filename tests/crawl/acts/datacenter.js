@@ -118,6 +118,8 @@ const ACTS = [
         content: ["iso", "backup"],
       });
       await t.press("Next");
+      // Proxmox ignores Add for half a second after a step, against double clicks.
+      await t.sleep(500);
       await t.submit();
       await t.row("actdir");
       await t.press("Edit");

@@ -67,9 +67,11 @@ const browse = <L>(code: string[], constants: Record<string, unknown>) =>
     save: (file, body) => Bun.write(join(out, file), body),
     title: "Proxmox Tweaks crawl",
   });
+const seen = new Set<string>();
 const driver = (jobs: Job[]) =>
   browse<PressLine>([join(here, "driver.js")], {
     JOBS: jobs,
+    SEEN: [...seen],
     STATE: values.state,
   });
 const write = (line: object) =>
@@ -108,6 +110,9 @@ const press = async () => {
     const { output, said } = await driver([job]);
     const isDone = said.some((line) => line.done);
     for (const line of said) {
+      if (line.inside) {
+        seen.add(line.inside);
+      }
       if (!line.more) {
         write(line);
       }

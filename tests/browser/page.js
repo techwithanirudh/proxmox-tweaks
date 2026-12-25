@@ -94,14 +94,9 @@
   C.menus = () =>
     [...document.querySelectorAll(".pt-menu, .x-menu")].filter(shown);
   C.shut = async () => {
+    // A button ignores clicks for 250 ms after its menu closes.
+    const pause = C.menus().length ? 300 : 120;
     Ext.menu.Manager?.hideAll?.();
-    document
-      .querySelectorAll(".pt-menu")
-      .forEach((e) =>
-        document.dispatchEvent(
-          new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
-        )
-      );
     document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
     document.body.dispatchEvent(
       new PointerEvent("pointerdown", { bubbles: true })
@@ -114,7 +109,7 @@
       }
     }
     q("field").forEach((f) => f.isExpanded && f.collapse?.());
-    await w(120);
+    await w(pause);
   };
   C.tree = () => {
     const t = q("pveResourceTree")[0],
@@ -176,6 +171,7 @@
     )
       .trim()
       .replace(/\s+/g, " ")
+      .replace(/ -?[\d.]+( ?(%|[KMGT]?i?B(\/s)?))?$/, "") // live values in chart legends
       .slice(0, 60);
   const skip = /^(Log ?out|Last (hour|day|week|month|year)|Hour|Day)$/;
   C.controls = (scope) => {
