@@ -15,6 +15,7 @@ const GUEST_COLUMNS: Record<string, Config> = {
   node: { width: 88 },
   pool: { width: 80 },
   status: { width: 88 },
+  tags: { flex: undefined, width: 88 },
   type: { width: 104 },
   vmid: { width: 64 },
 };

@@ -79,6 +79,7 @@ function installFieldContainers() {
       if (container.layout?.type !== "hbox") {
         return;
       }
+      container.layout.align = "middle";
       const first = items.first();
       if (first?.xtype === "box" && first.flex && !first.html) {
         first.hide();

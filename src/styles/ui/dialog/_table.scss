@@ -212,6 +212,9 @@
         top: 0 !important;
         padding: 0 !important;
       }
+      > .x-toolbar.x-docked-top {
+        padding: 0 !important;
+      }
     }
   }
 }

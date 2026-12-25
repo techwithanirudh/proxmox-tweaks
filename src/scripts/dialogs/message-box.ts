@@ -58,15 +58,20 @@ function showProgress(box: any, wait: boolean) {
   box.toggleCls("pt-msg-wait", busy && wait);
 }
 
+function buttonClass({ itemId }: any, buttons: any[]) {
+  if (/yes|ok/.test(itemId)) {
+    return "pt-dlg-primary";
+  }
+  const dismisses = itemId === "cancel" || buttons.length < 3;
+  return dismisses ? "pt-dlg-cancel" : "";
+}
+
 function nameButton(button: any, verb: string | undefined, danger: boolean) {
   const yes = button.itemId === "yes";
   const stock = sentence(strip(button.text));
   const ours = yes && verb ? sentence(verb) : gettext("Cancel");
   button.setText(verb ? ours : stock);
   button.removeCls("pt-dlg-danger");
-  button.addCls(
-    /yes|ok/.test(button.itemId) ? "pt-dlg-primary" : "pt-dlg-cancel"
-  );
   if (yes && danger) {
     button.addCls("pt-dlg-danger");
   }
@@ -95,6 +100,8 @@ function arrangeBox(box: any, config: any) {
   box.updateLayout();
   for (const button of buttons) {
     nameButton(button, question?.verb, danger);
+    button.removeCls("pt-dlg-cancel");
+    button.addCls(buttonClass(button, buttons));
   }
   box.center();
 }

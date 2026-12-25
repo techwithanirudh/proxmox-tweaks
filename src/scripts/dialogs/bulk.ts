@@ -24,6 +24,7 @@ const takeOut = (field: any) => {
 export function installBulkActions() {
   onCreate(PVE.window.BulkAction, {
     after(win) {
+      win.width = 840;
       win.height = 760;
       const form: any = win.formPanel;
       const table = win.down("vmselector");

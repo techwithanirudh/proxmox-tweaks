@@ -6,7 +6,7 @@ import { whenAnswered } from "../lib/loading.ts";
 import { sentence } from "../lib/wording.ts";
 import { card, cardFor, installEmptyText, setEmptyText } from "./empty.ts";
 import { installFailures, reportFailures } from "./failures.ts";
-import { dressFieldRows } from "./field-rows.ts";
+import { dressFieldRows, installListFields } from "./field-rows.ts";
 import { fit, showWaiting, stopWaiting } from "./fit.ts";
 import { groupCards, orderGroups } from "./groups.ts";
 import { dressKeyValue, isKeyValue } from "./key-value.ts";
@@ -174,6 +174,7 @@ function dressTable(grid: any) {
 
 export function installTables() {
   attempt("names", installNames);
+  attempt("lists", installListFields);
   attempt("saved columns", installSavedColumns);
   attempt("failures", installFailures);
   attempt("empty text", installEmptyText);

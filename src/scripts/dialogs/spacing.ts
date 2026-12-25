@@ -117,6 +117,23 @@ function dressPlainText(win: any) {
   });
 }
 
+const LOOSE_NOTE = /^\s*<span class=['"]pmx-hint['"]/;
+const FLUSH_ROW =
+  "container[layout]:not([hidden]):not(field):not([cls~=pt-two])";
+
+function boxNotes(win: any) {
+  for (const note of win.query("component")) {
+    if (typeof note.html === "string" && LOOSE_NOTE.test(note.html)) {
+      note.height = undefined;
+      note.padding = undefined;
+      note.addCls("pmx-hint");
+      if (note.previousSibling(FLUSH_ROW)) {
+        note.margin = "16 0 18 0";
+      }
+    }
+  }
+}
+
 function dressLogs(win: any) {
   for (const log of win.query("proxmoxJournalView, proxmoxLogView")) {
     win.width = Math.max(win.width, 880);
@@ -161,6 +178,7 @@ export function spaceParts(win: any, form: any, tables: any[]) {
   }
   dropFieldMargins(win);
   dressPlainText(win);
+  boxNotes(win);
   dressLogs(win);
   for (const table of tables) {
     for (const bar of table.getDockedItems('toolbar[dock="bottom"]')) {

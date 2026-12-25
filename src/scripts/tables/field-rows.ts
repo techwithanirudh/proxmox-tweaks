@@ -1,4 +1,4 @@
-import { addClass, listOf } from "../lib/ext.ts";
+import { addClass, listOf, onCreate } from "../lib/ext.ts";
 import type { Config } from "../lib/ext.ts";
 
 const isField = ({ xtype, widget }: Config) =>
@@ -9,9 +9,6 @@ const isButton = ({ xtype, widget }: Config) =>
 
 function followRows(grid: any) {
   const [bar] = grid.getDockedItems("toolbar");
-  if (bar?.dock === "top") {
-    return;
-  }
   if (!bar) {
     grid.addCls("pt-fields-bare");
   }
@@ -31,6 +28,25 @@ function followRows(grid: any) {
     clear: refit,
     refresh: refit,
     remove: refit,
+  });
+}
+
+export function installListFields() {
+  onCreate(PVE.form.ListField, {
+    before(list) {
+      list.margin = "0 0 20 0";
+      list.on(
+        "beforerender",
+        () => {
+          const label = list.previousSibling("displayfield");
+          if (label && !label.getValue()) {
+            label.addCls("pt-label-only");
+          }
+        },
+        null,
+        { single: true }
+      );
+    },
   });
 }
 

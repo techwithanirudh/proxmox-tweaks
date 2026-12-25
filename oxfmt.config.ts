@@ -7,5 +7,6 @@ export default defineConfig({
     ...(ultracite.ignorePatterns ?? []),
     "src/scripts/types/ext.d.ts",
     "src/scripts/types/proxmox.d.ts",
+    "website/src/landing/captures",
   ],
 });

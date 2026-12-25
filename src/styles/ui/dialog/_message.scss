@@ -69,13 +69,15 @@
       @include type(14px, 400, 21px);
     }
     .x-toolbar-footer {
+      .x-box-target {
+        justify-content: flex-end;
+      }
       .x-btn.pt-dlg-cancel {
         order: -2;
         margin-right: auto !important;
       }
       .x-btn.pt-dlg-primary {
         order: 2;
-        margin-left: auto !important;
       }
     }
     .x-tool:has(> .x-tool-close) {

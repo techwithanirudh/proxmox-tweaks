@@ -9,12 +9,16 @@ export function Compare() {
   return (
     <figure>
       <div className="border-line has-focus-visible:ring-brand relative overflow-hidden rounded-lg border shadow-xs select-none has-focus-visible:ring-2">
-        <Shot name="after" alt="The same page with Proxmox Tweaks" />
+        <Shot name="after" alt="The same page with Proxmox Tweaks" priority />
         <div
           className="absolute inset-0"
           style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}
         >
-          <Shot name="before" alt="A node's summary page in stock Proxmox" />
+          <Shot
+            name="before"
+            alt="A node's summary page in stock Proxmox"
+            priority
+          />
         </div>
         <div
           className="bg-brand pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2"
@@ -46,10 +50,6 @@ export function Compare() {
           className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
         />
       </div>
-      <figcaption className="text-fd-muted-foreground mt-2 flex justify-between text-sm">
-        <span>Stock Proxmox VE 9.3</span>
-        <span>Restyled</span>
-      </figcaption>
     </figure>
   );
 }

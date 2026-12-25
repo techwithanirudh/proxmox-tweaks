@@ -259,6 +259,7 @@
           top: -2px !important;
           width: calc(100% + 4px) !important;
           padding: 2px;
+          @include fade;
         }
       }
       .x-grid-item-container {

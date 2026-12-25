@@ -105,8 +105,8 @@ export function installMenus() {
   window.addEventListener("blur", () => Ext.menu.Manager.hideAll());
   document.addEventListener(
     "pointerdown",
-    ({ target }) => {
-      pressed = target as Node;
+    ({ button, target }) => {
+      pressed = button === 0 ? (target as Node) : null;
     },
     true
   );

@@ -1,5 +1,35 @@
 # proxmox-tweaks
 
+## v0.7.6
+
+### Improved and fixed
+
+- Fixed 17 small layout faults in Proxmox's windows. Notes sit in one box instead of two pieces, units like MiB/s line up with their field, long checkbox text no longer runs over the next row, and empty tag tables are hidden until you add a row. Bulk actions show every tag, the CPU type window has room for its flag names, and a question with three answers keeps Yes and No together.
+
+## v0.7.5
+
+### Improved and fixed
+
+- A list of updates or other grouped rows now fades at the bottom when there is more to scroll to.
+
+## v0.7.4
+
+### Improved and fixed
+
+- The script has a new icon: two arrows facing each other.
+
+## v0.7.3
+
+### Improved and fixed
+
+- Editing a snapshot is titled Edit snapshot instead of Take snapshot. The script has a new icon.
+
+## v0.7.2
+
+### Improved and fixed
+
+- Menus are now Proxmox's own menus with our styling. Tabs are grouped from Proxmox's own page list, so the access log sits under System and the apt history under Updates. The backup page asks once instead of twice which guests have no backup job. The script is about 20 KB smaller.
+
 ## v0.7.1
 
 ### Improved and fixed

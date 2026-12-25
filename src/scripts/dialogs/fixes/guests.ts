@@ -38,6 +38,7 @@ export function fixGuests() {
   });
   onCreate(PVE.form.VMCPUFlagSelector, {
     before(grid) {
+      const everyFlag = !grid.getRestrictToVMFlags();
       const withTip = (text: string, cell: any) => {
         const safe = Ext.htmlEncode(text ?? "");
         if (text) {
@@ -47,11 +48,11 @@ export function fixGuests() {
       };
       const changes: Record<string, object> = {
         description: { renderer: withTip, tdCls: "pt-clamp" },
-        name: { width: 120 },
+        name: { width: everyFlag ? 144 : 120 },
         state: { width: 216 },
         "supported-on": { flex: undefined, text: "Nodes", width: 84 },
       };
-      grid.height = 236;
+      grid.height = everyFlag ? 390 : 236;
       grid.columns = grid.columns.map((column: any) => ({
         ...column,
         ...changes[column.dataIndex],

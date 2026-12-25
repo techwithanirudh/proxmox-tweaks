@@ -1,6 +1,7 @@
 ---
 title: Contributing
 description: Build the script, test it and send a change.
+icon: git-pull-request
 ---
 
 You need [Bun](https://bun.sh), and [Node.js](https://nodejs.org) 24 or newer for the website.
@@ -22,29 +23,29 @@ bun install
 | `bun run typecheck` | Checks the types                          |
 | `bun run website`   | Runs this site                            |
 
-To try a build, open the file from `dist` in your browser with the manager installed.
+To try a build, open the file from `dist` in your browser.
 
-The script is TypeScript. Ext JS and Proxmox ship no types, so `src/scripts/types` holds ones that `bun run types <folder>` reads from their source code. Run it again for a new Proxmox version. The folder needs `ext-all-debug.js`, `proxmoxlib.js` and `pvemanagerlib.js`.
+Ext JS and Proxmox ship no types. `bun run types <folder>` writes them to `src/scripts/types` from `ext-all-debug.js`, `proxmoxlib.js` and `pvemanagerlib.js`. Run it for each new Proxmox version.
 
 ## Test
 
-Both tools use the browser of the [Aside](https://aside.com) command line. They need a test server in `PT_HOST` and a file with its root password in `PT_PW`.
+These use the [Aside](https://aside.com) browser. Set `PT_HOST` to a test server and `PT_PW` to a file with its root password.
 
 | Command | What it does |
 | --- | --- |
-| `bun tests/crawl/crawl.ts press <run>` | Opens every page, menu and dialog and looks for layout faults. It holds back requests that would change something. |
-| `bun tests/crawl/crawl.ts act <run> tests/crawl/acts/datacenter.js` | Adds, edits and removes things through the interface, and checks the result with the API. |
-| `bun tests/compare/compare.ts snap <build> <name>` | Saves what a build looks like, element by element. `record` has to run once before it. |
-| `bun tests/compare/compare.ts diff <name> <name>` | Lists every difference between two builds. Use it for changes that should not be visible. |
+| `bun tests/crawl/crawl.ts press <run>` | Opens every page, menu and dialog and looks for layout faults, without changing anything. |
+| `bun tests/crawl/crawl.ts act <run> tests/crawl/acts/datacenter.js` | Adds, edits and removes things, and checks the result with the API. |
+| `bun tests/compare/compare.ts snap <build> <name>` | Saves what a build looks like. Run `record` once first. |
+| `bun tests/compare/compare.ts diff <name> <name>` | Lists every difference between two builds. |
 
 ## Send a change
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org). A Git hook checks them and formats what you commit.
+Use [Conventional Commits](https://www.conventionalcommits.org). A Git hook checks them.
 
-If people will notice the change, run `bun run changeset` and describe it in one sentence. The next release adds that sentence to the [changelog](/docs/changelog).
+For a change people will notice, run `bun run changeset` and describe it in one sentence for the [changelog](/docs/changelog).
 
 ## Release
 
-A workflow on `main` opens a pull request with those sentences and the next version number. When you merge it, the workflow creates the Git tag and a GitHub release with the script attached. Vercel then builds this site with the new script, and **Update Proxmox Tweaks** finds it here.
+A workflow on `main` opens a release pull request. Merging it tags the version, publishes a GitHub release and redeploys this site, where the update check finds it.
 
-To go back to an older version, run `git checkout v0.3.0 -- src`, add a changeset and release as usual. Managers only install higher version numbers. If that code is from before 0.7.0, the release has no **Update Proxmox Tweaks** window, so people who install it have to come back to this site for the next one.
+To roll back, run `git checkout v0.3.0 -- src`, add a changeset and release as a new version. Managers only install higher versions.
