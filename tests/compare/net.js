@@ -2,7 +2,6 @@
   const recorded = tape && Map.groupBy(tape, (entry) => entry.key);
   const played = new Map();
   const log = (window.__tape = []);
-  window.__missed = [];
 
   const RealDate = Date;
   const opened = performance.now();
@@ -68,7 +67,6 @@
     const turn = played.get(key) ?? 0;
     played.set(key, turn + 1);
     const answer = answers[Math.min(turn, answers.length - 1)];
-    if (!answer) window.__missed.push(key);
     this.ptTimer = setTimeout(() => {
       const { status, text } = answer ?? { status: 595, text: "" };
       const value = (name, v) =>

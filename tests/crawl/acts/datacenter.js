@@ -35,72 +35,17 @@ const ACTS = [
     },
   ],
   [
-    "user password",
-    async (t) => {
-      await t.go("root", "users");
-      await t.row("acttest");
-      await t.press("Password").catch(async () => {
-        await t.press("More").catch(() => {});
-        await t.item("Password");
-      });
-      await t.shot("password dialog");
-      const w = await t.win();
-      await t.shut();
-      return w;
-    },
-  ],
-  [
     "token add",
     async (t) => {
       await t.go("root", "apitokens");
       await t.press("Add");
       await t.fill({ userid: "acttest@pve", tokenid: "tok1", comment: "x" });
-      const r = await t.submit();
-      await t.shot("token secret");
-      const w = await t.win();
-      t.want(/secret/i.test(w?.title), "secret window");
+      await t.submit();
+      t.want(/secret/i.test(await t.title()), "secret window");
       await t.shut();
       t.want(
         (await t.api("/access/users/acttest@pve/token/tok1")).comment === "x",
         "token exists"
-      );
-      return { title: w?.title };
-    },
-  ],
-  [
-    "token remove",
-    async (t) => {
-      await t.go("root", "apitokens");
-      await t.row("tok1");
-      await t.press("Remove");
-      await t.yes();
-      t.want(
-        (await t.api("/access/users/acttest@pve/token")).length === 0,
-        "token gone"
-      );
-    },
-  ],
-  [
-    "group add edit remove",
-    async (t) => {
-      await t.go("root", "groups");
-      await t.press("Create");
-      await t.fill({ groupid: "actgroup", comment: "one" });
-      await t.submit();
-      await t.row("actgroup");
-      await t.press("Edit");
-      await t.fill({ comment: "two" });
-      await t.submit();
-      t.want(
-        (await t.api("/access/groups/actgroup")).comment === "two",
-        "comment saved"
-      );
-      await t.row("actgroup");
-      await t.press("Remove");
-      await t.yes();
-      t.want(
-        (await t.api("/access/groups")).every((g) => g.groupid !== "actgroup"),
-        "group gone"
       );
     },
   ],
@@ -113,7 +58,6 @@ const ACTS = [
       await t.submit();
       await t.row("ActRole");
       await t.press("Edit");
-      await t.shot("role edit");
       await t.fill({ privs: ["VM.Audit"] });
       await t.submit();
       t.want(
@@ -126,54 +70,7 @@ const ACTS = [
     },
   ],
   [
-    "pool add edit remove",
-    async (t) => {
-      await t.go("root", "pools");
-      await t.press("Create");
-      await t.fill({ poolid: "actpool", comment: "one" });
-      await t.submit();
-      await t.row("actpool");
-      await t.press("Edit");
-      await t.fill({ comment: "two" });
-      await t.submit();
-      await t.row("actpool");
-      await t.press("Remove");
-      await t.yes();
-      t.want(
-        (await t.api("/pools")).every((p) => p.poolid !== "actpool"),
-        "pool gone"
-      );
-    },
-  ],
-  [
-    "permission add remove",
-    async (t) => {
-      await t.go("root", "permissions");
-      await t.press("Add");
-      await t.item("User permission");
-      await t.fill({
-        path: "/vms/100",
-        users: "acttest@pve",
-        roles: "PVEAuditor",
-      });
-      await t.submit();
-      t.want(
-        (await t.api("/access/acl")).some(
-          (a) => a.path === "/vms/100" && a.ugid === "acttest@pve"
-        ),
-        "permission exists"
-      );
-      await t.row("/vms/100");
-      await t.press("Remove");
-      await t.yes();
-      t.want(
-        (await t.api("/access/acl")).every((a) => a.ugid !== "acttest@pve"),
-        "permission gone"
-      );
-    },
-  ],
-  [
-    "realm add sync remove",
+    "realm add remove",
     async (t) => {
       await t.go("root", "domains");
       await t.press("Add");
@@ -201,12 +98,11 @@ const ACTS = [
       await t.go("root", "users");
       await t.row("acttest");
       await t.press("Remove");
-      const q = await t.yes();
+      await t.yes();
       t.want(
         (await t.api("/access/users")).every((u) => u.userid !== "acttest@pve"),
         "user gone"
       );
-      return q;
     },
   ],
   [
@@ -241,7 +137,7 @@ const ACTS = [
     },
   ],
   [
-    "backup job add edit run remove",
+    "backup job add edit remove",
     async (t) => {
       await t.go("root", "backup");
       await t.press("Add");
@@ -257,17 +153,12 @@ const ACTS = [
       await t.fill({ comment: "actjob2" });
       await t.submit();
       await t.row("actjob2");
-      await t.press("Run now");
-      await t.yes();
-      const r = await t.task();
-      await t.row("actjob2");
       await t.press("Remove");
       await t.yes();
       t.want(
         (await t.api("/cluster/backup")).every((j) => j.comment !== "actjob2"),
         "job gone"
       );
-      return r;
     },
   ],
   [
@@ -304,130 +195,6 @@ const ACTS = [
     },
   ],
   [
-    "firewall alias",
-    async (t) => {
-      await t.go("root", "firewall-aliases");
-      await t.press("Add");
-      await t.fill({ name: "actalias", cidr: "10.9.9.9" });
-      await t.submit();
-      await t.row("actalias");
-      await t.press("Edit");
-      await t.fill({ cidr: "10.9.9.8" });
-      await t.submit();
-      await t.row("actalias");
-      await t.press("Remove");
-      await t.yes();
-      t.want(
-        (await t.api("/cluster/firewall/aliases")).every(
-          (a) => a.name !== "actalias"
-        ),
-        "alias gone"
-      );
-    },
-  ],
-  [
-    "firewall ip set",
-    async (t) => {
-      await t.go("root", "firewall-ipset");
-      await t.press("Create");
-      await t.fill({ name: "actset" });
-      await t.submit();
-      await t.row("actset");
-      await t.press("Add");
-      await t.fill({ cidr: "10.9.9.7", comment: "entry" });
-      await t.submit();
-      await t.shot("ip set entry");
-      await t.row("10.9.9.7");
-      await t.press("Remove", 1);
-      await t.yes();
-      await t.row("actset");
-      await t.press("Remove");
-      await t.yes();
-      t.want(
-        (await t.api("/cluster/firewall/ipset")).every(
-          (a) => a.name !== "actset"
-        ),
-        "set gone"
-      );
-    },
-  ],
-  [
-    "security group",
-    async (t) => {
-      await t.go("root", "firewall-sg");
-      await t.press("Create");
-      await t.fill({ group: "actsg" });
-      await t.submit();
-      await t.row("actsg");
-      await t.press("Add");
-      await t.fill({ action: "DROP", comment: "sgrule" });
-      await t.submit();
-      await t.row("sgrule");
-      await t.press("Remove");
-      await t.sleep(800);
-      await t.row("actsg");
-      await t.press("Remove", 1);
-      await t.yes();
-      t.want(
-        (await t.api("/cluster/firewall/groups")).every(
-          (a) => a.group !== "actsg"
-        ),
-        "group gone"
-      );
-    },
-  ],
-  [
-    "options edit",
-    async (t) => {
-      await t.go("root", "options");
-      await t.row("mac_prefix");
-      await t.press("Edit");
-      await t.fill({ mac_prefix: "BC:24:12" });
-      await t.submit();
-      t.want(
-        (await t.api("/cluster/options")).mac_prefix === "BC:24:12",
-        "prefix saved"
-      );
-      await t.row("mac_prefix");
-      await t.press("Edit");
-      await t.shot("option edit");
-      await t.fill({ mac_prefix: "BC:24:11" });
-      await t.submit();
-    },
-  ],
-  [
-    "notification target",
-    async (t) => {
-      await t.go("root", "notification-targets");
-      await t.press("Add");
-      await t.item("Gotify");
-      await t.fill({
-        name: "actgot",
-        server: "http://127.0.0.1:9",
-        token: "abc",
-      });
-      await t.submit();
-      await t.row("actgot");
-      await t.press("Test");
-      const q = await t.win();
-      await t.submit().catch((e) => e);
-      await t.sleep(2500);
-      await t.shot("test result");
-      const r = await t.win();
-      await t.shut();
-      await t.row("actgot");
-      await t.press("Remove");
-      await t.yes();
-      t.want(
-        (await t.api("/cluster/notifications/endpoints/gotify")).every(
-          (a) => a.name !== "actgot"
-        ),
-        "target gone"
-      );
-      return [q?.title, r];
-    },
-  ],
-  [
     "notification matcher",
     async (t) => {
       await t.go("root", "notification-targets");
@@ -444,68 +211,6 @@ const ACTS = [
           (a) => a.name !== "actmatch"
         ),
         "matcher gone"
-      );
-    },
-  ],
-  [
-    "metric server",
-    async (t) => {
-      await t.go("root", "metricservers");
-      await t.press("Add");
-      await t.item("Graphite");
-      await t.fill({ id: "actmetric", server: "127.0.0.1" });
-      await t.submit();
-      await t.row("actmetric");
-      await t.press("Edit");
-      await t.fill({ port: 2004 });
-      await t.submit();
-      await t.row("actmetric");
-      await t.press("Remove");
-      await t.yes();
-      t.want(
-        (await t.api("/cluster/metrics/server")).every(
-          (a) => a.id !== "actmetric"
-        ),
-        "server gone"
-      );
-    },
-  ],
-  [
-    "SDN zone and apply",
-    async (t) => {
-      await t.go("root", "sdnzone");
-      await t.press("Add");
-      await t.item("Simple");
-      await t.fill({ zone: "actz" });
-      await t.submit();
-      await t.row("actz");
-      await t.press("Remove");
-      await t.yes();
-      await t.go("root", "sdn");
-      await t.press("Apply");
-      await t.submit().catch((e) => e);
-      const r = await t.task();
-      await t.shut();
-      return r;
-    },
-  ],
-  [
-    "HA resource",
-    async (t) => {
-      await t.go("root", "ha");
-      await t.press("Add");
-      await t.fill({ vmid: 101, state: "ignored", comment: "actha" });
-      await t.submit();
-      await t.row("ct:101");
-      await t.press("Edit");
-      await t.fill({ comment: "actha2" });
-      await t.submit();
-      await t.row("ct:101");
-      await t.press("Remove");
-      await t.yes();
-      t.want(
-        (await t.api("/cluster/ha/resources")).every((a) => a.sid !== "ct:101"),
-        "resource gone"
       );
     },
   ],

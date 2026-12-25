@@ -21,11 +21,6 @@
     );
     ce(...a);
   };
-  addEventListener("error", (e) =>
-    (window.__errs ??= []).push(
-      `uncaught: ${String(e.error?.stack || e.message).slice(0, 400)}`
-    )
-  );
   addEventListener("unhandledrejection", (e) => {
     const t = String(e.reason?.stack || e.reason?.message || e.reason);
     if (e.reason && !/^\[object|failed|Promise/.test(t))

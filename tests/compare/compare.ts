@@ -108,6 +108,8 @@ const driveAll = async <T>(
     if (!said && failed < 2) {
       tries.set(chunk, failed + 1);
       queue.push(item);
+    } else if (!said) {
+      process.exitCode = 1;
     }
     console.log(`${chunk} ${said ?? "failed"}, ${queue.length} left`);
   });

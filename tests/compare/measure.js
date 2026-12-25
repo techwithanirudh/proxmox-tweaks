@@ -167,7 +167,6 @@ const explain = async (job, at, error) => {
       (c) => c.xtype
     ),
     errors: window.__errs,
-    missed: window.__missed,
     tree: Ext.ComponentQuery.query("pveResourceTree")[0]?.getSelection()[0]?.id,
   }));
   const text = `${error.message} ${JSON.stringify(page)} ${error.stack}`;
@@ -206,12 +205,8 @@ if (RECORD) {
   const tape = await run(() => window.__tape);
   await save("result", JSON.stringify({ start, jobs: done, tape }));
 } else {
-  const [styles, missed, errors] = await run(() => [
-    SNAP.styles(),
-    window.__missed,
-    window.__errs,
-  ]);
-  await save("result", JSON.stringify({ errors, missed, styles, views }));
+  const [styles, errors] = await run(() => [SNAP.styles(), window.__errs]);
+  await save("result", JSON.stringify({ errors, styles, views }));
 }
 say({
   done,

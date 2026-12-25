@@ -28,11 +28,9 @@ interface PressLine extends Line {
 }
 interface ActLine extends Line {
   act?: string;
-  back: unknown;
   bad: string;
   errs: string[];
   found: NonNullable<Line["found"]>;
-  ms: number;
 }
 
 const { positionals, values } = parseArgs({
@@ -122,6 +120,7 @@ const press = async () => {
     }
     if (more && (more.tries ?? 0) > 2) {
       write({ gaveUp: true, job: job.k });
+      process.exitCode = 1;
     } else if (more) {
       queue.unshift(more);
     }
@@ -144,12 +143,14 @@ const act = async () => {
     );
     for (const line of said) {
       write(line);
-      const result = line.bad || line.errs.length ? "FAIL" : "ok  ";
+      const isBad = line.bad || line.errs.length;
+      if (isBad) {
+        process.exitCode = 1;
+      }
       console.log(
-        result,
+        isBad ? "FAIL" : "ok  ",
         line.act,
         line.bad,
-        JSON.stringify(line.back ?? "").slice(0, 260),
         ...line.errs.map((error) => `\n  ${error.slice(0, 400)}`),
         ...line.found.map(
           (f) => `\n  ${f.type} ${f.what} «${f.text}» ${f.note}`
@@ -157,7 +158,8 @@ const act = async () => {
       );
     }
     if (!said.length) {
-      console.log(output.slice(-600));
+      console.log(`FAIL ${todo[0]} gave no answer\n${output.slice(-600)}`);
+      process.exitCode = 1;
     }
     const done = new Set(said.map((line) => line.act));
     todo = done.size ? todo.filter((title) => !done.has(title)) : todo.slice(1);

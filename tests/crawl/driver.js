@@ -75,7 +75,6 @@ const outcome = async (job, at) => {
     if (found.length) say({ at, found, job: job.k, page: true });
   }
   if (hash !== home) {
-    say({ at, job: job.k, moved: hash });
     await visit(job);
     return "moved";
   }

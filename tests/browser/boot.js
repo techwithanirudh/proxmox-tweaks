@@ -5,19 +5,21 @@
   history.replaceState(null, "", "/" + hash);
   window.__ptMode = mode;
   window.__errs = [];
-  addEventListener("error", (e) =>
-    window.__errs.push(`${e.message} ${(e.error?.stack || "").slice(0, 500)}`)
-  );
   window.__src = scripts;
   document.open();
   document.write(
-    x.responseText
-      .replace(/<script(?= )/gi, '<script charset="utf-8"')
-      .replace(
-        /<head[^>]*>/i,
-        (h) =>
-          h + "<script>for (const s of window.__src) (0,eval)(s)</" + "script>"
-      )
+    x.responseText.replace(/<script(?= )/gi, '<script charset="utf-8"').replace(
+      /<head[^>]*>/i,
+      (h) =>
+        `${h}<script>
+            // Opening the document drops the listeners from before.
+            addEventListener("error", (e) => {
+              const text = String(e.error?.stack || e.message);
+              __errs.push("uncaught: " + text.slice(0, 400));
+            });
+            for (const s of __src) (0, eval)(s);
+          </${"script"}>`
+    )
   );
   document.close();
 };
