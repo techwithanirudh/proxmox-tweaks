@@ -166,6 +166,8 @@ const pressMenu = async (job, target, first) => {
   await tidy();
   return null;
 };
+// Proxmox can lose a layout for good, and everything after it looks broken too.
+const isBroken = () => run(() => Ext.Component.layoutSuspendCount > 0);
 const pressAll = async (job) => {
   await visit(job);
   if (!job.from) {
@@ -183,7 +185,12 @@ const pressAll = async (job) => {
       say({ at: target.label, gone: true, job: job.k });
       continue;
     }
-    if ((await outcome(job, target.label)) !== "menu") continue;
+    const result = await outcome(job, target.label);
+    if (await isBroken()) {
+      say({ at: target.label, found: await faults(), job: job.k });
+      return { ...job, from: from + 1, item: 0 };
+    }
+    if (result !== "menu") continue;
     const first = from === job.from ? (job.item ?? 0) : 0;
     const item = await pressMenu(job, target, first);
     if (item !== null) return { ...job, from, item };
@@ -246,22 +253,21 @@ const discover = async () => {
 
 await open(false);
 if (!JOBS.length) await discover();
-let isBroken = false;
+let isOver = false;
 for (const job of JOBS) {
-  if (isBroken || left() < 22_000) {
+  if (isOver || left() < 22_000) {
     say({ more: job });
     continue;
   }
   try {
     const more = await (STATE ? showState(job) : pressAll(job));
     say(more ? { more } : { done: job.k });
-    // Proxmox lost a layout: every page after it would look broken too.
-    isBroken = await run(() => Ext.Component.layoutSuspendCount > 0);
+    isOver = await isBroken();
   } catch (error) {
     const crash = `${error.name}: ${error.message} ${error.stack ?? ""}`;
     say({ crash: crash.slice(0, 500), job: job.k });
     say({ more: { ...job, tries: (job.tries ?? 0) + 1 } });
-    isBroken = true;
+    isOver = true;
   }
 }
 await closeTab(m);
