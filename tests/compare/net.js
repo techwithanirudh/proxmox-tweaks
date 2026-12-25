@@ -1,6 +1,5 @@
 ({ start, tape }) => {
   const recorded = tape && Map.groupBy(tape, (entry) => entry.key);
-  const played = new Map();
   const log = (window.__tape = []);
 
   const RealDate = Date;
@@ -33,6 +32,15 @@
     },
   });
 
+  // A poll would show something else on a slow run than on a fast one.
+  if (recorded) {
+    const { setInterval, setTimeout } = window;
+    window.setTimeout = (work, ms, ...rest) =>
+      ms >= 1000 ? 0 : setTimeout(work, ms, ...rest);
+    window.setInterval = (work, ms, ...rest) =>
+      ms >= 1000 ? 0 : setInterval(work, ms, ...rest);
+  }
+
   let seed = 1;
   Math.random = () => {
     seed = (seed * 16_807) % 2_147_483_647;
@@ -63,10 +71,7 @@
       );
       return send.call(this, body);
     }
-    const answers = recorded.get(key) ?? [];
-    const turn = played.get(key) ?? 0;
-    played.set(key, turn + 1);
-    const answer = answers[Math.min(turn, answers.length - 1)];
+    const answer = recorded.get(key)?.[0];
     this.ptTimer = setTimeout(() => {
       const { status, text } = answer ?? { status: 595, text: "" };
       const value = (name, v) =>
@@ -81,6 +86,6 @@
         /content-type/i.test(name) ? "application/json" : null;
       for (const type of ["readystatechange", "load", "loadend"])
         this.dispatchEvent(new ProgressEvent(type));
-    }, 15);
+    }, 60); // clearly after Ext has moved the focus into a new window
   };
 };

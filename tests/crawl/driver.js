@@ -114,10 +114,16 @@ const targets = async (job) => {
     .map((button) => ({ ...button, label: button.t }));
   const known = new Set(buttons.map((button) => button.t + button.n));
   const grids = await run(() => CR.rows());
+  const ofRows = [];
   for (let i = 0; i < grids.length; i++)
-    buttons.push(...(await rowButtons(i, grids[i], known)));
+    ofRows.push(...(await rowButtons(i, grids[i], known)));
   const spots = await run(() => CR.spots());
-  return [...buttons, ...spots.map((spot) => ({ label: spot.t, spot }))];
+  // The page's own buttons go last: a filter can empty the list.
+  return [
+    ...ofRows,
+    ...spots.map((spot) => ({ label: spot.t, spot })),
+    ...buttons,
+  ];
 };
 
 const press = async ({ n, row, spot, t }) => {
@@ -240,19 +246,22 @@ const discover = async () => {
 
 await open(false);
 if (!JOBS.length) await discover();
+let isBroken = false;
 for (const job of JOBS) {
-  if (left() < 22_000) {
+  if (isBroken || left() < 22_000) {
     say({ more: job });
     continue;
   }
   try {
     const more = await (STATE ? showState(job) : pressAll(job));
     say(more ? { more } : { done: job.k });
+    // Proxmox lost a layout: every page after it would look broken too.
+    isBroken = await run(() => Ext.Component.layoutSuspendCount > 0);
   } catch (error) {
     const crash = `${error.name}: ${error.message} ${error.stack ?? ""}`;
     say({ crash: crash.slice(0, 500), job: job.k });
     say({ more: { ...job, tries: (job.tries ?? 0) + 1 } });
-    await open(false).catch(() => {});
+    isBroken = true;
   }
 }
 await closeTab(m);

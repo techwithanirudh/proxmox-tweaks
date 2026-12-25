@@ -11,17 +11,17 @@ await load(
 await run((code) => (0, eval)(code)(), await read("snap"));
 
 const steady = async () => {
-  await run(() => CR.settle(3000));
-  if (RECORD) return;
+  if (RECORD) return run(() => CR.settle(3000));
+  // Nothing asked for, and the page as it was at the last two looks.
   await run(async () => {
     await document.fonts.ready;
     let last = "";
-    for (let i = 0; i < 12; i++) {
-      SNAP.still();
-      const now = `${document.body.querySelectorAll("*").length} ${document.body.innerText.length} ${[...document.querySelectorAll(".x-window, .x-panel")].map((e) => `${e.offsetLeft},${e.offsetTop},${e.offsetWidth},${e.offsetHeight}`)}`;
-      if (now === last) return;
+    for (let i = 0, same = 0; i < 30 && same < 2; i++) {
+      await CR.w(100);
+      await CR.calm(3000);
+      const now = document.body.innerHTML;
+      same = now === last ? same + 1 : 0;
       last = now;
-      await CR.w(160);
     }
   });
 };

@@ -75,15 +75,24 @@
     e &&
     e.offsetWidth > 0 &&
     e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }));
-  C.settle = async (max = 4000) => {
+  const isBusy = () =>
+    busy > 0 ||
+    [...document.querySelectorAll(".x-mask.pt-load, .x-mask.x-component")].some(
+      shown
+    ) ||
+    document.getAnimations().some(
+      ({ effect, playState, timeline }) =>
+        playState === "running" &&
+        timeline === document.timeline && // scrolling drives the others
+        effect.getComputedTiming().endTime !== Infinity
+    );
+  C.calm = async (max) => {
     const t = Date.now();
+    while (Date.now() - t < max && isBusy()) await w(80);
+  };
+  C.settle = async (max = 4000) => {
     await w(180);
-    while (
-      Date.now() - t < max &&
-      (busy > 0 ||
-        [...document.querySelectorAll(".x-mask.pt-load")].some(shown))
-    )
-      await w(80);
+    await C.calm(max);
     await w(260);
   };
   C.wins = () =>
@@ -171,7 +180,8 @@
     )
       .trim()
       .replace(/\s+/g, " ")
-      .replace(/ -?[\d.]+( ?(%|[KMGT]?i?B(\/s)?))?$/, "") // live values in chart legends
+      // Live values: a chart's number, the text of the row under a menu.
+      .replace(/ (-?[\d.]+( ?(%|[KMGT]?i?B(\/s)?))?|'.*')$/, "")
       .slice(0, 60);
   const skip = /^(Log ?out|Last (hour|day|week|month|year)|Hour|Day)$/;
   C.controls = (scope) => {
@@ -291,6 +301,8 @@
         g.getSelectionModel().deselectAll();
       } catch {}
     });
+  const firstRow = (g) =>
+    [...g.el.dom.querySelectorAll(".x-grid-item")].find(shown);
   C.spots = () => {
     const t = q("pveResourceTree")[0],
       o = [],
@@ -307,8 +319,7 @@
         });
     else
       C.grids().forEach(
-        (g, i) =>
-          g.getStore().getCount() && o.push({ grid: i, t: "right click row" })
+        (g, i) => firstRow(g) && o.push({ grid: i, t: "right click row" })
       );
     return o;
   };
@@ -325,7 +336,7 @@
       r.parentNode?.bubble((x) => x.expand());
       await w(150);
       n = t.getView().getNode(r);
-    } else n = C.grids()[s.grid]?.getView().getNode(0);
+    } else n = firstRow(C.grids()[s.grid]);
     if (!n) return null;
     n.scrollIntoView({ block: "nearest" });
     const r = n.getBoundingClientRect();
@@ -337,6 +348,7 @@
     if (!x) return null;
     const look = async (at) => {
       await w(140);
+      await C.calm(3000);
       const found = audit();
       if (found.length) notes.push({ at, found });
     };

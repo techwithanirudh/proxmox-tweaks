@@ -105,10 +105,15 @@ const press = async () => {
   const keep = () =>
     writeFileSync(saved, JSON.stringify([...busy, ...queue], null, 1));
   console.log(queue.length, "pages to do");
-  await pool(queue, Number(values.workers), async (job) => {
-    busy.add(job);
-    const { output, said } = await driver([job]);
-    const isDone = said.some((line) => line.done);
+  // Opening Proxmox takes as long as an ordinary page, so one visit does a few.
+  const workers = Number(values.workers);
+  await pool(queue, workers, async (first) => {
+    const extra = Math.min(3, Math.floor(queue.length / workers));
+    const jobs = [first, ...queue.splice(0, extra)];
+    for (const job of jobs) {
+      busy.add(job);
+    }
+    const { output, said } = await driver(jobs);
     for (const line of said) {
       if (line.inside) {
         seen.add(line.inside);
@@ -117,21 +122,31 @@ const press = async () => {
         write(line);
       }
     }
-    const more =
-      said.find((line) => line.more)?.more ??
-      (isDone ? null : { ...job, tries: (job.tries ?? 0) + 1 });
     if (!said.length) {
       console.log(output.slice(-300));
     }
-    if (more && (more.tries ?? 0) > 2) {
-      write({ gaveUp: true, job: job.k });
-      process.exitCode = 1;
-    } else if (more) {
-      queue.unshift(more);
+    const rest: Job[] = [];
+    let isStuck = false;
+    for (const job of jobs) {
+      busy.delete(job);
+      const isDone = said.some((line) => line.done === job.k);
+      let more = said.find((line) => line.more?.k === job.k)?.more;
+      if (!(isDone || more)) {
+        // The first page without an answer broke the visit, not those after it.
+        more = isStuck ? job : { ...job, tries: (job.tries ?? 0) + 1 };
+        isStuck = true;
+      }
+      if (more && (more.tries ?? 0) > 2) {
+        write({ gaveUp: true, job: job.k });
+        process.exitCode = 1;
+      } else if (more) {
+        rest.push(more);
+      }
+      console.log(`${job.k} ${more ? "goes on" : "done"}`);
     }
-    busy.delete(job);
+    queue.unshift(...rest);
     keep();
-    console.log(`${job.k} ${more ? "goes on" : "done"}, ${queue.length} left`);
+    console.log(`${queue.length} left`);
   });
 };
 
