@@ -421,6 +421,11 @@ $any: ".x-window:not(.x-toast)";
     padding: 0 !important;
     background: none !important;
   }
+  // The card is as tall as its words: Ext's 24px row left one line above the middle.
+  .x-form-display-field-body,
+  .x-form-display-field {
+    min-height: 0 !important;
+  }
   .x-form-display-field {
     color: inherit !important;
     font-size: inherit;
