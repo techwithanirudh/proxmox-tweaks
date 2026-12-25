@@ -12,10 +12,14 @@ icon: wrench
 ## Something looks broken
 
 1. Switch the script off and reload. If it's still broken, it's Proxmox.
-2. Delete older copies, such as Proxmox Restyled.
+2. Delete older copies, such as Proxmox Restyled, and don't run Lite and the script together.
 3. Switch off extensions that change pages, such as Dark Reader.
 
 Still wrong? [Open an issue](https://github.com/techwithanirudh/proxmox-tweaks/issues/new) with a screenshot and both versions.
+
+## Lite: a chart stops short of its card
+
+Reload the page. It happens when Stylus adds the style after Proxmox has measured the chart, and CSS can't make it measure again.
 
 ## The log stays empty
 

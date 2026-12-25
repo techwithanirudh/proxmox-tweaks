@@ -16,6 +16,24 @@ In Chromium browsers, turn on Tampermonkey's **Allow User Scripts** switch under
 
 The script runs on `https://…:8006`. For any other address, add it to the script's user includes in the manager, for example `https://pve.example.com/*`, and reload.
 
+## Lite: CSS alone
+
+Proxmox Tweaks Lite is a userstyle, so no code runs on your Proxmox page.
+
+1. Install [Stylus](https://github.com/openstyles/stylus).
+2. Open [proxmox-tweaks-lite.user.css](https://proxmox-tweaks.vercel.app/proxmox-tweaks-lite.user.css) and confirm.
+3. Switch the userscript off if you have it. The two don't work together.
+4. Reload Proxmox.
+
+|  | Userscript | Lite |
+| --- | --- | --- |
+| New look for pages, tables, dialogs and menus | Yes | Yes |
+| Redesigned manual, update button | Yes | No |
+| Runs code on the Proxmox page | Yes | No |
+| Needs | Tampermonkey or Violentmonkey | Stylus |
+
+Lite runs on `https://…:8006` only.
+
 ## Requirements
 
-Proxmox VE 9.2 or 9.3, a Chromium browser, and a window at least 1100 px wide. The script follows the **Color theme** you pick in Proxmox's user menu.
+Proxmox VE 9.2 or 9.3, a Chromium browser, and a window at least 1100 px wide. Both follow the **Color theme** you pick in Proxmox's user menu.

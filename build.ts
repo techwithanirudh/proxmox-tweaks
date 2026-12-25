@@ -121,6 +121,7 @@ const buildLite = () => {
 @version      ${version}
 @description  Restyles the Proxmox VE web interface with CSS alone, in light and dark
 @homepageURL  ${site}/
+@updateURL    ${site}/${liteName}
 @license      MIT
 @preprocessor default
 ==/UserStyle== */`;
