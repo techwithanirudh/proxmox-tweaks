@@ -9,6 +9,27 @@ await load(
   { free: false }
 );
 await run((code) => (0, eval)(code)(), await read("snap"));
+if (!RECORD)
+  // Ext starts every timer that is due when any one of them ends, so the speed of
+  // the computer decides which page has polled. The slow ones wait for poll().
+  await run(() => {
+    const NEVER = 1e12;
+    const hold = (task) => {
+      if (task.interval >= 1000) task.interval = NEVER;
+      return task;
+    };
+    const { prototype } = Ext.util.TaskRunner;
+    const { start } = prototype;
+    prototype.start = function (task) {
+      return start.call(this, hold(task));
+    };
+    const runner = Ext.TaskManager;
+    runner.tasks.forEach(hold);
+    CR.poll = () => {
+      for (const task of runner.tasks) task.taskRunTime = -NEVER;
+      runner.startTimer(0, Ext.Date.now());
+    };
+  });
 
 const steady = async () => {
   if (RECORD) return run(() => CR.settle(3000));
@@ -142,6 +163,12 @@ const press = async (job, step) => {
 const open = async (job) => {
   await run((s) => (CR.shell = s), !!job.shell);
   await run(([r, t]) => CR.go(r, t), [job.rid, job.tab]);
+  if (RECORD) return;
+  // The first poll asks, the second one draws what came back.
+  for (let i = 0; i < 2; i++) {
+    await steady();
+    await run(() => CR.poll());
+  }
 };
 
 const findSteps = async () => {

@@ -121,7 +121,8 @@ const targets = async (job) => {
   // The page's own buttons go last: a filter can empty the list.
   return [
     ...ofRows,
-    ...spots.map((spot) => ({ label: spot.t, spot })),
+    // Last list first: a click in one list can empty the next.
+    ...spots.toReversed().map((spot) => ({ label: spot.t, spot })),
     ...buttons,
   ];
 };
@@ -136,7 +137,12 @@ const press = async ({ n, row, spot, t }) => {
   }
   if (row) await run(([grid, i]) => CR.pick(grid, i), row);
   else await run(() => CR.unpick());
-  const at = await run(([text, i]) => CR.find(text, i), [t, n]);
+  // Closing a window reloads the list under it.
+  let at = null;
+  for (let i = 0; i < 6 && !at; i++) {
+    if (i) await sleep(200);
+    at = await run(([text, nth]) => CR.find(text, nth), [t, n]);
+  }
   if (!at || at.dis) return false;
   await click(at);
   return true;
