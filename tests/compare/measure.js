@@ -37,7 +37,8 @@ const look = async (name, states = false) => {
   if (SHOTS) await shoot(name);
 };
 const click = async (spot) => {
-  await m.mouse.click(spot.x, spot.y);
+  // Long enough for the pressed button to stop shrinking: its menu hangs from it.
+  await m.mouse.click(spot.x, spot.y, { delay: 200 });
   await sleep(120); // a menu notices the mouse 100 ms late
   await m.mouse.move(2, 2);
   await steady();
@@ -96,7 +97,7 @@ const showPart = (part) =>
 const dialog = async (name) => {
   await look(name, true);
   for (const part of await partsOf()) {
-    if (left() < 6000) break;
+    if (left() < 6000) throw new Error("no time left");
     if (!(await showPart(part))) continue;
     await look(`${name} / ${part.join(" ")}`);
     if (part[0] === "pick")
@@ -189,6 +190,7 @@ const perform = async (job) => {
         steps.splice(at + 1, 0, ...result.items.map((t) => [...steps[at], t]));
       dialogByStep[at] = result?.key ?? null;
     }
+    if (!RECORD && at < steps.length) throw new Error("no time left");
   } catch (error) {
     await explain(job, at, error);
     if (RECORD) at += 1;
