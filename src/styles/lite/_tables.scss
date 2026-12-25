@@ -1852,3 +1852,33 @@ $vnets: "#{page.$split} > [id^='pveSDNVnetView']";
     }
   }
 }
+
+// The tables in groups fade where they are cut off, as in the userscript. The repositories scroll
+// with their page.
+@each $name in (fade-top, fade-bottom, scrolls) {
+  @property --pt-#{$name} {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+}
+@keyframes pt-fade-top {
+  to {
+    --pt-fade-top: 1;
+  }
+}
+@keyframes pt-fade-bottom {
+  from {
+    --pt-fade-bottom: 1;
+  }
+}
+@keyframes pt-scrolls {
+  from,
+  to {
+    --pt-scrolls: 1;
+  }
+}
+#{$apt} > .x-panel-bodyWrap > .x-panel-body > .x-grid-view,
+#{$cards} > [id^="proxmoxNodeAPTRepositories-"] > .x-panel-bodyWrap {
+  @include fade;
+}
