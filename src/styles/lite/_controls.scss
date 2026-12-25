@@ -1,0 +1,322 @@
+// Buttons, fields, triggers, checkboxes and radios.
+@use "../theme/mixins" as *;
+
+@mixin glyph($name, $size: 14px) {
+  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
+  mask: var(--i-#{$name}) center / $size no-repeat;
+}
+
+// Toolbar buttons: an outlined face, drawn with a shadow so the 1px border keeps its width.
+.x-btn-default-toolbar-small,
+.x-btn-default-toolbar-medium,
+.x-btn-default-toolbar-small.x-btn-focus,
+.x-btn.x-btn-default-toolbar-small {
+  border-color: transparent;
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  transition: background-color 0.12s;
+}
+.x-btn-default-toolbar-small.x-btn-over,
+.x-btn.x-btn-default-toolbar-small.x-btn-over,
+.x-btn-default-toolbar-small.x-btn-focus:focus-visible {
+  border-color: transparent;
+  background: var(--tint);
+}
+.x-btn-default-toolbar-small.x-btn.x-btn-pressed,
+.x-btn-default-toolbar-small.x-btn.x-btn-menu-active {
+  border-color: transparent;
+  background: var(--fill);
+}
+.x-btn-default-toolbar-small.x-btn.x-btn-disabled {
+  border-color: transparent;
+  background: var(--base);
+}
+.x-btn-default-toolbar-small .x-btn-inner-default-toolbar-small,
+.x-btn-inner-default-toolbar-small {
+  color: var(--text);
+  font-weight: 500;
+}
+.x-btn-default-toolbar-small .x-btn-icon-el-default-toolbar-small,
+.x-btn-icon-el-default-toolbar-small {
+  color: var(--subtle);
+}
+.x-btn-arrow-right::after,
+.x-btn-split-right::after {
+  background: none;
+}
+.x-btn-default-toolbar-small .x-btn-arrow-right::after,
+.x-btn-default-toolbar-small .x-btn-split-right::after,
+.x-btn-default-small .x-btn-arrow-right::after,
+.x-btn-default-small .x-btn-split-right::after {
+  content: "";
+  background: currentColor;
+  @include glyph(caret-down, 10px);
+}
+.x-btn-default-toolbar-small .x-btn-split-right::after {
+  border-left: 1px solid var(--line);
+}
+
+// Plain buttons in dialogs: Ext gives every one the same blue face, so it stays for the
+// primary action, as Kumo's blue button.
+// Ext's focus face is a flat light blue, and a message box focuses its main answer on open.
+.x-btn-default-small,
+.x-btn.x-btn-default-small,
+.x-btn.x-btn-default-small.x-btn-focus {
+  border-color: transparent;
+  border-radius: 8px;
+  @include raised(var(--brand));
+}
+.x-btn-default-small.x-btn-over,
+.x-btn-default-small.x-btn-focus:focus-visible {
+  border-color: transparent;
+}
+.x-btn-default-small.x-btn.x-btn-pressed {
+  border-color: transparent;
+  background: var(--brand);
+}
+.x-btn-default-small.x-btn.x-btn-disabled {
+  border-color: transparent;
+  opacity: 0.5;
+  @include raised(var(--brand)); // Ext swaps the face for a flat blue
+  .x-btn-inner {
+    opacity: 0.7;
+  }
+}
+.x-btn-inner-default-small,
+.x-btn-default-small .x-btn-icon-el-default-small {
+  color: #fff;
+  font-weight: 500;
+}
+
+// Ext adds the blue face to header buttons that ask for the toolbar look, and to the user menu.
+.x-btn.x-btn-default-small.x-btn-default-toolbar-small,
+.x-btn.x-btn-default-small#userinfo {
+  border-color: transparent;
+  background: var(--base) !important; // the user menu has an inline dark face
+  box-shadow: var(--ring), var(--lift);
+  .x-btn-inner,
+  .x-btn-icon-el {
+    color: var(--text);
+  }
+  .x-btn-icon-el {
+    color: var(--subtle);
+  }
+  &.x-btn-over {
+    background: var(--tint);
+  }
+  &.x-btn-pressed,
+  &.x-btn-menu-active {
+    background: var(--fill);
+  }
+}
+
+// A message box puts its answers in a row, the main one first (OK, Yes): the rest go plain.
+.x-message-box
+  .x-btn:not(.x-hidden-display, [style*="none"])
+  ~ .x-btn.x-btn-default-small {
+  background: transparent;
+  box-shadow: none;
+  .x-btn-inner {
+    color: var(--text);
+  }
+  &.x-btn-over {
+    background: var(--tint);
+  }
+}
+
+// A control in a table's cell, such as a CPU flag's or a node's priority: the cell would cut
+// the line around it.
+.x-grid-cell:is(.x-segmentedbutton-default-cell, .x-textfield-default-cell),
+.x-grid-cell:is(.x-segmentedbutton-default-cell, .x-textfield-default-cell)
+  > .x-grid-cell-inner {
+  overflow: visible;
+}
+
+// Segmented buttons, like Maximum and Average over the charts or Off, Default and On for CPU
+// flags: a grey track, and a white plate under the chosen one.
+.x-segmented-button {
+  border-radius: 6px;
+  background: var(--recessed);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%);
+}
+.x-segmented-button-item.x-btn-default-small,
+.x-segmented-button-item.x-btn.x-btn-default-small,
+.x-segmented-button-item.x-btn.x-segmented-button-first,
+.x-segmented-button-item.x-btn.x-segmented-button-last {
+  border-color: transparent;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  .x-btn-inner {
+    color: var(--subtle);
+    font-weight: 500;
+  }
+  &.x-btn-over .x-btn-inner {
+    color: var(--text);
+  }
+  &.x-btn-pressed {
+    background: var(--base);
+    box-shadow: var(--ring), var(--lift-tab);
+    .x-btn-inner {
+      color: var(--text);
+    }
+  }
+}
+
+// Fields: a rounded box drawn with a ring, 32px tall as the userscript has them. Ext measures fields when it lays a form out, so the rows grow with them.
+.x-form-trigger-wrap-default,
+.x-form-text-wrap-default {
+  border: 0;
+  border-radius: 8px;
+  background: var(--control);
+  transition: box-shadow 0.12s;
+}
+.x-form-trigger-wrap-default {
+  box-shadow: var(--ring);
+  overflow: clip;
+}
+.x-form-trigger-wrap-default.x-form-trigger-wrap-focus {
+  box-shadow: var(--ring-focus);
+}
+.x-form-trigger-wrap-default.x-form-trigger-wrap-invalid {
+  box-shadow: 0 0 0 1px var(--danger);
+}
+.x-form-text-default,
+.x-form-text-default.x-form-textarea,
+.x-form-trigger-wrap-default .x-form-text-default {
+  min-height: 0;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--text);
+  text-overflow: ellipsis;
+  @include type(14px, 400, 21px);
+}
+.x-form-text-default:not(.x-form-textarea) {
+  height: 32px;
+}
+.x-form-text-default.x-form-textarea {
+  padding: 8px 12px;
+}
+.x-form-text-default::placeholder,
+.x-form-empty-field-default {
+  color: var(--placeholder);
+}
+.x-form-readonly .x-form-trigger-wrap-default {
+  background: var(--recessed);
+}
+// A disabled field keeps its white face, only its words fade, as the userscript's.
+.x-item-disabled .x-form-trigger-wrap-default {
+  background: var(--base);
+  .x-form-text-wrap-default {
+    background: none;
+  }
+}
+// A value shown as text sits on the line its label leaves, with no extra 4px.
+.x-window .x-form-display-field-default {
+  margin-top: 0;
+}
+.x-item-disabled .x-form-text-default {
+  color: var(--inactive);
+}
+.x-form-item-default.x-item-disabled {
+  opacity: 1;
+}
+.x-form-invalid-under-default {
+  color: var(--text-danger);
+}
+.x-form-invalid-icon-default {
+  display: none;
+}
+
+// Triggers: a 32px slot with the icon drawn in its middle.
+.x-form-trigger-default,
+.x-form-trigger-default.x-form-trigger-over,
+.x-form-trigger-default.x-form-trigger-focus {
+  position: relative;
+  width: 32px;
+  height: auto;
+  background: none;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 16px;
+    height: 16px;
+    background: var(--subtle);
+    @include glyph(caret-up-down, 16px);
+  }
+}
+.x-form-trigger-default.x-form-trigger-over::after {
+  background: var(--text);
+}
+.x-form-date-trigger.x-form-trigger-default {
+  background: none !important;
+}
+.x-form-date-trigger.x-form-trigger-default::after {
+  @include glyph(calendar-blank, 16px);
+}
+:is(.x-form-clear-trigger, .pmx-clear-trigger).x-form-trigger-default::after {
+  @include glyph(x, 12px);
+}
+.x-form-search-trigger.x-form-trigger-default::after {
+  @include glyph(magnifying-glass, 16px);
+}
+// A spinner keeps the one up-down icon of the other triggers; its halves stay as click targets.
+.x-form-trigger-spinner-default {
+  position: relative;
+}
+.x-form-spinner-default,
+.x-form-spinner-default.x-form-spinner-over {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: none;
+}
+.x-form-spinner-up-default {
+  top: 0;
+}
+.x-form-spinner-down-default {
+  bottom: 0;
+}
+
+// Checkboxes and radios: 15px boxes, drawn in place of the sprite. Checked ones fill with
+// --contrast, so the tick takes the opposite colour: --check flips with the theme.
+.x-form-checkbox-default,
+.x-form-radio-default,
+.x-grid-checkcolumn::after,
+.x-column-header-checkbox .x-column-header-checkbox::after,
+.x-tree-checkbox {
+  border-radius: 4px;
+  background: var(--base);
+  box-shadow: var(--ring);
+  filter: none;
+}
+.x-form-radio-default {
+  border-radius: 50%;
+}
+.x-form-cb-checked .x-form-checkbox-default,
+.x-grid-checkcolumn-checked::after,
+.x-grid-item-selected .x-selmodel-column .x-grid-checkcolumn::after,
+.x-grid-hd-checker-on .x-column-header-checkbox::after,
+.x-tree-checkbox-checked {
+  background:
+    var(--check) center / 11px no-repeat,
+    var(--contrast);
+  background-position: center !important; // Ext moves its sprite on focus, and the tick with it
+  box-shadow: 0 0 0 1px var(--contrast);
+}
+.x-form-cb-checked .x-form-radio-default {
+  background:
+    radial-gradient(var(--on-contrast) 0 3px, transparent 3.5px),
+    var(--contrast);
+  background-position: center !important;
+  box-shadow: 0 0 0 1px var(--contrast);
+}
+.x-form-checkbox-default:has(> .x-form-cb-input:focus-visible),
+.x-form-radio-default:has(> .x-form-cb-input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}

@@ -1,0 +1,1753 @@
+// The Summary of a node, a guest and a storage as the userscript lays them out: the usage as
+// tiles, the rest of the status as a "details" card, a guest's notes beside it, then a "Usage"
+// heading row that holds the time range, and the charts as cards. Ext still builds its panels;
+// inside the status the boxes give up their own (display: contents), so its rows become items
+// of one grid. Ext sizes each chart's drawing itself, so the charts keep their full width
+// rather than the userscript's two columns.
+@use "sass:list";
+@use "../theme/mixins" as *;
+@use "page";
+@use "bone" as *;
+
+$summary: "#{page.$page}:is([id^='pveNodeSummary'], [id^='pveGuestSummary'], [id^='pveStorageSummary'], [id^='pveDcSummary'])";
+$wrap: "#{$summary} > .x-panel-bodyWrap";
+$status: "#{$wrap} .x-panel[id^='pveNodeStatus']";
+// Status cells by place: row, then column.
+@function cell($row, $column: 1) {
+  @return "#{$status} tr:nth-child(#{$row}) > td:nth-child(#{$column})";
+}
+$tiles: (cell(1, 1), cell(4, 1), cell(5, 1));
+$left: (cell(7), cell(8), cell(10), cell(9), cell(5, 2)); // swap last: its value is long
+$right: (cell(2), cell(1, 2), cell(4, 2)); // under the uptime, which the title holds
+$tile-height: 107px;
+$card-top: $tile-height + 20px;
+$fact: 29px;
+$status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
+
+// The page scrolls as one, its toolbar with it: the wrapper scrolls rather than the body, and
+// Ext keeps measuring the body and the column container, so the charts keep their size.
+// It reaches the edges of the page area, so nothing cuts the cards' rings.
+#{$summary} {
+  overflow: visible !important;
+}
+#{$wrap} {
+  --status: #{$status-height};
+  position: relative;
+  box-sizing: border-box;
+  width: calc(100% + 48px) !important;
+  height: calc(100% + 24px) !important;
+  margin: 0 -24px;
+  padding: 0 24px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  > .x-panel-body {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    &:not(.x-column-layout-ct)
+      > .x-autocontainer-outerCt
+      > .x-autocontainer-innerCt {
+      padding: 0 !important;
+    }
+  }
+  .x-column-layout-ct > .x-autocontainer-outerCt > .x-autocontainer-innerCt {
+    display: flex !important;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 0 !important;
+    > .x-column {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      float: none !important;
+      flex: none;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    > .x-column:first-child {
+      margin-bottom: 48px !important; // room for the Usage row
+    }
+  }
+}
+#{$wrap} .x-column-layout-ct {
+  width: 100% !important;
+  height: auto !important;
+  > .x-autocontainer-outerCt {
+    height: auto !important;
+  }
+}
+
+// The toolbar: a "Usage" heading over the charts, the time range at the right.
+#{$wrap} > .x-toolbar.x-docked-top {
+  position: absolute !important;
+  left: 24px !important;
+  top: calc(44px + var(--status)) !important;
+  width: calc(100% - 48px) !important;
+  height: 32px !important;
+  min-height: 0 !important; // a narrow page gives its title rows a second line; this one fits
+  padding: 0 !important;
+  flex-direction: row !important;
+  z-index: 2;
+  &::before {
+    content: "Usage" !important;
+    order: 0;
+    margin-right: auto;
+    color: var(--text);
+    @include type(16px, 600, 24px);
+  }
+  // The time range and Maximum or Average, side by side.
+  .x-form-fieldcontainer {
+    width: auto !important;
+    .x-form-item-body,
+    .x-box-layout-ct,
+    .x-box-inner {
+      width: auto !important;
+      height: auto !important;
+      overflow: visible;
+    }
+    .x-box-target {
+      position: static !important;
+      display: flex;
+      gap: 8px;
+      width: auto !important;
+      > * {
+        position: static !important;
+        margin: 0 !important;
+      }
+    }
+  }
+  // Package versions: up in the details card's header, a small quiet button.
+  > .x-box-inner > .x-box-target > .x-btn {
+    position: absolute !important;
+    top: calc(#{$card-top + 5px - 20px} - var(--status)) !important;
+    right: 12px !important;
+    height: 26px !important;
+    padding: 0 8px !important;
+    border-radius: 6px !important;
+    background: none !important;
+    box-shadow: none !important;
+    &.x-btn-over {
+      background: var(--tint) !important;
+    }
+    .x-btn-inner {
+      font-size: 12px !important;
+      line-height: 16px !important;
+    }
+  }
+}
+
+@mixin widgets {
+  // Every part of a widget in the flow, not at Ext's offsets.
+  [id^="pmx"] {
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    > .x-box-inner {
+      width: auto !important;
+      height: auto !important;
+      overflow: visible;
+    }
+    > .x-box-inner > .x-box-target {
+      position: static !important;
+      display: flex;
+      flex-direction: column;
+      width: auto !important;
+      > * {
+        position: static !important;
+        width: auto !important;
+        margin: 0 !important;
+      }
+    }
+    .left-aligned > i,
+    .x-panel {
+      display: none !important;
+    }
+  }
+  .left-aligned,
+  .right-aligned {
+    float: none;
+    text-align: left;
+    white-space: nowrap;
+  }
+  // The userscript's wording for the names. A name after an icon starts with a space, which
+  // sentence case would take for a second word, so those get the renames alone.
+  .left-aligned {
+    font-feature-settings: "ss19", "ss20" !important;
+    &:has(> i) {
+      font-feature-settings: "ss12" !important;
+    }
+  }
+}
+
+// The status: tiles, then the details card drawn by the panel's ::before (its grey frame with
+// the title) and ::after (its white inside).
+#{$status} {
+  display: grid !important;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: $tile-height 20px 37px 16px repeat(5, $fact) 8px;
+  column-gap: 20px;
+  height: auto !important;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  &::before,
+  &::after {
+    content: "";
+    grid-column: 1 / -1;
+    border-radius: 8px;
+  }
+  &::before {
+    grid-row: 3 / -1;
+    background: var(--elevated);
+    box-shadow: 0 0 0 1px var(--hairline);
+  }
+  &::after {
+    grid-row: 4 / -1;
+    background: var(--base);
+    box-shadow: var(--ring-fill);
+  }
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > .x-panel-body,
+  table,
+  tbody,
+  tr {
+    display: contents !important;
+  }
+  // The stock title, "pt-test (Uptime: 2 days 09:12:57)", becomes the uptime's row: the node's
+  // name takes a first line of no size, and the font hides the words around the time. Both
+  // lines lie at the same height, as Chrome 152 ignores a line-height set on the first one.
+  > .x-panel-header {
+    &::before {
+      content: "Node details";
+      z-index: 1;
+      grid-row: 3;
+      grid-column: 1;
+      padding-left: 20px;
+      color: var(--subtle);
+      @include type(14px, 500, 37px);
+    }
+    &::after {
+      content: "Uptime";
+      z-index: 1;
+      grid-row: 5;
+      grid-column: 3;
+      color: var(--subtle);
+      @include type(14px, 400, 21px);
+    }
+    &,
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target,
+    .x-title {
+      display: contents !important;
+    }
+    .x-title-text {
+      z-index: 1;
+      display: block;
+      grid-row: 5;
+      grid-column: 3;
+      box-sizing: border-box;
+      height: 21px;
+      margin-left: 122px;
+      padding-top: 10.5px;
+      overflow: hidden;
+      color: var(--text);
+      white-space: normal;
+      font-feature-settings: "ss12" !important;
+      @include type(14px, 400, 0);
+      &::first-line {
+        font-size: 0;
+        word-spacing: 999px;
+      }
+    }
+  }
+  td {
+    z-index: 1;
+    min-width: 0;
+    padding: 0;
+  }
+  // The spacer rows.
+  tr:nth-child(3) > td,
+  tr:nth-child(6) > td {
+    display: none;
+  }
+  @include widgets;
+}
+
+// Tiles: the name, the value, then the meter.
+@mixin tile {
+  padding: 16px 20px 20px !important;
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  // Proxmox puts a space between the name and the value: it gets no height.
+  .x-component {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 0;
+    overflow: hidden;
+    -webkit-mask: linear-gradient(to left, transparent, #000 20px);
+    mask: linear-gradient(to left, transparent, #000 20px);
+  }
+  .left-aligned {
+    color: var(--text);
+    @include type(14px, 400, 21px);
+  }
+  // "80.66% (1.55 GiB of 1.92 GiB)": the percentage alone on a first line, the rest on a
+  // second one that lies at the same height and starts after it.
+  .right-aligned {
+    box-sizing: border-box;
+    height: 24px;
+    padding: 12px 0 0 66px;
+    text-indent: -66px;
+    color: var(--subtle);
+    white-space: normal;
+    // Wide enough that the rest never wraps onto the same height in a narrow tile; the tile
+    // cuts it off with a fade instead.
+    width: 480px !important;
+    max-width: none;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "ss12", "tnum" !important; // drops the brackets
+    @include type(13px, 400, 0);
+    &::first-line {
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
+      word-spacing: 999px;
+    }
+  }
+  .x-progress {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    height: 6px !important;
+    margin-top: 16px !important;
+    border: 0;
+    border-radius: 99px;
+    background: var(--fill);
+    overflow: hidden;
+    .x-progress-text {
+      display: none;
+    }
+    .x-progress-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      height: 100%;
+      border-radius: 99px;
+      background: var(--brand);
+    }
+  }
+  // Orange from 80%, as in the userscript, read from the bar's inline width.
+  @for $i from 80 through 100 {
+    .x-progress-bar[style*="width: #{$i}"] {
+      background: var(--warning);
+    }
+  }
+}
+// A tile's value on its way: the bar has the value's height, and its line keeps it.
+@mixin waiting-tile {
+  .right-aligned:empty {
+    padding: 8px 0;
+    text-indent: 0;
+    &::after {
+      display: block;
+      @include bone(88px);
+    }
+  }
+}
+@each $at in $tiles {
+  #{$at} {
+    grid-row: 1;
+    grid-column: list.index($tiles, $at);
+    @include tile;
+  }
+}
+
+// Facts: the name in a column of its own, the value after it, rows 29px apart.
+@mixin fact($label) {
+  .x-component {
+    display: flex;
+    gap: 16px; // twice, around the space between them
+    font-size: 0;
+  }
+  .left-aligned {
+    flex: none;
+    width: $label;
+    color: var(--subtle);
+    @include type(14px, 400, 21px);
+  }
+  .right-aligned {
+    flex: 1;
+    min-width: 0;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    @include type(14px, 400, 21px);
+  }
+  .x-progress {
+    display: none !important;
+  }
+}
+@each $at in $left {
+  $i: list.index($left, $at);
+  #{$at} {
+    grid-row: 4 + $i;
+    grid-column: 1 / 3;
+    padding-left: 20px;
+    @include fact(111px);
+  }
+}
+@each $at in $right {
+  $i: list.index($right, $at);
+  #{$at} {
+    grid-row: 5 + $i;
+    grid-column: 3;
+    padding-right: 20px;
+    @include fact(90px);
+  }
+}
+// Load average, and KSM sharing, which reads a bare "0" when nothing is shared.
+#{cell(2)} .right-aligned,
+#{cell(4, 2)} .right-aligned {
+  font-feature-settings: "ss12" !important;
+}
+// Narrower, the right column would cut the uptime: its facts go under the others.
+@media (width < 1160px) {
+  #{$wrap}:has(.x-panel[id^="pveNodeStatus"]) {
+    --status: #{$status-height + 4 * $fact};
+  }
+  #{$status} {
+    grid-template-rows: $tile-height 20px 37px 16px repeat(9, $fact) 8px;
+    > .x-panel-header {
+      &::after,
+      .x-title-text {
+        grid-row: 10;
+        grid-column: 1 / -1;
+      }
+      &::after {
+        padding-left: 20px;
+      }
+      .x-title-text {
+        margin-left: 20px + 111px + 32px;
+      }
+    }
+  }
+  @each $at in $left {
+    #{$at} {
+      grid-column: 1 / -1;
+      padding-right: 20px;
+    }
+  }
+  @each $at in $right {
+    $i: list.index($right, $at);
+    #{$at} {
+      grid-row: 10 + $i;
+      grid-column: 1 / -1;
+      padding-left: 20px;
+      .left-aligned {
+        width: 111px;
+      }
+    }
+  }
+}
+
+// The repository status: only a warning shows, as a badge that opens the repositories.
+#{cell(11)} {
+  grid-row: 3;
+  grid-column: 2 / 4;
+  align-self: center;
+  justify-self: end;
+  margin-right: 146px;
+  .x-component {
+    display: flex;
+    font-size: 0;
+  }
+  .left-aligned,
+  .right-aligned:not(:has(> :is(.warning, .critical))),
+  .right-aligned i {
+    display: none;
+  }
+  .right-aligned {
+    position: relative;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--warning-tint);
+    color: var(--text-warning);
+    font-feature-settings: "ss12" !important;
+    @include type(12px, 500, 16px);
+    > a {
+      position: absolute;
+      inset: 0;
+    }
+  }
+}
+
+// A tile whose value has no share of anything, such as a size or a type.
+@mixin plain {
+  .right-aligned {
+    padding: 0;
+    overflow: hidden;
+    color: var(--text);
+    text-indent: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    @include type(16px, 600, 24px);
+    &::first-line {
+      word-spacing: 0;
+    }
+  }
+}
+
+// A guest: the status and the notes share a box. The box is the grid: tiles over the details
+// card, which takes two columns, and the notes card. Its height is fixed, so the toolbar knows
+// where the charts start; the rows inside are as many as the guest has.
+$untitled: ":not(:has(> .left-aligned))";
+$guest-wrap: "#{page.$page}[id^='pveGuestSummary'] > .x-panel-bodyWrap";
+$guest: "#{$guest-wrap} .x-column-layout-ct > .x-autocontainer-outerCt > .x-autocontainer-innerCt > .x-container.x-column";
+$guest-status: "#{$guest} .x-panel[id^='pveGuestStatusView']";
+$rows: "#{$guest-status} > .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target";
+// As the userscript: a running VM has five rows (uptime, node, HA, boot disk, addresses), a
+// container six (unprivileged and the system for the disk), and the labels' column is as wide
+// as the longest label, "IP address" or "Unprivileged".
+// The height is the same from the first frame to the last, so nothing under the card moves as
+// the answers come in: a running guest has room for two addresses, the most Proxmox lists, and
+// a container always says its swap. --on is 0 for a guest that is off, which has no uptime, no
+// swap in use and no addresses.
+@function guest-height($rows) {
+  @return calc(
+    #{$card-top + 37px + 16px + $rows * $fact + 8px} + 50px * var(--on, 1)
+  );
+}
+$no-bar: ':has(.x-progress[aria-hidden="true"])';
+$has-bar: ":has(.x-progress[role])"; // every row: only for the weight of the one above
+
+#{$guest-wrap} {
+  --status: #{guest-height(4)};
+  --label: 69.86px;
+}
+[id^="pveLXCConfig"] :is(#{$guest-wrap}) {
+  --status: #{guest-height(6)};
+  --label: 84.05px;
+}
+// A guest that is off (Start works, Shutdown doesn't) has no uptime, so its details start with
+// the next row. Accounts that may use neither have the tree's state instead: see _frame.scss.
+$off: ":has(> .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner > .x-box-target > .x-btn:not(.x-btn-disabled) + [id^='pveSplitButton'].x-btn-disabled)";
+#{page.$config}#{$off} {
+  --on: 0;
+}
+$running: ":has(> .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner > .x-box-target > .x-btn-disabled + [id^='pveSplitButton']:not(.x-btn-disabled))";
+#{$guest} {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: $tile-height 20px 37px 16px repeat(8, auto) 1fr;
+  column-gap: 20px;
+  height: var(--status) !important;
+  overflow: visible !important;
+  // The userscript splits the details and the notes two to one, so the details end a third of
+  // a gap before the middle tile does.
+  &::before,
+  &::after {
+    content: "";
+    grid-column: 1 / 3;
+    margin-right: calc(20px / 3);
+    border-radius: 8px;
+  }
+  &::before {
+    grid-row: 3 / -1;
+    background: var(--elevated);
+    box-shadow: 0 0 0 1px var(--hairline);
+  }
+  &::after {
+    grid-row: 4 / -1;
+    background: var(--base);
+    box-shadow: var(--ring-fill);
+  }
+  > .x-box-inner,
+  > .x-box-inner > .x-box-target {
+    display: contents !important;
+  }
+}
+#{$guest-status} {
+  &,
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > .x-panel-body,
+  > .x-panel-bodyWrap > .x-panel-body > .x-box-inner {
+    display: contents !important;
+  }
+  @include widgets;
+  // "made-here (Uptime: 09:18:48)": the uptime at the right of the card's header, blank while
+  // the guest is off; the system, when Proxmox knows it, as a row.
+  > .x-panel-header {
+    &,
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target,
+    .x-title,
+    .x-title-text {
+      display: contents !important;
+    }
+    &::before {
+      content: "VM details";
+      z-index: 1;
+      grid-row: 3;
+      grid-column: 1;
+      padding-left: 20px;
+      color: var(--subtle);
+      @include type(14px, 500, 37px);
+    }
+    // The uptime, the card's first row: the name before it is a first line drawn at no size, at
+    // the same height, and the font drops "(Uptime: ". A stopped guest's row has no height.
+    // Until the status loads, the title is a bare "Status", which takes the row meanwhile.
+    .left-aligned,
+    .x-title-text#{$untitled} {
+      display: block !important;
+      z-index: 1;
+      grid-row: 5;
+      grid-column: 1 / 3;
+      position: relative;
+      box-sizing: border-box;
+      height: calc(21px * var(--on, 1));
+      margin-bottom: calc(8px * var(--on, 1));
+      padding: calc(10.5px * var(--on, 1)) 0 0 calc(52px + var(--label));
+      clip-path: inset(0); // not overflow, which would let the grid squeeze the row
+      color: var(--text);
+      white-space: normal;
+      font-feature-settings: "ss11", "tnum" !important;
+      @include type(14px, 400, 0);
+      &::first-line {
+        font-size: 0;
+        word-spacing: 999px;
+      }
+      &::before {
+        content: "Uptime";
+        position: absolute;
+        line-height: 21px;
+        top: 0;
+        left: 20px;
+        color: var(--subtle);
+      }
+    }
+    .x-title-text#{$untitled}::after {
+      position: absolute;
+      top: 6.5px;
+      left: calc(52px + var(--label));
+      @include bone(120px);
+    }
+    .right-aligned {
+      z-index: 1;
+      grid-row: 10;
+      grid-column: 1 / 3;
+      display: flex;
+      padding: 0 20px 8px;
+      color: var(--text);
+      @include type(14px, 400, 21px);
+      &::before {
+        content: "OS type";
+        width: calc(var(--label) + 32px - #{576em / 2048}); // a space follows the hidden icon
+        color: var(--subtle);
+      }
+      > i {
+        display: none;
+      }
+    }
+    // The guest's identity, only a tooltip: the userscript's card leaves it out.
+    .x-tool {
+      display: none !important;
+    }
+  }
+}
+#content
+  > [id^="pveLXCConfig"]
+  .x-panel[id^="pveGuestStatusView"]
+  > .x-panel-header::before {
+  content: "Container details" !important;
+}
+#{$rows} {
+  display: contents !important;
+  > * {
+    position: static !important;
+    z-index: 1;
+    margin: 0 !important;
+    min-width: 0;
+  }
+  > [id^="box-"] {
+    display: none;
+  }
+  > :nth-child(7),
+  > :nth-child(8),
+  > :nth-child(9) {
+    grid-row: 1;
+    grid-column: 3;
+    @include tile;
+  }
+  > :nth-child(7) {
+    grid-column: 1;
+  }
+  > :nth-child(8) {
+    grid-column: 2;
+  }
+  > :nth-child(9) {
+    @include plain;
+  }
+  > :is(
+    :nth-child(2),
+    :nth-child(3),
+    :nth-child(4),
+    :nth-child(5),
+    :nth-child(10),
+    :nth-child(11)
+  ) {
+    grid-column: 1 / 3;
+    padding: 0 20px 8px !important;
+    @include fact(var(--label));
+  }
+  > :is(:nth-child(2), :nth-child(3)) .right-aligned::first-letter {
+    text-transform: uppercase;
+  }
+  // The status is the tree's dot and the power button's; the uptime takes its row.
+  > :nth-child(2) {
+    display: none !important;
+  }
+  > :nth-child(3) {
+    grid-row: 7;
+  }
+  > :nth-child(4) {
+    grid-row: 6;
+  }
+  // Only a container says whether it is unprivileged, and only a VM has its boot disk here.
+  > :nth-child(5),
+  > :nth-child(11) {
+    grid-row: 8;
+  }
+  > :nth-child(10)#{$has-bar} {
+    grid-row: 11;
+    max-height: calc(#{$fact} * var(--on, 1));
+    padding-bottom: calc(8px * var(--on, 1)) !important;
+    overflow: hidden;
+  }
+  > [id^="pveIPView"] {
+    grid-row: 12;
+    grid-column: 1 / 3;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 20px 8px !important;
+    .x-box-inner,
+    .x-box-target {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+      overflow: visible;
+    }
+    .x-box-target {
+      display: flex;
+      align-items: flex-start;
+    }
+    .x-box-item {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+    }
+    > .x-box-inner > .x-box-target {
+      > .x-component {
+        flex: none;
+        width: calc(var(--label) + 32px) !important;
+        color: var(--subtle);
+        @include type(14px, 400, 21px);
+        font-size: 0;
+        > i {
+          display: none;
+        }
+        &::after {
+          content: "IP address";
+          font-size: 14px;
+        }
+      }
+      > .x-container {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+    label:empty::before {
+      display: inline-block;
+      vertical-align: middle;
+      @include bone(160px);
+    }
+    label {
+      flex: 1;
+      min-width: 0;
+      // Two addresses; one once the guest is off, as Proxmox leaves the old ones there.
+      max-height: calc(21px + 21px * var(--on, 1));
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+      text-align: left !important;
+      @include type(14px, 400, 21px);
+    }
+    // "More" opens every address: "All addresses" at the right of the card's header.
+    .x-btn {
+      position: absolute !important;
+      top: $card-top !important;
+      right: calc((100% + 40px) / 3 + 28px) !important;
+      left: auto !important;
+      display: flex;
+      align-items: center;
+      height: 37px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+      .x-btn-wrap,
+      .x-btn-button {
+        display: contents;
+      }
+      .x-btn-icon-el {
+        display: none;
+      }
+      .x-btn-inner {
+        padding: 0;
+        color: var(--text);
+        font-size: 0;
+        line-height: 0; // the hidden word's line would lift the new one
+        &::after {
+          content: "All addresses";
+          @include type(12px, 500, 16px);
+        }
+      }
+    }
+  }
+}
+
+// The notes: a card of their own, "Edit" in its header.
+#{$guest} .x-panel[id^="pmxNotesView"] {
+  grid-row: 3 / -1;
+  grid-column: 3;
+  margin-left: calc(-20px / 3) !important;
+  position: relative !important;
+  left: 0 !important;
+  top: 0 !important;
+  display: flex;
+  flex-direction: column;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 8px;
+  background: var(--elevated);
+  box-shadow: 0 0 0 1px var(--hairline);
+  overflow: visible;
+  > .x-panel-header {
+    position: static !important;
+    flex: none;
+    width: auto !important;
+    height: 37px;
+    padding: 0 20px !important;
+    border: 0 !important;
+    background: none !important;
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target {
+      display: flex;
+      align-items: center;
+      width: 100% !important;
+      height: 37px !important;
+    }
+    .x-box-item {
+      position: static !important;
+      width: auto !important;
+    }
+    .x-title {
+      flex: 1;
+    }
+    .x-title-text {
+      color: var(--subtle);
+      @include type(14px, 500, 21px);
+    }
+    .x-tool {
+      margin-right: 8px !important; // the userscript's button pads its word
+      padding: 0 !important;
+      &:has(.x-tool-img) {
+        display: none;
+      }
+      .x-tool-tool-el {
+        width: auto;
+        height: 16px;
+        background: none;
+        font-size: 0;
+        -webkit-mask: none;
+        mask: none;
+        &::before {
+          content: none;
+        }
+        &::after {
+          content: "Edit";
+          color: var(--text);
+          @include type(12px, 500, 16px);
+        }
+      }
+    }
+  }
+  > .x-panel-bodyWrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    > .x-panel-body {
+      position: absolute !important;
+      inset: 0 !important;
+      width: auto !important;
+      height: auto !important;
+      border: 0 !important;
+      border-radius: 8px;
+      background: var(--base) !important;
+      box-shadow: var(--ring-fill);
+    }
+    .x-autocontainer-innerCt {
+      padding: 16px 20px !important;
+    }
+    .pmx-md {
+      @include type(14px, 400, 21px);
+      &:empty::before {
+        content: "No notes yet.";
+        color: var(--subtle);
+      }
+      > :first-child {
+        margin-top: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 24px;
+      }
+    }
+  }
+}
+
+// A storage: its usage, type and contents as three tiles, as in the userscript; whether it is
+// on and reachable stays out, as there.
+$storage-wrap: "#{page.$page}[id^='pveStorageSummary'] > .x-panel-bodyWrap";
+$storage: "#{$storage-wrap} .x-panel[id^='pveStorageStatusView']";
+#{$storage-wrap} {
+  --status: #{$tile-height};
+}
+#{$storage} {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: $tile-height;
+  column-gap: 20px;
+  height: $tile-height !important;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  > .x-panel-header {
+    display: none !important;
+  }
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > .x-panel-body,
+  > .x-panel-bodyWrap > .x-panel-body > .x-box-inner {
+    display: contents !important;
+  }
+  @include widgets;
+  > .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target {
+    display: contents !important;
+    > * {
+      position: static !important;
+      grid-row: 1;
+      z-index: 1;
+      min-width: 0;
+      margin: 0 !important;
+    }
+    > [id^="box-"] {
+      display: none;
+    }
+    > :nth-child(2),
+    > :nth-child(3) {
+      display: none !important;
+    }
+    > :nth-child(4),
+    > :nth-child(5),
+    > :nth-child(7) {
+      grid-column: 1;
+      @include tile;
+    }
+    > :nth-child(5) {
+      grid-column: 2;
+      @include plain;
+    }
+    > :nth-child(4) {
+      grid-column: 3;
+      @include plain;
+      .right-aligned {
+        overflow: hidden;
+        color: var(--subtle);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        @include type(13px, 400, 18px);
+        &::first-line {
+          color: var(--subtle);
+          font-size: 13px;
+          font-weight: 400;
+        }
+      }
+    }
+  }
+}
+
+// The datacenter: its health, nodes and guests as tiles, the gauges as cards under a
+// "Resources" heading, and the nodes as a table whose height follows its rows.
+$dc: "#{page.$page}[id^='pveDcSummary'] > .x-panel-bodyWrap > .x-panel-body.x-column-layout-ct > .x-autocontainer-outerCt > .x-autocontainer-innerCt";
+$dc-health: "#{$dc} > [id^='pveDcHealth']";
+$dc-guests: "#{$dc} > [id^='pveDcGuests']";
+$dc-gauges: "#{$dc} > .x-panel:has([id^='proxmoxGauge'])";
+$dc-nodes: "#{$dc} > [id^='pveDcNodeView']";
+@mixin card {
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+}
+#{$dc} {
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+  > .x-panel {
+    grid-column: 1 / -1;
+  }
+}
+#{$dc-health},
+#{$dc-guests},
+#{$dc-gauges} {
+  &,
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > .x-panel-body,
+  > .x-panel-bodyWrap > .x-panel-body > .x-box-inner,
+  > .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target,
+  table,
+  tbody,
+  tr,
+  td {
+    display: contents !important;
+  }
+  > .x-panel-header {
+    display: none !important;
+  }
+}
+#{$dc-gauges} > .x-panel-bodyWrap::before {
+  content: "Resources";
+  grid-column: 1 / -1;
+  margin-bottom: -4px;
+  color: var(--text);
+  @include type(16px, 600, 32px);
+}
+// A tile as the userscript's: its name, then a value and a quieter note on one line, as
+// "Healthy standalone node" or "1 online 0 offline". The counts' rows come apart into the
+// tile's flex line, the number before its word.
+$dc-space: 576em / 2048; // Inter's space
+:is(
+  #{$dc-health} .x-box-target > .x-component,
+  #{$dc-guests} td > .x-component:not(:empty)
+) {
+  position: static !important;
+  // Ext keeps the Ceph tile hidden until there is a Ceph cluster.
+  &:not([style*="display: none"]) {
+    display: flex !important;
+  }
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  justify-content: flex-start !important;
+  align-content: flex-start;
+  align-items: baseline;
+  gap: 4px 8px;
+  grid-column: span 3;
+  width: auto !important;
+  height: 81px !important;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 16px 20px !important;
+  overflow: hidden;
+  color: var(--subtle);
+  text-align: left !important;
+  white-space: nowrap;
+  font-feature-settings: "ss12" !important;
+  @include card;
+  @include type(13px, 400, 18.5714px);
+  h3 {
+    flex: 0 0 100%;
+    margin: 0;
+    color: var(--text);
+    font-feature-settings: "ss12" !important;
+    @include type(14px, 400, 21px);
+  }
+  br,
+  .pve-health-widget-hint {
+    display: none;
+  }
+  // Four in a row would cut their notes on a narrow page.
+  @media (width < 1120px) {
+    grid-column: span 6;
+  }
+  // The health's icon gives way to its word.
+  > i {
+    color: var(--text);
+    @include type(16px, 600, 24px);
+    &::before {
+      content: "Healthy" !important;
+      display: inline;
+      width: auto;
+      height: auto;
+      background: none;
+      -webkit-mask: none;
+      mask: none;
+    }
+    &.warning::before {
+      content: "Degraded" !important;
+    }
+    &.critical::before {
+      content: "No quorum" !important;
+    }
+  }
+  div:has(> .left-aligned) {
+    display: contents;
+  }
+  .left-aligned,
+  .right-aligned {
+    float: none;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    > i {
+      display: none;
+    }
+  }
+  .left-aligned {
+    text-transform: lowercase;
+    margin-left: calc(#{$dc-space} - 8px);
+  }
+}
+// The first count is the value, the second the note: the nodes' four sit in one box, each
+// guest count in a box of its own.
+@mixin dc-count($n) {
+  &.right-aligned {
+    order: 2 * $n - 1;
+  }
+  &.left-aligned {
+    order: 2 * $n;
+  }
+  @if $n == 1 {
+    color: var(--text);
+    @include type(16px, 600, 24px);
+  } @else {
+    color: var(--subtle);
+    @include type(13px, 400, 18.5714px);
+  }
+}
+#{$dc-health} .x-box-target > .x-component > div {
+  > :nth-child(-n + 2) {
+    @include dc-count(1);
+  }
+  > :nth-child(n + 3) {
+    @include dc-count(2);
+  }
+}
+#{$dc-guests} td > .x-component {
+  > div:nth-of-type(1) > * {
+    @include dc-count(1);
+  }
+  > div:nth-of-type(2) > * {
+    @include dc-count(2);
+  }
+}
+#{$dc-guests} td > .x-component:empty {
+  display: none;
+}
+#{$dc-gauges} [id^="proxmoxGauge"].x-panel {
+  position: static !important;
+  grid-column: span 4;
+  width: auto !important;
+  padding-bottom: 8px;
+  overflow: hidden;
+  @include card;
+  .x-panel-body {
+    border: 0;
+    background: none;
+  }
+  h3 {
+    margin: 16px 20px 0;
+    color: var(--text);
+    text-align: left;
+    @include type(14px, 400, 21px);
+  }
+  .x-autocontainer-innerCt > .x-component {
+    min-height: 18px; // the use comes late: its line is there from the start
+    color: var(--subtle);
+    @include type(13px, 400, 18px);
+  }
+}
+:is(
+  #{$dc-nodes},
+  #{$dc} > [id^="pveDcSubscription"],
+  #{$dc} > [id^="pveSubscription"],
+  #{$dc} > .x-panel:last-child
+) {
+  border: 0 !important;
+  border-radius: 8px;
+  background: var(--elevated) !important;
+  box-shadow: 0 0 0 1px var(--hairline);
+  overflow: clip !important;
+  > .x-panel-header {
+    position: static !important;
+    width: auto !important;
+    height: 37px !important;
+    padding: 8px 20px !important;
+    border: 0 !important;
+    background: none !important;
+    .x-title {
+      position: static !important;
+    }
+    .x-title-text {
+      color: var(--subtle);
+      @include type(14px, 500, 21px);
+    }
+    .x-tool {
+      display: none; // they only grow and shrink the table
+    }
+  }
+}
+#{$dc-nodes} {
+  display: block;
+  height: auto !important;
+  > .x-panel-bodyWrap {
+    > .x-grid-header-ct {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      // The card has its frame already: a line above the titles and one under them.
+      border: solid var(--hairline) !important;
+      border-width: 1px 0 !important;
+      border-radius: 0;
+      outline: 0;
+    }
+    .x-grid-item-container::after {
+      content: none;
+    }
+    > .x-panel-body {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      border: 0 !important;
+      border-radius: 0 0 8px 8px;
+      overflow: hidden !important; // a row under the pointer has square corners
+      background: var(--base);
+    }
+    .x-grid-view {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+    }
+    .x-grid-cell-inner {
+      padding-block: 12px;
+      font-size: 14px;
+    }
+    // Online: a dot, green or red, rather than a tick.
+    .x-grid-item td:nth-child(3) > .x-grid-cell-inner > i {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--danger);
+      font-size: 0;
+      vertical-align: middle;
+      &.good {
+        background: var(--success);
+      }
+      &::before,
+      > i {
+        display: none;
+      }
+    }
+    // Usage: a thin meter with the share after it.
+    .x-progress {
+      position: relative;
+      width: 64px !important;
+      height: 4px;
+      margin-top: 6px;
+      border: 0;
+      border-radius: 99px;
+      background: var(--fill);
+      overflow: visible;
+      .x-progress-bar {
+        height: 100%;
+        border-radius: 99px;
+        background: var(--brand);
+        overflow: hidden;
+        .x-progress-text {
+          display: none;
+        }
+        // Orange from 80%, as in the userscript.
+        @for $i from 80 through 100 {
+          &:is([style*="width:#{$i}"], [style*="width: #{$i}"]) {
+            background: var(--warning);
+          }
+        }
+      }
+      .x-progress-text-back {
+        position: absolute;
+        left: 72px;
+        top: -8px;
+        width: auto !important;
+        color: var(--subtle);
+        text-align: left;
+        font-variant-numeric: tabular-nums;
+        @include type(13px, 400, 20px);
+      }
+    }
+    .x-column-header-first .x-column-header-inner,
+    .x-grid-cell:first-child > .x-grid-cell-inner {
+      padding-left: 20px;
+    }
+  }
+  // The userscript's columns: the name takes what the others leave, and Online goes, its
+  // state a dot before the name.
+  $cols: (
+    2: 90px,
+    4: 150px,
+    5: 190px,
+    6: 170px,
+    7: 170px,
+    8: 170px,
+  );
+  :is(
+    .x-grid-header-ct,
+    .x-grid-body,
+    .x-grid-view,
+    .x-grid-item-container,
+    table.x-grid-item
+  ),
+  .x-grid-header-ct > .x-box-inner,
+  .x-grid-header-ct > .x-box-inner > .x-box-target {
+    width: 100% !important;
+  }
+  .x-grid-header-ct > .x-box-inner > .x-box-target {
+    display: flex;
+    > .x-column-header {
+      position: relative !important;
+      left: 0 !important;
+      flex: 0 0 auto;
+      &:first-child {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+  }
+  @each $n, $w in $cols {
+    .x-grid-header-ct .x-column-header:nth-child(#{$n}),
+    td.x-grid-cell:nth-child(#{$n}) {
+      width: $w !important;
+    }
+  }
+  .x-grid-header-ct .x-column-header:nth-child(3),
+  td.x-grid-cell:nth-child(3) {
+    display: none !important;
+  }
+  // On a narrow page the ID and the uptime go, so the name and the usage can be read.
+  @media (width < 1280px) {
+    .x-grid-header-ct .x-column-header:is(:nth-child(2), :nth-child(8)),
+    td.x-grid-cell:is(:nth-child(2), :nth-child(8)) {
+      display: none !important;
+    }
+    @each $n, $w in (4: 140px, 5: 140px, 6: 140px, 7: 150px) {
+      .x-grid-header-ct .x-column-header:nth-child(#{$n}),
+      td.x-grid-cell:nth-child(#{$n}) {
+        width: $w !important;
+      }
+    }
+  }
+  td.x-grid-cell:first-child {
+    width: auto !important;
+  }
+  td.x-grid-cell:nth-child(4) {
+    vertical-align: middle;
+  }
+  // Uptime reads from the left, as every column of the userscript's table.
+  .x-column-header:nth-child(8),
+  td.x-grid-cell:nth-child(8) > .x-grid-cell-inner {
+    text-align: left !important;
+  }
+  .x-column-header-last .x-column-header-inner,
+  .x-grid-cell:last-child > .x-grid-cell-inner {
+    padding-right: 20px;
+  }
+  .x-grid-item {
+    td:first-child > .x-grid-cell-inner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      &::before {
+        content: "";
+        flex: none;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--danger);
+      }
+    }
+    &:has(td:nth-child(3) .good) td:first-child > .x-grid-cell-inner::before {
+      background: var(--success);
+    }
+    td:is(:nth-child(2), :nth-child(5), :nth-child(8)) .x-grid-cell-inner {
+      color: var(--subtle);
+      font-variant-numeric: tabular-nums;
+    }
+    // The support level as a badge.
+    td:nth-child(4) > .x-grid-cell-inner {
+      display: inline-block;
+      max-width: calc(100% - 24px);
+      box-sizing: border-box;
+      margin: 0 12px;
+      padding: 2px 8px !important;
+      border-radius: 99px;
+      background: var(--badge);
+      color: var(--badge-text);
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      @include type(12px, 500, 16px);
+    }
+    .x-progress .x-progress-text-back {
+      left: 76px;
+      top: -9px;
+      @include type(14px, 400, 21px);
+    }
+  }
+}
+// The userscript says a node has no subscription in its table, with no card for it.
+#{$dc} > .x-panel:last-child:has([id^="pveHealthWidget"]) {
+  display: none !important;
+}
+
+// The subscriptions: one line, its icon before its words.
+#{$dc} > .x-panel:last-child:has([id^="pveHealthWidget"]) {
+  height: auto !important;
+  > .x-panel-bodyWrap > .x-panel-body {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    border: 0 !important;
+    border-radius: 8px;
+    background: var(--base) !important;
+    box-shadow: var(--ring-fill);
+  }
+  .x-component {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    color: var(--subtle);
+    @include type(14px, 400, 21px);
+    > i {
+      order: -2;
+      font-size: 16px;
+    }
+    > h3 {
+      order: -1;
+      margin: 0;
+      color: var(--text);
+      font-feature-settings: "ss19" !important;
+      @include type(14px, 500, 21px);
+    }
+    > br {
+      display: none;
+    }
+  }
+}
+
+// A choice of two in a title row, such as Maximum or Average, or Live or a time span: a grey
+// track, a white plate under the chosen one.
+#{page.$pagebar} .x-segmented-button {
+  display: flex !important;
+  position: relative !important;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--recessed);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%);
+  > .x-btn {
+    height: 32px !important;
+    padding: 0 10px !important;
+    border-radius: 6px !important;
+    background: none !important;
+    box-shadow: none !important;
+    .x-btn-inner {
+      color: var(--subtle) !important;
+    }
+    &.x-btn-over .x-btn-inner,
+    &.x-btn-pressed .x-btn-inner {
+      color: var(--text) !important;
+    }
+    &.x-btn-pressed {
+      background: var(--base) !important;
+      box-shadow: var(--ring), var(--lift-tab) !important;
+    }
+  }
+}
+#{$wrap} > .x-toolbar .x-form-type-text {
+  width: 128px !important;
+}
+
+// Charts: the card's grey header with the title and the legend, the drawing on white.
+$chart: "#{page.$page} .x-panel[id^='proxmoxRRDChart']";
+#{$chart} {
+  border: 0 !important;
+  border-radius: 8px;
+  background: var(--elevated) !important;
+  box-shadow: 0 0 0 1px var(--hairline);
+  > .x-panel-header {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 37px !important;
+    padding: 0 20px !important;
+    border: 0 !important;
+    background: none !important;
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target {
+      display: flex;
+      align-items: center;
+      width: 100% !important;
+      height: 37px !important;
+      > .x-box-item {
+        position: static !important;
+        width: auto !important;
+      }
+    }
+    .x-title {
+      flex: 1;
+    }
+    .x-legend {
+      background: none;
+    }
+    .x-title-text {
+      color: var(--subtle);
+      font-feature-settings: "ss19" !important;
+      @include type(14px, 500, 21px);
+    }
+    .x-legend-container {
+      box-shadow: none;
+      display: flex;
+      gap: 16px;
+      border: 0;
+      background: none;
+    }
+    .x-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+      border: 0 !important;
+      background: none;
+      color: var(--text);
+      font-feature-settings: "ss19" !important;
+      @include type(12px, 500, 16px);
+    }
+    .x-legend-item-marker {
+      position: static;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      box-shadow: none;
+    }
+    // Undo zoom, once there is a zoom to undo.
+    .x-tool {
+      margin-left: 12px !important;
+    }
+    .x-tool-disabled {
+      display: none;
+    }
+  }
+  > .x-panel-bodyWrap > .x-panel-body {
+    left: 0 !important;
+    top: 37px !important;
+    width: 100% !important;
+    height: calc(100% - 37px) !important;
+    border: 0 !important;
+    border-radius: 8px;
+    background: var(--base) !important;
+    box-shadow: var(--ring-fill);
+    overflow: hidden; // the drawing is white and square to the corners
+  }
+}
+
+// A container's boot disk is a tile, whose rules follow. One that is off has no use to show, so
+// its boot disk is a row, after Unprivileged, and leaves two tiles, which share the width.
+$lxc: "[id^='pveLXCConfig'] :is(#{$guest-status})";
+$lxc-rows: "> .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target";
+#{$lxc} #{$lxc-rows} {
+  > :nth-child(11)#{$no-bar} {
+    grid-row: 9;
+  }
+  &:has(> :nth-child(11) .x-progress[aria-hidden="true"])
+    > :is(:nth-child(7), :nth-child(8)) {
+    grid-column: 1 / -1;
+    width: calc(50% - 10px) !important;
+  }
+  &:has(> :nth-child(11) .x-progress[aria-hidden="true"]) > :nth-child(8) {
+    justify-self: end;
+  }
+}
+@mixin disk-tile {
+  grid-row: 1;
+  grid-column: 3;
+  @include tile;
+  .left-aligned {
+    width: auto;
+  }
+  .right-aligned {
+    flex: none;
+    overflow: visible;
+  }
+  .x-progress {
+    display: block !important;
+  }
+}
+#{$lxc} #{$lxc-rows} > :nth-child(11):nth-child(11):not(#{$no-bar}) {
+  @include disk-tile;
+}
+
+// Until the first status comes, no value and no bar is there, so a container that runs would
+// pass for one that is off. It starts with the tiles and rows it ends with, and grey bars where
+// the values go. One that runs and reports no use of its disk keeps the tile too.
+$waiting: ":not(:has(> .x-panel-header .left-aligned))";
+#{$guest-status}#{$waiting} {
+  .right-aligned:empty::after {
+    display: inline-block;
+    vertical-align: middle;
+    @include bone(88px);
+  }
+  #{$lxc-rows} > :is(:nth-child(7), :nth-child(8), :nth-child(9)) {
+    @include waiting-tile;
+  }
+}
+#{$guest-status}#{$waiting}:is(#content > [id^="pveLXCConfig"]:not(#{$off}) *),
+#{$guest-status}:is(#content > [id^="pveLXCConfig"]#{$running} *) {
+  #{$lxc-rows} {
+    > :nth-child(11):nth-child(11) {
+      @include disk-tile;
+    }
+    > :nth-child(7):nth-child(7) {
+      grid-column: 1;
+      width: auto !important;
+    }
+    > :nth-child(8):nth-child(8) {
+      grid-column: 2;
+      justify-self: auto;
+      width: auto !important;
+    }
+  }
+}
+#{$guest-status}#{$waiting}:is(#content > [id^="pveLXCConfig"]:not(#{$off}) *)
+  #{$lxc-rows}
+  > :nth-child(11):nth-child(11) {
+  @include waiting-tile;
+}
+// The system comes with the container's settings and is drawn at the next status. A container
+// whose system Proxmox doesn't manage never gets one, so the row says so once that is likely.
+#{$lxc} > .x-panel-header .x-title:not(:has(.right-aligned)) {
+  &::before,
+  &::after {
+    z-index: 1;
+    grid-row: 10;
+    grid-column: 1 / 3;
+    @include type(14px, 400, 21px);
+  }
+  &::before {
+    content: "OS type";
+    padding: 0 20px 8px;
+    color: var(--subtle);
+  }
+  &::after {
+    content: "Unmanaged";
+    margin-left: calc(52px + var(--label));
+    color: var(--text);
+    animation: pt-wait 0.2s ease 3s backwards;
+  }
+}
+#{$lxc}#{$waiting} > .x-panel-header .x-title:not(:has(.right-aligned))::after {
+  margin-top: 6.5px;
+  @include bone(64px);
+}
+
+// A node's rows keep their places from the start; only the values are missing. Swap is always
+// listed, in use or not, as its row would otherwise push the charts down when the status comes.
+#{$status} {
+  .right-aligned:empty::after {
+    display: inline-block;
+    vertical-align: middle;
+    @include bone(120px);
+  }
+  &:has(#{"tr:first-child .right-aligned:empty"})
+    > .x-panel-header
+    .x-title-text {
+    position: relative;
+    &::after {
+      position: absolute;
+      top: 6.5px;
+      left: 0;
+      @include bone(88px);
+    }
+  }
+}
+@each $at in $tiles {
+  #{$at} {
+    @include waiting-tile;
+  }
+}
+
+// The status is read again and again, so only its first load shows, as the grey bars above. An
+// error keeps its card, in the middle of the tiles and the details.
+:is(#{$guest-status}, #{$status}, #{$storage}) > .x-mask {
+  z-index: 2;
+  &[role="progressbar"] {
+    visibility: hidden;
+  }
+  > .x-mask-msg {
+    left: 50% !important;
+    top: 50% !important;
+    translate: -50% -50%;
+    // Nothing at the ring's width, all of it at the width of any words.
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 /
+      clamp(0px, (100% - 66px) * 99, 100%) 100% no-repeat;
+    mask: linear-gradient(#000 0 0) 0 0 / clamp(0px, (100% - 66px) * 99, 100%)
+      100% no-repeat no-clip;
+  }
+}
+// Notes that are on their way are not "No notes yet."
+#{$guest}
+  .x-panel[id^="pmxNotesView"]:has(
+    > .x-mask[role="progressbar"]:not([aria-hidden="true"])
+  ) {
+  > .x-mask {
+    visibility: hidden;
+  }
+  .pmx-md:empty::before {
+    display: block;
+    margin-top: 6.5px;
+    @include bone(140px);
+  }
+}
+// A chart waits for its first values rather than show an empty grid, which comes only when they
+// are late. Ext draws the legend anew with the values, which puts it after its focus guard.
+#{$chart}:has(.x-legend-inner + .x-tab-guard-after)
+  > .x-panel-bodyWrap
+  > .x-panel-body
+  > * {
+  animation: pt-wait 0.2s ease 1.5s backwards;
+}

@@ -1,0 +1,258 @@
+// Tables and trees: white rows on hairlines, grey headers, a quiet hover and selection.
+.x-grid-body,
+.x-grid-view,
+.x-grid-header-ct,
+.x-grid-header-ct-default {
+  border-color: var(--line);
+  background-color: var(--base);
+}
+.x-grid-header-ct,
+.x-grid-header-ct-default {
+  border-color: var(--line);
+  background-color: var(--elevated);
+}
+.x-column-header,
+.x-column-header-default,
+.x-group-sub-header {
+  border-color: transparent;
+  background: var(--elevated);
+  color: var(--subtle);
+}
+.x-column-header-over,
+.x-column-header-open,
+.x-column-header-sort-ASC,
+.x-column-header-sort-DESC,
+.x-column-header.x-column-header-over,
+.x-column-header.x-column-header-sort-ASC,
+.x-column-header.x-column-header-sort-DESC {
+  background: var(--elevated);
+  color: var(--subtle);
+}
+.x-column-header.x-column-header-over {
+  color: var(--text);
+}
+.x-column-header-trigger,
+.x-column-header-over .x-column-header-trigger,
+.x-column-header-open .x-column-header-trigger {
+  border-color: var(--hairline);
+  background: var(--subtle);
+  -webkit-mask: var(--i-caret-down) center / 10px no-repeat;
+  mask: var(--i-caret-down) center / 10px no-repeat;
+}
+.x-column-header-sort-ASC .x-column-header-text-inner::after,
+.x-column-header-sort-DESC .x-column-header-text-inner::after {
+  background: currentColor;
+  -webkit-mask: var(--i-arrow-up) center / 11px no-repeat;
+  mask: var(--i-arrow-up) center / 11px no-repeat;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.x-column-header-sort-DESC .x-column-header-text-inner::after {
+  -webkit-mask-image: var(--i-arrow-down);
+  mask-image: var(--i-arrow-down);
+}
+// The sort arrow shows while the pointer is on the header row, as the userscript's.
+.x-grid-header-ct:hover .x-column-header-text-inner::after {
+  opacity: 1;
+}
+
+.x-grid-item,
+.x-grid-item-alt,
+.x-grid-row-summary .x-grid-cell,
+.x-grid-row-summary .x-grid-rowwrap {
+  background-color: var(--base);
+  color: var(--text);
+}
+// The userscript's tables have no row or column lines: hover and selection mark the row.
+.x-grid-with-row-lines .x-grid-item,
+.x-grid-with-row-lines .x-grid-item:first-child,
+.x-grid-with-row-lines .x-grid-item:last-child,
+.x-grid-with-row-lines .x-grid-item-selected + .x-grid-item,
+.x-grid-with-row-lines .x-grid-item-over + .x-grid-item,
+.x-grid-with-row-lines .x-grid-item.x-grid-item-over,
+.x-grid-with-row-lines .x-grid-item.x-grid-item-selected,
+.x-grid-with-col-lines .x-grid-cell,
+.x-grid-with-col-lines .x-grid-item-over .x-grid-cell,
+.x-grid-with-col-lines .x-grid-item-selected .x-grid-cell {
+  border-color: transparent;
+}
+.x-grid-item-over,
+.x-grid-item.x-grid-item-over,
+.x-grid-with-row-lines .x-grid-item.x-grid-item-over {
+  background-color: var(--row-over);
+}
+.x-grid-item-selected,
+.x-grid-item.x-grid-item-selected,
+.x-grid-with-row-lines .x-grid-item.x-grid-item-selected {
+  background-color: var(--row-on);
+  color: var(--text);
+}
+// Ext keeps its keyboard mode once anything is typed, so its frame around a clicked cell would
+// stay: the ring follows the browser's focus-visible instead, as the userscript's does.
+.x-grid-item-focused .x-grid-cell-inner::before {
+  display: none;
+}
+.x-grid-td.x-grid-cell.x-grid-item-focused {
+  background-color: transparent;
+}
+.x-column-header:focus-visible,
+.x-grid-item:not(.x-grid-item-selected)
+  .x-grid-cell:not(.x-grid-cell-treecolumn):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+.x-grid-cell-special,
+.x-grid-cell-row-numberer {
+  border-color: var(--hairline);
+  background: var(--base);
+}
+// A row's checkbox cell takes the row's colours, so a picked or hovered row is one band.
+:is(.x-grid-item-selected, .x-grid-item-over) .x-grid-cell-special {
+  background: none;
+}
+.x-grid-empty {
+  color: var(--subtle);
+  background: var(--base);
+}
+.x-grid-group-hd {
+  border-color: var(--hairline);
+  background: var(--elevated);
+}
+.x-grid-group-title {
+  color: var(--text);
+  font-weight: 500;
+}
+.x-grid-rowbody {
+  color: var(--subtle);
+}
+.x-grid-cell-inner .x-action-col-icon,
+.x-action-col-icon::before {
+  color: var(--subtle);
+}
+.x-action-col-icon:hover::before,
+.x-action-col-icon:hover::after {
+  color: var(--text);
+  text-shadow: none;
+}
+.x-dd-drag-proxy {
+  border-color: var(--line);
+  background: var(--base);
+  color: var(--text);
+  box-shadow: var(--float);
+}
+
+// Tree rows in the resource tree carry status icons Proxmox draws with Font Awesome glyphs.
+.x-tree-icon-custom,
+.x-grid-icon-custom {
+  color: var(--subtle);
+}
+// A stopped guest's name goes grey, as in the userscript; the icon stays as it is.
+[id^="pveResourceTree"] :is(.stopped, .offline) ~ .x-tree-node-text {
+  color: var(--subtle);
+}
+
+// Storage rows carry a tiny vertical usage gauge before the name. The userscript shows the share
+// at the end of the row instead: here it becomes a short bar there, turned on its side.
+[id^="pveResourceTree"] .usage-wrapper {
+  position: absolute;
+  top: calc(50% - 12px);
+  right: 22px;
+  width: 5px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--fill);
+  overflow: hidden;
+  transform: rotate(90deg);
+  .usage {
+    background: var(--subtle);
+  }
+}
+
+// Proxmox stacks a second glyph on the icon for the guest state; a coloured dot says the same.
+$states: (
+  online: success,
+  running: success,
+  paused: warning,
+  suspended: warning,
+  pending: warning,
+  locked: warning,
+  lock-backup: warning,
+  lock-migrate: warning,
+  lock-suspending: warning,
+  lock-suspended: warning,
+  ha-maintenance: brand,
+  unknown: placeholder,
+  io-error: danger,
+  internal-error: danger,
+  guest-panicked: danger,
+  error: danger,
+  offline: danger,
+  ha-error: danger,
+);
+.x-tree-icon-custom,
+.x-grid-icon-custom {
+  position: relative;
+}
+@each $state, $color in $states {
+  .x-tree-icon-custom.#{$state}::after,
+  .x-grid-icon-custom.#{$state}::after {
+    content: "";
+    position: absolute;
+    inset: auto -1px 5px auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--#{$color});
+    box-shadow: 0 0 0 2px var(--base);
+    text-shadow: none;
+  }
+}
+
+// The task list paints failed tasks red; the status column already says so.
+.x-grid-row.proxmox-invalid-row,
+.x-grid-row.proxmox-warning-row {
+  background: transparent;
+}
+
+// Tables sit in a card, as in the userscript. Ext sizes the grid body to the panel, so the card
+// is drawn on the header and on the rows' own box, which ends at the last row: the header gets a
+// rounded outline, the rows a frame without a top, and the header's bottom edge joins the two.
+.x-grid:not(.x-tree-panel) {
+  .x-grid-header-ct {
+    border-color: transparent;
+    border-radius: 8px 8px 0 0;
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+  .x-grid-item-container::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+    pointer-events: none;
+  }
+}
+.x-grid-header-hidden:not(.x-tree-panel) .x-grid-item-container::after {
+  border-top: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+// The first column names the row, in bold. Headerless grids list settings: the value is quieter.
+.x-grid:not(.x-tree-panel) .x-grid-cell-first .x-grid-cell-inner {
+  font-weight: 500;
+}
+.x-grid-header-hidden .x-grid-cell-first .x-grid-cell-inner {
+  color: var(--text);
+}
+.x-grid-header-hidden
+  .x-grid-cell:not(.x-grid-cell-first)
+  > .x-grid-cell-inner {
+  color: var(--subtle);
+}

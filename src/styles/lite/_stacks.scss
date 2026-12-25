@@ -1,0 +1,201 @@
+// The pages of tables that Proxmox stacks in boxes of its own: ACME, a node's certificates and
+// the resource mappings, with the notifications and the hosts file, which need a little more
+// than the other pages do. Their title rows and cards come from _page.scss and _tables.scss.
+@use "../theme/mixins" as *;
+@use "page";
+@use "tables";
+
+$acme: "#{page.$cards} > [id^='pveACMEClusterView']";
+$certs: "#{page.$cards} > [id^='pveCertificatesView']";
+$maps: "#{page.$cards} > [id^='container-']";
+
+// Each scrolls as a whole, with room at the sides for the cards' edges.
+:is(#{$acme}, #{$certs}, #{$maps}) {
+  box-sizing: border-box;
+  left: 22px !important;
+  width: calc(100% - 44px) !important;
+  height: 100% !important;
+  padding: 24px 2px !important;
+  overflow: hidden auto !important;
+}
+#{$acme} > .x-panel-bodyWrap,
+#{$acme} > .x-panel-bodyWrap > .x-panel-body,
+#{$maps} > .x-box-inner,
+:is(#{$acme} > .x-panel-bodyWrap > .x-panel-body, #{$certs})
+  > .x-autocontainer-outerCt {
+  position: static !important;
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+}
+
+#{page.$stack}:is(
+  [id^="pveACMEClusterView"],
+  [id^="pveCertificatesView"],
+  [id^="container-"]
+) {
+  gap: 30px;
+}
+
+// The certificates have no title of their own.
+#{page.$stack} > [id^="pveCertView"]::before {
+  content: "Certificates";
+  display: block;
+  height: 32px;
+  margin-bottom: 16px;
+  color: var(--text);
+  font: 600 16px / 32px $sans;
+}
+#{page.$stack} > [id^="pmxACMEAccounts"] > .x-panel-header .x-title-text {
+  font-size: 0 !important;
+  line-height: 0 !important;
+  &::before {
+    content: "ACME accounts";
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+// View, Delete, then Upload.
+#{page.$stack}
+  > [id^="pveCertView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  .x-toolbar-separator
+  + .x-btn {
+  order: -1;
+}
+// A node's domains: Edit, Order and Remove, then the account they use, then Add and, without an
+// account, the button that makes one.
+#{page.$stack}
+  > [id^="pveACMEView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  .x-form-item:not([style*="display: none"]) {
+    display: flex !important;
+    align-items: center;
+    height: 32px !important;
+    width: auto !important;
+    order: 3;
+  }
+  .x-form-item-body {
+    display: flex !important;
+    align-items: center;
+    height: 32px !important;
+  }
+  .x-form-readonly .x-form-display-field {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--subtle);
+    white-space: nowrap;
+    @include type(14px, 400, 21px);
+  }
+  // By place: Remove, Order, the account's Edit, Add, Add ACME account.
+  .x-btn {
+    @each $place, $order in (3: 2, 5: 1, 10: 3, 1: 4, 12: 5) {
+      &:nth-child(#{$place}) {
+        order: $order !important;
+      }
+    }
+    &[style*="display: none"] {
+      display: none !important;
+    }
+  }
+}
+
+// On a narrow page they go under the title.
+@media (width < 1200px) {
+  #{page.$stack} > [id^="pveACMEView"] > .x-panel-header {
+    margin-bottom: 56px !important;
+  }
+}
+
+@include tables.plan(
+  "#{page.$stack} > [id^='pveCertView']",
+  (
+    (1, 1, 180px, 1, null),
+    (2, 2, auto, 3, "Issued by"),
+    (3, 3, auto, 2, "Issued to"),
+    (6, 4, 170px, 4, null),
+    (7, 5, 170px, 5, null),
+    (8, 6, auto, 6, "Names")
+  )
+);
+// Notifications: Enable reads Yes or No, as in the userscript.
+$targets: "#{page.$split} > [id^='pmxNotificationEndpointView']";
+$matchers: "#{page.$split} > [id^='pmxNotificationMatcherView']";
+@include tables.plan(
+  $targets,
+  (
+    (1, 1, 96px, null, null),
+    (2, 2, 220px, null, null),
+    (3, 3, 160px, null, null),
+    (4, 4, auto, null, null),
+    (5, 5, 120px, null, null)
+  )
+);
+@include tables.plan(
+  $matchers,
+  (
+    (1, 1, 96px, null, null),
+    (2, 2, 380px, null, null),
+    (3, 3, auto, null, null),
+    (4, 4, 120px, null, null)
+  )
+);
+:is(#{$targets}, #{$matchers}) {
+  .x-column-header:first-child .x-column-header-text-container,
+  .x-column-header:first-child .x-column-header-inner,
+  .x-grid-item td:first-child > .x-grid-cell-inner {
+    text-align: left !important;
+  }
+  .x-grid-item td:first-child > .x-grid-cell-inner {
+    font-weight: 400 !important;
+    @include tables.yes-no;
+  }
+  .x-grid-item td > .x-grid-cell-inner {
+    color: var(--text);
+  }
+}
+#{page.$split}:has(> [id^="pmxNotificationEndpointView"]) {
+  gap: 16px;
+}
+// Test goes between Edit and Remove.
+#{$targets} > .x-panel-bodyWrap > .x-toolbar.x-docked-top .x-btn:last-child {
+  order: -5;
+}
+
+// The hosts file, on a card that fills the page.
+#{page.$cards} > [id^="proxmoxNodeHostsView"] > .x-panel-bodyWrap {
+  height: 100% !important;
+  > .x-panel-body {
+    top: 0 !important;
+    width: 100% !important;
+    height: calc(100% - 72px) !important;
+    border: 0 !important;
+    background: none !important;
+    overflow: visible !important;
+  }
+  .x-form-item,
+  .x-form-item-body,
+  .x-form-trigger-wrap,
+  .x-form-text-wrap,
+  textarea {
+    position: static !important;
+    display: block !important;
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+  }
+  .x-form-trigger-wrap {
+    border-radius: 8px;
+  }
+  textarea {
+    padding: 16px 20px !important;
+    font: 13px / 24px $mono !important;
+  }
+}

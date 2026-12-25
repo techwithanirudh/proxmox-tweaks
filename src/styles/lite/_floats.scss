@@ -1,0 +1,733 @@
+// Everything that floats over the page: windows, menus, lists, tooltips and masks.
+@use "../theme/mixins" as *;
+@use "../ui/date";
+@mixin card($radius, $background: var(--popover)) {
+  border-color: var(--line);
+  border-radius: $radius;
+  background: $background;
+  box-shadow: var(--float);
+  overflow: clip;
+}
+
+// Ext draws a separate shadow element under floating boxes with an inline shadow.
+.x-css-shadow {
+  border-radius: 12px;
+  box-shadow: none !important;
+}
+
+.x-window-default,
+.x-window-default-framed,
+.x-message-box {
+  @include card(12px, var(--base));
+}
+.x-window-header-default,
+.x-window-header-default-top {
+  border-color: transparent;
+  background: var(--base);
+}
+.x-window-header-title-default,
+.x-window-header-title-default .x-title-text {
+  color: var(--text);
+  font-weight: 500;
+}
+.x-window-body-default,
+.x-window-body-plain {
+  border-color: var(--line);
+  background: var(--base);
+  color: var(--text);
+}
+.x-window .x-toolbar-default:not(.x-docked-bottom) {
+  background: var(--base);
+}
+.x-window-default .x-toolbar-footer,
+.x-window-default .x-toolbar-default.x-docked-bottom {
+  border-color: var(--line);
+  background: var(--elevated);
+}
+.x-message-box .x-window-body {
+  background: var(--base);
+}
+.x-message-box .x-window-text {
+  color: var(--subtle);
+}
+.x-window hr,
+.x-window .pmx-horizontal-separator {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+}
+.x-message-box-icon {
+  background: var(--subtle);
+  -webkit-mask: var(--i-info) center / 32px no-repeat;
+  mask: var(--i-info) center / 32px no-repeat;
+}
+.x-message-box-warning {
+  background: var(--warning);
+  -webkit-mask-image: var(--i-warning);
+  mask-image: var(--i-warning);
+}
+.x-message-box-question {
+  background: var(--brand);
+  -webkit-mask-image: var(--i-question);
+  mask-image: var(--i-question);
+}
+.x-message-box-error {
+  background: var(--danger);
+  -webkit-mask-image: var(--i-warning-circle);
+  mask-image: var(--i-warning-circle);
+}
+
+// Tools: the small buttons in window and panel headers.
+// Sprite tools become masks; tools with a Font Awesome glyph keep it, recoloured.
+// Ext paints each header's colour into the tool's background, at two classes: one more wins.
+.x-tool .x-tool-img.x-tool-img {
+  background: var(--subtle);
+  -webkit-mask: var(--i-x) center / 14px no-repeat;
+  mask: var(--i-x) center / 14px no-repeat;
+}
+.x-tool-over .x-tool-img.x-tool-img {
+  background: var(--text);
+}
+.x-tool-tool-el,
+.x-panel-header-default .x-tool-tool-el {
+  background-color: transparent;
+  color: var(--subtle);
+}
+.x-tool-over .x-tool-tool-el {
+  color: var(--text);
+}
+$tools: (
+  close: x,
+  minimize: minus,
+  maximize: corners-out,
+  restore: corners-in,
+  refresh: arrows-clockwise,
+  help: question,
+  gear: gear,
+  plus: plus,
+  minus: minus,
+  search: magnifying-glass,
+  print: printer,
+  save: floppy-disk,
+  pin: push-pin,
+  unpin: push-pin-slash,
+  collapse: caret-up,
+  expand: caret-down,
+  collapse-top: caret-up,
+  collapse-bottom: caret-down,
+  expand-top: caret-up,
+  expand-bottom: caret-down,
+  collapse-left: caret-left,
+  collapse-right: caret-right,
+  expand-left: caret-left,
+  expand-right: caret-right,
+  up: caret-up,
+  down: caret-down,
+  left: caret-left,
+  right: caret-right,
+  next: caret-right,
+  prev: caret-left,
+  toggle: caret-down,
+);
+@each $tool, $icon in $tools {
+  .x-tool-img.x-tool-#{$tool} {
+    -webkit-mask-image: var(--i-#{$icon});
+    mask-image: var(--i-#{$icon});
+  }
+}
+
+// Menus: a rounded card, and an inset highlight drawn behind the item.
+.x-menu-default {
+  @include card(8px);
+}
+.x-menu-body-default {
+  background: var(--popover);
+}
+.x-menu-item-default {
+  border-color: transparent;
+  isolation: isolate;
+}
+.x-menu-item-default.x-menu-item-focus,
+.x-menu-item-default.x-menu-item-active {
+  border-color: transparent;
+  background: transparent;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: 6px;
+    background: var(--tint);
+  }
+}
+// The userscript's sizes: 6px around, 33px rows of 14px words, the icon 8px before them. Ext
+// stacks the rows at its own offsets in a body of its own height, so they flow here instead,
+// and the menu takes its size from them. The guest's name over its menu goes, as there.
+.x-menu.x-menu-default {
+  width: auto !important;
+  min-width: 180px;
+  height: auto !important;
+  padding: 6px;
+  box-sizing: border-box;
+  > .x-menu-header {
+    display: none !important;
+  }
+  > .x-menu-bodyWrap > .x-menu-body {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    > .x-box-inner {
+      width: auto !important;
+      height: auto !important;
+      overflow: visible;
+    }
+    > .x-box-inner > .x-box-target {
+      position: static !important;
+      display: flex;
+      flex-direction: column;
+      width: auto !important;
+    }
+  }
+  .x-menu-item {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+  .x-menu-item-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 33px;
+    padding: 0 8px;
+    box-sizing: border-box;
+  }
+  .x-menu-item-icon {
+    position: static !important;
+    order: -1;
+    flex: none;
+    width: 16px !important; // some icons are wider, which would push their words over
+    min-width: 0 !important;
+    box-sizing: border-box;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+    text-align: center;
+  }
+  .x-menu-item-text {
+    flex: 1;
+    margin: 0 !important;
+    padding: 0 !important;
+    white-space: nowrap;
+    @include type(14px, 400, 33px);
+  }
+  .x-menu-item-arrow {
+    position: static !important;
+    flex: none;
+  }
+  .x-menu-item-separator {
+    height: 1px !important;
+    margin: 4px -4px !important;
+    > * {
+      display: none;
+    }
+    background: var(--hairline) !important;
+  }
+}
+.x-menu-item-text-default,
+.x-menu-item-default.x-menu-item-active .x-menu-item-text-default,
+.x-menu-item-default.x-menu-item-focus .x-menu-item-text-default {
+  color: var(--text);
+}
+.x-menu-item-icon-default,
+.x-menu-item-default.x-menu-item-active .x-menu-item-icon-default,
+.x-menu-item-arrow-default {
+  color: var(--subtle);
+}
+.x-menu-item-default.x-menu-item-separator,
+.x-menu-item-separator {
+  border-color: transparent;
+  background: transparent;
+}
+.x-menu-item-separator .x-menu-item-icon-separator,
+.x-menu-icon-separator-default,
+.x-menu-default .x-menu-icon-separator {
+  border-color: transparent;
+  background: transparent;
+}
+.x-menu-item-default.x-menu-item-separator .x-menu-item-separator-default,
+.x-menu-item-separator .x-menu-item-separator-default {
+  border-color: var(--hairline);
+  background: var(--hairline);
+}
+.x-menu-header {
+  border-color: var(--hairline);
+  background: var(--popover);
+  color: var(--subtle);
+  font-weight: 500;
+}
+// Stop and delete read red, as the userscript marks them; here the icon is the only clue.
+.x-menu-item:has(> .x-menu-item-link > :is(.fa-stop, .fa-trash, .fa-trash-o)) {
+  .x-menu-item-text-default,
+  .x-menu-item-icon-default {
+    color: var(--text-danger);
+  }
+}
+.x-menu-item-disabled .x-menu-item-text-default,
+.x-menu-item-disabled .x-menu-item-icon-default {
+  color: var(--placeholder);
+}
+
+// Dropdown lists under combo boxes: the userscript's menu card, rows with rounded hovers.
+.x-boundlist,
+.x-boundlist-floating {
+  @include card(8px);
+  padding: 6px;
+}
+.x-boundlist-item {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: 400 14px / 21px $sans;
+}
+.x-boundlist-item-over,
+.x-boundlist-selected,
+.x-boundlist-selected.x-boundlist-item-over {
+  border: 0;
+  background: var(--tint);
+}
+
+// Tooltips.
+.x-tip-default,
+.x-tip-form-invalid {
+  @include card(6px);
+}
+.x-tip-body-default,
+.x-tip-header-title-default {
+  color: var(--text);
+}
+// A field's error, as the userscript shows it: the words alone in a card, no icon. Ext sizes
+// the tip for its icon, so the card takes its width from the words instead.
+.x-tip-form-invalid {
+  width: auto !important;
+  padding: 6px 10px;
+  box-shadow: var(--ring), var(--float) !important;
+}
+.x-tip-body-form-invalid {
+  width: auto !important;
+  height: auto !important;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: 400 14px / 24px $sans;
+  white-space: nowrap;
+  ul,
+  li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+.x-tip-anchor {
+  display: none;
+}
+
+// Masks over busy or blocked parts.
+.x-mask {
+  background: var(--mask);
+}
+// Inside a dialog the shade is the dialog's own colour, as the userscript's: Ext sizes it for its
+// own layout, and any other colour shows where it stops short.
+.x-window-body {
+  --mask: color-mix(in oklab, var(--base), transparent 20%);
+}
+// Proxmox turns off a group of fields, as the ISO's where a VM starts with no media. The form's
+// layout has no box for the group, and the shade fell on the whole step: its fields fade instead.
+.x-window .x-container.x-item-disabled:not(.x-panel) {
+  > .x-mask {
+    background: none;
+  }
+  > .x-box-inner .x-form-item:not(.x-form-item *) {
+    opacity: 0.5;
+  }
+}
+.x-mask-msg {
+  @include card(8px);
+}
+.x-mask-msg-inner {
+  background: transparent;
+  color: var(--subtle);
+}
+.x-mask-msg-text {
+  color: var(--subtle);
+}
+
+// The calendar under a date field: the userscript's own, and its Today as an outlined button.
+@include date.pickers;
+.x-datepicker-footer .x-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--base) !important;
+  box-shadow: var(--ring), var(--lift);
+  .x-btn-inner {
+    color: var(--text) !important;
+    @include type(14px, 500, 32px);
+  }
+  &.x-btn-over {
+    background: var(--tint) !important;
+  }
+}
+// Ext's own rules for these are more specific than the userscript's.
+.x-datepicker-month .x-btn .x-btn-inner {
+  color: var(--text) !important;
+}
+.x-datepicker .x-datepicker-selected .x-datepicker-date {
+  &,
+  &:hover {
+    background: var(--contrast) !important;
+    color: var(--on-contrast) !important;
+    // The lite font draws dark text on this light fill in dark mode near white; the system
+    // font draws it as it should.
+    font-family: system-ui !important;
+  }
+}
+
+// The "…" menu by the help button, a guest's More drawn as "…" too: Ext lines its left edge up with the button, finds no room,
+// and pushes it flush to the window's edge. The userscript lines up the right edges instead:
+// the button ends 64px from the window's edge (help's 40px, 8px between, the page's 16px).
+:root:has(.x-btn-menu-active + .x-btn .fa-question-circle) {
+  --more-shift: -64px 0;
+}
+body > .x-menu.x-layer {
+  translate: var(--more-shift, none);
+}
+
+// Dropdown tables under a field, such as a node, storage or bridge picker, as the userscript's:
+// a white head on a line, rows 40px tall in 14px type, rounded hovers, 4px off the field. Ext
+// measures the rows, so the list grows with them up to its own limit.
+// Ext reads a shift of the list back as its own place, so the card is drawn and moved inside it.
+$picker: "body > .x-grid.x-layer:not(.proxmox-tags-full, :has(> .x-panel-bodyWrap > .x-toolbar))";
+$search: "body > .x-grid.x-layer.proxmox-tags-full";
+$list: ".x-boundlist.x-layer";
+#{$picker},
+#{$search},
+#{$list} {
+  --drop: 0 4px;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  &:is(.x-panel-above, .x-boundlist-above) {
+    --drop: 0 -4px;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: var(--popover);
+    box-shadow: var(--ring), var(--float);
+    translate: var(--drop);
+  }
+  > :is(.x-panel-bodyWrap, .x-boundlist-list-ct) {
+    translate: var(--drop);
+  }
+  .x-grid-empty {
+    background: none;
+  }
+}
+#{$picker} {
+  min-width: 440px;
+  border: 0;
+  &:has(.x-grid-cell:nth-child(4)) {
+    min-width: 560px;
+  }
+  > .x-panel-bodyWrap {
+    border-radius: 8px;
+    overflow: clip;
+  }
+  .x-grid-header-ct,
+  .x-grid-header-ct > .x-box-inner,
+  .x-grid-header-ct > .x-box-inner > .x-box-target,
+  .x-grid-body,
+  .x-grid-view,
+  .x-grid-item-container,
+  .x-grid-item {
+    width: 100% !important;
+  }
+  .x-grid-body,
+  .x-grid-view,
+  .x-grid-item,
+  .x-grid-cell,
+  .x-column-header {
+    border: 0 !important;
+    background: none;
+  }
+  .x-grid-item-container::after {
+    content: none;
+  }
+  .x-grid-header-ct {
+    border: 0 !important;
+    background: none;
+    box-shadow: inset 0 -1px var(--hairline);
+  }
+  .x-grid-header-ct > .x-box-inner > .x-box-target,
+  .x-grid-row {
+    display: flex;
+  }
+  // Ext's widths, but never less than a short name needs. The last column takes the rest,
+  // and the first gives way before it does.
+  .x-column-header,
+  .x-grid-cell {
+    position: relative !important;
+    left: 0 !important;
+    flex: none;
+    min-width: 72px;
+    &:first-child {
+      flex: 0 1000 auto;
+      min-width: 112px;
+    }
+  }
+  // Ext's own mark for the last title that shows: finding it by its style made every layout six
+  // times slower, on any page.
+  .x-column-header.x-column-header-last,
+  .x-grid-cell:last-child {
+    flex: 1 1 auto;
+    min-width: 124px;
+  }
+  // A node's memory: the only list sorted by its second column too.
+  &:has(.x-column-header-sort-DESC:nth-child(2))
+    :is(.x-column-header, .x-grid-cell):nth-child(2) {
+    width: 144px !important;
+  }
+  .x-column-header-inner {
+    padding-inline: 8px;
+  }
+  // A list with nothing in it says so, rather than titles over nothing.
+  &:not(:has(.x-grid-item, .x-grid-empty)) .x-grid-header-ct {
+    box-shadow: none;
+    .x-box-inner {
+      visibility: hidden;
+    }
+    &::before {
+      content: "Nothing to choose from";
+      position: absolute;
+      inset: 0 14px;
+      color: var(--subtle);
+      font: 400 14px / 30px $sans;
+    }
+  }
+  .x-grid-cell-inner {
+    position: relative;
+    padding: 9px 8px 10px;
+    color: var(--text);
+    font: 400 14px / 21px $sans;
+  }
+  .x-column-header:first-child .x-column-header-inner,
+  .x-grid-cell:first-child > .x-grid-cell-inner {
+    padding-left: 14px;
+  }
+  :is(.x-grid-item-selected, .x-grid-item-over) .x-grid-cell::before {
+    content: "";
+    position: absolute;
+    inset: 4px 0;
+    background: var(--tint);
+  }
+  .x-grid-cell:first-child::before {
+    left: 4px !important;
+    border-radius: 6px 0 0 6px;
+  }
+  .x-grid-cell:last-child::before {
+    right: 4px !important;
+    border-radius: 0 6px 6px 0;
+  }
+  .x-grid-cell:only-child::before {
+    border-radius: 6px;
+  }
+}
+
+// Quick search's results, as the userscript's: an icon, the name, the ID and tags, then the type
+// and a status dot at the right. Proxmox's columns are type, name, node and pool.
+$kinds: (
+  "fa-building": hard-drives,
+  "fa-cube": cube,
+  "fa-desktop": desktop,
+  "fa-database": database,
+  "fa-tags": tag,
+  "fa-file-o": file,
+);
+$rows: min(396px, calc(100vh - 192px)); // twelve rows, or what the window has room for
+#{$search} {
+  width: 400px !important;
+  height: auto !important;
+  border: 0;
+  > .x-panel-bodyWrap {
+    padding: 6px;
+  }
+  .x-grid-header-ct {
+    display: none;
+  }
+  > .x-panel-bodyWrap,
+  .x-grid-body,
+  .x-grid-view,
+  .x-grid-item-container,
+  .x-grid-item {
+    width: 100% !important;
+    height: auto !important;
+    border: 0 !important;
+    background: none;
+  }
+  .x-grid-body {
+    position: relative;
+    inset: auto !important;
+  }
+  .x-grid-view {
+    max-height: $rows;
+    overflow: hidden auto !important;
+  }
+  .x-grid-item-container::after {
+    content: none;
+  }
+  .x-grid-item :is(tbody, .x-grid-row) {
+    display: flex;
+    width: 100%;
+  }
+  .x-grid-row {
+    position: relative;
+    box-sizing: border-box;
+    align-items: center;
+    gap: 8px;
+    height: 33px;
+    padding: 0 26px 0 9px;
+    border-radius: 6px;
+  }
+  .x-grid-item-over .x-grid-row {
+    background: var(--row-over);
+  }
+  .x-grid-item-selected .x-grid-row {
+    background: var(--tint);
+  }
+  .x-grid-cell {
+    border: 0;
+    background: none !important;
+    &::before {
+      content: none;
+    }
+    // The type's cell gives its icon and its word to the row, so the name can sit between them.
+    &:first-child,
+    &:first-child .x-grid-cell-inner {
+      display: contents;
+      color: var(--subtle);
+      font: 400 13px / 20px $sans;
+    }
+    &:nth-child(2) {
+      order: -1;
+      flex: 1;
+      width: auto !important;
+      min-width: 0;
+    }
+    &:nth-child(n + 3) {
+      display: none;
+    }
+  }
+  // A storage or network is "local (pt-test)": the node leaves the name for its own column, dimmed.
+  .x-grid-cell:has(.fa-database, .fa-th, .fa-sdn) {
+    & + .x-grid-cell > .x-grid-cell-inner {
+      display: block;
+      direction: ltr;
+      line-height: 33px;
+      white-space: normal;
+      word-spacing: 999px;
+    }
+    & + .x-grid-cell + .x-grid-cell {
+      display: block;
+      order: -1;
+      flex: none;
+      width: auto !important;
+      .x-grid-cell-inner {
+        padding: 0;
+        color: var(--subtle);
+        font: 400 13px / 20px $sans;
+      }
+    }
+  }
+  .x-grid-icon-custom {
+    position: static;
+    order: -2;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    &::before {
+      content: "";
+      display: block;
+      width: 16px;
+      height: 16px;
+      background: var(--subtle);
+      -webkit-mask: var(--i-tree-structure) center / 16px no-repeat;
+      mask: var(--i-tree-structure) center / 16px no-repeat;
+    }
+  }
+  @each $class, $name in $kinds {
+    .#{$class}::before {
+      -webkit-mask-image: var(--i-#{$name});
+      mask-image: var(--i-#{$name});
+    }
+  }
+  .x-grid-icon-custom:not(.fa-cube, .fa-desktop, .fa-building)::after {
+    content: none;
+  }
+  .x-grid-icon-custom:is(.fa-cube, .fa-desktop, .fa-building)::after {
+    position: absolute;
+    inset: calc(50% - 3px) 8px auto auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    box-shadow: none;
+  }
+  .x-grid-icon-custom.stopped::after {
+    background: var(--interact);
+  }
+  // "100 (web)" in a right-to-left line reads "web 100", its brackets blank.
+  .x-grid-cell:nth-child(2) > .x-grid-cell-inner {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    direction: rtl;
+    height: 33px;
+    padding: 0;
+    overflow: hidden;
+    color: var(--text);
+    font:
+      500 13px / 20px "Blank Brackets",
+      $sans; // _wording.scss adds the font that dims the ID
+    word-spacing: 4px;
+  }
+  [class^="proxmox-tag-"] {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    min-width: 0;
+    margin: 0 0 0 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font-size: 0;
+  }
+}
+
+// Proxmox greys out a tab that doesn't apply, as an LVM-Thin storage's backup retention. In the
+// form's layout that grey covers the tabs too, so they are lifted over it to lead back out.
+.x-window
+  .x-tab-bar:has(
+    ~ .x-panel-body .x-mask:not([role="progressbar"], [aria-hidden="true"])
+  ) {
+  z-index: 101;
+}
+// The list of match rules in a notification matcher sits in a card like any other list.
+.x-window .x-tree-panel > .x-panel-bodyWrap > .x-panel-body {
+  border-radius: 8px;
+}

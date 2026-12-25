@@ -1,0 +1,261 @@
+// Loading, as the userscript shows it: a spinning ring with no card, after 0.3s so a quick
+// load never flashes, and a table dimmed under it.
+@use "../theme/mixins" as *;
+@use "tint" as *;
+
+@function ring($color) {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23#{$color}' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 12 12' to='360 12 12' dur='2s' repeatCount='indefinite'/%3E%3Canimate attributeName='stroke-dasharray' values='0 150;42 150;42 150' keyTimes='0;0.5;1' dur='1.5s' repeatCount='indefinite'/%3E%3Canimate attributeName='stroke-dashoffset' values='0;-16;-59' keyTimes='0;0.5;1' dur='1.5s' repeatCount='indefinite'/%3E%3C/circle%3E%3Ccircle cx='12' cy='12' r='9.5' opacity='0.1'/%3E%3C/svg%3E");
+}
+$dark-sheet: 'link[href*="theme-proxmox-dark"]';
+:root {
+  --loader: #{ring("737373")};
+}
+:root:has(> head > #{$dark-sheet}:not([media])) {
+  --loader: #{ring("a1a1a1")};
+}
+@media (prefers-color-scheme: dark) {
+  :root:has(> head > #{$dark-sheet}[media]) {
+    --loader: #{ring("a1a1a1")};
+  }
+}
+@keyframes pt-wait {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pt-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+// The font's ring turns once as its SPIN axis goes from 0 to 1 (tools/lite-font.py).
+@keyframes pt-spin {
+  from {
+    font-variation-settings: "SPIN" 0;
+  }
+  to {
+    font-variation-settings: "SPIN" 1;
+  }
+}
+
+// Ext's load mask, which a table or page shows while its store loads, is a progress bar.
+$load: ".x-mask[role='progressbar']";
+$shown: ":not([aria-hidden='true'], .x-hidden-display, .x-hidden-offsets)";
+#{$load} {
+  background: none;
+  outline: none;
+  animation: pt-wait 0.2s ease 0.3s backwards;
+}
+// Over a window or the sign-in box the form under it fades, as the userscript's.
+.x-window #{$load} {
+  background: var(--mask);
+  border-radius: inherit;
+}
+#{$load} > .x-mask-msg {
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%);
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  &::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    background: var(--loader) center / contain no-repeat;
+  }
+  .x-mask-msg-inner,
+  .x-mask-msg-text {
+    padding: 0;
+    background: none;
+    color: var(--subtle);
+    font: 400 14px / 20px $sans;
+    white-space: nowrap;
+  }
+  // The ring stands for "Loading..." and "Please wait...", which go: other words stay under it.
+  .x-mask-msg-text {
+    font-feature-settings: "cv91";
+  }
+}
+
+// Proxmox's dark theme inverts a mask's words, which are light here already.
+.x-mask .x-mask-msg-text {
+  filter: none !important;
+}
+
+// Any other mask with words is Ext's own, which Proxmox uses for "Loading..." and for an error
+// alike. The font draws "Loading..." and "Please wait..." as the ring, and turns it. An error
+// lies over rows, so it needs a card: the card's size is nothing at the ring's width and
+// full at any wider one, as CSS cannot tell the words apart. The page under
+// either keeps its colours, or every page that loads would go dark and come back.
+.x-mask:not([role="progressbar"]) > .x-mask-msg {
+  --card: clamp(0px, (100% - 64px) * 99, 100%) 100% no-repeat;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+  animation: pt-wait 0.2s ease 0.3s backwards;
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background:
+      linear-gradient(var(--popover) 0 0) 0 0 / var(--card) padding-box,
+      linear-gradient(var(--line) 0 0) 0 0 / var(--card) border-box;
+  }
+  .x-mask-msg-inner,
+  .x-mask-msg-text {
+    padding: 0;
+    background: none;
+    color: var(--text);
+    font: 400 14px / 24px $sans;
+  }
+  .x-mask-msg-text {
+    @include tinted;
+    font-feature-settings: "cv92";
+    animation: pt-spin 1s linear infinite;
+  }
+}
+// A mask with no words greys out something turned off, and keeps its shade.
+.x-masked:not([class*="disabled"])
+  > .x-mask:not([role="progressbar"], :empty, .x-window *) {
+  background: none;
+}
+// Ext places the words by the form's size before it is laid out, which can leave them outside
+// the window.
+.x-window .x-mask:not([role="progressbar"]) > .x-mask-msg {
+  left: 50% !important;
+  top: 50% !important;
+  translate: -50% -50%;
+}
+// A mask takes the focus, and Ext frames it in blue when the keyboard was used last.
+.x-mask {
+  border-color: transparent !important;
+}
+// A running task's cells: the ring, where the words go, for Proxmox's own in the middle.
+.x-grid-row-loading {
+  background: var(--loader) 12px center / 16px no-repeat !important;
+  filter: none !important;
+}
+// A running task says so in its status; its end time says "–" already.
+:is([id^="pveClusterTasks"], [id^="proxmoxNodeTasks"]) {
+  .x-grid-row-loading {
+    background: none !important;
+  }
+  // All before the blank that Proxmox leaves in the cell, so the word lines up with the others.
+  .x-grid-row-loading:not(:nth-child(2)) > .x-grid-cell-inner::before {
+    content: "Running";
+    padding-left: 14px;
+    background: radial-gradient(
+      circle at 3px 50%,
+      var(--warning) 2.75px,
+      transparent 3.25px
+    );
+  }
+}
+// A table that loads again keeps its rows, dimmed, under the ring.
+.x-grid:has(#{$load}#{$shown}) .x-grid-item-container {
+  opacity: 0.5;
+  transition: opacity 0.2s ease 0.3s;
+}
+
+// A table with no rows yet shows its titles late, so one that turns out empty never flashes them.
+.x-grid:has(> .x-mask#{$shown}):not(:has(.x-grid-item))
+  > .x-panel-bodyWrap
+  > .x-grid-header-ct {
+  animation: pt-wait 0.2s ease 0.3s backwards;
+}
+
+// Ceph where it is not installed: the userscript's words and button in the middle of a clear
+// page, where Proxmox floats a small window over the ghost of the page.
+// The mask also covers the outline that a card has just outside its box, at both sides.
+[id^="pveNodeCeph"] > .x-mask:not([role="progressbar"]) {
+  background: var(--canvas);
+  box-shadow:
+    -2px 0 var(--canvas),
+    2px 0 var(--canvas);
+}
+// Proxmox places the window by the page's own height, so it jumps from one Ceph page to the next.
+.x-window[id^="pveCephInstallWindow"]:not(.x-hidden-offsets) {
+  top: calc(50vh + 27px) !important;
+  translate: 0 -50%;
+  // On whole pixels, so a plain screen draws its text and button sharp.
+  @supports (translate: round(-50%, 1px)) {
+    top: round(50vh + 27px, 1px) !important;
+    translate: 0 round(-50%, 1px);
+  }
+}
+.x-window[id^="pveCephInstallWindow"] {
+  width: 480px !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  .x-window-bodyWrap,
+  .x-window-body,
+  .x-box-inner,
+  .x-box-target,
+  .x-panel,
+  .x-panel-body {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  .x-window-body > .x-box-inner > .x-box-target {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    &::before {
+      content: "";
+      width: 40px;
+      height: 40px;
+      margin-bottom: 7px;
+      background: var(--inactive);
+      -webkit-mask: var(--i-hard-drives) center / contain no-repeat;
+      mask: var(--i-hard-drives) center / contain no-repeat;
+    }
+  }
+  p.install-mask {
+    margin: 0;
+    background: none;
+    color: var(--subtle);
+    text-align: center;
+    font: 400 14px / 35px $sans;
+    &::first-line {
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 600;
+    }
+  }
+  .x-btn {
+    position: static !important;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 20px !important;
+    border-radius: 8px;
+    .x-btn-inner {
+      font: 500 14px / 30px $sans;
+    }
+  }
+}

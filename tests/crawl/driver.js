@@ -142,7 +142,7 @@ const pressMenu = async (job, target, first) => {
   say({ at: target.label, found: await faults(), job: job.k, menu, shot });
   for (let i = first; i < menu.length; i++) {
     const { dis, t } = menu[i];
-    if (dis || t === "Log out") continue;
+    if (dis || /^log ?out$/i.test(t)) continue;
     if (left() < 16_000) return i;
     const at = `${target.label} > ${t}`;
     await tidy();

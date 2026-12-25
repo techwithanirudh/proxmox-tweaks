@@ -1,0 +1,156 @@
+// The login window as the userscript draws it: a plain card on an empty page with Proxmox's
+// logo above it, titled "Log in", the Remember box and a full-width Log in button after the
+// fields, and the language as a small select under the card. The form dialog rules lay the
+// fields out; the button bar, which Proxmox docks inside the form, becomes its last row.
+@use "../theme/mixins" as *;
+@use "theme";
+@use "forms";
+
+$login: "#{forms.$dlg}:has(input[name='saveusername'])";
+$body: "#{$login} > .x-window-bodyWrap > .x-window-body";
+$grid: "#{$body} > .x-autocontainer-outerCt > .x-autocontainer-innerCt";
+
+#{$login} {
+  width: 384px !important;
+  padding: 24px;
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow:
+    var(--ring),
+    var(--lift),
+    0 0 0 100vmax var(--canvas) !important;
+  overflow: visible;
+  &::before {
+    content: "";
+    position: absolute;
+    top: -52px;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: url("/pwt/images/proxmox_logo.svg") center / contain no-repeat;
+  }
+  > .x-window-header {
+    padding: 0 0 20px;
+    border-radius: 0;
+    background: none !important;
+    box-shadow: none;
+    clip-path: none;
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target {
+      position: relative !important;
+      height: auto !important;
+    }
+    .x-title,
+    .x-title-text {
+      display: block !important;
+      width: auto !important;
+    }
+    .x-title-text {
+      @include type(16px, 600, 24px);
+      &::after {
+        content: "Proxmox Virtual Environment";
+        display: block;
+        color: var(--subtle);
+        font-feature-settings: normal;
+        @include type(14px, 400, 21px);
+      }
+    }
+  }
+}
+#{$login}::before {
+  filter: var(--logo-dark, none);
+}
+// The breadcrumb, drawn from the document's head, has no page to name. :has() cannot hold
+// another :has(), so this finds the window by its Remember box alone.
+html > head:has(~ body input[name="saveusername"]),
+// Nor has the empty page before Proxmox starts.
+html > head:not(:has(~ body > #content)) {
+  display: none !important;
+}
+#{$grid} {
+  // Ext's form layout sets the fields in a table, 5px apart.
+  .x-form-layout-wrap {
+    display: contents !important;
+  }
+  .x-form-item-label {
+    text-align: left;
+  }
+}
+// The dialog rules pad a form's body 18px at the sides through :is() with the wizard, which
+// outweighs this selector; :not(#_) adds an id's weight so the fields line up with the title.
+#{$body}:not(#_) {
+  padding: 0 !important;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  // Tall dialogs scroll here, which would cut off the fields' edges and the language below.
+  overflow: visible !important;
+}
+#{$grid} {
+  // The Remember box, then the button across the card.
+  .x-toolbar-footer {
+    order: 900;
+    flex: 1 1 100%;
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    display: flex !important;
+    flex-direction: column;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    border: 0;
+    background: none;
+    overflow: visible;
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target {
+      display: contents !important;
+    }
+    .x-form-type-checkbox {
+      flex: none;
+      height: auto !important;
+    }
+    .x-btn {
+      order: 1000;
+      position: static !important;
+      width: 100% !important;
+      height: 36px;
+      margin: 0 !important;
+      padding: 0;
+      border-radius: 8px;
+      .x-btn-wrap,
+      .x-btn-button {
+        width: 100% !important;
+        height: 100%;
+        justify-content: center;
+      }
+      .x-btn-inner {
+        padding: 0;
+        @include type(14px, 500, 20px);
+      }
+    }
+  }
+  // The language, small and centred under the card.
+  .x-form-item:has(input[name="lang"]) {
+    position: absolute !important;
+    top: calc(100% + 56px) !important;
+    left: 50% !important;
+    width: 144px !important;
+    margin: 0 !important;
+    translate: -50% 0;
+    .x-form-item-label {
+      display: none !important;
+    }
+    .x-form-trigger-wrap-default,
+    .x-form-text-default {
+      height: 26px;
+    }
+    .x-form-trigger-wrap {
+      border-radius: 6px;
+    }
+    .x-form-text {
+      padding: 0 8px;
+      font-size: 12px;
+    }
+  }
+}

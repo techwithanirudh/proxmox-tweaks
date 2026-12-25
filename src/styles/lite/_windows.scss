@@ -1,0 +1,553 @@
+// Dialogs keep Proxmox's own layout. Only the chrome follows the userscript: a grey frame
+// around a white card, a taller header, plain labels, rounded fields and quiet buttons.
+@use "../theme/mixins" as *;
+
+$window: ".x-window:not(.x-message-box, .x-toast)";
+$box: ".x-window.x-message-box";
+$any: ".x-window:not(.x-toast)";
+
+// The frame. Ext reads the padding when it lays the window out, so nothing overflows.
+#{$any} {
+  border: 0;
+  border-radius: 12px;
+  background: var(--elevated);
+  box-shadow: var(--ring), var(--modal) !important;
+  padding: 6px;
+}
+#{$any} > .x-window-header {
+  left: 6px !important;
+  top: 6px !important;
+  width: calc(100% - 12px) !important;
+  border: 0 !important;
+  border-radius: 8px 8px 0 0;
+  padding: 16px 18px 12px;
+  background: var(--base) !important;
+  box-shadow: var(--ring-fill);
+  clip-path: inset(-1px -1px 0);
+  > .x-box-inner {
+    width: 100% !important;
+    height: 24px !important;
+    overflow: visible;
+    > .x-box-target {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100% !important;
+      height: 24px;
+      padding-right: 2px;
+      > * {
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+      }
+      > .x-title {
+        flex: 1;
+        width: auto !important;
+        min-width: 0;
+      }
+      > .x-tool {
+        flex: none;
+        width: 16px !important;
+        padding: 0 !important;
+      }
+    }
+  }
+  .x-title-text {
+    color: var(--text);
+    @include type(16px, 500, 24px);
+    font-family: "Blank Colon", $sans;
+  }
+  .x-title-icon-wrap {
+    display: none;
+  }
+  .x-tool::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 6px;
+  }
+  .x-tool-over::before {
+    background: var(--tint);
+  }
+  .x-tool-tool-el {
+    opacity: 1;
+  }
+  // The reset tool only matters once something changed.
+  .x-tool-disabled:has(> .x-tool-tool-el:not(.x-tool-img)) {
+    visibility: hidden;
+  }
+  .x-tool-tool-el:not(.x-tool-img) {
+    font-size: 0 !important;
+    background: var(--subtle);
+    -webkit-mask: var(--i-arrow-counter-clockwise) center / 16px no-repeat;
+    mask: var(--i-arrow-counter-clockwise) center / 16px no-repeat;
+  }
+}
+// Ext insets forms by 10px; 8px more lines them up with the title.
+#{$window} > .x-window-bodyWrap > .x-window-body {
+  padding-inline: 8px !important;
+}
+// Over the title bar, which Ext stacks at 2 and which would cover the line around the tabs that
+// start right under it. The footer's Advanced box is drawn over the body in turn.
+#{$any} > .x-window-bodyWrap > .x-window-body {
+  z-index: 3;
+}
+#{$any} > .x-window-bodyWrap > .x-toolbar-footer {
+  z-index: 4;
+}
+#{$any} > .x-window-bodyWrap > .x-window-body {
+  // Tabs touch its top edge: room for the line around them.
+  overflow: clip;
+  overflow-clip-margin: 3px;
+  border: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--base);
+  color: var(--text);
+  box-shadow:
+    1px 0 0 var(--fill),
+    -1px 0 0 var(--fill),
+    0.7px 0.7px 0 var(--fill),
+    -0.7px 0.7px 0 var(--fill),
+    0 1px 0 var(--fill);
+  @include type(14px);
+  // Inside the card, panels are just groups: no edges of their own, as in the userscript.
+  .x-panel-body:not(.x-grid-body),
+  .x-toolbar:not(.x-grid-header-ct, .x-docked-bottom) {
+    border-color: transparent;
+    background: none;
+  }
+  // Ext lets a tab bar scroll inside a box only as tall as the tabs, which shaves the ring off
+  // the chosen one and squares the track's corners. Dialog tabs fit, so the box clips further
+  // out, past the 6px the track reaches.
+  .x-tab-bar .x-box-scroller-body-horizontal {
+    overflow: clip !important;
+    overflow-clip-margin: 8px;
+  }
+  // A toolbar's box is as tall as its fields, which shaves their outline off: a service's log.
+  .x-toolbar.x-docked-top > .x-box-scroller-body-horizontal {
+    box-sizing: content-box;
+    margin-block: -1px;
+    padding-block: 1px;
+    > .x-box-target {
+      top: 1px;
+    }
+  }
+  // Access log statistics: "Last seen" is a hair too narrow for a full date.
+  .x-tabpanel-child.x-grid .x-grid-cell-last > .x-grid-cell-inner {
+    padding-right: 0;
+  }
+  .x-panel-default {
+    border-color: transparent;
+    background: none;
+  }
+}
+
+// Labels: plain text, no colon, the stock column kept.
+#{$window} .x-form-item-label {
+  color: var(--text);
+  @include type(14px, 400, 21px);
+  &:not(.x-form-item-label-top) {
+    padding-top: 5.5px;
+  }
+  .x-form-item-label-text {
+    font-family: "Blank Colon", $sans;
+  }
+}
+// Beside a checkbox or plain text, whose rows are shorter than a text box's.
+#{$window}
+  :is(.x-form-type-checkbox, .x-form-type-radio, .x-form-radio-group)
+  > .x-form-item-label:not(.x-form-item-label-top) {
+  padding-top: 2px;
+}
+#{$window}
+  .x-form-item:has(> .x-form-display-field-body)
+  > .x-form-item-label:not(.x-form-item-label-top) {
+  padding-top: 0;
+}
+#{$window} .x-form-display-field {
+  color: var(--subtle);
+  @include type(14px, 400, 21px);
+}
+#{$window} .x-form-cb-label {
+  color: var(--text);
+  @include type(14px, 400, 21px);
+}
+// Words after a box: 8px from it and on its middle, where Ext leaves 4px and sets them 2px low.
+#{$window} > .x-window-bodyWrap > .x-window-body .x-form-cb-label-after {
+  margin: 2px 0;
+  padding-left: 23px;
+}
+// A table that needs a choice: red all round, where Ext marks only its rows.
+#{$window}
+  .x-grid:not([id^="vmselector"], [id^="pveNodePrioritySelector"]):has(
+    > .x-panel-bodyWrap > .x-form-trigger-wrap-invalid
+  )
+  > .x-panel-bodyWrap {
+  > .x-form-trigger-wrap-invalid {
+    box-shadow: none !important;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px var(--danger);
+    pointer-events: none;
+  }
+}
+// Trees in a dialog, such as a matcher's rules, have no lines, as those in a page.
+#{$window} .x-tree-panel .x-tree-elbow-img:not(.x-tree-expander) {
+  background: none !important;
+}
+#{$window} .x-fieldset {
+  border-color: var(--line);
+  border-radius: 8px;
+}
+// Folded, it is a line with its name: Ext leaves a stub of each side.
+#{$window} .x-fieldset-collapsed {
+  border-width: 1px 0 0 !important;
+  border-radius: 0;
+}
+#{$window} .x-fieldset-header-text {
+  color: var(--subtle);
+  @include type(13px, 500, 18px);
+}
+
+// The footer sits on the grey frame, its buttons in a row at the right.
+#{$any} > .x-window-bodyWrap > .x-toolbar-footer {
+  border: 0;
+  padding: 7px 0 0 !important;
+  background: none;
+  > .x-box-inner {
+    width: 100% !important;
+    height: 36px !important;
+    overflow: visible;
+  }
+  > .x-box-inner > .x-box-target {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    width: 100% !important;
+    height: 36px;
+    > * {
+      position: static !important;
+      margin: 0 !important;
+    }
+    > .x-component:empty,
+    > .x-toolbar-fill {
+      flex: 1;
+    }
+  }
+  .x-btn {
+    height: 36px;
+    width: auto !important;
+    min-width: 0 !important; // buttons fit their words, not Ext's 75px
+    padding: 0 !important;
+    border-width: 0 !important; // the face is a shadow, so the border only adds width
+    border-radius: 8px;
+    .x-btn-wrap,
+    .x-btn-button {
+      height: 100%;
+    }
+    .x-btn-button {
+      padding: 0 12px;
+    }
+    .x-btn-inner {
+      padding: 0;
+      @include type(14px, 500, 20px);
+    }
+  }
+  .x-toolbar-text,
+  .x-form-cb-label {
+    color: var(--text);
+    @include type(14px, 400, 21px);
+  }
+}
+
+// Only the last button is the main action: the ones before it get the outlined face.
+#{$window}
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  .x-btn.x-btn-default-small:not(:has(.fa-question-circle)):has(
+    ~ .x-btn:not(.x-hidden-display, .x-hidden-offsets, [aria-hidden="true"])
+  ) {
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  .x-btn-inner,
+  .x-btn-icon-el {
+    color: var(--text);
+  }
+  &.x-btn-over {
+    background: var(--tint);
+  }
+}
+
+// The help button: a ghost with only its question mark.
+#{$any}
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  .x-btn:has(.fa-question-circle) {
+  min-width: 0 !important;
+  background: none !important; // the toolbar look sets its face with !important
+  box-shadow: none;
+  .x-btn-button {
+    padding: 0 10px;
+  }
+  .x-btn-inner {
+    font-size: 0;
+  }
+  .x-btn-icon-el {
+    color: var(--subtle);
+  }
+  &.x-btn-over {
+    background: var(--tint) !important;
+  }
+}
+
+// Message boxes: no icon, the answer that backs out at the left, the main one at the right,
+// red when the question warns.
+#{$box} {
+  // Title and text start 24px in, with the userscript's 18px around the text.
+  > .x-window-header {
+    padding: 16px 18px;
+  }
+  > .x-window-bodyWrap > .x-window-body {
+    padding: 2px 18px 18px !important;
+  }
+  // Ext pads the text 10px and keeps 10px for the hidden icon; the userscript drops both.
+  .x-window-item {
+    padding: 0 !important;
+  }
+  // The boxes around a checkbox, as when a guest is stopped, start where it does and would cut
+  // its outline off.
+  .x-window-item,
+  .x-window-item .x-container-default,
+  .x-window-item .x-box-inner {
+    overflow: visible !important;
+  }
+  .x-window-item .x-form-cb-label-after {
+    padding-left: 23px;
+  }
+  .x-window-item .x-container-default {
+    left: 0 !important;
+    &,
+    > .x-box-inner {
+      width: 100% !important;
+    }
+  }
+  .x-message-box-icon {
+    display: none !important;
+  }
+  // Ext sizes the box to its text; the userscript's is 448px wide, so a short text still
+  // fills 400px of it.
+  .x-window-text {
+    min-width: 390px; // Ext adds the icon's 10px
+    color: var(--subtle);
+    @include type(14px, 400, 21px);
+  }
+  > .x-window-bodyWrap > .x-toolbar-footer > .x-box-inner > .x-box-target {
+    > .x-btn:not([style*="none"]):has(~ .x-btn:not([aria-hidden="true"])) {
+      order: 2;
+    }
+    // The last of two or more backs out. A lone OK stays at the right.
+    > .x-btn:not([aria-hidden="true"])
+      ~ .x-btn:not(:has(~ .x-btn:not([aria-hidden="true"]))) {
+      margin-right: auto !important;
+    }
+  }
+  .x-tool:has(> .x-tool-close) {
+    visibility: hidden;
+  }
+}
+#{$box}:has(.x-message-box-warning, .x-message-box-error)
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  .x-btn.x-btn-default-small:not([style*="none"]):has(
+    ~ .x-btn:not([aria-hidden="true"])
+  ) {
+  @include raised(var(--danger));
+}
+// A middle answer, as No between Yes and Cancel: plain, before the main one.
+#{$box}
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  > .x-box-inner
+  > .x-box-target
+  > .x-btn.x-btn-default-small:not([aria-hidden="true"])
+  ~ .x-btn.x-btn-default-small:has(~ .x-btn:not([aria-hidden="true"])) {
+  order: 1;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  .x-btn-inner {
+    color: var(--text);
+  }
+}
+// The ask to destroy a guest or a storage: its one answer, Remove, red too.
+.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  .x-btn.x-btn-default-small {
+  @include raised(var(--danger));
+}
+
+// A window that is one text box, such as notes: Proxmox leaves 10px under the box and 18px at
+// its sides, so 8px moves from above it to below, and the box keeps its height.
+.x-window
+  > .x-window-bodyWrap
+  > .x-window-body
+  > .x-fit-item
+  > .x-panel-bodyWrap
+  > .x-panel-body
+  > .x-autocontainer-outerCt
+  > .x-autocontainer-innerCt:has(> .x-form-item:only-child .x-form-textarea) {
+  padding: 2px 10px 18px !important;
+  > .x-form-item {
+    margin: 0 !important;
+  }
+}
+
+// Hints and warnings, as the userscript draws them: amber words on a soft amber card. Ext
+// measures the card with this padding, so the fields after it move down to make room.
+.x-window .pmx-hint {
+  box-sizing: border-box;
+  padding: 8px 12px !important;
+  border-radius: 8px;
+  background: var(--warning-tint) !important;
+  color: var(--text-warning) !important;
+  @include type(13px, 400, 19px);
+  .pmx-hint {
+    padding: 0 !important;
+    background: none !important;
+  }
+  // The card is as tall as its words: Ext's 24px row left one line above the middle.
+  .x-form-display-field-body,
+  .x-form-display-field {
+    min-height: 0 !important;
+  }
+  .x-form-display-field {
+    color: inherit !important;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  a {
+    color: inherit !important;
+  }
+}
+// A line that starts with "Note:" is a card as well.
+.x-window .x-component:has(> span.pmx-hint) {
+  box-sizing: border-box;
+  padding: 8px 12px !important;
+  border-radius: 8px;
+  background: var(--warning-tint);
+  color: var(--text-warning);
+  @include type(13px, 400, 19px);
+  > span.pmx-hint {
+    font-weight: 400;
+  }
+}
+// "Note:" and "Tip:" before a line lose their yellow highlight.
+.x-window span.pmx-hint {
+  padding: 0 !important;
+  border-radius: 0;
+  background: none !important;
+  font-weight: 500;
+}
+
+// Buttons inside a dialog's form, such as Clear filters or Randomize, are secondary: plain, as
+// the userscript draws them. Only the footer keeps the blue main action.
+#{$window}
+  > .x-window-bodyWrap
+  > .x-window-body
+  .x-btn.x-btn-default-small:not(
+    :where(.x-toolbar-footer *, .x-segmented-button-item)
+  ) {
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  .x-btn-inner,
+  .x-btn-icon-el {
+    color: var(--text);
+  }
+  &.x-btn-over {
+    background: var(--tint);
+  }
+  &.x-btn-pressed {
+    background: var(--fill);
+  }
+}
+
+// A group box that folds, such as a bulk action's filters: a chevron before its name, turned
+// while folded, instead of Ext's plus and minus.
+.x-fieldset-header .x-tool-toggle {
+  width: 16px;
+  height: 16px;
+  background: var(--subtle) !important;
+  -webkit-mask: var(--i-caret-down) center / 14px no-repeat !important; // over the close tool's x
+  mask: var(--i-caret-down) center / 14px no-repeat !important;
+  transition: rotate 0.15s;
+}
+.x-fieldset-collapsed .x-fieldset-header .x-tool-toggle {
+  rotate: -90deg;
+}
+
+// The state of a ZFS pool, as the userscript draws it: Reload, its health in a card, then its
+// devices in another. The colon stays before the pool's name.
+$zfs: "#{$window}[id^='pmxZFSDetail']";
+#{$zfs} {
+  > .x-window-header .x-title-text {
+    font-family: $sans;
+  }
+  > .x-window-bodyWrap > .x-window-body {
+    padding: 0 18px 18px !important;
+  }
+  > .x-window-bodyWrap > .x-toolbar {
+    border: 0 !important;
+    padding: 0 18px 12px !important;
+    // The card's sides, which the header and the body draw around themselves.
+    box-shadow:
+      1px 0 0 var(--fill),
+      -1px 0 0 var(--fill);
+    .x-btn {
+      height: 32px;
+      .x-btn-wrap,
+      .x-btn-button {
+        height: 100%;
+      }
+    }
+  }
+  .x-panel-header {
+    height: 0 !important;
+    padding: 0 !important;
+    visibility: hidden;
+    > .x-box-inner {
+      display: none;
+    }
+  }
+  .x-panel.x-grid {
+    border: 0;
+    .x-grid-body {
+      border: 0 !important;
+    }
+    > .x-panel-bodyWrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 1px var(--hairline);
+      pointer-events: none;
+    }
+    > .x-panel-bodyWrap {
+      clip-path: inset(0 round 8px);
+    }
+    // The room between the cards.
+    &:not(.x-tree-panel) {
+      padding-bottom: 12px;
+    }
+  }
+  .x-grid-cell-inner {
+    padding-block: 9.5px !important;
+    @include type(14px, 400, 21px);
+  }
+}

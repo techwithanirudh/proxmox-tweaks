@@ -1,0 +1,13 @@
+@use "../theme/mixins" as *;
+
+// Text with coloured words in it: a table's Yes and No, a status dot, the loading ring. Chrome on
+// a Mac draws all of a font's text lighter once the font holds colours, so those words have a font
+// of their own. There "ruby" leaves every other letter out, and Chrome takes it from Inter. Other
+// browsers show a letter left out as a box, so they draw the whole text in the coloured font.
+$tint: "Inter Tint", $sans;
+@mixin tinted($fonts: $tint) {
+  font-family: $fonts !important;
+  @supports (-webkit-app-region: none) {
+    font-variant-east-asian: ruby !important;
+  }
+}

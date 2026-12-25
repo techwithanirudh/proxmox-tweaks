@@ -1,0 +1,250 @@
+// The frame: canvas, panels, toolbars, the resource tree and the page menu.
+@use "../theme/mixins" as *;
+
+.x-viewport,
+.x-viewport > .x-body,
+.x-border-layout-ct,
+.x-splitter,
+.x-plain,
+.x-panel-body-plain {
+  background-color: var(--canvas);
+}
+.x-splitter-collapse-mini {
+  opacity: 0.4;
+}
+
+// The product name beside the logo is sized once, before any font is sure to be ready.
+#versioninfo,
+#versioninfo .x-plain-bodyWrap,
+#versioninfo .x-plain-body {
+  overflow: visible;
+  white-space: nowrap;
+}
+
+// Signed out, the sign-in box stands alone on the canvas instead of over a greyed-out app.
+.x-body > .x-mask:has(~ .x-window input[name="saveusername"]),
+.x-body > .x-window:has(input[name="saveusername"]) ~ .x-mask {
+  background: var(--canvas);
+}
+
+// The resource tree, the page menu and the bars above each page are chrome: they sit on the
+// canvas, split from the content by a line.
+[id^="pveResourceTree"] > .x-panel-bodyWrap > .x-panel-body,
+[id^="pveResourceTree"] .x-grid-view,
+[id^="pveResourceTree"] .x-grid-item,
+[id^="pveResourceTree"] .x-grid-item-alt {
+  border-color: transparent var(--line) transparent transparent;
+  background-color: var(--canvas);
+}
+#content > .x-panel > .x-panel-bodyWrap > .x-panel-header-default,
+#content > .x-panel > .x-panel-header-default,
+#content > .x-panel > .x-panel-bodyWrap > .x-toolbar-default.x-docked-top {
+  border-color: transparent transparent var(--line);
+  background: var(--canvas);
+}
+.x-toolbar-default,
+.x-toolbar-default.x-docked-top {
+  background: var(--canvas);
+}
+
+// Panels sit on the canvas as flat cards: a white face and a hairline edge.
+.x-panel-default,
+.x-panel-body-default,
+.x-panel-default-framed,
+.x-panel-body-default-framed,
+.x-panel-body-light {
+  border-color: var(--line);
+  background-color: var(--base);
+  color: var(--text);
+}
+.x-panel-header-default,
+.x-panel-header-default-framed,
+.x-panel-header-light {
+  border-color: var(--line);
+  background: var(--base);
+}
+.x-panel-header-title-default,
+.x-panel-header-title-default-framed,
+.x-panel-header-title-light {
+  color: var(--text);
+  font-weight: 500;
+}
+.x-panel-default-framed {
+  border-radius: 8px;
+  box-shadow: var(--lift);
+}
+.x-fieldset-default {
+  border-color: var(--line);
+  border-radius: 8px;
+}
+.x-fieldset-header-default > .x-fieldset-header-text {
+  color: var(--subtle);
+  background: var(--base);
+}
+.x-form-display-field-default,
+.x-form-cb-label-default,
+.x-form-item-label-default,
+.x-autocontainer-innerCt {
+  color: var(--text);
+}
+.x-form-item-label-default {
+  font-weight: 500;
+}
+
+// Toolbars: the row of actions above each page.
+.x-toolbar-default,
+.x-toolbar-default.x-docked-top,
+.x-toolbar-footer {
+  border-color: var(--line);
+  background: var(--canvas);
+}
+.x-toolbar-text-default,
+.x-toolbar-text-footer {
+  color: var(--subtle);
+}
+.x-toolbar-default .x-toolbar-separator-horizontal {
+  border-color: var(--line);
+}
+.x-box-scroller-toolbar-default,
+.x-box-scroller-tab-bar-default {
+  opacity: 0.5;
+}
+
+// The resource tree and every other tree: grey icons, quiet selection.
+.x-tree-node-text {
+  color: var(--text);
+}
+[id^="pveResourceTree"] .x-tree-node-text {
+  font-weight: 500;
+}
+.x-tree-arrows .x-tree-expander,
+.x-tree-elbow-img.x-tree-expander {
+  background: var(--placeholder);
+  -webkit-mask: var(--i-caret-right) center / 12px no-repeat;
+  mask: var(--i-caret-right) center / 12px no-repeat;
+}
+.x-tree-arrows .x-grid-tree-node-expanded .x-tree-expander {
+  -webkit-mask-image: var(--i-caret-down);
+  mask-image: var(--i-caret-down);
+}
+.x-tree-arrows .x-tree-expander-over .x-tree-expander {
+  background: var(--text);
+}
+
+// Indent guides, as in the userscript's tree: a line down the middle of each indent step.
+.x-tree-elbow-line,
+.x-tree-elbow-empty {
+  background: linear-gradient(var(--line), var(--line)) 9px 0 / 1px 100%
+    no-repeat;
+}
+
+// Hover and selection are a rounded plate inside the row, drawn by the cell so the row keeps
+// its size. The cell becomes a stacking context so the plate stays behind the text.
+.x-tree-view .x-grid-cell {
+  position: relative;
+  isolation: isolate;
+}
+.x-tree-view .x-grid-item-over .x-grid-cell::before,
+.x-tree-view .x-grid-item-selected .x-grid-cell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px 6px;
+  border-radius: 6px;
+  background: var(--row-over);
+}
+.x-tree-view .x-grid-item-selected .x-grid-cell::before {
+  background: var(--row-on);
+}
+.x-tree-view .x-grid-item-over,
+.x-tree-view .x-grid-item-selected,
+.x-tree-view .x-grid-item.x-grid-item-over,
+.x-tree-view .x-grid-item.x-grid-item-selected {
+  background-color: transparent;
+}
+.x-tree-view .x-grid-item-focused .x-grid-cell-inner::before {
+  display: none;
+}
+
+// The page menu on the left of each page.
+.x-treelist-pve-nav,
+.x-treelist-nav {
+  border-color: var(--line);
+  background: var(--canvas);
+}
+.x-treelist-pve-nav .x-treelist-item-text,
+.x-treelist-pve-nav .x-treelist-item-icon,
+.x-treelist-pve-nav .x-treelist-item-expander,
+.x-treelist-pve-nav .x-treelist-row-over .x-treelist-item-text,
+.x-treelist-pve-nav .x-treelist-row-over .x-treelist-item-icon {
+  color: var(--text);
+}
+.x-treelist-pve-nav .x-treelist-item-icon,
+.x-treelist-pve-nav .x-treelist-item-expander {
+  color: var(--subtle);
+}
+// Proxmox centres these glyphs with a 24px line in a 14px box: the mask fills the same line.
+.x-treelist-pve-nav .x-treelist-item-icon::before {
+  display: block;
+  width: 100%;
+  height: 24px;
+  -webkit-mask-size: 14px;
+  mask-size: 14px;
+}
+.x-treelist-pve-nav .x-treelist-row {
+  border-radius: 6px;
+}
+.x-treelist-pve-nav .x-treelist-row-over {
+  background: var(--row-over);
+}
+.x-treelist-pve-nav .x-treelist-item-selected > .x-treelist-row,
+.x-treelist-pve-nav .x-treelist-item-selected > .x-treelist-row-over {
+  background: var(--row-on);
+  .x-treelist-item-text,
+  .x-treelist-item-icon {
+    color: var(--text);
+  }
+  .x-treelist-item-text {
+    font-weight: 500;
+  }
+}
+
+// Progress bars and the summary usage bars.
+.x-progress-default {
+  border-color: transparent;
+  border-radius: 99px;
+  background: var(--fill);
+  overflow: clip;
+}
+.x-progress-default .x-progress-bar-default {
+  border-color: transparent;
+  border-radius: 99px;
+  background: var(--brand);
+}
+.x-progress.warning .x-progress-bar {
+  background: var(--warning);
+}
+.x-progress.critical .x-progress-bar {
+  background: var(--danger);
+}
+.x-progress-default .x-progress-text {
+  color: var(--text);
+}
+.x-progress-default .x-progress-text-back {
+  color: var(--text);
+}
+
+// Ext hides overflow on every panel and box, which shaves the one-pixel ring off a button or a
+// card that sits flush against the edge. Clipping a few pixels further out keeps the ring.
+:is(#content, .x-window)
+  :is(
+    .x-panel,
+    .x-panel-bodyWrap,
+    .x-panel-body:not(.x-scroller, .x-grid-body),
+    .x-box-inner:not(.x-scroller),
+    .x-box-layout-ct,
+    .x-toolbar
+  ) {
+  overflow: clip;
+  overflow-clip-margin: 3px;
+}

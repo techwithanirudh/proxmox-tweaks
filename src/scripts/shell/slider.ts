@@ -16,7 +16,10 @@ export function markTabs(
 
 export function installTabKeys() {
   document.addEventListener("keydown", (event) => {
-    const tab = (event.target as Element).closest<HTMLElement>(".pt-tab");
+    // A key event dispatched on the document itself has no element to start from.
+    const from = event.target;
+    const tab =
+      from instanceof Element ? from.closest<HTMLElement>(".pt-tab") : null;
     if (!tab || event.ctrlKey || event.metaKey || event.altKey) {
       return;
     }

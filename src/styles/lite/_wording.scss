@@ -1,0 +1,157 @@
+@use "../theme/mixins" as *;
+@use "tint" as *;
+
+// The userscript's wording: sentence case (ss19) and its renames (ss20) are features of the
+// lite style's Inter, so they reach only the labels that turn them on, never names or values.
+// The font shorthand resets font-feature-settings, and many rules here set font with
+// !important, so this outranks them all: an id selector inside :is() counts even when it
+// matches nothing.
+$outrank: ":is(html, #pt#pt#pt#pt#pt)";
+#{$outrank}
+  :is(
+    .x-column-header-text-inner,
+    .x-btn-inner,
+    .x-treelist-item-text,
+    .x-menu-item-text,
+    .x-form-item-label-text,
+    .x-form-cb-label,
+    .x-window-header-text,
+    .x-window-header-title,
+    .x-tab-inner,
+    .x-fieldset-header-text,
+    .x-grid-header-hidden .x-grid-cell:first-child > .x-grid-cell-inner
+  ) {
+  font-feature-settings: "ss19", "ss20" !important;
+}
+// A dialog's main button says what it does: OK reads Save, a wizard's Finish reads Create.
+#{$outrank}
+  .x-window:not(
+    .x-message-box,
+    [id*="TokenShow"],
+    [id*="TfaRecoveryShow"],
+    [id*="PBSKeyShow"],
+    [id*="ClusterInfoWindow"]
+  )
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  .x-btn-inner {
+  font-feature-settings: "ss19", "ss20", "cv90" !important;
+}
+// The tree's view picker reads "Server view".
+#{$outrank} #view input {
+  font-feature-settings: "ss19", "ss20" !important;
+}
+#{$outrank}
+  .x-grid-header-hidden
+  .x-grid-cell:nth-child(2)
+  > .x-grid-cell-inner {
+  font-feature-settings: "ss18" !important;
+}
+// The storage types are names, kept as Proxmox writes them.
+#{$outrank}
+  [id^="pveStorageTypeList"]
+  .x-grid-item
+  .x-grid-cell
+  > .x-grid-cell-inner {
+  font-feature-settings: "calt", "cv02", "cv03", "cv04" !important;
+}
+// Cells of tables with a header row: the values the userscript's table plans reword (ss17), and
+// the firewall's direction (ss16), which is a plain word anywhere else.
+#{$outrank} .x-grid:not(.x-grid-header-hidden) .x-grid-cell-inner {
+  @include tinted;
+  font-feature-settings: "ss17" !important;
+}
+// A dropdown's cells stay as Proxmox writes them: its "-- All --" is of nodes, not guests.
+#{$outrank} .x-grid.x-layer:not(.x-grid-header-hidden) .x-grid-cell-inner {
+  font-family: $sans !important;
+  font-variant-east-asian: normal !important;
+  font-feature-settings: normal !important;
+}
+// Quick search: a result's type in the userscript's words, and a guest's ID dimmed.
+#{$outrank}
+  .proxmox-tags-full.x-grid.x-layer
+  :is(.x-grid-cell-inner, .x-grid-empty) {
+  @include tinted(("Blank Brackets", $tint));
+  font-feature-settings: "cv93", "cv94" !important;
+}
+#{$outrank}
+  [id^="pveFirewallRules"]
+  .x-grid-item
+  td:nth-child(3)
+  > .x-grid-cell-inner {
+  font-feature-settings: "ss16", "ss17" !important;
+}
+#{$outrank}
+  [id^="pveFirewallRules"]
+  .x-grid-item
+  td:is(:nth-child(6), :nth-child(7), :nth-child(8), :nth-child(10))
+  > .x-grid-cell-inner {
+  font-feature-settings: "ss15" !important;
+}
+// A rule with no comment leaves the cell blank, as the userscript does.
+#{$outrank}
+  [id^="pveFirewallRules"]
+  .x-grid-item
+  td:last-child
+  > .x-grid-cell-inner {
+  font-feature-settings: "ss07" !important;
+}
+// The summary's time range reads "Last year" (ss06).
+#{$outrank} [id^="proxmoxRRDTypeSelector"] input {
+  font-feature-settings: "ss06" !important;
+}
+// Snapshots: empty cells stay blank (ss07), and the date drops its year (ss08).
+#{$outrank} [id^="pveGuestSnapshotTree"] .x-grid-item {
+  .x-grid-cell-inner {
+    font-feature-settings: "ss07" !important;
+  }
+  td:nth-child(3) > .x-grid-cell-inner {
+    font-feature-settings: "ss07", "ss08" !important;
+  }
+}
+// A container's rows have no cell for the RAM, so its date is the second.
+#{$outrank}
+  [id^="pveLXCConfig"]
+  [id^="pveGuestSnapshotTree"]
+  .x-grid-item
+  td:nth-child(2)
+  > .x-grid-cell-inner {
+  font-feature-settings: "ss07", "ss08" !important;
+}
+// Backup jobs: the schedule in words (ss10), the next run without its year and seconds (ss09).
+#{$outrank} [id^="pveDcBackupView"] .x-grid-item {
+  td:nth-child(3) > .x-grid-cell-inner {
+    font-feature-settings: "ss10" !important;
+  }
+  td:nth-child(4) > .x-grid-cell-inner {
+    font-feature-settings: "ss09" !important;
+  }
+}
+// Network: the type column draws the interface's icon (ss14) where the page has room for it, and
+// an empty comment stays blank.
+#{$outrank} [id^="proxmoxNodeNetworkView"] .x-grid-item {
+  @media (width >= 1200px) {
+    td:nth-child(3) > .x-grid-cell-inner {
+      font-feature-settings: "ss14" !important;
+    }
+  }
+  td:nth-child(11) > .x-grid-cell-inner {
+    font-feature-settings: normal !important;
+  }
+}
+// Task history: a dot before each status, and errors and warnings in their colours (ss13).
+#{$outrank}
+  [id^="proxmoxNodeTasks"]
+  .x-grid-item
+  td:nth-child(5)
+  > .x-grid-cell-inner {
+  font-feature-settings: "ss13" !important;
+}
+// The datacenter's nodes table: a standalone node's ID and support level.
+#{$outrank}
+  [id^="pveDcNodeView"]
+  .x-grid-item
+  td:is(:nth-child(2), :nth-child(4))
+  > .x-grid-cell-inner {
+  font-feature-settings: "ss04" !important;
+}

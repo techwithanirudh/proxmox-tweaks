@@ -1,0 +1,17 @@
+// A grey bar where a value will be, as the userscript's: it stands in until the value comes.
+@mixin bone($width, $height: 8px) {
+  content: "";
+  width: $width;
+  height: $height;
+  border-radius: 2px;
+  background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--text), transparent 90%),
+      transparent
+    )
+    100% 0 / 200% 100% color-mix(in oklab, var(--text), transparent 91%);
+  animation:
+    pt-wait 0.2s ease 0.2s backwards,
+    pt-shimmer 1.5s ease-in-out infinite;
+}

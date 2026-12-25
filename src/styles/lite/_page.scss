@@ -1,0 +1,2481 @@
+// The page under the tabs: a title row with the page's actions on the right, newest first,
+// then the page itself, inset 24px. Tables become cards whose height follows their rows.
+@use "sass:list";
+@use "../theme/mixins" as *;
+
+$config: "#content > .x-panel";
+$config-bar: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
+$cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
+$page: "#{$cards} > .x-panel";
+// A table is a page of its own, the one table in a page split into regions (Network), or one
+// of the tables a page stacks (High availability). The :not() of an id no element has holds
+// the weight at that of "#{$cards} > .x-grid" (1,4).
+$stacked-frame: "#{$cards} > :is([id^='pveHAStatus'], [id^='pveHARulesView'], [id^='pveSDNStatus'], [id^='pveSDNOptions'], [id^='pveDcSAN'], [id^='proxmoxNodeAPTRepositories-']) > .x-panel-bodyWrap";
+$stacked: "#{$stacked-frame} > .x-panel-body";
+// The box that holds a page's stacked tables. ACME's, a node's certificates and the resource
+// mappings stand in other boxes of Ext's than the rest.
+$stack: ":is(#{$stacked} > .x-box-inner > .x-box-target, #{$cards} > [id^='pveACMEClusterView'] > .x-panel-bodyWrap > .x-panel-body > .x-autocontainer-outerCt > .x-autocontainer-innerCt, #{$cards} > [id^='pveCertificatesView'] > .x-autocontainer-outerCt > .x-autocontainer-innerCt, #{$cards} > [id^='container-'] > .x-box-inner > .x-box-target)";
+$grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stack} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *, #{$cards} > [id^='proxmoxNodeAPTHistory'] .x-tabpanel-child).x-grid:not(#_._._._)";
+$pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
+
+@mixin glyph($name, $size: 16px) {
+  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
+  mask: var(--i-#{$name}) center / $size no-repeat;
+}
+
+// A toolbar button as the userscript draws it: 32px, an outlined face, sentence-case text.
+@mixin button {
+  height: 32px !important;
+  width: auto !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  align-items: center;
+  background: var(--base) !important;
+  box-shadow: var(--ring), var(--lift) !important;
+  &:is(.x-btn-over, .x-btn-pressed, .x-btn-menu-active) {
+    background: var(--tint) !important;
+  }
+  .x-btn-wrap {
+    display: flex !important;
+    align-items: center;
+    height: 100%;
+    table-layout: auto !important;
+  }
+  .x-btn-button {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    padding: 0 !important;
+  }
+  .x-btn-icon-el {
+    position: static !important;
+    width: 14px !important;
+    height: 14px !important;
+    margin: 0 !important;
+    line-height: 14px !important;
+    font-size: 14px !important;
+    color: var(--text) !important;
+    &:not([class*="fa-"]) {
+      display: none;
+    }
+  }
+  .x-btn-inner {
+    padding: 0 !important;
+    color: var(--text) !important;
+    font: 500 14px / 20px $sans !important;
+  }
+  &:has(.x-btn-icon-el:is(.fa, .x-fa)) {
+    padding-left: 10px !important;
+  }
+  .x-btn-arrow-right::after,
+  .x-btn-split-right::after {
+    position: static;
+    width: 12px;
+    height: 12px;
+    margin-left: 6px;
+    padding: 0;
+    border: 0;
+    background: var(--subtle);
+    opacity: 0.6;
+    -webkit-mask: var(--i-caret-down) center / 12px no-repeat;
+    mask: var(--i-caret-down) center / 12px no-repeat;
+  }
+  .x-btn-arrow-right,
+  .x-btn-split-right {
+    display: flex !important;
+    align-items: center;
+    padding-right: 0 !important;
+  }
+  // As the userscript: the whole button at half, its label at 70% of that.
+  &.x-btn-disabled {
+    opacity: 0.5 !important;
+    .x-btn-inner,
+    .x-btn-icon-el {
+      opacity: 0.7;
+    }
+  }
+}
+@mixin square($icon) {
+  width: 32px !important;
+  padding: 0 !important;
+  .x-btn-wrap,
+  .x-btn-button {
+    justify-content: center;
+    width: 100%;
+  }
+  .x-btn-inner,
+  .x-btn-icon-el,
+  .x-btn-arrow-right::after,
+  .x-btn-split-right::after {
+    display: none !important;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 14px;
+    height: 14px;
+    background: var(--text);
+    @include glyph($icon, 14px);
+  }
+}
+
+// The actions beside the tabs: the power action that applies, Migrate and Console, "…", then
+// Help. The userscript folds Migrate, Console, Help and Edit tags into "…", which CSS cannot add
+// to, so they stay buttons here.
+#{$config-bar} .x-box-target > .x-btn {
+  @include button;
+  &:is(
+    .x-btn-disabled,
+    .x-hidden-display,
+    .x-hidden-offsets,
+    [style*="display: none"]
+  ) {
+    display: none !important;
+  }
+}
+#{$config-bar} .x-box-target > [id^="proxmoxHelpButton"] {
+  @include square(question);
+}
+
+// A guest's tags: a square button, as the userscript's "Edit tags" (the tree already shows them
+// as dots). Proxmox edits them in place, which here opens as a card under the button.
+$tags: "#{$config-bar} > .x-box-inner > .x-box-target > [id^='pveTagEditContainer']";
+$editing: ":has(.x-btn .fa-check):not(:has(.x-btn[aria-hidden='true'] .fa-check))";
+#{$tags} {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  width: auto !important;
+  height: 32px !important;
+  margin-right: 4px;
+  &:not(#{$editing}) > .x-box-inner > .x-box-target > [id^="pveTag"] {
+    display: none !important;
+  }
+  &#{$editing} {
+    position: absolute !important;
+    top: calc(100% - 4px) !important;
+    right: 24px;
+    left: auto !important;
+    z-index: 40;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 520px;
+    height: auto !important;
+    margin: 0;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--popover);
+    box-shadow: var(--ring), var(--float);
+  }
+  > .x-box-inner,
+  > .x-box-inner > .x-box-target {
+    display: contents !important;
+  }
+  > .x-box-inner > .x-box-target > * {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    margin: 0 !important;
+  }
+  > .x-box-inner
+    > .x-box-target
+    > :is(.x-hidden-display, .x-hidden-offsets, [style*="display: none"]) {
+    display: none !important;
+  }
+  // Each tag a chip of its colour, its name typed straight into it.
+  .pve-edit-tag {
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+    height: 28px !important;
+    padding: 0 6px 0 10px !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    font: 500 13px / 28px $sans !important;
+    > span {
+      min-width: 1ch;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 4px;
+      background: none !important;
+      color: inherit !important;
+      outline: none;
+    }
+    > span:focus {
+      box-shadow: 0 1.5px 0 currentColor;
+    }
+    > .action {
+      opacity: 0.7;
+      cursor: pointer;
+    }
+  }
+  // "No Tags": the edit button alone says there are none.
+  > .x-box-inner
+    > .x-box-target
+    > .x-component:not(
+      .x-btn,
+      .pve-tag-inline-button,
+      [id^="pveTag"],
+      .x-toolbar-separator
+    ) {
+    display: none !important;
+  }
+  .pve-tag-inline-button {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px;
+    background: var(--base);
+    box-shadow: var(--ring), var(--lift);
+    cursor: pointer;
+    transition: background-color 0.12s;
+    > i {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 14px;
+      height: 14px;
+      background: var(--text);
+      pointer-events: none;
+      @include glyph(tag, 14px);
+    }
+    &:hover {
+      background: var(--tint);
+    }
+  }
+  .x-btn {
+    @include square(x);
+  }
+  .x-btn:has(.fa-plus) {
+    @include square(plus);
+  }
+  .x-btn:has(.fa-check) {
+    @include square(check);
+  }
+}
+#{$config-bar}
+  .x-box-target
+  > .x-btn:has(.x-btn-arrow-right):not(
+    [id^="pveSplitButton"],
+    [id^="pveConsoleButton"]
+  ) {
+  @include square(dots-three);
+}
+
+// Remove on the hardware lists, which Ext labels by text alone: it comes before Edit on a VM and
+// after it on a container.
+$alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has(+ [id^="proxmoxAltTextButton"]), [id*="RessourceView"] [id^="proxmoxAltTextButton"] + [id^="proxmoxAltTextButton"], [id^="pvePoolMembers"] .x-btn + .x-btn, [id^="pveLxcNetworkView"] .x-btn + .x-btn:not(:last-of-type))';
+
+// The title row of a page: its name on the left, then its actions right to left.
+@mixin page-bar {
+  position: relative !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 72px !important;
+  box-sizing: border-box;
+  padding: 24px 0 16px !important;
+  display: flex !important;
+  flex-direction: row-reverse;
+  // A second bar that Ext keeps hidden, such as the task filters, stays hidden, untitled.
+  &[style*="display: none"] {
+    display: none !important;
+  }
+  & ~ .x-toolbar.x-docked-top::before {
+    content: none !important;
+  }
+  align-items: center;
+  gap: 8px;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  > .x-box-inner,
+  > .x-box-inner > .x-box-target {
+    display: contents !important;
+  }
+  > .x-box-scroller {
+    display: none !important;
+  }
+  .x-box-item {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    margin: 0 !important;
+    flex: none;
+  }
+  // On a narrow page the search gives way, so the title stays whole.
+  .x-form-type-text.x-box-item:not(.x-form-field-date) {
+    flex: 0 1 auto;
+    min-width: 120px;
+    .x-form-text-field-body,
+    .x-form-trigger-wrap {
+      min-width: 0 !important;
+    }
+  }
+  // When its actions still outgrow the page they take a line of their own, under the title. A
+  // second bar, with a row of filters or a name to copy, keeps its own layout.
+  @media (width < 1200px) {
+    &:not(:where(.x-toolbar.x-docked-top ~ .x-toolbar)) {
+      flex-wrap: wrap-reverse;
+      // A long table in a short window would squeeze both lines, title first.
+      flex-shrink: 0;
+      height: auto !important;
+      min-height: 72px;
+      .x-form-type-text.x-box-item:not(.x-form-field-date, .x-form-readonly) {
+        flex: 1 1 120px;
+        max-width: 200px;
+      }
+    }
+  }
+  .x-btn {
+    @include button;
+  }
+  .x-btn:has(.fa-trash-o, .fa-trash, .fa-minus-circle) .x-btn-inner,
+  .x-btn:is([id^="proxmoxStdRemoveButton"]) .x-btn-inner,
+  #{$alt-remove} .x-btn-inner {
+    color: var(--text-danger) !important;
+  }
+  .x-btn .x-btn-icon-el,
+  [id^="pvePendingRevertButton"] {
+    display: none !important;
+  }
+  .x-btn:has(.x-btn-icon-el) {
+    padding-left: 12px !important;
+  }
+  .x-toolbar-separator,
+  .x-toolbar-spacer,
+  .x-component.x-box-item:not(.x-btn, .x-form-item, .x-container) {
+    display: none;
+  }
+  // The title, and "…" for what the userscript tucks away.
+  &::before {
+    order: 100;
+    margin-right: auto;
+    color: var(--text);
+    font: 600 16px / 24px $sans;
+    white-space: nowrap;
+  }
+  &:has([id^="pvePendingRevertButton"])::after {
+    content: "";
+    order: 98;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background:
+      var(--dots) center / 14px no-repeat,
+      var(--base);
+    box-shadow: var(--ring), var(--lift);
+  }
+  // Actions in the userscript's order: Add at the right, Remove just before it, the rest before
+  // that. The row runs right to left, so a lower order sits further right.
+  > .x-box-inner > .x-box-target {
+    > .x-btn:first-child {
+      order: -20;
+    }
+    > :is([id^="proxmoxStdRemoveButton"], #{$alt-remove}) {
+      order: -10;
+    }
+  }
+}
+#{$pagebar} {
+  @include page-bar;
+}
+// A page of two tables side by side with no title row of its own (IP sets, security groups):
+// each table gets a title row like a page's, the first table two fifths of the width.
+$split: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-panel-body.x-border-layout-ct:first-child";
+#{$split} {
+  position: absolute !important;
+  inset: 0;
+  width: auto !important;
+  height: auto !important;
+  display: flex !important;
+  gap: 20px;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  > .x-splitter {
+    display: none !important;
+  }
+  > .x-border-item {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    flex: 3 1 0;
+    min-width: 0;
+    width: auto !important;
+    height: 100% !important;
+    background: none !important;
+  }
+  // A region's own title bar (VNets, Realm Sync Jobs) gives way to the title row.
+  > .x-border-item > .x-panel-header {
+    display: none !important;
+  }
+  // The list (IP sets, security groups, VNets) comes first, whichever region Proxmox gives it.
+  > .x-border-item:is(
+      [id*="List-"],
+      [id^="pveSDNVnetView"],
+      [id^="pveSDNPrefixListView"],
+      [id^="pveSDNFirewallVnetView"],
+      [id^="pveSDNZoneContentView"],
+      [id^="pveSDNZoneBridgeView"]
+    ) {
+    order: -1;
+    flex: 2 1 0;
+  }
+  > .x-border-item > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    @include page-bar;
+    // The bar names its table in a label first ("IPSet:"), which the title replaces; the
+    // button after it, Create or Add, goes at the right.
+    .x-toolbar-text {
+      display: none !important;
+    }
+    > .x-box-inner > .x-box-target > .x-toolbar-text + .x-btn {
+      order: -20;
+    }
+  }
+}
+// Realms stack their sync jobs under them, and notifications their matchers under their targets,
+// as the userscript's, each at its own height.
+#{$split}:has(> :is([id^="pveAuthView"], [id^="pmxNotificationEndpointView"])) {
+  flex-direction: column;
+  gap: 32px;
+  overflow: auto !important;
+  // Room for the cards' edges, which the scrolling box would cut.
+  box-sizing: content-box !important;
+  margin: 0 -2px;
+  padding: 0 2px;
+  > .x-border-item {
+    flex: none;
+    height: auto !important;
+    // Ext's boxes fill the region's height; here the table's rows set it.
+    > .x-panel-bodyWrap {
+      position: relative !important;
+      display: flex;
+      flex-direction: column;
+      height: auto !important;
+      > * {
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+      }
+      > .x-panel-body,
+      > .x-panel-body > .x-grid-view {
+        flex: none !important;
+        height: auto !important;
+      }
+    }
+  }
+}
+// HA fencing has no bar either: the title sits where a bar's would, over its card.
+#{$cards} > [id^="pveFencingView"] {
+  > .x-panel-bodyWrap {
+    top: 72px !important;
+  }
+  &::before {
+    content: "Fencing";
+    position: absolute;
+    left: 0;
+    top: 24px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    color: var(--text);
+    font: 600 16px / 24px $sans;
+  }
+}
+// SDN's firewall: its VNets have no bar to carry a title, so the page's top row does; the rules
+// beside them wait, greyed, for a VNet, where the userscript shows a card that says so.
+$sdn-fw: "#{$split}:has(> [id^='pveSDNFirewallVnetView'])";
+#{$sdn-fw} {
+  box-sizing: border-box;
+  padding-top: 72px;
+  &::before {
+    content: "VNets";
+    position: absolute;
+    left: 0;
+    top: 24px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    color: var(--text);
+    font: 600 16px / 24px $sans;
+  }
+  > [id^="tabpanel-"].x-item-disabled {
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    height: auto !important;
+    padding: 65px 41px;
+    border-radius: 12px;
+    background: var(--base) !important;
+    box-shadow: inset 0 0 0 1px var(--fill);
+    &::before {
+      content: "";
+      width: 40px;
+      height: 40px;
+      background: var(--inactive);
+      -webkit-mask: var(--i-shield) center / contain no-repeat;
+      mask: var(--i-shield) center / contain no-repeat;
+    }
+    > .x-mask,
+    > .x-panel-bodyWrap > * {
+      display: none !important;
+    }
+    > .x-panel-bodyWrap {
+      position: static !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: auto !important;
+      height: auto !important;
+      text-align: center;
+      &::before {
+        content: "No VNet selected";
+        color: var(--text);
+        font: 600 20px / 28px $sans;
+      }
+      &::after {
+        content: "Select a VNet to see its rules.";
+        color: var(--subtle);
+        font: 400 14px / 21px $sans;
+      }
+    }
+  }
+}
+// A picked VNet's rules: the tabs on the title row, the rules at the region's width.
+#{$sdn-fw} > .x-panel[id^="tabpanel-"]:not(.x-item-disabled) {
+  margin-top: -48px !important; // over Ext's own margin, set on the element
+  height: calc(100% + 48px) !important;
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > *,
+  > .x-panel-bodyWrap > .x-panel-body > .x-tabpanel-child,
+  > .x-panel-bodyWrap > .x-panel-body > * > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > .x-panel-body > * > .x-panel-bodyWrap > * {
+    width: 100% !important;
+  }
+}
+// A picked VNet's rules and options, in tabs beside the list: title rows like a page's, the
+// rules' own count, and the page's background behind the tabs.
+$sdn-tab: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *";
+$sdn-rules: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > [id^='pveFirewallRules']";
+#{$sdn-fw} > .x-panel[id^="tabpanel-"]:not(.x-item-disabled) {
+  &,
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > .x-panel-body,
+  > .x-panel-bodyWrap > .x-tab-bar,
+  > .x-panel-bodyWrap > .x-tab-bar > .x-tab-bar-body {
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+  // The line around the tabs: Ext's boxes are only as tall as they are.
+  > .x-panel-bodyWrap > .x-tab-bar :is(.x-tab-bar-body, .x-box-inner) {
+    overflow: visible !important;
+    left: 0 !important;
+    padding: 0 !important;
+  }
+}
+#{$sdn-tab} {
+  background: transparent !important;
+  > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    @include page-bar;
+  }
+}
+#{$sdn-tab}[id^="pveFirewallOptions"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top::before {
+  content: "Options";
+}
+// A count after the title. The rows come after the title in the page, and the view that holds
+// them scrolls and clips, so a counter cannot reach the title: the page instead learns its row
+// count from which row is last, and the title bar shows it. A digit at a time, tens then ones,
+// so 99 counts take 19 checks. `$skip` leaves out rows that do not count, as "Now" in Snapshots.
+@mixin count($skip: 0) {
+  --tens: "";
+  --ones: "0";
+  @for $n from 0 through 9 {
+    &:has(.x-grid-item:nth-child(10n + #{($n + $skip) % 10}):last-child) {
+      --ones: "#{$n}";
+    }
+  }
+  @for $n from 1 through 9 {
+    $from: $n * 10 + $skip;
+    &:has(
+      .x-grid-item:nth-child(n + #{$from}):nth-child(
+          -n + #{$from + 9}
+        ):last-child
+    ) {
+      --tens: "#{$n}";
+    }
+  }
+}
+// On a page narrower than this the actions go under the title together, not the last one alone.
+@mixin title-line($width) {
+  @media (width < $width) {
+    gap: 4px 8px;
+    &::after {
+      content: "";
+      order: 98;
+      flex: 0 0 100%;
+    }
+  }
+}
+#{$sdn-rules} {
+  @include count;
+  > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    &::before {
+      content: "Rules";
+      margin-right: 0;
+    }
+    > .x-box-inner::before {
+      content: var(--tens) var(--ones);
+      order: 99;
+      margin-right: auto;
+      color: var(--subtle);
+      font: 400 14px / 21px $sans;
+    }
+    @include title-line(1080px);
+  }
+}
+$split-titles: (
+  "pveIPSetList": "IP sets",
+  "pveIPSetGrid": "Entries",
+  "pveSecurityGroupList": "Security groups",
+  "pveFirewallRules": "Rules",
+  "pveSDNVnetView": "VNets",
+  "pveSDNSubnetView": "Subnets",
+  "pveAuthView": "Realms",
+  "pveRealmSyncJobView": "Realm sync jobs",
+  "pmxNotificationEndpointView": "Notification targets",
+  "pmxNotificationMatcherView": "Notification matchers",
+  "pveSDNPrefixListView": "Prefix lists",
+  "pveSDNPrefixListEntriesView": "Entries",
+  "pveSDNVnetACLView": "VNet permissions",
+);
+@each $id, $title in $split-titles {
+  #{$split}
+    > [id^="#{$id}"]
+    > .x-panel-bodyWrap
+    > .x-toolbar.x-docked-top::before {
+    content: "#{$title}";
+  }
+}
+
+// A zone's lists have no bar of their own, so the title row is drawn over the header.
+@each $id,
+  $title
+    in (
+      "pveSDNZoneContentView": "VNets",
+      "pveSDNZoneBridgeView": "Bridges",
+      "pveSDNZoneBridgePortsPanel": "Bridge ports"
+    )
+{
+  #{$split} > [id^="#{$id}"] > .x-panel-bodyWrap::before {
+    content: "#{$title}";
+    flex: none;
+    box-sizing: border-box;
+    height: 72px;
+    padding: 24px 0 16px;
+    color: var(--text);
+    font: 600 16px / 32px $sans;
+  }
+}
+// The monitor of a VM: its output fills the page as the log's card does, the prompt under it,
+// where Ext's regions would stand side by side.
+#{$split}:has(> .x-panel + .x-form-type-text):is([id^="pveQemuMonitor"]) {
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 72px 0 24px;
+  &::before {
+    content: "Monitor";
+    position: absolute;
+    left: 0;
+    top: 24px;
+    color: var(--text);
+    font: 600 16px / 32px $sans;
+  }
+  > .x-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto !important;
+    > .x-panel-bodyWrap,
+    > .x-panel-bodyWrap > .x-panel-body {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    > .x-panel-bodyWrap > .x-panel-body {
+      box-sizing: border-box;
+      padding: 16px 20px;
+      border: 0 !important;
+      border-radius: 8px;
+      background: var(--base) !important;
+      box-shadow: var(--ring), var(--lift);
+      overflow: auto !important;
+    }
+    pre {
+      margin: 0;
+      color: var(--text);
+      font: 13px / 24px $mono;
+      white-space: pre-wrap;
+    }
+  }
+  > .x-field {
+    flex: none;
+    height: 32px !important;
+    > .x-form-item-body {
+      width: 100% !important;
+      max-width: none !important;
+      height: 32px !important;
+      min-height: 0;
+    }
+  }
+}
+
+// Backups in a storage: the filter, then Restore, Edit notes and Remove at the right, as the
+// userscript has them; what it tucks under "…" stays to the left of the filter.
+#{$cards}
+  > [id^="pveStorageBackupView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  > .x-box-inner > .x-box-target {
+    // Remove keeps the page bar's -10, the furthest right.
+    > .x-btn:nth-child(3) {
+      order: -8;
+    }
+    > .x-btn:first-child {
+      order: -6;
+    }
+    > [id^="pveRecordSearchField"] {
+      order: -4;
+    }
+  }
+}
+// A page's filter field leads with a magnifying glass, as the userscript's does, without the
+// "Search:" label before it.
+#{$pagebar} .x-toolbar-text:has(~ [id^="pveRecordSearchField"]),
+#{$cards} > [id^="pveResourceGrid"] .x-toolbar-text {
+  display: none;
+}
+#{$pagebar} [id^="pveRecordSearchField"],
+#{$cards}
+  > [id^="pveResourceGrid"]
+  > .x-panel-bodyWrap
+  > .x-toolbar
+  [id^="textfield"] {
+  .x-form-text-wrap {
+    position: relative;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: calc(50% - 7px);
+      width: 14px;
+      height: 14px;
+      background: var(--subtle);
+      pointer-events: none;
+      @include glyph(magnifying-glass, 14px);
+    }
+  }
+  input {
+    padding-left: 32px !important;
+  }
+}
+
+// Firewall rules: Copy, Edit, Remove, Insert security group, Add.
+:is(#{$cards} > [id^="pveFirewallRules"], #{$sdn-rules})
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  > .x-box-inner > .x-box-target {
+    > :nth-child(2) {
+      order: 1;
+    }
+    > :nth-child(3) {
+      order: -15;
+    }
+  }
+}
+// Network: Revert first, Apply configuration last, after Create.
+#{$cards}
+  > [id^="proxmoxNodeNetworkView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target {
+  > :nth-child(3) {
+    order: 1;
+  }
+  > :nth-child(7) {
+    order: -30;
+  }
+}
+// Permissions: Remove, a plain button there, reads red.
+:is(#{$cards} > [id^="pveACLView"], #{$split} > [id^="pveSDNVnetACLView"])
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target
+  > :nth-child(2)
+  .x-btn-inner {
+  color: var(--text-danger) !important;
+}
+// Snapshots: Remove sits just before Take snapshot.
+#{$cards}
+  > [id^="pveGuestSnapshotTree"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target
+  > :nth-child(6) {
+  order: -10;
+  .x-btn-inner {
+    color: var(--text-danger) !important;
+  }
+}
+
+// Disks: Reload first and Wipe last, in red.
+#{$cards}
+  > [id^="pmxDiskList"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target {
+  > .x-btn:first-child {
+    order: 1;
+  }
+  > :nth-child(3) {
+    order: -1;
+  }
+  > :nth-child(5) {
+    order: -10;
+    .x-btn-inner {
+      color: var(--text-danger) !important;
+    }
+  }
+}
+
+// Tables fill the page as cards whose height follows their rows.
+#{$grid} > .x-panel-bodyWrap {
+  position: absolute !important;
+  inset: 0;
+  display: flex !important;
+  flex-direction: column;
+  > .x-grid-header-ct {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+    flex: none;
+  }
+  > .x-panel-body {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 0 !important;
+    border-radius: 8px;
+    background: var(--base) !important;
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    overflow: hidden;
+  }
+  > .x-panel-body > :is(.x-grid-view, .x-tree-view) {
+    position: relative !important;
+    width: auto !important;
+    height: auto !important;
+    flex: 0 1 auto;
+    min-height: 0;
+    background: none;
+  }
+}
+#{$grid} .x-grid-item-container {
+  width: 100% !important;
+  &::after {
+    content: none !important;
+  }
+}
+#{$grid} .x-grid-item {
+  width: 100% !important;
+  border: 0 !important;
+  background: none;
+  td:last-child {
+    width: auto !important;
+  }
+}
+// Hover and selection mark the whole row, as in the userscript's tables.
+#{$grid} .x-grid-item-over {
+  background: var(--row-over);
+}
+#{$grid} .x-grid-item-selected {
+  background: var(--row-on);
+}
+#{$grid} .x-grid-cell-inner {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 9px 12px !important;
+  color: var(--text);
+  font: 400 14px / 21px $sans;
+}
+#{$grid} .x-grid-cell:first-child > .x-grid-cell-inner {
+  padding-left: 20px !important;
+}
+#{$grid} .x-grid-cell:last-child > .x-grid-cell-inner {
+  padding-right: 20px !important;
+}
+
+// Two-column settings tables: a 256px name column, the value dimmed.
+#{$grid}.x-grid-header-hidden {
+  .x-grid-cell:first-child {
+    width: 256px !important;
+    .x-grid-cell-inner {
+      font-weight: 500;
+    }
+  }
+  .x-grid-cell:not(:first-child) > .x-grid-cell-inner {
+    color: var(--subtle);
+  }
+}
+
+// The hardware list: an icon before each name.
+$hw-grid: '#{$grid}:is([id^="PVE-qemu-HardwareView"], [id^="pveLxcRessourceView"], [id^="PVE-lxc-RessourceView"])';
+#{$hw-grid} {
+  .x-grid-cell:first-child {
+    position: relative;
+    padding: 0 !important;
+    background: none !important;
+    filter: none !important;
+    &::before {
+      content: "";
+      position: absolute;
+      left: 20px;
+      top: 12px;
+      width: 16px;
+      height: 16px;
+      background: var(--subtle);
+      @include glyph(gear-six);
+    }
+    .x-grid-cell-inner {
+      padding-left: 44px !important;
+    }
+    .pve-grid-fa,
+    .fa {
+      display: none !important;
+    }
+  }
+}
+$hardware: (
+  "pve-itype-icon-memory": database,
+  "pve-itype-icon-cpu": gear-six,
+  "fa-microchip": cube,
+  "fa-desktop": desktop,
+  "fa-cogs": gear-six,
+  "fa-database": hard-drives,
+  "fa-hdd-o": hard-drive,
+  "fa-exchange": arrows-left-right,
+  "fa-cdrom": hard-drive,
+  "fa-usb": usb,
+  "fa-volume-up": speaker-high,
+  "fa-cloud": cloud,
+  "fa-terminal": terminal-window,
+);
+@each $class, $icon in $hardware {
+  #{$hw-grid}
+    .x-grid-cell:first-child:is(.#{$class}, :has(.#{$class}))::before {
+    -webkit-mask-image: var(--i-#{$icon});
+    mask-image: var(--i-#{$icon});
+  }
+}
+
+// Titles, by page, and which of them count their rows after the title.
+$titles: (
+  "PVE-qemu-HardwareView": "Hardware",
+  "PVE-qemu-Options": "Options",
+  "PVE-lxc-Options": "Options",
+  "pveLxcRessourceView": "Resources",
+  "PVE-qemu-CloudInit": "Cloud-Init",
+  "pveGuestSnapshotTree": "Snapshots",
+  "pveBackupView": "Backups",
+  "pveDcOptionView": "Options",
+  "pveStorageView": "Storage",
+  "proxmoxNodeServiceView": "Services",
+  "pveDcBackupView": "Backup jobs",
+  "pveUserView": "Users",
+  "pveACLView": "Permissions",
+  "pveFirewallRules": "Rules",
+  "proxmoxNodeNetworkView": "Network",
+  "proxmoxNodeAPT": "Available updates",
+  "proxmoxNodeTasks": "Task history",
+  "pveHAStatus": "High availability",
+  "proxmoxJournalView": "System log",
+  "pmxDiskList": "Disks",
+  "pveLVMList": "LVM",
+  "pveLVMThinList": "LVM-Thin",
+  "pveDirectoryList": "Directory",
+  "pveZFSList": "ZFS",
+  "pmxNotesView": "Notes",
+  "pveReplicaView": "Replication",
+  "pveTokenView": "API tokens",
+  "pmxTfaView": "Two factor",
+  "pveGroupView": "Groups",
+  "pvePoolView": "Pools",
+  "pveRoleView": "Roles",
+  "pveMetricServerView": "Metric servers",
+  "proxmoxNodeDNSView": "DNS",
+  "proxmoxNodeHostsView": "Hosts",
+  "proxmoxNodeTimeView": "Time",
+  "pveNodeSubscription": "Subscription",
+  "proxmoxNodeOptionsView": "Options",
+  "pveCiPanel": "Cloud-Init",
+  "pveLxcNetworkView": "Network",
+  "pveLxcDNS": "DNS",
+  "pveLxcOptions": "Options",
+  "pveStorageBackupView": "Backups",
+  "pveStorageTemplateView": "CT templates",
+  "pveResourceGrid": "All resources",
+  "pvePoolMembers": "Members",
+  "pveCPUTypeView": "Custom CPU models",
+  "pveDcDirMapView": "Directory mappings",
+  "pveSDNZoneView": "Zones",
+  "pveSDNFabricView": "Fabrics",
+  "pveDhcpTree": "IPAM",
+  "pveSDNRouteMaps": "Route maps",
+  "pveDcSAN": "SAN",
+  "pveFirewallOptions": "Options",
+  "pveFirewallAliases": "Aliases",
+  "proxmoxAccessLogView": "Access log",
+  "proxmoxNodeAPTHistory": "History",
+  "pveSANLunList": "SAN",
+  "pveISCSITargetTree": "iSCSI",
+  "pveNVMeOFControllerList": "NVMe over fabrics",
+);
+#{$cards}
+  > [id^="proxmoxNodeAPT-"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  @include title-line(1120px);
+}
+$counted: (
+  "pveBackupView",
+  "pveStorageBackupView",
+  "pveStorageImageView",
+  "pveStorageView",
+  "pveDcBackupView",
+  "pveUserView",
+  "pveFirewallRules",
+  "proxmoxNodeNetworkView",
+  "proxmoxNodeAPT",
+  "pveResourceGrid"
+);
+@each $id, $title in $titles {
+  #{$cards}
+    > [id^="#{$id}"]
+    > .x-panel-bodyWrap
+    > .x-toolbar.x-docked-top::before {
+    content: "#{$title}";
+  }
+}
+// A guest's firewall pages say whose rules and options they are, as the userscript has them.
+$guest-cards: "#content > :is([id^='PVE-qemu-Config'], [id^='pveLXCConfig']) > .x-panel-bodyWrap > .x-panel-body";
+@each $id,
+  $title
+    in (
+      "pveFirewallRules": "Firewall rules",
+      "pveFirewallOptions": "Firewall options"
+    )
+{
+  #{$guest-cards}
+    > [id^="#{$id}"]
+    > .x-panel-bodyWrap
+    > .x-toolbar.x-docked-top::before {
+    content: "#{$title}";
+  }
+}
+// A storage's content pages share their views, so the icon of the open tab picks the title.
+$by-tab: (
+  "pveStorageImageView": (
+    ".fa-hdd-o:not(.lxc)": "VM disks",
+    ".fa-hdd-o.lxc": "CT volumes",
+  ),
+  "pveStorageContentView": (
+    ".pve-itype-treelist-item-icon-cdrom": "ISO images",
+    ".fa-file-code-o": "Snippets",
+    ".fa-cloud-download": "Import",
+    ".fa-desktop": "Virtual guests",
+  ),
+);
+@each $id, $tabs in $by-tab {
+  @each $icon, $title in $tabs {
+    #{$config}
+      > .x-panel-bodyWrap
+      > .x-toolbar.x-docked-left:has(
+        .x-treelist-item-selected
+          > .x-treelist-row
+          .x-treelist-item-icon#{$icon}
+      )
+      ~ .x-panel-body
+      > [id^="#{$id}"]
+      > .x-panel-bodyWrap
+      > .x-toolbar.x-docked-top::before {
+      content: "#{$title}";
+    }
+  }
+}
+
+// Notes sit right under the title, as tables do; with nothing written, the userscript's
+// one-line card in place of a blank page.
+#{$cards} > [id^="pmxNotesView"] > .x-panel-bodyWrap {
+  position: absolute !important;
+  inset: 0;
+  display: flex !important;
+  flex-direction: column;
+  > .x-panel-body {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+#{$cards}
+  > [id^="pmxNotesView"]
+  > .x-panel-bodyWrap
+  > .x-panel-body:has(.pmx-md:empty) {
+  .x-autocontainer-innerCt {
+    padding: 0 !important;
+  }
+  .pmx-md:empty::before {
+    content: "No notes yet.";
+    display: block;
+    padding: 16px 20px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--subtle);
+    font: 400 14px / 22px $sans;
+  }
+}
+
+@each $id in list.append($counted, "pveGuestSnapshotTree") {
+  #{$cards} > [id^="#{$id}"] {
+    @include count(if(sass($id == "pveGuestSnapshotTree"): 1; else: 0));
+  }
+  #{$cards} > [id^="#{$id}"] > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    > .x-box-inner::before {
+      content: var(--tens) var(--ones);
+      order: 99;
+      margin-right: auto;
+      color: var(--subtle);
+      font: 400 14px / 21px $sans;
+    }
+    &::before {
+      margin-right: 0;
+    }
+  }
+}
+
+// Services, Task history and High availability keep the stock order: the title, then the
+// actions left to right.
+#{$cards}
+  > :is(
+    [id^="proxmoxNodeServiceView"],
+    [id^="proxmoxNodeTasks"],
+    [id^="pveHAStatus"]
+  )
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  flex-direction: row;
+  &::before {
+    order: -40;
+  }
+  [id^="checkbox"] {
+    order: -30;
+  }
+}
+// Task history's filters, as the userscript lays them out: one row of six equal fields, each
+// with its label above it and no colon, and the table pushed down under them.
+#{$cards}
+  > :is([id^="proxmoxNodeTasks"], [id^="proxmoxAccessLogView"])
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  ~ .x-toolbar.x-docked-top {
+  height: auto !important;
+  padding: 0 0 16px !important;
+  align-items: flex-start;
+  gap: 16px;
+  .x-box-target > .x-container,
+  .x-box-target > .x-container :is(.x-box-inner, .x-box-target) {
+    display: contents !important;
+  }
+  .x-box-target > .x-container .x-field {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    display: flex !important;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    width: auto !important;
+    padding: 0 !important;
+    // A date box is at least 170px to Proxmox, more than a narrow page has for each.
+    .x-form-text-field-body {
+      min-width: 0 !important;
+    }
+    > .x-form-item-body {
+      display: block !important;
+      align-self: stretch;
+      width: auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .x-form-trigger-wrap {
+      width: 100% !important;
+    }
+  }
+  .x-form-item-label {
+    display: block !important;
+    width: auto !important;
+    padding: 0 !important;
+    color: var(--text);
+    @include type(14px, 500, 21px);
+  }
+  .x-form-item-label-inner {
+    width: auto !important;
+  }
+  .x-form-item-label-text {
+    font-family: "Blank Colon", $sans;
+  }
+}
+
+// The access log's have the user and "Exact match" in one field, which takes more of the row.
+#{$cards}
+  > [id^="proxmoxAccessLogView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  ~ .x-toolbar.x-docked-top {
+  flex-direction: row;
+  .x-box-target > .x-container .x-field[style*="display: none"] {
+    display: none !important;
+  }
+  .x-form-text-field-body {
+    min-width: 0;
+  }
+  // The time span: two dates with their times, then Update on the fields' own line.
+  &:has(> .x-box-inner > .x-box-target > [id^="proxmoxDateTimeField"]) {
+    align-items: flex-end;
+    .x-form-fieldcontainer {
+      flex: 0 1 300px !important;
+      .x-form-item-label-text {
+        font-size: 0;
+        &::before {
+          content: "Since";
+          @include type(14px, 500, 21px);
+        }
+      }
+      & ~ .x-form-fieldcontainer .x-form-item-label-text::before {
+        content: "Until";
+      }
+      .x-form-item-body .x-field {
+        flex: 1 1 0;
+      }
+      .x-form-item-body .x-form-field-date {
+        flex-grow: 2;
+      }
+    }
+  }
+  .x-form-fieldcontainer.x-form-item {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    display: flex !important;
+    flex: 1.8 1 0;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    width: auto !important;
+    > .x-form-item-body {
+      display: flex !important;
+      align-items: center;
+      gap: 12px;
+      width: 100% !important;
+      max-width: none !important;
+      > [id$="-containerEl"] {
+        display: contents;
+      }
+      .x-field > .x-form-item-label {
+        display: none !important;
+      }
+      .x-form-type-checkbox {
+        flex: none;
+      }
+    }
+  }
+}
+// The updates' history: search and Reload on the title row, the filters on a row under it, and
+// the runs beside what one of them changed.
+#{$cards} > [id^="proxmoxNodeAPTHistory"] > .x-panel-bodyWrap {
+  position: absolute !important;
+  inset: 0;
+  display: flex !important;
+  flex-direction: column;
+  > .x-toolbar.x-docked-top {
+    flex: none;
+    flex-flow: row wrap;
+    height: auto !important;
+    &::before {
+      order: -2;
+      margin-right: 0;
+    }
+    > .x-box-inner::before {
+      order: -1;
+    }
+    &::after {
+      content: "";
+      order: 3;
+      width: 100%;
+    }
+    > .x-box-inner > .x-box-target {
+      > .x-btn:first-child {
+        order: 2;
+      }
+      > .x-segmented-button {
+        order: 4;
+      }
+      > .x-segmented-button ~ * {
+        order: 5;
+      }
+      > .x-form-type-text:last-child {
+        order: 1;
+      }
+    }
+    .x-form-field-date {
+      display: flex !important;
+      flex: none;
+      align-items: center;
+      gap: 8px;
+      width: auto !important;
+      padding-left: 8px;
+      .x-form-text-field-body {
+        min-width: 128px !important;
+      }
+      > .x-form-item-label {
+        width: auto !important;
+        padding: 0 !important;
+        color: var(--subtle);
+        font: 400 14px / 32px $sans;
+        .x-form-item-label-inner {
+          width: auto !important;
+          padding: 0 !important;
+        }
+        .x-form-item-label-text {
+          font: inherit;
+          font-family: "Blank Colon", $sans;
+        }
+      }
+    }
+  }
+  > .x-panel-body {
+    flex: 1 1 0;
+    display: flex;
+    gap: 20px;
+    min-height: 0;
+    height: auto !important;
+    > .x-splitter {
+      display: none !important;
+    }
+    > .x-panel {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      flex: 1 1 0;
+      min-width: 0;
+      width: auto !important;
+      height: 100% !important;
+    }
+    // The details, a card that says to pick a run until one is picked.
+    > .x-grid:not(:has(.x-grid-item-selected)) ~ .x-panel {
+      height: 253px !important;
+      max-height: 253px;
+      > .x-panel-bodyWrap,
+      > .x-panel-bodyWrap > .x-panel-body {
+        width: 100% !important;
+        height: 100% !important;
+      }
+      > .x-panel-bodyWrap > .x-panel-body {
+        box-sizing: border-box;
+        border: 0 !important;
+        border-radius: 8px;
+        background: var(--base) !important;
+        box-shadow: var(--ring-fill);
+      }
+      .x-box-inner,
+      .x-box-target,
+      .x-grid-empty {
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        background: none;
+      }
+      .x-grid-empty {
+        display: grid;
+        place-items: center;
+        color: var(--subtle);
+        font: 400 14px / 21px $sans;
+      }
+    }
+  }
+}
+// A picked run, as the userscript draws it: what changed as a title, how it went and when, the
+// command in a box, then the tabs with the packages' buttons at their right.
+$run: "#{$cards} > [id^='proxmoxNodeAPTHistory'] > .x-panel-bodyWrap > .x-panel-body > .x-grid:has(.x-grid-item-selected) ~ .x-panel > .x-panel-bodyWrap";
+#{$cards}
+  > [id^="proxmoxNodeAPTHistory"]
+  > .x-panel-bodyWrap
+  > .x-panel-body
+  > .x-panel:not(.x-grid) {
+  background: none !important;
+  overflow: visible !important;
+}
+#{$run},
+#{$run} > .x-panel-body,
+#{$run} > .x-panel-body > .x-box-inner,
+#{$run} > .x-panel-body > .x-box-inner > .x-box-target,
+#{$run} .x-panel,
+#{$run} .x-panel > .x-panel-bodyWrap {
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+}
+#{$run} {
+  .x-panel.x-hidden-offsets,
+  .x-panel[style*="display: none"] {
+    display: none !important;
+  }
+  .pmx-apt-history-summary {
+    position: relative !important;
+    inset: auto !important;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 0 20px !important;
+    > div {
+      white-space: normal;
+    }
+    > div:last-child {
+      order: -1;
+      color: var(--text);
+      @include type(16px, 600, 24px);
+    }
+    > .pmx-apt-history-status {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      color: var(--subtle);
+      font-variant-numeric: tabular-nums;
+      @include type(14px, 400, 21px);
+      > span {
+        flex: none;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      > span > .fa-check {
+        margin-right: 4px;
+      }
+      > .pmx-apt-history-time,
+      > .pmx-apt-history-duration {
+        order: 1;
+        &::before {
+          content: "·";
+          margin-right: 8px;
+        }
+        .fa {
+          display: none;
+        }
+      }
+    }
+    > .pmx-apt-history-command {
+      display: flex;
+      align-items: flex-start;
+      margin-top: 16px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--base);
+      box-shadow: var(--ring);
+      > .fa-terminal {
+        display: none;
+      }
+      .pmx-apt-history-command-text {
+        flex: 1;
+        min-width: 0;
+        color: var(--text);
+        font: 13px / 20px $mono;
+      }
+    }
+  }
+  .x-tab-bar {
+    position: relative !important;
+    inset: auto !important;
+    flex: none;
+    width: 100% !important;
+    height: 44px !important;
+    background: none !important;
+    .x-tab-bar-body {
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+    }
+    :is(.x-tab-bar-body, .x-box-inner) {
+      left: 0 !important;
+      overflow: visible !important;
+      width: 100% !important;
+      height: 32px !important;
+    }
+    .x-tab-bar-strip {
+      display: none;
+    }
+  }
+  .x-panel > .x-panel-bodyWrap > .x-panel-body {
+    position: relative !important;
+    inset: auto !important;
+    flex: 1 1 0;
+    width: 100% !important;
+    min-height: 0;
+    border: 0 !important;
+    background: none !important;
+    overflow: visible !important;
+  }
+  .x-grid > .x-panel-bodyWrap > .x-panel-body {
+    flex: 0 1 auto;
+    height: auto !important;
+    overflow: auto !important;
+  }
+  // The changelogs and the log, each a card that scrolls.
+  .x-tabpanel-child:not(.x-grid) > .x-panel-bodyWrap > .x-panel-body {
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--base) !important;
+    box-shadow: var(--ring);
+    color: var(--text);
+    overflow: auto !important;
+    &.pmx-termlog {
+      font: 13px / 20px $mono;
+    }
+  }
+  // A grid starts a pixel lower than the other two.
+  .x-grid > .x-panel-bodyWrap > .x-toolbar.x-docked-top.x-toolbar {
+    top: -45px !important;
+  }
+  .x-tabpanel-child > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    position: absolute !important;
+    top: -44px !important;
+    right: 0;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    left: auto !important;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 !important;
+    .x-box-inner,
+    .x-box-target {
+      position: static !important;
+      display: flex !important;
+      gap: 8px;
+      overflow: visible !important;
+      width: auto !important;
+      height: 32px !important;
+    }
+    .x-btn {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      height: 32px !important;
+      margin: 0 !important;
+      padding: 0 12px !important;
+      .x-btn-icon-el {
+        display: none;
+      }
+      .x-btn-inner {
+        @include type(14px, 500, 21px);
+      }
+    }
+  }
+}
+// Half a narrow page is too little for these lists: they go above what they open. A zone's
+// VNets have an error to show, so they need more.
+@mixin stacked {
+  flex-direction: column;
+  > .x-panel {
+    flex: 1 1 0 !important;
+    height: auto !important;
+    min-height: 0;
+  }
+  > .x-panel:is([id^="pveSDNZoneContentView"], .x-grid:first-child) {
+    flex: none !important;
+    max-height: 45%;
+    > .x-panel-bodyWrap {
+      position: relative !important;
+      display: flex;
+      flex-direction: column;
+      height: auto !important;
+      max-height: 100%;
+      > * {
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        flex: none;
+      }
+      > .x-panel-body {
+        flex: 0 1 auto;
+        height: auto !important;
+        min-height: 0;
+      }
+    }
+  }
+}
+@media (width < 1330px) {
+  #{$split}:has(> [id^="pveSDNZoneContentView"]) {
+    @include stacked;
+  }
+}
+@media (width < 1200px) {
+  #{$cards}
+    > [id^="proxmoxNodeAPTHistory"]
+    > .x-panel-bodyWrap
+    > .x-panel-body {
+    @include stacked;
+  }
+}
+// What a node calls itself to its SAN, under the title: the name, then its copy button.
+#{$cards}
+  > :is([id^="pveISCSITargetTree"], [id^="pveNVMeOFControllerList"])
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  .x-form-readonly {
+    height: 24px !important;
+    .x-form-item-label {
+      display: block !important;
+      width: auto !important;
+      padding: 0 16px 0 0 !important;
+      color: var(--subtle);
+      @include type(14px, 400, 24px);
+    }
+    .x-form-item-label-inner {
+      width: auto !important;
+      padding: 0 !important;
+    }
+    .x-form-item-label-text {
+      font-family: "Blank Colon", $sans;
+    }
+    .x-form-display-field {
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      @include type(14px, 400, 24px);
+    }
+  }
+  .x-form-readonly + .x-btn {
+    display: flex;
+    justify-content: center;
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    .x-btn-icon-el {
+      display: block !important;
+    }
+    .x-btn-inner {
+      display: none;
+    }
+    &.x-btn-over {
+      background: var(--tint) !important;
+    }
+  }
+}
+#{$cards} > [id^="pveNVMeOFControllerList"] > .x-panel-bodyWrap {
+  > .x-toolbar.x-docked-top ~ .x-toolbar.x-docked-top {
+    flex-direction: row;
+    height: 40px !important;
+    padding: 0 0 16px !important;
+  }
+}
+#{$cards}
+  > [id^="pveISCSITargetTree"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  flex-flow: row wrap;
+  height: 112px !important;
+  &::before {
+    order: -1;
+  }
+  &::after {
+    content: "";
+    order: 3;
+    width: 100%;
+  }
+  [id^="pveRecordSearchField"] {
+    order: 1;
+  }
+  > .x-box-inner > .x-box-target > .x-btn:first-child {
+    order: 2;
+  }
+  .x-form-readonly,
+  .x-form-readonly + .x-btn {
+    order: 4;
+  }
+}
+
+// A node's Reboot and Shutdown fold into the userscript's "Power" menu. The trigger is the
+// toolbar's empty fill, so hovering it opens the menu and clicking it does nothing. The two
+// buttons make the card between them, and stay a moment after the pointer leaves so it can
+// cross the gap from the trigger.
+$power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [id^='proxmoxButton'] .fa-power-off)";
+#{$power} {
+  > [id^="tbfill"] {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 12px 0 10px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: var(--base);
+    box-shadow: var(--ring), var(--lift);
+    color: var(--text);
+    font: 500 14px / 20px $sans;
+    cursor: default;
+    &::before {
+      content: "Power";
+      padding-left: 20px;
+      background: var(--power) 0 50% / 14px no-repeat;
+    }
+    &::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background: var(--subtle);
+      opacity: 0.5;
+      -webkit-mask: var(--i-caret-down) center / 12px no-repeat;
+      mask: var(--i-caret-down) center / 12px no-repeat;
+    }
+    &:hover {
+      background: var(--tint);
+    }
+  }
+  > [id^="proxmoxButton"]:has(.fa-undo, .fa-power-off) {
+    position: absolute !important;
+    left: auto !important;
+    right: 24px + 40px;
+    z-index: 30;
+    box-sizing: border-box;
+    width: 180px !important;
+    height: 39px !important;
+    padding: 0 8px !important;
+    border: 6px solid var(--popover) !important;
+    border-radius: 8px !important;
+    background: var(--popover) !important;
+    box-shadow: var(--ring), var(--float) !important;
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+    .x-btn-wrap,
+    .x-btn-button {
+      justify-content: flex-start;
+    }
+    .x-btn-inner {
+      color: var(--text) !important;
+      font: 400 14px / 27px $sans !important;
+    }
+    .x-btn-icon-el {
+      display: none !important;
+    }
+    &.x-btn-over {
+      background: var(--tint) !important;
+    }
+  }
+  > [id^="proxmoxButton"]:has(.fa-undo) {
+    top: 12px + 32px + 4px;
+    border-bottom-width: 0 !important;
+    border-radius: 8px 8px 0 0 !important;
+    clip-path: inset(-40px -40px 0 -40px);
+  }
+  > [id^="proxmoxButton"]:has(.fa-power-off) {
+    top: 12px + 32px + 4px + 39px;
+    border-top-width: 0 !important;
+    border-radius: 0 0 8px 8px !important;
+    clip-path: inset(0 -40px -40px -40px);
+  }
+}
+#{$power}:has(> [id^="tbfill"]:hover, > [id^="proxmoxButton"]:hover)
+  > [id^="proxmoxButton"]:has(.fa-undo, .fa-power-off) {
+  visibility: visible;
+  transition: none;
+}
+
+// The page behind the cards is the canvas, as in the userscript; only tables are white.
+#{$cards} > .x-panel {
+  background: var(--canvas) !important;
+  > .x-panel-bodyWrap > .x-panel-body:not(.x-grid-body) {
+    background: transparent;
+  }
+}
+
+// Backups: the userscript keeps the storage, Restore, Edit notes, Remove and Back up now, in
+// that order, and leaves out the search, the VMID filter and the storage label. Ext's order
+// is Back up now, Restore, File restore, Show configuration, Edit notes, Change protection,
+// Remove, the storage, the filter and the search.
+#{$cards}
+  > [id^="pveBackupView"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top {
+  > .x-box-inner > .x-box-target {
+    > :nth-child(1) {
+      order: -4;
+    }
+    > :nth-child(9) {
+      order: -3;
+    }
+    > :nth-child(6) {
+      order: -2;
+    }
+    > :nth-child(3) {
+      order: -1;
+    }
+    > :nth-child(11) {
+      order: 0;
+    }
+    > :is(:nth-child(5), :nth-child(7)) {
+      order: 1;
+    }
+    > :is(:nth-child(13), :nth-child(14)) {
+      display: none !important;
+    }
+    > :nth-child(11) {
+      width: 128px !important;
+      .x-form-item-label {
+        display: none !important;
+      }
+      .x-form-item-body {
+        width: 100% !important;
+      }
+    }
+  }
+}
+
+// On a narrow page both kinds of backups need two lines: the filter and the choice of storage
+// go up beside the title, and the actions stay together under it.
+@media (width < 1200px) {
+  #{$cards}
+    > [id^="pveStorageBackupView"]
+    > .x-panel-bodyWrap
+    > .x-toolbar.x-docked-top
+    > .x-box-inner
+    > .x-box-target
+    > [id^="pveRecordSearchField"],
+  #{$cards}
+    > [id^="pveBackupView"]
+    > .x-panel-bodyWrap
+    > .x-toolbar.x-docked-top
+    > .x-box-inner
+    > .x-box-target
+    > :nth-child(11) {
+    order: 90;
+  }
+}
+
+// A page split into regions (Network) keeps its body right under the title row, unframed, so
+// its table is a card like any other.
+#{$pagebar} + .x-panel-body.x-border-layout-ct {
+  top: 0 !important;
+  width: 100% !important;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  > .x-grid {
+    width: 100% !important;
+    background: none !important;
+  }
+}
+
+// A checkbox in a title row (Services' "Show only installed services") has its box first.
+#{$pagebar} .x-form-cb-wrap-inner:has(> .x-form-cb-label-before) {
+  display: flex !important;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+  > .x-form-cb-label {
+    flex: none;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--text);
+    font: 500 14px / 20px $sans;
+  }
+  > .x-form-checkbox {
+    position: static !important;
+    flex: none;
+    margin: 0 !important; // Ext's top margin set it 2.5px below the name
+  }
+}
+
+// Such a page scrolls as one when the window is too short for its tables. The 2px on each side
+// keep the cards' outlines inside the box that cuts.
+#{$stacked-frame} {
+  position: relative;
+  width: auto !important;
+  margin: 0 -2px;
+  padding: 0 2px 2px;
+  height: 100% !important;
+  overflow-y: auto !important;
+}
+// A page of stacked tables (High availability), as the userscript lays it out: each table
+// under a title row of its own, which carries the table's actions on the right.
+#{$stacked} {
+  top: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  padding-top: 24px;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  > .x-box-inner {
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+}
+#{$stack} {
+  position: static !important;
+  display: flex !important;
+  flex-direction: column;
+  gap: 43px;
+  width: 100% !important;
+  height: auto !important;
+  // HA rules puts a splitter between its tables, left at Ext's place over the first one.
+  > .x-splitter {
+    display: none !important;
+  }
+  > .x-grid {
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    background: none !important;
+    overflow: visible !important;
+    > .x-panel-header {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: auto !important;
+      height: 32px !important;
+      margin-bottom: 16px;
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+      > .x-box-inner {
+        position: static;
+        width: auto !important;
+        height: 32px !important;
+      }
+      .x-title {
+        position: static !important;
+        width: auto !important;
+        height: 32px !important;
+        display: flex !important;
+        align-items: center;
+      }
+      .x-title-text {
+        color: var(--text) !important;
+        font: 600 16px / 24px $sans !important;
+        font-feature-settings: "ss19" !important;
+      }
+      .x-tool {
+        display: none !important;
+      }
+    }
+    > .x-panel-bodyWrap {
+      position: relative !important;
+      inset: auto;
+      overflow: visible !important;
+    }
+    // The table's own actions go up to its title row.
+    > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+      position: absolute !important;
+      left: auto !important;
+      right: 0 !important;
+      top: -48px !important;
+      width: auto !important;
+      height: 32px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+      overflow: visible !important;
+      > .x-box-inner,
+      > .x-box-inner > .x-box-target {
+        position: static !important;
+        display: flex !important;
+        gap: 8px;
+        width: auto !important;
+        height: 32px !important;
+        overflow: visible !important;
+      }
+      .x-box-item {
+        position: relative !important;
+        left: auto !important;
+        top: auto !important;
+        margin: 0 !important;
+      }
+      .x-btn {
+        @include button;
+      }
+      // Add goes last, after Edit and Remove, which reads red even while it waits. SDN's
+      // status and SAN open with other actions, which keep their place.
+      .x-btn:first-child:not(
+          :is(
+              [id^="pveSDNStatus"],
+              [id^="pveDcSAN"],
+              [id^="proxmoxNodeAPTRepositories"]
+            )
+            *
+        ) {
+        order: 1;
+      }
+      .x-btn[id^="proxmoxStdRemoveButton"] .x-btn-inner,
+      .x-btn:nth-child(3):is([id^="pveHAResourcesView"] *) .x-btn-inner,
+      .x-toolbar-separator + * + * + .x-btn .x-btn-inner {
+        color: var(--text-danger) !important;
+      }
+      // SDN's options list Add, Remove, Edit: Edit goes first, as the userscript's.
+      .x-btn[id^="proxmoxButton"]:last-child:is([id^="pveSDNOptions"] *) {
+        order: -1;
+      }
+      // SAN's LUNs: the search first, without its "Search:", then the actions, Add last.
+      [id^="pveRecordSearchField"] {
+        order: -2;
+        // Narrow enough beside its actions to leave the title room.
+        @media (width < 1200px) {
+          width: 128px !important;
+          .x-form-text-field-body,
+          .x-form-trigger-wrap {
+            width: 100% !important;
+            min-width: 0 !important;
+          }
+        }
+      }
+      .x-toolbar-text {
+        display: none !important;
+      }
+      .x-toolbar-separator + .x-btn {
+        order: 1;
+      }
+      .x-toolbar-separator,
+      .x-component.x-box-item:not(.x-btn) {
+        display: none !important;
+      }
+    }
+  }
+}
+
+// Repositories: what Proxmox warns about as banners, as the userscript's, without its big icon
+// and without the lines that say all is well; then the repositories, under their files.
+$repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] > .x-panel-bodyWrap > .x-panel-body > .x-box-inner > .x-box-target";
+#{$repos} {
+  gap: 24px !important;
+  // Enable, for the picked one, then Reload and Add.
+  > .x-grid > .x-panel-bodyWrap > .x-toolbar.x-docked-top .x-btn {
+    &[id^="proxmoxAltTextButton"] {
+      order: -1;
+      .x-btn-inner {
+        color: var(--text) !important;
+      }
+    }
+    .x-btn-icon-el {
+      display: none !important;
+    }
+  }
+  > .x-panel:not(.x-grid) {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    background: none !important;
+    &:not(:has(.x-grid-item .fa:is(.warning, .critical))),
+    > .x-panel-header,
+    [id^="box-"] {
+      display: none !important;
+    }
+    .x-panel-bodyWrap,
+    .x-panel-body,
+    .x-box-inner,
+    .x-box-target,
+    .x-grid,
+    .x-grid-view {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      border: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+      clip-path: none;
+      overflow: visible !important;
+    }
+    .x-grid-header-ct,
+    .x-scroller-spacer {
+      display: none !important;
+    }
+    .x-grid-item-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100% !important;
+      transform: none !important;
+      border: 0 !important;
+      background: none !important;
+      box-shadow: none !important;
+    }
+    .x-grid-item {
+      display: block;
+      width: 100% !important;
+      height: auto !important;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--warning-tint) !important;
+      &:not(:has(.fa.warning, .fa.critical)) {
+        display: none;
+      }
+      &:has(.fa.critical) {
+        background: color-mix(
+          in oklab,
+          var(--danger),
+          transparent 90%
+        ) !important;
+        .x-grid-cell-inner {
+          color: var(--text-danger) !important;
+        }
+      }
+      tbody {
+        display: block;
+      }
+      tr {
+        display: flex;
+        gap: 10px;
+        background: none !important;
+      }
+      td {
+        width: auto !important;
+        height: auto;
+        background: none !important;
+      }
+      .x-grid-cell-inner {
+        padding: 0;
+        white-space: normal;
+        color: var(--text-warning) !important;
+        @include type(14px, 500, 21px);
+      }
+    }
+  }
+}
+
+// Updates: Upgrade goes last, after Refresh, as in the userscript.
+#{$cards}
+  > [id^="proxmoxNodeAPT"]
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target
+  > [id^="pveConsoleButton"] {
+  order: -30;
+}
+
+// LVM, LVM-Thin, directories and ZFS: Reload, More, then the button that creates one, without
+// the "No volume group selected" note. ZFS has Detail after Reload.
+#{$cards}
+  > :is(
+    [id^="pveLVMList"],
+    [id^="pveLVMThinList"],
+    [id^="pveDirectoryList"],
+    [id^="pveZFSList"]
+  )
+  > .x-panel-bodyWrap
+  > .x-toolbar.x-docked-top
+  > .x-box-inner
+  > .x-box-target {
+  > .x-btn:nth-child(1) {
+    order: 1;
+  }
+  > :nth-child(2) {
+    order: -2;
+  }
+  > .x-btn:last-child {
+    order: -1;
+  }
+  > .x-toolbar-text {
+    display: none !important;
+  }
+}
+
+// The cluster: its information and its nodes, each a title row with the actions on the right
+// and a card under it.
+$cluster: "#{$cards} > [id^='pveClusterAdministration'] > .x-panel-bodyWrap > .x-panel-body";
+#{$cluster} {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  > .x-autocontainer-outerCt {
+    display: block;
+    > .x-autocontainer-innerCt {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 24px 0;
+    }
+  }
+}
+#{$cluster} > .x-autocontainer-outerCt > .x-autocontainer-innerCt > .x-panel {
+  display: grid !important;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  width: 100% !important;
+  height: auto !important;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+  > .x-panel-bodyWrap {
+    display: contents;
+  }
+  > .x-panel-header {
+    position: static !important;
+    display: flex;
+    align-items: center;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target,
+    .x-title {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+      overflow: visible;
+    }
+    .x-title-text {
+      color: var(--text);
+      font-feature-settings: "ss19" !important;
+      @include type(16px, 600, 24px);
+    }
+  }
+  > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
+    position: static !important;
+    grid-row: 1;
+    grid-column: 2;
+    width: auto !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target {
+      display: flex;
+      flex-direction: row-reverse;
+      gap: 8px;
+      position: static !important;
+      width: auto !important;
+      height: 32px !important;
+      overflow: visible;
+    }
+    .x-btn {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      margin: 0 !important;
+      @include button;
+    }
+  }
+  > .x-panel-bodyWrap > .x-panel-body:not(.x-grid-body) {
+    grid-column: 1 / -1;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 16px 20px !important;
+    border: 0 !important;
+    border-radius: 8px;
+    background: var(--base) !important;
+    box-shadow: var(--ring);
+    > .x-box-inner,
+    > .x-box-inner > .x-box-target {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 32px;
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+    }
+    .x-form-item {
+      position: static !important;
+      width: auto !important;
+      margin: 0 !important;
+    }
+    .x-form-item-body {
+      min-height: 0;
+    }
+    .x-form-display-field {
+      min-height: 21px;
+      margin: 0;
+      padding: 0;
+      color: var(--subtle);
+      @include type(14px, 400, 21px);
+    }
+  }
+  &.x-grid {
+    // The table is one card: its header row, then its rows.
+    > .x-panel-bodyWrap > .x-grid-header-ct {
+      grid-column: 1 / -1;
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      margin-bottom: -16px;
+    }
+    > .x-panel-bodyWrap > .x-panel-body {
+      grid-column: 1 / -1;
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      border: 0 !important;
+      border-radius: 0 0 8px 8px;
+      box-shadow: var(--ring);
+      clip-path: inset(0 -1px -1px);
+      > .x-grid-view {
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+    }
+    &:not(:has(.x-grid-item)) > .x-panel-bodyWrap {
+      > .x-grid-header-ct {
+        display: none !important;
+      }
+      > .x-panel-body {
+        border-radius: 8px;
+        background: var(--base) !important;
+        clip-path: none;
+        &::before {
+          content: "No cluster nodes";
+          display: block;
+          padding: 64px 40px;
+          color: var(--text);
+          text-align: center;
+          @include type(16px, 600, 24px);
+        }
+      }
+    }
+  }
+}
+
+// A pool's summary, as the userscript draws it: a "Summary" title, then its comment as one row
+// of a card, the label in a 248px column.
+$pool: "#{$cards} > [id^='pvePoolSummary']";
+#{$pool} > .x-panel-bodyWrap > .x-panel-body {
+  width: 100% !important;
+  padding: 0 !important;
+  background: none;
+  .x-autocontainer-innerCt::before {
+    content: "Summary";
+    display: block;
+    padding: 28px 0 20px;
+    color: var(--text);
+    font: 600 16px / 24px $sans;
+  }
+}
+// Every part of the view has an id that starts as the view's does: only the view itself.
+#{$pool} .x-autocontainer-innerCt > [id^="pvePoolStatusView"] {
+  width: 100% !important;
+  height: auto !important;
+  padding: 0 !important;
+  border-radius: 8px;
+  background: var(--base);
+  box-shadow: 0 0 0 1px var(--hairline);
+  overflow: hidden;
+  > .x-panel-header,
+  .x-grid-header-ct {
+    display: none !important;
+  }
+  > .x-panel-bodyWrap,
+  > .x-panel-bodyWrap > .x-panel-body {
+    box-shadow: none !important;
+  }
+  > .x-panel-bodyWrap > .x-panel-body {
+    position: relative !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    border: 0 !important;
+    background: none;
+  }
+  :is(.x-grid-view, .x-grid-item-container, .x-grid-item) {
+    width: 100% !important;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .x-grid-item-container::after {
+    content: none;
+  }
+  .x-grid-cell-inner {
+    padding: 9.5px 20px;
+    color: var(--subtle);
+    @include type(14px, 400, 21px);
+  }
+  td:first-child {
+    width: 248px !important;
+    .x-grid-cell-inner {
+      color: var(--text);
+      font-weight: 500 !important;
+    }
+  }
+  td:last-child {
+    width: auto !important;
+  }
+}

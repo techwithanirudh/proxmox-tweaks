@@ -16,7 +16,7 @@ bun install
 
 | Command             | What it does                              |
 | ------------------- | ----------------------------------------- |
-| `bun run build`     | Writes `dist/proxmox-tweaks.user.js`      |
+| `bun run build`     | Writes the userscript and Lite to `dist`  |
 | `bun run watch`     | Builds again on every change              |
 | `bun run check`     | Checks lint and formatting with Ultracite |
 | `bun run fix`       | Fixes what it can                         |
@@ -37,6 +37,10 @@ These use the [Aside](https://aside.com) browser. Set `PT_HOST` to a test server
 | `bun tests/crawl/crawl.ts act <run> tests/crawl/acts/datacenter.js` | Adds, edits and removes things, and checks the result with the API. |
 | `bun tests/compare/compare.ts snap <build> <name>` | Saves what a build looks like. Run `record` once first. |
 | `bun tests/compare/compare.ts diff <name> <name>` | Lists every difference between two builds. |
+
+## Two versions
+
+The userscript and Lite are released together under one version number. If you change how something looks in `src/styles`, change `src/styles/lite` too, or say in the pull request that Lite still needs it.
 
 ## Send a change
 

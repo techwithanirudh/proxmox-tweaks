@@ -1,0 +1,173 @@
+@use "../theme/mixins" as *;
+// Tab bars become segmented controls: grey track, a raised white face for the open tab.
+.x-tab-bar-default,
+.x-tab-bar-default-top,
+.x-tab-bar-default-bottom {
+  border-color: var(--line);
+  background-color: var(--canvas);
+}
+.x-window .x-tab-bar-default {
+  background-color: var(--base);
+}
+.x-tab-bar-strip-default {
+  border-color: transparent;
+  background-color: transparent;
+}
+// Ext spaces the tabs 10px apart and the box behind them spans the whole bar, so the grey track
+// is each tab's own face, grown by a shadow until the faces meet. Neighbours overlap by a pixel
+// on each side, so no seam shows where a tab sits at a fractional position.
+$track:
+  -1px 0 0 5px var(--recessed),
+  1px 0 0 5px var(--recessed);
+.x-tab.x-tab-default,
+.x-tab.x-tab-default-top,
+.x-tab.x-tab-default-bottom {
+  border-color: transparent;
+  border-radius: 0;
+  background: var(--recessed);
+  box-shadow: $track;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+  &:first-child {
+    border-radius: 3px 0 0 3px;
+  }
+  &:last-child {
+    border-radius: 0 3px 3px 0;
+  }
+  &:first-child:last-child {
+    border-radius: 3px;
+  }
+}
+.x-tab.x-tab-default.x-tab-over {
+  border-color: transparent;
+  background: var(--recessed);
+}
+.x-tab.x-tab-active.x-tab-default,
+.x-tab.x-tab-active.x-tab-default.x-tab-over,
+.x-tab.x-tab-active.x-tab-default:first-child,
+.x-tab.x-tab-active.x-tab-default:last-child {
+  border-color: transparent;
+  border-radius: 5px;
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift-tab), $track;
+}
+// The open tab's own track follows its rounded corners, which leaves notches beside the plate.
+// It sits above its neighbours, whose track reaches in under it to fill them.
+.x-tab.x-tab-active.x-tab-default {
+  z-index: 2; // Ext stacks every tab at 1
+}
+.x-tab.x-tab-default:has(+ .x-tab-active) {
+  box-shadow:
+    -1px 0 0 5px var(--recessed),
+    12px 0 0 5px var(--recessed);
+}
+.x-tab.x-tab-active + .x-tab.x-tab-default {
+  box-shadow:
+    -12px 0 0 5px var(--recessed),
+    1px 0 0 5px var(--recessed);
+}
+.x-tab.x-tab-default.x-tab-disabled {
+  border-color: transparent;
+  background: var(--recessed);
+}
+.x-tab-inner-default,
+.x-tab-icon-el-default {
+  color: var(--subtle);
+  font-weight: 500;
+}
+.x-tab.x-tab-over.x-tab-default .x-tab-inner-default,
+.x-tab.x-tab-active.x-tab-default .x-tab-inner-default,
+.x-tab.x-tab-active.x-tab-default .x-tab-icon-el {
+  color: var(--text);
+}
+// The wizard keeps its later steps disabled; they read as plain steps, as in the userscript.
+.x-tab.x-tab-disabled.x-tab-default .x-tab-inner-default,
+.x-tab.x-tab-disabled.x-tab-default .x-tab-icon-el {
+  color: var(--subtle);
+  opacity: 0.7;
+}
+// Ext keeps its keyboard mode once anything is typed, as the login is: the ring follows the
+// browser's focus-visible, as the userscript's does, so a clicked tab shows none.
+.x-tab-default.x-tab-focus:not(:focus-visible) {
+  outline: none;
+}
+.x-tab-default.x-tab-focus:focus-visible,
+.x-tab-default.x-tab-focus.x-tab-over:focus-visible,
+.x-tab-default.x-tab-focus.x-tab-active:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+// In a window the tabs sit side by side on a track, 32px tall, as the userscript's: the row of
+// tabs is the track, and the open tab's plate slides to the tab you pick. The plate is placed
+// by anchor positioning, which takes only anchors laid out before it, so it hangs off the row
+// and the tabs, clear, sit above it.
+.x-window .x-tab-bar,
+#content .x-tab-bar.x-docked {
+  .x-tab-bar-body {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .x-box-target {
+    display: flex !important;
+    width: fit-content !important;
+    height: 32px;
+    border-radius: 6px;
+    background: var(--recessed);
+    box-shadow: var(--ring);
+    > .x-tab.x-tab-default {
+      position: relative !important;
+      left: 0 !important;
+      top: 0 !important;
+      height: 32px;
+      margin: 0 !important;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: none;
+      box-shadow: none;
+      .x-tab-inner {
+        @include type(14px, 500, 32px);
+      }
+    }
+    > .x-tab.x-tab-active.x-tab-default {
+      background: var(--base);
+      box-shadow: var(--ring), var(--lift-tab);
+    }
+  }
+}
+@supports (anchor-name: --tab) {
+  .x-window .x-tab-bar .x-box-target,
+  #content .x-tab-bar.x-docked .x-box-target {
+    anchor-scope: --window-tab;
+    > a.x-tab.x-tab-active {
+      anchor-name: --window-tab;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      top: anchor(--window-tab top);
+      left: anchor(--window-tab left);
+      width: anchor-size(--window-tab width);
+      height: anchor-size(--window-tab height);
+      border-radius: 6px;
+      background: var(--base);
+      box-shadow: var(--ring), var(--lift-tab);
+      pointer-events: none;
+      transition:
+        left 0.2s var(--ease),
+        width 0.2s var(--ease);
+    }
+    > .x-tab.x-tab-default {
+      z-index: 2;
+      background: none !important;
+      box-shadow: none !important;
+    }
+  }
+}
+// In a window the tabs start under the title.
+.x-window .x-tab-bar-body {
+  padding-left: 10px;
+}

@@ -1,0 +1,330 @@
+// The resource tree, row by row as the userscript draws it: a 34px row, a 24px step per level
+// with a guide line, an icon, the name, then the VMID or storage use and a status dot on the
+// right.
+//
+// Stock text reads "100 (web)" and "local (pt-test)". A word spacing wider than the row puts
+// each word on its own line, ::first-line tells the first from the others, and a font with blank
+// brackets drops "(" and ")".
+@use "../theme/mixins" as *;
+
+$tree: "[id^='pveResourceTree'] .x-tree-view";
+$row: 34px;
+
+@mixin glyph($name, $size: 16px) {
+  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
+  mask: var(--i-#{$name}) center / $size no-repeat;
+}
+
+// The icon, drawn at 40%.
+@mixin row-icon {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  width: 16px;
+  height: 16px;
+  background: var(--text);
+  opacity: 0.4;
+  @include glyph(folder-simple);
+}
+
+#{$tree} {
+  background: var(--canvas);
+  .x-grid-item-container {
+    width: 100% !important;
+  }
+  .x-grid-item,
+  .x-grid-item-alt,
+  .x-grid-item-over,
+  .x-grid-item-selected {
+    display: block;
+    width: 100% !important;
+    margin-bottom: 1px;
+    border: 0;
+    background: none !important;
+    tbody,
+    tr,
+    td {
+      display: block;
+      width: 100% !important;
+    }
+  }
+  .x-grid-cell {
+    background: none !important;
+    &::before {
+      content: none !important;
+    }
+  }
+  .x-grid-cell-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: $row;
+    padding: 0 !important;
+    overflow: visible;
+    anchor-scope: --name;
+  }
+  .x-grid-item-focused .x-grid-cell-inner::before {
+    display: none;
+  }
+  .x-tree-elbow-img,
+  .x-tree-icon {
+    display: none;
+  }
+  .x-tree-elbow-empty,
+  .x-tree-elbow-line {
+    display: block;
+    position: relative;
+    flex: none;
+    width: 24px;
+    height: $row;
+    margin: 0;
+    background: none;
+    filter: none; // the dark theme inverts its elbow sprites, which would turn the line white
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto -1px 18px;
+      width: 1px;
+      background: var(--line);
+    }
+  }
+
+  // The expander keeps its place for clicks but is drawn after the name.
+  .x-tree-expander {
+    display: block;
+    position: absolute;
+    left: calc(anchor(--name right) + 2px);
+    top: 0;
+    width: 24px;
+    height: $row;
+    margin: 0;
+    z-index: 1;
+    background: var(--text) !important;
+    opacity: 0.4;
+    @include glyph(caret-right, 12px);
+    transition:
+      opacity 0.15s,
+      rotate 0.15s var(--ease);
+  }
+  .x-grid-tree-node-expanded .x-tree-expander {
+    rotate: 90deg;
+  }
+  .x-grid-item-over .x-tree-expander {
+    opacity: 1;
+  }
+
+  .x-tree-node-text {
+    position: relative;
+    display: block;
+    flex: 1;
+    min-width: 0;
+    height: $row;
+    box-sizing: border-box;
+    padding: 17px 26px 0 34px;
+    border-radius: 8px;
+    color: var(--text);
+    font:
+      500 13px / 0 "Blank Brackets",
+      $sans;
+    white-space: normal;
+    overflow: hidden;
+    text-align: left;
+    > span:first-child {
+      anchor-name: --name;
+      word-spacing: 999px;
+    }
+    &::before {
+      @include row-icon;
+    }
+  }
+  .x-grid-item-over .x-tree-node-text {
+    background: var(--row-over);
+  }
+  .x-grid-item-selected .x-tree-node-text {
+    background: var(--row-on);
+  }
+
+  // Tags: a row of dots after the name that leave the line where it is.
+  .x-tree-node-text > [class^="proxmox-tag-"] {
+    position: relative;
+    top: 0;
+    display: inline-block;
+    width: 12px;
+    height: 0;
+    min-width: 0;
+    margin: 0 0 0 5.5px;
+    padding: 0;
+    border: 0;
+    font-size: 0;
+    line-height: 0;
+    vertical-align: baseline;
+    overflow: visible;
+    + [class^="proxmox-tag-"] {
+      margin-left: 2px;
+    }
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1.5px;
+      width: 12px;
+      height: 12px;
+      border-radius: 6px;
+      background: inherit;
+    }
+  }
+
+  // A node, a pool or the datacenter: a name alone, which ends in dots where it doesn't fit.
+  :is(.fa-server, .fa-building, .fa-tags, .fa-tag) + .x-tree-node-text {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    > span:first-child {
+      word-spacing: 0;
+    }
+  }
+  .x-tree-expander ~ .x-tree-node-text {
+    padding-right: 42px;
+  }
+
+  // Guests: the VMID on the right, dimmed. It is the line above the name, out of sight, and its
+  // digits come from a font that draws them a line lower (tools/lite-font.py). The name stops
+  // before them, at a float beside the second line, and ends in dots where it doesn't fit.
+  :is(.fa-desktop, .fa-cube, .fa-file-o) + .x-tree-node-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    height: 2 * $row;
+    margin-top: -$row;
+    padding-top: 0;
+    clip-path: inset($row 0 0 round 8px);
+    line-height: $row;
+    word-break: break-all;
+    text-align: justify;
+    &::first-line {
+      color: var(--subtle);
+      font-family: "Inter Low", $sans;
+      font-size: 12px;
+      font-weight: 400;
+    }
+    &::before {
+      position: static;
+      float: right;
+      width: 40px;
+      height: $row;
+      margin-top: $row;
+      shape-outside: border-box;
+      background: none;
+    }
+    &::after {
+      margin-top: $row;
+    }
+    > span:first-child {
+      // A space for the line to widen, which puts the VMID at its end.
+      &::before {
+        content: "\a0";
+        word-spacing: 0;
+      }
+      &::after {
+        @include row-icon;
+        top: 9px + $row;
+      }
+    }
+  }
+  // The status dot.
+  :is(.fa-desktop, .fa-cube, .fa-building) + .x-tree-node-text::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 14px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--interact);
+  }
+  :is(.running, .online) + .x-tree-node-text::after {
+    background: var(--success);
+  }
+  :is(.paused, .unknown) + .x-tree-node-text::after {
+    background: var(--warning);
+  }
+  .offline + .x-tree-node-text::after {
+    background: var(--danger);
+  }
+  .stopped + .x-tree-node-text {
+    color: var(--subtle);
+    &::before,
+    > span:first-child::after {
+      opacity: 0.25;
+    }
+  }
+
+  // Storage and networks: the name on the first line, the node on the second, hidden.
+  :is(.fa-database, .fa-th, .fa-sdn) + .x-tree-node-text {
+    color: transparent;
+    text-align: left;
+    word-break: break-all; // not at a hyphen, which would leave "backup-" of a long name
+    &::first-line {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+    }
+  }
+  .fa-database + .x-tree-node-text {
+    padding-right: 60px;
+  }
+  // Storage use, read out of the gauge's inline "height: 49%": a font with blank letters
+  // leaves the number.
+  .usage-wrapper {
+    position: absolute !important;
+    inset: 0 26px 0 auto !important;
+    padding-top: 17px !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    transform: none !important;
+    line-height: 0;
+    > .usage-negative {
+      display: none;
+    }
+    > .usage {
+      position: static !important;
+      display: block;
+      width: auto !important;
+      height: auto !important;
+      background: none !important;
+      &::after {
+        content: attr(style);
+        color: var(--subtle);
+        font:
+          400 12px / 0 "Blank Letters",
+          $sans;
+        font-variant-numeric: tabular-nums;
+        word-spacing: 0;
+      }
+    }
+  }
+}
+
+// Icons by type.
+$icons: (
+  "fa-server": buildings,
+  "fa-building": hard-drives,
+  "fa-cube": cube,
+  "fa-desktop": desktop,
+  "fa-database": database,
+  "fa-th": tree-structure,
+  "fa-sdn": tree-structure,
+  "fa-tags": tag,
+  "fa-tag": tag,
+  "fa-file-o": file,
+);
+@each $class, $name in $icons {
+  #{$tree} .#{$class} + .x-tree-node-text::before,
+  #{$tree} .#{$class} + .x-tree-node-text > span:first-child::after {
+    -webkit-mask-image: var(--i-#{$name});
+    mask-image: var(--i-#{$name});
+  }
+}

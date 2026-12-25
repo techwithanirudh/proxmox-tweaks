@@ -42,6 +42,7 @@ const { positionals, values } = parseArgs({
     mode: { default: "light", type: "string" },
     only: { default: "", type: "string" },
     state: { default: "", type: "string" },
+    variant: { default: "script", type: "string" },
     wide: { default: "1440", type: "string" },
     workers: { default: "3", type: "string" },
   },
@@ -58,13 +59,19 @@ const browse = <L>(code: string[], constants: Record<string, unknown>) =>
     constants: {
       LIMIT: 90_000,
       MODE: values.mode,
+      VARIANT: values.variant,
       WIDE: Number(values.wide),
       ...constants,
     },
     files: {
       audit: join(here, "audit.js"),
       clip: join(here, "clip.js"),
-      script: join(here, "../../dist/proxmox-tweaks.user.js"),
+      script: join(
+        here,
+        values.variant === "lite"
+          ? "../../dist/proxmox-tweaks-lite.user.css"
+          : "../../dist/proxmox-tweaks.user.js"
+      ),
     },
     save: (file, body) => Bun.write(join(out, file), body),
     title: "Proxmox Tweaks crawl",
@@ -175,7 +182,7 @@ if (!run) {
   press <run>           open every page and press every button
   act <run> <acts.js>   do real work and check the server's answer
   report <run>          list what a press run found
-Options: --mode dark, --only <pattern>, --workers <n>, --state slow|fail, --wide <px>, --examples <n>`);
+Options: --variant lite, --mode dark, --only <pattern>, --workers <n>, --state slow|fail, --wide <px>, --examples <n>`);
   process.exit(1);
 }
 mkdirSync(out, { recursive: true });

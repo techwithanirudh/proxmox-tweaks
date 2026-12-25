@@ -1,0 +1,87 @@
+// Phosphor in place of Font Awesome: each glyph becomes a mask in the same box.
+@use "sass:list";
+@use "../theme/icon-names" as *;
+
+$all: ();
+@each $fa, $name in $icons {
+  $all: list.append($all, ".fa-#{$fa}::before", comma);
+  .fa-#{$fa}::before {
+    -webkit-mask-image: var(--i-#{$name});
+    mask-image: var(--i-#{$name});
+  }
+}
+#{$all} {
+  content: "" !important;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+  background: currentColor;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+// The resource tree uses its own icons in the userscript.
+$tree-icons: (
+  server: buildings,
+  building: hard-drives,
+  th: share-network,
+  desktop: monitor,
+);
+@each $fa, $name in $tree-icons {
+  .x-tree-icon-custom.fa-#{$fa}::before {
+    -webkit-mask-image: var(--i-#{$name});
+    mask-image: var(--i-#{$name});
+  }
+}
+
+// Proxmox draws hardware rows and menu items with its own pictures, and the dark theme inverts
+// the whole cell to recolour them, text and all. The cell keeps its 20px gap for a mask.
+$itype-icons: (
+  memory: memory,
+  cpu: cpu,
+  cdrom: disc,
+  pci: cpu,
+  serial: terminal-window,
+  die: dice-five,
+  cloud: cloud,
+  storage: hard-drives,
+  processor: cpu,
+  novnc: monitor,
+  virt-viewer: monitor-play,
+  xtermjs: terminal-window,
+);
+@each $type, $icon in $itype-icons {
+  .x-grid-cell[class*="itype-icon-#{$type}"] {
+    position: relative;
+    background-image: none;
+    filter: none;
+    &::before {
+      content: "";
+      position: absolute;
+      top: calc(50% - 7px);
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      background: var(--subtle);
+      -webkit-mask: var(--i-#{$icon}) center / contain no-repeat;
+      mask: var(--i-#{$icon}) center / contain no-repeat;
+    }
+    .x-grid-cell-inner {
+      color: var(--text);
+    }
+  }
+  .x-menu-item-icon[class*="itype-icon-#{$type}"] {
+    background: var(--subtle);
+    filter: none;
+    -webkit-mask: var(--i-#{$icon}) center / 14px no-repeat;
+    mask: var(--i-#{$icon}) center / 14px no-repeat;
+  }
+}
+.pve-grid-fa {
+  color: var(--subtle);
+}
