@@ -217,6 +217,8 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
   @include flow;
 }
 #{$cpu} {
+  --flags: 274px;
+  --flag-name: 144px;
   @include flow;
   > .x-window-bodyWrap > .x-window-body {
     max-height: calc(100vh - 140px);
@@ -250,6 +252,128 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
       > .x-window-bodyWrap
       > .x-window-body {
       padding: 2px 8px 0 !important;
+    }
+  }
+}
+// A snapshot's settings under its fields, as tall as they are: at Proxmox's height the table lost
+// its last rows.
+.x-window:has(
+    > .x-window-bodyWrap
+      > .x-window-body
+      > .x-autocontainer-outerCt
+      textarea[name="description"]
+  ):has(
+    > .x-window-bodyWrap
+      > .x-window-body
+      > .x-autocontainer-outerCt
+      .x-grid#{$seen}
+  ) {
+  @include flow;
+  @include fits;
+  > .x-window-bodyWrap > .x-window-body {
+    padding: 0 8px !important;
+  }
+}
+// A backup job's Advanced tab: each option's name over its field, and what it does beside them.
+$options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#{$seen})';
+#{$options} {
+  @include flow;
+  @include fits;
+  > .x-window-bodyWrap > .x-window-body {
+    padding: 5px 8px 0 !important; // the ring over the tabs shows
+  }
+  .x-window-body
+    :is(#{$wrappers}):not(.x-tab-bar *, .x-form-item *, .x-hidden-offsets) {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+  }
+  .x-window-body .x-tab-bar {
+    position: relative !important;
+    top: 0 !important;
+  }
+  .x-panel-body:has(> .x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]) {
+    padding: 15px 10px 20px !important;
+  }
+  [id^="pveTwoColumnContainer"].x-container {
+    padding: 0 0 25px !important;
+    > .x-box-inner > .x-box-target {
+      display: grid;
+      grid-template-columns: 218px minmax(0, 1fr);
+      column-gap: 19px;
+      > .x-form-item {
+        position: static !important;
+        width: auto !important;
+      }
+      // Ext's own gap between the two.
+      > .x-component:not(.x-form-item) {
+        display: none;
+      }
+    }
+    > .x-box-inner > .x-box-target > .x-form-item:first-child {
+      > .x-form-item-label {
+        display: block;
+        width: auto !important;
+        padding: 0 0 8px !important;
+        @include type(14px, 500, 21px);
+        > .x-form-item-label-inner {
+          width: auto !important;
+        }
+      }
+      > .x-form-item-body {
+        display: block;
+        width: 100%;
+        max-width: none;
+      }
+      &.x-form-type-checkbox {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 8px;
+        > .x-form-item-label {
+          padding: 0 !important;
+        }
+        > .x-form-item-body {
+          flex: none;
+          width: 16px;
+          min-height: 21px;
+        }
+        .x-form-cb {
+          margin-top: 2px;
+        }
+      }
+    }
+    // A bandwidth or a job's ID is a field in a field: no second name, and the unit after its box.
+    .x-form-item .x-form-item > .x-form-item-label {
+      display: none;
+    }
+    .x-form-fieldcontainer > .x-form-item-body > *,
+    .x-form-fieldcontainer .x-fit-item,
+    .x-form-fieldcontainer .x-box-inner {
+      width: 100% !important;
+      height: auto !important;
+    }
+    .x-form-fieldcontainer .x-box-target {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100% !important;
+      > .x-form-item {
+        position: static !important;
+        width: auto !important;
+        &:not(.x-form-readonly) {
+          flex: 1 1 0;
+          min-width: 0;
+        }
+      }
+    }
+    input {
+      text-align: left !important;
+    }
+    .x-form-trigger-wrap-default,
+    .x-form-text-default {
+      height: 36px;
     }
   }
 }
@@ -1034,7 +1158,7 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
       display: flex;
       align-items: center;
       gap: 8px;
-      height: 21px;
+      min-height: 21px;
       > .x-form-cb {
         position: static !important;
         flex: none;
@@ -1044,10 +1168,13 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
         margin: 0 !important;
         padding: 0 !important;
         line-height: 21px;
+        white-space: normal !important;
       }
     }
     .x-form-item-body:has(> .x-form-cb-wrap-inner > .x-form-cb-label) {
+      flex-shrink: 1;
       width: auto !important;
+      height: auto !important;
     }
   }
   // A box with a name of its own as well, such as the next guest ID's Unique: the name above, as
@@ -1079,7 +1206,7 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
   }
   // A hint after the boxes, as the userscript has it, without the room of its empty name.
   #{$item}:is(.pmx-hint, :has(.pmx-hint)) {
-    order: 450;
+    order: 453; // under a list of tags and its button
     flex-basis: 100%;
     > .x-form-item-label:has(.x-form-item-label-text:empty) {
       display: none !important;
@@ -1572,7 +1699,7 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
     overflow: visible;
     $cols: (
       1: 200px,
-      2: 120px,
+      2: var(--flag-name, 120px),
       3: auto,
       4: 116px,
     );
@@ -1605,7 +1732,7 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
         outline: none;
       }
       > .x-grid-body {
-        height: 168px !important;
+        height: var(--flags, 168px) !important;
         border: 1px solid var(--line) !important;
         border-top: 0 !important;
         border-radius: 0 0 8px 8px;

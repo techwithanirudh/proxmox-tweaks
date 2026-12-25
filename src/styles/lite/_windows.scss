@@ -435,6 +435,18 @@ $any: ".x-window:not(.x-toast)";
     color: inherit !important;
   }
 }
+// A line that starts with "Note:" is a card as well.
+.x-window .x-component:has(> span.pmx-hint) {
+  box-sizing: border-box;
+  padding: 8px 12px !important;
+  border-radius: 8px;
+  background: var(--warning-tint);
+  color: var(--text-warning);
+  @include type(13px, 400, 19px);
+  > span.pmx-hint {
+    font-weight: 400;
+  }
+}
 // "Note:" and "Tip:" before a line lose their yellow highlight.
 .x-window span.pmx-hint {
   padding: 0 !important;
