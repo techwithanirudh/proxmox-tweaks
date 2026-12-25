@@ -39,7 +39,7 @@ const { positionals, values } = parseArgs({
     only: { default: "", type: "string" },
     resume: { default: false, type: "boolean" },
     shots: { default: false, type: "boolean" },
-    workers: { default: "4", type: "string" },
+    workers: { default: "8", type: "string" },
   },
 });
 const [command, ...args] = positionals;

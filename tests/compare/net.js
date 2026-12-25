@@ -46,6 +46,8 @@
     seed = (seed * 16_807) % 2_147_483_647;
     return seed / 2_147_483_647;
   };
+  // The secret in the code for a new authenticator.
+  crypto.getRandomValues = (list) => list.map(() => Math.random() * 256);
 
   const api = (url) =>
     /\/api2\//.test(url) && !/access\/ticket|vncticket/.test(url);
@@ -80,7 +82,10 @@
       value("status", status);
       value("statusText", status === 200 ? "OK" : "not recorded");
       value("responseText", text);
-      value("response", this.responseType === "json" ? JSON.parse(text) : text);
+      value(
+        "response",
+        this.responseType === "json" ? JSON.parse(text || "null") : text
+      );
       this.getAllResponseHeaders = () => "content-type: application/json\r\n";
       this.getResponseHeader = (name) =>
         /content-type/i.test(name) ? "application/json" : null;

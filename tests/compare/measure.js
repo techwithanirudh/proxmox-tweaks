@@ -16,9 +16,10 @@ const steady = async () => {
   await run(async () => {
     await document.fonts.ready;
     let last = "";
-    for (let i = 0, same = 0; i < 30 && same < 2; i++) {
+    const until = Date.now() + 5000;
+    for (let same = 0; same < 2 && Date.now() < until;) {
       await CR.w(100);
-      await CR.calm(3000);
+      await CR.calm(until - Date.now());
       const now = document.body.innerHTML;
       same = now === last ? same + 1 : 0;
       last = now;
@@ -37,6 +38,7 @@ const look = async (name, states = false) => {
 };
 const click = async (spot) => {
   await m.mouse.click(spot.x, spot.y);
+  await sleep(120); // a menu notices the mouse 100 ms late
   await m.mouse.move(2, 2);
   await steady();
 };
