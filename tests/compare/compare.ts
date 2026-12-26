@@ -39,14 +39,15 @@ const { positionals, values } = parseArgs({
     only: { default: "", type: "string" },
     resume: { default: false, type: "boolean" },
     shots: { default: false, type: "boolean" },
-    workers: { default: "4", type: "string" },
+    workers: { type: "string" },
   },
 });
 const [command, ...args] = positionals;
 const here = import.meta.dirname;
 const out = resolve(process.env.PT_OUT ?? join(here, "out"));
 const only = new RegExp(values.only);
-const workers = Number(values.workers);
+// Only a recording waits for the test server.
+const workers = Number(values.workers ?? (command === "record" ? 4 : 8));
 const tapes = join(out, "tapes");
 const tapeOf = (chunk: string) => join(tapes, `${chunk}.json`);
 const snaps = (name: string) => join(out, "snaps", `${name}-${values.mode}`);
@@ -64,7 +65,8 @@ const drive = async (
     code: [join(here, "measure.js")],
     constants: {
       JOBS: jobs,
-      LIMIT: 95_000,
+      // A replay measures more than a recording does, so it gets more time.
+      LIMIT: isReplay ? 95_000 : 60_000,
       MODE: values.mode,
       RECORD: !isReplay,
       SHOTS: values.shots,
@@ -86,6 +88,7 @@ const drive = async (
   for (const { at, error, job } of said) {
     if (error) {
       console.log(chunk, `${job} step ${at}: ${error}`);
+      process.exitCode = 1;
     }
   }
   const done = said.find((line) => line.done);
@@ -108,6 +111,8 @@ const driveAll = async <T>(
     if (!said && failed < 2) {
       tries.set(chunk, failed + 1);
       queue.push(item);
+    } else if (!said) {
+      process.exitCode = 1;
     }
     console.log(`${chunk} ${said ?? "failed"}, ${queue.length} left`);
   });

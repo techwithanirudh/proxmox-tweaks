@@ -4,13 +4,25 @@ commit-msg:
 
 pre-commit:
   jobs:
-    - run: bun x ultracite fix {staged_files}
-      glob: "*.{js,ts,scss,json,md,yml}"
-      exclude:
-        - "tests/**"
+    # The linter skips some files here. A commit with only those is fine.
+    - run: bun x ultracite fix --no-error-on-unmatched-pattern {staged_files}
+      glob: "*.{js,ts,tsx,css,scss,json,md,mdx,yml}"
       stage_fixed: true
 
 post-merge:
   jobs:
     - run: bun install --frozen-lockfile
       glob: "{package.json,bun.lock}"
+
+# All of the checks at once: bun run ci
+ci:
+  parallel: true
+  jobs:
+    - name: lint and format
+      run: bun run check
+    - name: types
+      run: bun run typecheck
+    - name: script
+      run: bun run build
+    - name: website
+      run: bun run website:build

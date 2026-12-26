@@ -12,7 +12,7 @@ const tidy = async () => {
   }
 };
 
-const seen = new Set();
+const seen = new Set(SEEN);
 const inspect = async (job, at, key, shot) => {
   const inside = await run(() => CR.dialog(AUDIT, true)).catch((error) => ({
     err: String(error).slice(0, 300),
@@ -24,7 +24,7 @@ const inspect = async (job, at, key, shot) => {
   if (notes.length) await shoot(`${shot}-in`);
 };
 const submit = async (job, at, shot) => {
-  const button = await run(() => CR.submit());
+  const button = await run(() => CR.submit(true));
   if (!button) return;
   const before = await run(() => CR.wins().length);
   await click(button);
@@ -42,14 +42,14 @@ const dialog = async (job, at) => {
     const win = CR.win();
     return {
       isMessage: win === Ext.Msg,
-      key: `${win.xtype || ""}|${win.title}`,
+      key: `${win.xtype || ""}|${win.title}`.replace(/<[^>]+>|\d+/g, ""),
     };
   });
   const found = await faults();
   const shot = `${job.k}--${shots++}`;
   await shoot(shot);
   say({ at, dialog: key, found, job: job.k, shot });
-  if (isMessage || !seen.has(key)) await inspect(job, at, key, shot);
+  if (!(isMessage || seen.has(key))) await inspect(job, at, key, shot);
   seen.add(key);
   // These two load the page again.
   if (!/Color theme|Language/.test(key)) await submit(job, at, shot);
@@ -75,7 +75,6 @@ const outcome = async (job, at) => {
     if (found.length) say({ at, found, job: job.k, page: true });
   }
   if (hash !== home) {
-    say({ at, job: job.k, moved: hash });
     await visit(job);
     return "moved";
   }
@@ -83,6 +82,7 @@ const outcome = async (job, at) => {
 };
 
 const rowButtons = async (grid, { n, prop }, known) => {
+  await run(() => CR.unpick());
   const buttons = [];
   const rows = prop
     ? Array.from({ length: Math.min(n, 30) }, (_, i) => i)
@@ -114,10 +114,17 @@ const targets = async (job) => {
     .map((button) => ({ ...button, label: button.t }));
   const known = new Set(buttons.map((button) => button.t + button.n));
   const grids = await run(() => CR.rows());
+  const ofRows = [];
   for (let i = 0; i < grids.length; i++)
-    buttons.push(...(await rowButtons(i, grids[i], known)));
+    ofRows.push(...(await rowButtons(i, grids[i], known)));
   const spots = await run(() => CR.spots());
-  return [...buttons, ...spots.map((spot) => ({ label: spot.t, spot }))];
+  // The page's own buttons go last: a filter can empty the list.
+  return [
+    ...ofRows,
+    // Last list first: a click in one list can empty the next.
+    ...spots.toReversed().map((spot) => ({ label: spot.t, spot })),
+    ...buttons,
+  ];
 };
 
 const press = async ({ n, row, spot, t }) => {
@@ -130,11 +137,18 @@ const press = async ({ n, row, spot, t }) => {
   }
   if (row) await run(([grid, i]) => CR.pick(grid, i), row);
   else await run(() => CR.unpick());
-  const at = await run(([text, i]) => CR.find(text, i), [t, n]);
+  // Closing a window reloads the list under it.
+  let at = null;
+  for (let i = 0; i < 6 && !at; i++) {
+    if (i) await sleep(200);
+    at = await run(([text, nth]) => CR.find(text, nth), [t, n]);
+  }
   if (!at || at.dis) return false;
   await click(at);
   return true;
 };
+// These end the session, or change the sidebar for every run after this one.
+const SKIP = /^Log ?out$|^(Server|Folder|Pool|Tag) view$/i;
 const pressMenu = async (job, target, first) => {
   const menu = await run(() => CR.items());
   const shot = `${job.k}--menu${shots++}`;
@@ -142,7 +156,7 @@ const pressMenu = async (job, target, first) => {
   say({ at: target.label, found: await faults(), job: job.k, menu, shot });
   for (let i = first; i < menu.length; i++) {
     const { dis, t } = menu[i];
-    if (dis || t === "Log out") continue;
+    if (dis || SKIP.test(t)) continue;
     if (left() < 16_000) return i;
     const at = `${target.label} > ${t}`;
     await tidy();
@@ -158,6 +172,8 @@ const pressMenu = async (job, target, first) => {
   await tidy();
   return null;
 };
+// Proxmox can lose a layout for good, and everything after it looks broken too.
+const isBroken = () => run(() => Ext.Component.layoutSuspendCount > 0);
 const pressAll = async (job) => {
   await visit(job);
   if (!job.from) {
@@ -175,7 +191,12 @@ const pressAll = async (job) => {
       say({ at: target.label, gone: true, job: job.k });
       continue;
     }
-    if ((await outcome(job, target.label)) !== "menu") continue;
+    const result = await outcome(job, target.label);
+    if (await isBroken()) {
+      say({ at: target.label, found: await faults(), job: job.k });
+      return { ...job, from: from + 1, item: 0 };
+    }
+    if (result !== "menu") continue;
     const first = from === job.from ? (job.item ?? 0) : 0;
     const item = await pressMenu(job, target, first);
     if (item !== null) return { ...job, from, item };
@@ -219,11 +240,16 @@ const showState = async (job) => {
 
 const discover = async () => {
   const nodes = [];
-  for (const [rid] of await run(() => CR.tree())) {
+  const kinds = new Set();
+  for (const [rid, type, status] of await run(() => CR.tree())) {
     try {
       await run((id) => CR.go(id), rid);
       await sleep(1100);
-      nodes.push({ rid, tabs: await run(() => CR.tabs()) });
+      const tabs = await run(() => CR.tabs());
+      const kind = [type, status, ...tabs].join();
+      if (kinds.has(kind)) continue;
+      kinds.add(kind);
+      nodes.push({ rid, tabs });
     } catch (error) {
       say({ err: String(error).slice(0, 200), job: rid });
     }
@@ -233,19 +259,21 @@ const discover = async () => {
 
 await open(false);
 if (!JOBS.length) await discover();
+let isOver = false;
 for (const job of JOBS) {
-  if (left() < 22_000) {
+  if (isOver || left() < 22_000) {
     say({ more: job });
     continue;
   }
   try {
     const more = await (STATE ? showState(job) : pressAll(job));
     say(more ? { more } : { done: job.k });
+    isOver = await isBroken();
   } catch (error) {
     const crash = `${error.name}: ${error.message} ${error.stack ?? ""}`;
     say({ crash: crash.slice(0, 500), job: job.k });
     say({ more: { ...job, tries: (job.tries ?? 0) + 1 } });
-    await open(false).catch(() => {});
+    isOver = true;
   }
 }
 await closeTab(m);

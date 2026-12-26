@@ -346,15 +346,6 @@
     );
     return (h && (e.contains(h) || h.contains(e))) || false;
   }
-  for (const k of $$(".x-mask"))
-    if (
-      shown(k) &&
-      k.offsetWidth &&
-      !top &&
-      !k.parentElement.closest(".x-item-disabled") &&
-      !document.querySelector(".install-mask")
-    )
-      add("stuck-mask", k, (k.innerText || "").trim());
   const page = document.querySelector(".pt-page")?.closest(".x-panel-body");
   if (page && !top) {
     const full = $$(

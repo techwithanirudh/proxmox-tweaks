@@ -28,11 +28,9 @@ interface PressLine extends Line {
 }
 interface ActLine extends Line {
   act?: string;
-  back: unknown;
   bad: string;
   errs: string[];
   found: NonNullable<Line["found"]>;
-  ms: number;
 }
 
 const { positionals, values } = parseArgs({
@@ -43,7 +41,7 @@ const { positionals, values } = parseArgs({
     only: { default: "", type: "string" },
     state: { default: "", type: "string" },
     wide: { default: "1440", type: "string" },
-    workers: { default: "3", type: "string" },
+    workers: { default: "6", type: "string" },
   },
 });
 const [command, name = "run", actsFile = ""] = positionals;
@@ -69,9 +67,11 @@ const browse = <L>(code: string[], constants: Record<string, unknown>) =>
     save: (file, body) => Bun.write(join(out, file), body),
     title: "Proxmox Tweaks crawl",
   });
+const seen = new Set<string>();
 const driver = (jobs: Job[]) =>
   browse<PressLine>([join(here, "driver.js")], {
     JOBS: jobs,
+    SEEN: [...seen],
     STATE: values.state,
   });
 const write = (line: object) =>
@@ -105,29 +105,48 @@ const press = async () => {
   const keep = () =>
     writeFileSync(saved, JSON.stringify([...busy, ...queue], null, 1));
   console.log(queue.length, "pages to do");
-  await pool(queue, Number(values.workers), async (job) => {
-    busy.add(job);
-    const { output, said } = await driver([job]);
-    const isDone = said.some((line) => line.done);
+  // Opening Proxmox takes as long as an ordinary page, so one visit does a few.
+  const workers = Number(values.workers);
+  await pool(queue, workers, async (first) => {
+    const extra = Math.min(3, Math.floor(queue.length / workers));
+    const jobs = [first, ...queue.splice(0, extra)];
+    for (const job of jobs) {
+      busy.add(job);
+    }
+    const { output, said } = await driver(jobs);
     for (const line of said) {
+      if (line.inside) {
+        seen.add(line.inside);
+      }
       if (!line.more) {
         write(line);
       }
     }
-    const more =
-      said.find((line) => line.more)?.more ??
-      (isDone ? null : { ...job, tries: (job.tries ?? 0) + 1 });
     if (!said.length) {
       console.log(output.slice(-300));
     }
-    if (more && (more.tries ?? 0) > 2) {
-      write({ gaveUp: true, job: job.k });
-    } else if (more) {
-      queue.unshift(more);
+    const rest: Job[] = [];
+    let isStuck = false;
+    for (const job of jobs) {
+      busy.delete(job);
+      const isDone = said.some((line) => line.done === job.k);
+      let more = said.find((line) => line.more?.k === job.k)?.more;
+      if (!(isDone || more)) {
+        // The first page without an answer broke the visit, not those after it.
+        more = isStuck ? job : { ...job, tries: (job.tries ?? 0) + 1 };
+        isStuck = true;
+      }
+      if (more && (more.tries ?? 0) > 2) {
+        write({ gaveUp: true, job: job.k });
+        process.exitCode = 1;
+      } else if (more) {
+        rest.push(more);
+      }
+      console.log(`${job.k} ${more ? "goes on" : "done"}`);
     }
-    busy.delete(job);
+    queue.unshift(...rest);
     keep();
-    console.log(`${job.k} ${more ? "goes on" : "done"}, ${queue.length} left`);
+    console.log(`${queue.length} left`);
   });
 };
 
@@ -144,12 +163,14 @@ const act = async () => {
     );
     for (const line of said) {
       write(line);
-      const result = line.bad || line.errs.length ? "FAIL" : "ok  ";
+      const isBad = line.bad || line.errs.length;
+      if (isBad) {
+        process.exitCode = 1;
+      }
       console.log(
-        result,
+        isBad ? "FAIL" : "ok  ",
         line.act,
         line.bad,
-        JSON.stringify(line.back ?? "").slice(0, 260),
         ...line.errs.map((error) => `\n  ${error.slice(0, 400)}`),
         ...line.found.map(
           (f) => `\n  ${f.type} ${f.what} «${f.text}» ${f.note}`
@@ -157,7 +178,8 @@ const act = async () => {
       );
     }
     if (!said.length) {
-      console.log(output.slice(-600));
+      console.log(`FAIL ${todo[0]} gave no answer\n${output.slice(-600)}`);
+      process.exitCode = 1;
     }
     const done = new Set(said.map((line) => line.act));
     todo = done.size ? todo.filter((title) => !done.has(title)) : todo.slice(1);
