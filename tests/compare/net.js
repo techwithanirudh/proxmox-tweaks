@@ -39,6 +39,16 @@
       ms >= 1000 ? 0 : setTimeout(work, ms, ...rest);
     window.setInterval = (work, ms, ...rest) =>
       ms >= 1000 ? 0 : setInterval(work, ms, ...rest);
+    // Ext measures a dialog wrong by a pixel while it still zooms in.
+    for (const type of ["animationstart", "transitionrun"])
+      window.addEventListener(type, ({ target }) => {
+        for (const animation of target.getAnimations({ subtree: true }))
+          if (
+            animation.timeline === document.timeline &&
+            animation.effect.getComputedTiming().endTime !== Infinity
+          )
+            animation.finish();
+      });
   }
 
   let seed = 1;

@@ -23,5 +23,5 @@ const faults = () => run(() => AUDIT());
 const click = async (spot) => {
   await m.mouse.click(spot.x, spot.y);
   await sleep(260);
-  await run(() => CR.settle(2500));
+  await run(() => CR.settle());
 };

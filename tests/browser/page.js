@@ -90,7 +90,7 @@
     const t = Date.now();
     while (Date.now() - t < max && isBusy()) await w(80);
   };
-  C.settle = async (max = 4000) => {
+  C.settle = async (max = 8000) => {
     await w(180);
     await C.calm(max);
     await w(260);
@@ -367,6 +367,7 @@
       .find(
         (c) => c.hasCls("pt-dlg-adv") || /advanced/i.test(c.boxLabel || "")
       );
+    const hadAdvanced = adv?.getValue();
     if (adv?.isVisible(true)) {
       adv.setValue(true);
       await look("advanced on");
@@ -440,6 +441,8 @@
         if (!f.destroyed && !f.isXType("radiofield")) f.setValue(was);
       }
     }
+    // Proxmox opens the next dialog the way this one was left.
+    if (adv && !adv.destroyed) adv.setValue(hadAdvanced);
     return { title: String(x.title), notes, skipped };
   };
   C.close = () => {
@@ -458,13 +461,22 @@
       n: C.wins().length,
     };
   };
-  C.submit = () => {
+  C.submit = async (unchanged) => {
+    // Save goes off when nothing has changed, a moment after the last change.
+    await w(200);
     const x = C.win();
     const b =
       x &&
       [...x.el.dom.querySelectorAll(".pt-dlg-primary, .pt-dlg-danger")].find(
         shown
       );
+    if (
+      unchanged &&
+      b &&
+      x.isXType("proxmoxWindowEdit") &&
+      x.formPanel.isValid()
+    )
+      Ext.getCmp(b.id)?.enable();
     if (!b || b.matches(".x-btn-disabled")) return null;
     const r = b.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };

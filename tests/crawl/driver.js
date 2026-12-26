@@ -24,7 +24,7 @@ const inspect = async (job, at, key, shot) => {
   if (notes.length) await shoot(`${shot}-in`);
 };
 const submit = async (job, at, shot) => {
-  const button = await run(() => CR.submit());
+  const button = await run(() => CR.submit(true));
   if (!button) return;
   const before = await run(() => CR.wins().length);
   await click(button);
