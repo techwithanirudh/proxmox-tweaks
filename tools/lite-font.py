@@ -82,9 +82,6 @@ WORDING = (ROOT / "src/scripts/lib/wording.ts").read_text()
 # Words the userscript renames in tables and menus outside wording.ts.
 EXTRA = {
     "Path/Target": "Path or target",
-    "Maximal Workers/bulk-action": "Workers per bulk action",
-    # sentence() drops the colon after a leading "Create".
-    "Create: ": "Create ",
     # The container wizard's title, which dialogs/titles.ts sets to "Create container".
     "LXC Container": "Container",
     # The login window, which shell/login.ts rewords.
@@ -166,7 +163,6 @@ CELLS = {
     "Network Device": "Network device",
     "Linux Bridge": "Linux bridge",
     "Linux Bond": "Linux bond",
-    "Linux VLAN": "Linux VLAN",
     "OVS Bridge": "OVS bridge",
     # A guest's type, as tables/names.ts names it.
     "LXC Container": "Container",
@@ -299,16 +295,10 @@ def merge(font, fea):
                     record.LookupListIndex += shift
     for record in ours.FeatureList.FeatureRecord:
         record.Feature.LookupListIndex = [i + shift for i in record.Feature.LookupListIndex]
-    variations = getattr(ours, "FeatureVariations", None)
-    for variation in variations.FeatureVariationRecord if variations else []:
-        for sub in variation.FeatureTableSubstitution.SubstitutionRecord:
-            sub.Feature.LookupListIndex = [i + shift for i in sub.Feature.LookupListIndex]
     ours.LookupList.Lookup = theirs.LookupList.Lookup + ours.LookupList.Lookup
     ours.LookupList.LookupCount = len(ours.LookupList.Lookup)
     first = len(ours.FeatureList.FeatureRecord)
     for record in theirs.FeatureList.FeatureRecord:
-        if record.FeatureTag in {r.FeatureTag for r in ours.FeatureList.FeatureRecord}:
-            continue
         ours.FeatureList.FeatureRecord.append(record)
     ours.FeatureList.FeatureCount = len(ours.FeatureList.FeatureRecord)
     added = list(range(first, ours.FeatureList.FeatureCount))
@@ -344,8 +334,6 @@ def missing(font, kept):
 
 def chain_rules(sub):
     """The rules of a contextual subtable that point at other lookups."""
-    if hasattr(sub, "ExtSubTable"):
-        sub = sub.ExtSubTable
     if getattr(sub, "Format", None) == 3 and hasattr(sub, "SubstLookupRecord"):
         return [sub]
     rules = []
@@ -699,7 +687,6 @@ def main():
             pen = TTGlyphPen(None)
             bold.getGlyphSet()[base].draw(DecomposingFilterPen(pen, bold.getGlyphSet()))
             shape = pen.glyph()
-            shape.recalcBounds(font["glyf"])
             # Its wider advance shared out on both sides.
             nudge = (font["hmtx"].metrics[base][0] - bold["hmtx"].metrics[base][0]) // 2
             shape.coordinates.translate((nudge, 0))

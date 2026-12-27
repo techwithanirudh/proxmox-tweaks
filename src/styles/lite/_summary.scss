@@ -97,9 +97,6 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
   &::before {
     content: "Usage" !important;
     order: 0;
-    margin-right: auto;
-    color: var(--text);
-    @include type(16px, 600, 24px);
   }
   // The time range and Maximum or Average, side by side.
   .x-form-fieldcontainer {
@@ -118,7 +115,6 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
       width: auto !important;
       > * {
         position: static !important;
-        margin: 0 !important;
       }
     }
   }
@@ -249,7 +245,6 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
     }
     .x-title-text {
       z-index: 1;
-      display: block;
       grid-row: 5;
       grid-column: 3;
       box-sizing: border-box;
@@ -337,9 +332,6 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
     height: 6px !important;
     margin-top: 16px !important;
     border: 0;
-    border-radius: 99px;
-    background: var(--fill);
-    overflow: hidden;
     .x-progress-text {
       display: none;
     }
@@ -347,7 +339,6 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
       position: absolute;
       inset: 0 auto 0 0;
       height: 100%;
-      border-radius: 99px;
       background: var(--brand);
     }
   }
@@ -394,7 +385,6 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
     flex: 1;
     min-width: 0;
     color: var(--text);
-    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     @include type(14px, 400, 21px);
@@ -894,11 +884,6 @@ $running: ":has(> .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner > .
         height: 16px;
         background: none;
         font-size: 0;
-        -webkit-mask: none;
-        mask: none;
-        &::before {
-          content: none;
-        }
         &::after {
           content: "Edit";
           color: var(--text);
@@ -999,10 +984,7 @@ $storage: "#{$storage-wrap} .x-panel[id^='pveStorageStatusView']";
       grid-column: 3;
       @include plain;
       .right-aligned {
-        overflow: hidden;
         color: var(--subtle);
-        white-space: nowrap;
-        text-overflow: ellipsis;
         @include type(13px, 400, 18px);
         &::first-line {
           color: var(--subtle);
@@ -1240,7 +1222,6 @@ $dc-space: 576em / 2048; // Inter's space
       position: relative !important;
       left: 0 !important;
       top: 0 !important;
-      width: 100% !important;
       // The card has its frame already: a line above the titles and one under them.
       border: solid var(--hairline) !important;
       border-width: 1px 0 !important;
@@ -1252,7 +1233,6 @@ $dc-space: 576em / 2048; // Inter's space
     }
     > .x-panel-body {
       position: static !important;
-      width: 100% !important;
       height: auto !important;
       border: 0 !important;
       border-radius: 0 0 8px 8px;
@@ -1261,29 +1241,11 @@ $dc-space: 576em / 2048; // Inter's space
     }
     .x-grid-view {
       position: static !important;
-      width: 100% !important;
       height: auto !important;
     }
     .x-grid-cell-inner {
       padding-block: 12px;
       font-size: 14px;
-    }
-    // Online: a dot, green or red, rather than a tick.
-    .x-grid-item td:nth-child(3) > .x-grid-cell-inner > i {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--danger);
-      font-size: 0;
-      vertical-align: middle;
-      &.good {
-        background: var(--success);
-      }
-      &::before,
-      > i {
-        display: none;
-      }
     }
     // Usage: a thin meter with the share after it.
     .x-progress {
@@ -1312,13 +1274,10 @@ $dc-space: 576em / 2048; // Inter's space
       }
       .x-progress-text-back {
         position: absolute;
-        left: 72px;
-        top: -8px;
         width: auto !important;
         color: var(--subtle);
         text-align: left;
         font-variant-numeric: tabular-nums;
-        @include type(13px, 400, 20px);
       }
     }
     .x-column-header-first .x-column-header-inner,
@@ -1446,53 +1405,13 @@ $dc-space: 576em / 2048; // Inter's space
   display: none !important;
 }
 
-// The subscriptions: one line, its icon before its words.
-#{$dc} > .x-panel:last-child:has([id^="pveHealthWidget"]) {
-  height: auto !important;
-  > .x-panel-bodyWrap > .x-panel-body {
-    position: static !important;
-    width: 100% !important;
-    height: auto !important;
-    border: 0 !important;
-    border-radius: 8px;
-    background: var(--base) !important;
-    box-shadow: var(--ring-fill);
-  }
-  .x-component {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
-    color: var(--subtle);
-    @include type(14px, 400, 21px);
-    > i {
-      order: -2;
-      font-size: 16px;
-    }
-    > h3 {
-      order: -1;
-      margin: 0;
-      color: var(--text);
-      font-feature-settings: "ss19" !important;
-      @include type(14px, 500, 21px);
-    }
-    > br {
-      display: none;
-    }
-  }
-}
-
 // A choice of two in a title row, such as Maximum or Average, or Live or a time span: a grey
 // track, a white plate under the chosen one.
 #{page.$pagebar} .x-segmented-button {
   display: flex !important;
   position: relative !important;
   height: 32px;
-  border-radius: 6px;
-  background: var(--recessed);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%);
   > .x-btn {
-    height: 32px !important;
     padding: 0 10px !important;
     border-radius: 6px !important;
     background: none !important;

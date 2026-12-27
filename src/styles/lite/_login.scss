@@ -72,9 +72,6 @@ html > head:not(:has(~ body > #content)) {
   .x-form-layout-wrap {
     display: contents !important;
   }
-  .x-form-item-label {
-    text-align: left;
-  }
 }
 // The dialog rules pad a form's body 18px at the sides through :is() with the wizard, which
 // outweighs this selector; :not(#_) adds an id's weight so the fields line up with the title.

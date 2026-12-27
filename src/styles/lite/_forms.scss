@@ -65,7 +65,6 @@ $groups: (
     password,
     confirmpw,
     ssh-public-keys,
-    file,
   ),
   "Contact details": (
     firstname,
@@ -155,8 +154,6 @@ $destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
 // Bulk start, shut down, suspend and migrate: fields, a box of filters and a table of guests.
 $bulk-rows: "#{$fit-body} > .x-box-inner > .x-box-target";
 $bulk: ".x-window:has(#{$bulk-rows} > .x-fieldset ~ [id^='vmselector'])";
-// A CPU type is taller than the window Proxmox gives it, which cuts its table of flags.
-$cpu: '.x-window[id^="pveCpuTypeEdit"]';
 $flag-window: '#{$dlg}:is([id^="pveQemuProcessorEdit"], [id^="pveCpuTypeEdit"])';
 // My settings, told by its terminal options.
 $settings: '.x-window:has(input[name="letterSpacing"])';
@@ -198,8 +195,6 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
     }
     > .x-toolbar-footer {
       position: static !important;
-      left: 0 !important;
-      top: 0 !important;
       width: auto !important;
       > .x-box-inner,
       > .x-box-inner > .x-box-target {
@@ -228,15 +223,9 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
 :is(#{$dlg}, #{$wizard}, #{$cols}, #{$destroy}, #{$bulk}, #{$settings}) {
   @include flow;
 }
-#{$cpu} {
+.x-window[id^="pveCpuTypeEdit"] {
   --flags: 274px;
   --flag-name: 144px;
-  @include flow;
-  > .x-window-bodyWrap > .x-window-body {
-    max-height: calc(100vh - 140px);
-    padding: 0 8px !important;
-    overflow-y: auto !important;
-  }
 }
 // A tab can hold what the grid has no place for, such as a matcher's table or a realm's sync
 // options, and the dialog leaves the grid while it is open. It stays in the middle: Ext would
@@ -412,7 +401,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
 @mixin table-card {
   border-radius: 8px;
   overflow: hidden;
-  overflow-clip-margin: 0;
   &::after {
     content: "";
     position: absolute;
@@ -428,7 +416,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
     height: 100% !important;
     border-radius: 8px;
     overflow: clip !important;
-    overflow-clip-margin: 0;
     > * {
       position: relative !important;
       left: 0 !important;
@@ -527,11 +514,7 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
   > .x-panel-bodyWrap {
     height: auto !important;
     > .x-grid-body {
-      position: relative !important;
-      top: 0 !important;
-      height: auto !important;
       > .x-grid-view {
-        height: auto !important;
         min-height: 38px;
         max-height: 240px;
       }
@@ -624,9 +607,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
     background: none;
     box-shadow: none !important;
     overflow: visible !important;
-  }
-  .x-grid .x-panel-bodyWrap {
-    overflow: visible;
   }
   .x-grid-header-ct {
     display: none !important;
@@ -725,7 +705,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
       padding-right: 12px !important;
     }
     > .x-panel-bodyWrap {
-      height: auto !important;
       overflow: visible !important;
       > .x-grid-header-ct {
         border-radius: 8px 8px 0 0;
@@ -772,7 +751,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
   .x-component:has(> .pmx-hint):not(.x-form-item, .x-form-item *) {
     order: 450;
     flex: 1 1 100%;
-    box-sizing: border-box;
     height: auto !important;
     margin: 0 0 20px !important;
     padding: 8px 12px !important;
@@ -834,7 +812,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
     }
     // The titles' row has no bin, so it leaves its room.
     &:not(:has(> .x-btn)) {
-      box-sizing: border-box;
       padding-right: 48px;
     }
   }
@@ -919,7 +896,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
   }
   // Tabs head the form, and a table is a row of its own after the fields.
   :is(.x-tab-bar, .x-grid)#{$shown}:not(:is(#{$whole}) *) {
-    order: 0;
     flex: 1 1 100%;
     position: relative !important;
     left: 0 !important;
@@ -1115,9 +1091,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
   // The consent text is the whole dialog, and a page of its own to write.
   [id^="proxmoxBase64TextArea"].x-form-item {
     overflow: visible !important;
-    > .x-form-item-label:has(.x-form-item-label-text:empty) {
-      display: none !important;
-    }
     textarea {
       height: min(400px, calc(100vh - 240px)) !important;
     }
@@ -1145,9 +1118,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
       min-height: 0;
       padding: 0 !important;
       @include type(14px, 400, 21px);
-    }
-    .x-form-item-label-inner {
-      width: auto !important;
     }
     .x-form-item-label-inner,
     .x-form-cb-label {
@@ -1241,18 +1211,12 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
       @include plain-button;
       height: 36px !important;
       padding: 0 12px !important;
-      .x-btn-inner {
-        @include type(14px, 500, 20px);
-      }
     }
   }
   // A node priority list, in an HA node affinity rule, closes the form at its full width,
   // after the checkboxes.
   .x-grid[id^="pveNodePrioritySelector"] {
     order: 760 !important;
-    flex: 1 1 100%;
-    width: 100% !important;
-    margin-bottom: 20px;
     // Its priority boxes are fields too, which the grid would stack under an empty label.
     td .x-form-item.x-field {
       display: block !important;
@@ -1264,7 +1228,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
       }
     }
   }
-  // The two columns, woven together: the first field of each, then the second, and so on.
   @include weave("", 100, 300);
   // Choices made by a radio, such as a USB device's: each radio is its words alone, 21px tall, and
   // the fields it stands for follow it, all 20px apart.
@@ -1513,7 +1476,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
 #{$cols} {
   max-height: calc(100vh - 32px);
   > .x-window-bodyWrap > .x-window-body {
-    padding: 6px 18px 0 !important;
     overflow-y: auto !important;
   }
   > .x-window-bodyWrap > .x-window-body > .x-fit-item,
@@ -1881,24 +1843,9 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
     margin: 29px 0 20px !important;
   }
   .x-btn.x-form-file-btn {
-    height: 36px !important;
-    border: 0 !important;
-    border-radius: 8px;
-    background: var(--base) !important;
-    box-shadow: var(--ring), var(--lift) !important;
     .x-btn-wrap,
     .x-btn-button {
       height: 100%;
-    }
-    .x-btn-inner,
-    .x-btn-icon-el {
-      color: var(--text) !important;
-    }
-    .x-btn-inner {
-      @include type(14px, 500, 20px);
-    }
-    &.x-btn-over {
-      background: var(--tint) !important;
     }
   }
   // A group box, such as the tags, closes the advanced options; a label stands over the
@@ -1972,7 +1919,6 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
 #{$dlg}:has(> .x-window-bodyWrap > .x-toolbar-footer .x-form-type-checkbox)
   > .x-window-bodyWrap
   > .x-window-body {
-  padding-bottom: 0 !important;
   border-bottom: 31px solid transparent !important;
 }
 #{$dlg}
@@ -2105,15 +2051,9 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
   ) {
     flex-basis: calc(50% - 8px);
   }
-  .x-form-item-label-right {
-    text-align: left !important;
-  }
   #{$item}.x-form-type-radio {
     display: block !important;
     margin-bottom: 16px !important;
-    > .x-form-item-label {
-      display: none !important;
-    }
     .x-form-cb-wrap-inner {
       display: flex;
       align-items: center;
@@ -2502,7 +2442,6 @@ $storage: "#{$wizard}[id^='pveStorageAddWizard']:has(#{$types})";
   --body-height: min(489px, calc(100vh - 143px));
   width: 760px !important;
   > .x-window-bodyWrap > .x-window-body {
-    width: auto !important;
     > .x-panel,
     > .x-panel > .x-panel-bodyWrap > .x-panel-body,
     > .x-panel > .x-panel-bodyWrap > .x-panel-body > .x-panel {
@@ -2541,8 +2480,6 @@ $storage: "#{$wizard}[id^='pveStorageAddWizard']:has(#{$types})";
 }
 // The type list: the search field, then the types in a card that scrolls.
 #{$storage} #{$types} {
-  box-sizing: border-box;
-  height: 100% !important;
   padding: 20px 18px 18px !important;
   > .x-panel-bodyWrap {
     display: flex;
@@ -2566,7 +2503,6 @@ $storage: "#{$wizard}[id^='pveStorageAddWizard']:has(#{$types})";
       position: relative !important;
       flex: 1;
       top: 0 !important;
-      width: 100% !important;
       height: auto !important;
       min-height: 0;
       border: 0 !important;

@@ -973,7 +973,6 @@ $hw-grid: '#{$grid}:is([id^="PVE-qemu-HardwareView"], [id^="pveLxcRessourceView"
     .x-grid-cell-inner {
       padding-left: 44px !important;
     }
-    .pve-grid-fa,
     .fa {
       display: none !important;
     }
@@ -981,18 +980,14 @@ $hw-grid: '#{$grid}:is([id^="PVE-qemu-HardwareView"], [id^="pveLxcRessourceView"
 }
 $hardware: (
   "pve-itype-icon-memory": database,
-  "pve-itype-icon-cpu": gear-six,
   "fa-microchip": cube,
   "fa-desktop": desktop,
-  "fa-cogs": gear-six,
   "fa-database": hard-drives,
   "fa-hdd-o": hard-drive,
   "fa-exchange": arrows-left-right,
-  "fa-cdrom": hard-drive,
   "fa-usb": usb,
   "fa-volume-up": speaker-high,
   "fa-cloud": cloud,
-  "fa-terminal": terminal-window,
 );
 @each $class, $icon in $hardware {
   #{$hw-grid}
@@ -1274,9 +1269,6 @@ $by-tab: (
   .x-box-target > .x-container .x-field[style*="display: none"] {
     display: none !important;
   }
-  .x-form-text-field-body {
-    min-width: 0;
-  }
   // The time span: two dates with their times, then Update on the fields' own line.
   &:has(> .x-box-inner > .x-box-target > [id^="proxmoxDateTimeField"]) {
     align-items: flex-end;
@@ -1341,7 +1333,6 @@ $by-tab: (
     height: auto !important;
     &::before {
       order: -2;
-      margin-right: 0;
     }
     > .x-box-inner::before {
       order: -1;
@@ -1874,9 +1865,6 @@ $power: "#{$config-bar} .x-box-target:has(> [id^='proxmoxButton'] .fa-undo, > [i
     }
     > :nth-child(3) {
       order: -1;
-    }
-    > :nth-child(11) {
-      order: 0;
     }
     > :is(:nth-child(5), :nth-child(7)) {
       order: 1;

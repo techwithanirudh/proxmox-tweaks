@@ -11,7 +11,6 @@
 
 // Ext draws a separate shadow element under floating boxes with an inline shadow.
 .x-css-shadow {
-  border-radius: 12px;
   box-shadow: none !important;
 }
 
@@ -60,20 +59,10 @@
   -webkit-mask: var(--i-info) center / 32px no-repeat;
   mask: var(--i-info) center / 32px no-repeat;
 }
-.x-message-box-warning {
-  background: var(--warning);
-  -webkit-mask-image: var(--i-warning);
-  mask-image: var(--i-warning);
-}
 .x-message-box-question {
   background: var(--brand);
   -webkit-mask-image: var(--i-question);
   mask-image: var(--i-question);
-}
-.x-message-box-error {
-  background: var(--danger);
-  -webkit-mask-image: var(--i-warning-circle);
-  mask-image: var(--i-warning-circle);
 }
 
 // Tools: the small buttons in window and panel headers.
@@ -96,20 +85,7 @@
   color: var(--text);
 }
 $tools: (
-  close: x,
-  minimize: minus,
-  maximize: corners-out,
-  restore: corners-in,
-  refresh: arrows-clockwise,
-  help: question,
-  gear: gear,
-  plus: plus,
   minus: minus,
-  search: magnifying-glass,
-  print: printer,
-  save: floppy-disk,
-  pin: push-pin,
-  unpin: push-pin-slash,
   collapse: caret-up,
   expand: caret-down,
   collapse-top: caret-up,
@@ -122,11 +98,6 @@ $tools: (
   expand-right: caret-right,
   up: caret-up,
   down: caret-down,
-  left: caret-left,
-  right: caret-right,
-  next: caret-right,
-  prev: caret-left,
-  toggle: caret-down,
 );
 @each $tool, $icon in $tools {
   .x-tool-img.x-tool-#{$tool} {
@@ -249,22 +220,10 @@ $tools: (
   border-color: transparent;
   background: transparent;
 }
-.x-menu-item-separator .x-menu-item-icon-separator,
 .x-menu-icon-separator-default,
 .x-menu-default .x-menu-icon-separator {
   border-color: transparent;
   background: transparent;
-}
-.x-menu-item-default.x-menu-item-separator .x-menu-item-separator-default,
-.x-menu-item-separator .x-menu-item-separator-default {
-  border-color: var(--hairline);
-  background: var(--hairline);
-}
-.x-menu-header {
-  border-color: var(--hairline);
-  background: var(--popover);
-  color: var(--subtle);
-  font-weight: 500;
 }
 // Stop and delete read red, as the userscript marks them; here the icon is the only clue.
 .x-menu-item:has(> .x-menu-item-link > :is(.fa-stop, .fa-trash, .fa-trash-o)) {

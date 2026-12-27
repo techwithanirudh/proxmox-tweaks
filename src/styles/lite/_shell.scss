@@ -9,17 +9,6 @@
 .x-panel-body-plain {
   background-color: var(--canvas);
 }
-.x-splitter-collapse-mini {
-  opacity: 0.4;
-}
-
-// The product name beside the logo is sized once, before any font is sure to be ready.
-#versioninfo,
-#versioninfo .x-plain-bodyWrap,
-#versioninfo .x-plain-body {
-  overflow: visible;
-  white-space: nowrap;
-}
 
 // Signed out, the sign-in box stands alone on the canvas instead of over a greyed-out app.
 .x-body > .x-mask:has(~ .x-window input[name="saveusername"]),
@@ -29,15 +18,6 @@
 
 // The resource tree, the page menu and the bars above each page are chrome: they sit on the
 // canvas, split from the content by a line.
-[id^="pveResourceTree"] > .x-panel-bodyWrap > .x-panel-body,
-[id^="pveResourceTree"] .x-grid-view,
-[id^="pveResourceTree"] .x-grid-item,
-[id^="pveResourceTree"] .x-grid-item-alt {
-  border-color: transparent var(--line) transparent transparent;
-  background-color: var(--canvas);
-}
-#content > .x-panel > .x-panel-bodyWrap > .x-panel-header-default,
-#content > .x-panel > .x-panel-header-default,
 #content > .x-panel > .x-panel-bodyWrap > .x-toolbar-default.x-docked-top {
   border-color: transparent transparent var(--line);
   background: var(--canvas);
@@ -114,9 +94,6 @@
 .x-tree-node-text {
   color: var(--text);
 }
-[id^="pveResourceTree"] .x-tree-node-text {
-  font-weight: 500;
-}
 .x-tree-arrows .x-tree-expander,
 .x-tree-elbow-img.x-tree-expander {
   background: var(--placeholder);
@@ -129,13 +106,6 @@
 }
 .x-tree-arrows .x-tree-expander-over .x-tree-expander {
   background: var(--text);
-}
-
-// Indent guides, as in the userscript's tree: a line down the middle of each indent step.
-.x-tree-elbow-line,
-.x-tree-elbow-empty {
-  background: linear-gradient(var(--line), var(--line)) 9px 0 / 1px 100%
-    no-repeat;
 }
 
 // Hover and selection are a rounded plate inside the row, drawn by the cell so the row keeps
@@ -156,57 +126,12 @@
 .x-tree-view .x-grid-item-selected .x-grid-cell::before {
   background: var(--row-on);
 }
-.x-tree-view .x-grid-item-over,
-.x-tree-view .x-grid-item-selected,
 .x-tree-view .x-grid-item.x-grid-item-over,
 .x-tree-view .x-grid-item.x-grid-item-selected {
   background-color: transparent;
 }
 .x-tree-view .x-grid-item-focused .x-grid-cell-inner::before {
   display: none;
-}
-
-// The page menu on the left of each page.
-.x-treelist-pve-nav,
-.x-treelist-nav {
-  border-color: var(--line);
-  background: var(--canvas);
-}
-.x-treelist-pve-nav .x-treelist-item-text,
-.x-treelist-pve-nav .x-treelist-item-icon,
-.x-treelist-pve-nav .x-treelist-item-expander,
-.x-treelist-pve-nav .x-treelist-row-over .x-treelist-item-text,
-.x-treelist-pve-nav .x-treelist-row-over .x-treelist-item-icon {
-  color: var(--text);
-}
-.x-treelist-pve-nav .x-treelist-item-icon,
-.x-treelist-pve-nav .x-treelist-item-expander {
-  color: var(--subtle);
-}
-// Proxmox centres these glyphs with a 24px line in a 14px box: the mask fills the same line.
-.x-treelist-pve-nav .x-treelist-item-icon::before {
-  display: block;
-  width: 100%;
-  height: 24px;
-  -webkit-mask-size: 14px;
-  mask-size: 14px;
-}
-.x-treelist-pve-nav .x-treelist-row {
-  border-radius: 6px;
-}
-.x-treelist-pve-nav .x-treelist-row-over {
-  background: var(--row-over);
-}
-.x-treelist-pve-nav .x-treelist-item-selected > .x-treelist-row,
-.x-treelist-pve-nav .x-treelist-item-selected > .x-treelist-row-over {
-  background: var(--row-on);
-  .x-treelist-item-text,
-  .x-treelist-item-icon {
-    color: var(--text);
-  }
-  .x-treelist-item-text {
-    font-weight: 500;
-  }
 }
 
 // Progress bars and the summary usage bars.
@@ -228,9 +153,6 @@
   background: var(--danger);
 }
 .x-progress-default .x-progress-text {
-  color: var(--text);
-}
-.x-progress-default .x-progress-text-back {
   color: var(--text);
 }
 

@@ -18,16 +18,6 @@
   background: var(--elevated);
   color: var(--subtle);
 }
-.x-column-header-over,
-.x-column-header-open,
-.x-column-header-sort-ASC,
-.x-column-header-sort-DESC,
-.x-column-header.x-column-header-over,
-.x-column-header.x-column-header-sort-ASC,
-.x-column-header.x-column-header-sort-DESC {
-  background: var(--elevated);
-  color: var(--subtle);
-}
 .x-column-header.x-column-header-over {
   color: var(--text);
 }
@@ -180,10 +170,6 @@ $states: (
   suspended: warning,
   pending: warning,
   locked: warning,
-  lock-backup: warning,
-  lock-migrate: warning,
-  lock-suspending: warning,
-  lock-suspended: warning,
   ha-maintenance: brand,
   unknown: placeholder,
   io-error: danger,
@@ -208,7 +194,6 @@ $states: (
     border-radius: 50%;
     background: var(--#{$color});
     box-shadow: 0 0 0 2px var(--base);
-    text-shadow: none;
   }
 }
 

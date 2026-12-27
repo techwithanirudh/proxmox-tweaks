@@ -19,7 +19,6 @@ $south: "#{$ws} > [id^='pveStatusPanel']";
 $kids: "#{$north} > .x-plain-bodyWrap > .x-plain-body > .x-box-inner > .x-box-target";
 $config: "#content > .x-panel";
 $config-bar: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
-$nav: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
 $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 
 @mixin glyph($name, $size: 16px) {
@@ -681,8 +680,6 @@ $open: 274px;
     inset: 0 !important;
     width: auto !important;
     height: auto !important;
-    border: 0;
-    background: none;
     pointer-events: none;
     > .x-tabpanel-child {
       pointer-events: auto;
@@ -726,8 +723,6 @@ $open: 274px;
       inset: 0 !important;
       width: auto !important;
       height: auto !important;
-      border: 0;
-      background: none;
       overflow: hidden !important;
     }
     .x-grid-item-container {
@@ -969,8 +964,6 @@ $open: 274px;
       display: flex !important;
       align-items: center;
       height: 45px !important;
-    }
-    .x-box-target {
       > .x-tab {
         position: relative !important;
         left: 0 !important;

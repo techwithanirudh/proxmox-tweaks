@@ -67,10 +67,6 @@
   border-radius: 8px;
   @include raised(var(--brand));
 }
-.x-btn-default-small.x-btn-over,
-.x-btn-default-small.x-btn-focus:focus-visible {
-  border-color: transparent;
-}
 .x-btn-default-small.x-btn.x-btn-pressed {
   border-color: transparent;
   background: var(--brand);
@@ -264,9 +260,6 @@
   @include glyph(magnifying-glass, 16px);
 }
 // A spinner keeps the one up-down icon of the other triggers; its halves stay as click targets.
-.x-form-trigger-spinner-default {
-  position: relative;
-}
 .x-form-spinner-default,
 .x-form-spinner-default.x-form-spinner-over {
   position: absolute;

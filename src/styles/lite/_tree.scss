@@ -265,7 +265,6 @@ $spaces: string.unquote("");
   // Storage and networks: the name on the first line, the node on the second, hidden.
   :is(.fa-database, .fa-th, .fa-sdn) + .x-tree-node-text {
     color: transparent;
-    text-align: left;
     word-break: break-all; // not at a hyphen, which would leave "backup-" of a long name
     &::first-line {
       color: var(--text);

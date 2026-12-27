@@ -101,7 +101,6 @@ const SHOTS = [
     "ct-destroy",
     "ct-stop-ask",
     "dc-ha-rules",
-    "ha-rule-menu",
     "ha-rule-node",
     "ha-rule-resource",
     "dc-san",

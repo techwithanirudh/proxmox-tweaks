@@ -25,20 +25,6 @@ $all: ();
   mask-repeat: no-repeat;
 }
 
-// The resource tree uses its own icons in the userscript.
-$tree-icons: (
-  server: buildings,
-  building: hard-drives,
-  th: share-network,
-  desktop: monitor,
-);
-@each $fa, $name in $tree-icons {
-  .x-tree-icon-custom.fa-#{$fa}::before {
-    -webkit-mask-image: var(--i-#{$name});
-    mask-image: var(--i-#{$name});
-  }
-}
-
 // Proxmox draws hardware rows and menu items with its own pictures, and the dark theme inverts
 // the whole cell to recolour them, text and all. The cell keeps its 20px gap for a mask.
 $itype-icons: (
@@ -48,7 +34,6 @@ $itype-icons: (
   pci: cpu,
   serial: terminal-window,
   die: dice-five,
-  cloud: cloud,
   storage: hard-drives,
   processor: cpu,
   novnc: monitor,

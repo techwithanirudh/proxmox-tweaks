@@ -206,10 +206,6 @@ $any: ".x-window:not(.x-toast)";
 #{$window} .x-tree-panel .x-tree-elbow-img:not(.x-tree-expander) {
   background: none !important;
 }
-#{$window} .x-fieldset {
-  border-color: var(--line);
-  border-radius: 8px;
-}
 // Folded, it is a line with its name: Ext leaves a stub of each side.
 #{$window} .x-fieldset-collapsed {
   border-width: 1px 0 0 !important;
@@ -295,7 +291,6 @@ $any: ".x-window:not(.x-toast)";
   > .x-window-bodyWrap
   > .x-toolbar-footer
   .x-btn:has(.fa-question-circle) {
-  min-width: 0 !important;
   background: none !important; // the toolbar look sets its face with !important
   box-shadow: none;
   .x-btn-button {

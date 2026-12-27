@@ -110,17 +110,6 @@ const zone = async (tab) => {
   }, tab);
   await sleep(1200);
 };
-const button = (text, scope = "#content") =>
-  run(
-    ([t, s]) => {
-      const root = document.querySelector(s) ?? document.body;
-      const found = [...root.querySelectorAll("a.x-btn, .x-btn, button")]
-        .filter(CR.shown)
-        .find((e) => e.innerText.trim() === t);
-      return found ? found.getBoundingClientRect().toJSON() : null;
-    },
-    [text, scope]
-  );
 const treeNode = (rid) =>
   run((id) => {
     const tree = CR.q("pveResourceTree")[0];
@@ -392,20 +381,9 @@ const SHOTS_BY_NAME = {
     await sleep(700);
   },
   "dc-ha-rules": () => go("root", "ha-rules"),
-  "ha-rule-menu": async () => {
-    await go("root", "ha-rules");
-    await click("Add");
-    await sleep(600);
-  },
   "ha-rule-node": async () => {
     await go("root", "ha-rules");
     await click("Add");
-    await run(() => {
-      const item = [...document.querySelectorAll(".x-menu-item")].find(
-        (e) => e.offsetParent && /node/i.test(e.innerText)
-      );
-      item?.click();
-    });
     await sleep(1200);
   },
   "ha-rule-resource": async () => {
@@ -568,7 +546,6 @@ const SHOTS_BY_NAME = {
   "storage-import": () => go("storage/pt-test/local", "contentImport"),
   "storage-snippets": () => go("storage/pt-test/local", "contentSnippets"),
   "dc-fwoptions": () => go("root", "firewall-options"),
-  // A guest's console tab, its IP sets, its firewall log, and task history with the filter.
   "ct-console": async () => {
     await go("lxc/102", "consolejs");
     await sleep(1500);
@@ -813,7 +790,6 @@ const SHOTS_BY_NAME = {
     await m.mouse.click(spot.left + 10, spot.top + spot.height / 2);
     await sleep(1200);
   },
-  // A button's menu: Add on a VM's hardware.
   "add-menu": async () => {
     await go("qemu/200", "hardware");
     await click("Add");
@@ -853,7 +829,6 @@ const SHOTS_BY_NAME = {
     });
     await sleep(1500);
   },
-  // The same task's output.
   "task-output": async () => {
     await SHOTS_BY_NAME["task-log"]();
     await run(() => CR.win()?.down("tabpanel")?.setActiveTab(0) && undefined);
@@ -980,10 +955,6 @@ const SHOTS_BY_NAME = {
     const height = await run(() => innerHeight);
     await m.mouse.click(300, height - 24);
     await sleep(900);
-    await run(() => {
-      const e = document.activeElement;
-      window.__focus = `${e.tagName}#${e.id}.${e.className}`;
-    });
     await shoot("tasks-open");
     const spot = await run(() =>
       [...document.querySelectorAll(".pt-tab, .x-tab-inner")]

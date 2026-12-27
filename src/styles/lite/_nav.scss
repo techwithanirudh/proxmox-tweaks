@@ -246,9 +246,6 @@ $item: 33px;
   .x-treelist-container .x-treelist-item-selected > .x-treelist-row {
     background: var(--tint) !important;
   }
-  .x-treelist-container .x-treelist-item-wrap {
-    margin: 0 !important;
-  }
 
   // "More": the tool strip Ext keeps for its collapsed mode draws the tab.
   .x-treelist-toolstrip {
@@ -323,9 +320,7 @@ $item: 33px;
   > .x-treelist-row {
     anchor-name: none !important; // the plate goes to the menu's tab instead
     height: var(--row);
-    margin: 0 !important;
     padding: 0 8px;
-    border-radius: 6px;
     background: none !important;
     box-shadow: none !important;
     .x-treelist-item-text {
@@ -342,9 +337,7 @@ $item: 33px;
   // A page's subpages follow it in the same list, as in the userscript.
   > .x-treelist-container {
     position: static !important;
-    display: block !important;
     width: auto !important; // so a subpage's hover spans the card
-    height: auto !important;
     min-width: 0 !important;
     padding: 0 !important;
     border: 0 !important;
@@ -353,13 +346,6 @@ $item: 33px;
     visibility: inherit !important;
     opacity: 1 !important;
     transition: none !important;
-    .x-treelist-item {
-      background: none; // the dark theme's grey
-    }
-    .x-treelist-row {
-      padding: 0 8px;
-      border-radius: 6px;
-    }
   }
 }
 // In a window too short for a menu's pages and subpages at 20px each, the subpages leave the list
