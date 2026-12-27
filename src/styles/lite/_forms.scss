@@ -117,19 +117,31 @@ $groups: (
 }
 // The two columns, woven together: the first field of each, then the second, and so on. A box
 // of fields in a column, such as the disk's storage and size, takes its place in the column.
+// Each field learns its column and its place from the two lists below.
 @mixin weave($within, $fields, $checks) {
-  @for $k from 1 through 20 {
-    @for $side from 1 through 2 {
-      $at: "#{$within}#{$pair} > .x-panel:nth-child(#{$side}) > .x-panel-bodyWrap > .x-panel-body > * > *";
-      #{$at} > .x-form-item:nth-child(#{$k}),
-      #{$at} > :nth-child(#{$k}):not(.x-form-item) #{$item} {
-        order: $fields + 2 * $k - 2 + $side;
-        flex-basis: calc(50% - 8px);
-        &.x-form-type-checkbox {
-          order: $checks + 2 * $k - 2 + $side;
-        }
-      }
+  $at: "#{$within}#{$pair} > .x-panel:nth-child(-n + 2) > .x-panel-bodyWrap > .x-panel-body > * > *";
+  #{$at} > .x-form-item:nth-child(-n + 20),
+  #{$at} > :nth-child(-n + 20):not(.x-form-item) #{$item} {
+    order: calc(#{$fields - 2} + 2 * var(--place) + var(--column));
+    flex-basis: calc(50% - 8px);
+    &.x-form-type-checkbox {
+      order: calc(#{$checks - 2} + 2 * var(--place) + var(--column));
     }
+  }
+}
+@for $column from 1 through 2 {
+  .x-window .x-box-target > .x-panel:nth-child(#{$column}) {
+    --column: #{$column};
+  }
+}
+@for $place from 1 through 20 {
+  .x-window
+    .x-panel-bodyWrap
+    > .x-panel-body
+    > *
+    > *
+    > :is(.x-form-item, .x-container, .x-panel):nth-child(#{$place}) {
+    --place: #{$place};
   }
 }
 

@@ -19,7 +19,7 @@ const panels =
   /^\[id\^="?(?:proxmoxNodeAPT|proxmoxNodeNetworkView|pve[A-Za-z]*(?:Backup|Fencing|Image|Node|Status|Storage|User)View|pveFirewallRules|pveGuestSnapshotTree|pveResourceGrid)/u;
 
 // Splits at the characters of `at` that are outside brackets and quotes.
-const split = (text: string, at: RegExp) => {
+export const split = (text: string, at: RegExp) => {
   const parts = [""];
   let depth = 0;
   let quote = "";
