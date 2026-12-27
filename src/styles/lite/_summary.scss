@@ -265,6 +265,13 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
         font-size: 0;
         word-spacing: 999px;
       }
+      // Firefox gives the first line no height at all, and Safari keeps a space before the time.
+      @supports (-moz-appearance: none) {
+        padding-top: 5.5px;
+      }
+      @supports not (overflow-clip-margin: 1px) {
+        margin-left: 118px;
+      }
     }
   }
   td {
@@ -483,6 +490,10 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
     color: var(--text-warning);
     font-feature-settings: "ss12" !important;
     @include type(12px, 500, 16px);
+    // Safari sizes it by Proxmox's longer sentence.
+    @supports not (overflow-clip-margin: 1px) {
+      background: none;
+    }
     > a {
       position: absolute;
       inset: 0;
@@ -1092,7 +1103,7 @@ $dc-space: 576em / 2048; // Inter's space
     display: none;
   }
   // Four in a row would cut their notes on a narrow page.
-  @media (width < 1120px) {
+  @media (width < 1240px) {
     grid-column: span 6;
   }
   // The health's icon gives way to its word.

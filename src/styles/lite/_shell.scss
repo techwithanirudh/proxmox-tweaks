@@ -247,4 +247,18 @@
   ) {
   overflow: clip;
   overflow-clip-margin: 3px;
+  // Safari can only clip at the very edge.
+  @supports not (overflow-clip-margin: 3px) {
+    overflow: visible;
+  }
+}
+
+// Ext learns of a new size from boxes that scroll when they grow or shrink. They forget where they
+// were when their page is hidden, and a guest's charts then kept their old width until a reload.
+// Snapping puts them back at their end, where Ext left them.
+.x-size-monitors.scroll > * {
+  scroll-snap-type: both mandatory;
+  > * {
+    scroll-snap-align: end;
+  }
 }

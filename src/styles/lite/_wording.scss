@@ -155,3 +155,19 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
   > .x-grid-cell-inner {
   font-feature-settings: "ss04" !important;
 }
+
+// Safari measures words by the letters Proxmox wrote, so two rewordings come out wrong there:
+// an empty address reads "–" instead of a squashed "Any", and a guest's type gets no dots for
+// words it no longer has. No other browser lacks overflow-clip-margin.
+@supports not (overflow-clip-margin: 1px) {
+  #{$outrank}
+    [id^="pveFirewallRules"]
+    .x-grid-item
+    td:is(:nth-child(6), :nth-child(7), :nth-child(8), :nth-child(10))
+    > .x-grid-cell-inner {
+    font-feature-settings: "ss17" !important;
+  }
+  [id^="vmselector"].x-grid td:last-child > .x-grid-cell-inner {
+    text-overflow: clip !important;
+  }
+}

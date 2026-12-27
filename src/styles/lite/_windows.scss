@@ -99,6 +99,9 @@ $any: ".x-window:not(.x-toast)";
   // Tabs touch its top edge: room for the line around them.
   overflow: clip;
   overflow-clip-margin: 3px;
+  @supports not (overflow-clip-margin: 3px) {
+    overflow: visible;
+  }
   border: 0;
   border-radius: 0 0 8px 8px;
   background: var(--base);
@@ -122,6 +125,9 @@ $any: ".x-window:not(.x-toast)";
   .x-tab-bar .x-box-scroller-body-horizontal {
     overflow: clip !important;
     overflow-clip-margin: 8px;
+    @supports not (overflow-clip-margin: 8px) {
+      overflow: visible !important;
+    }
   }
   // A toolbar's box is as tall as its fields, which shaves their outline off: a service's log.
   .x-toolbar.x-docked-top > .x-box-scroller-body-horizontal {

@@ -1364,8 +1364,9 @@ $ct-net: "#{$cards} > [id^='pveLxcNetworkView']";
   )
 );
 #{$ct-net} .x-grid-item {
+  // From the top, so the row's other cells stay put when a container's addresses arrive.
   tr {
-    align-items: center;
+    align-items: flex-start;
   }
   td:nth-child(7) > .x-grid-cell-inner {
     white-space: normal !important;

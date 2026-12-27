@@ -1174,6 +1174,10 @@ html > head {
   }
   word-spacing: 999px;
   white-space: normal !important;
+  // A name with no room fades at the buttons, instead of going down a line at a hyphen.
+  word-break: break-all;
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 24px);
+  mask-image: linear-gradient(to left, transparent, #000 24px);
   &::before {
     content: "";
     position: absolute;
