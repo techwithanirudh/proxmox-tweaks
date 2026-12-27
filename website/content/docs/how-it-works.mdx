@@ -11,10 +11,14 @@ Proxmox's interface is an [Ext JS](https://www.sencha.com/products/extjs/) app. 
 
 Forms send the same requests as stock, and the server still checks your permissions.
 
+## Lite
+
+`src/styles/lite` is a second stylesheet, built into one file for Stylus. It shares the script's colors and icons, but works on Proxmox's own page, so it can only restyle and move what is already there.
+
 ## Nothing from a CDN
 
-The font and icons are inside the script, so it works offline and tells no CDN when you open Proxmox. The only request it makes is the daily [update check](/docs/update).
+The font and icons are inside both files, so they work offline and tell no CDN when you open Proxmox. The only request is the [update check](/docs/update), which Stylus makes for Lite.
 
 ## When Proxmox changes
 
-Each part loads on its own. If one breaks on a newer Proxmox, that control stays stock and the rest keeps working.
+Each part loads on its own. If one breaks on a newer Proxmox, that control stays stock and the rest keeps working. Lite finds many things by their place on the page, so a new Proxmox version can affect it more.

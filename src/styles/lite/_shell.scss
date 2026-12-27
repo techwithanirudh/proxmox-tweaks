@@ -1,0 +1,168 @@
+// The frame: canvas, panels, toolbars, the resource tree and the page menu.
+@use "../theme/mixins" as *;
+
+.x-viewport,
+.x-viewport > .x-body,
+.x-border-layout-ct,
+.x-splitter,
+.x-plain,
+.x-panel-body-plain {
+  background-color: var(--canvas);
+}
+
+// Signed out, the sign-in box stands alone on the canvas instead of over a greyed-out app.
+.x-body > .x-mask:has(~ .x-window input[name="saveusername"]),
+.x-body > .x-window:has(input[name="saveusername"]) ~ .x-mask {
+  background: var(--canvas);
+}
+
+// The resource tree, the page menu and the bars above each page are chrome: they sit on the
+// canvas, split from the content by a line.
+#content > .x-panel > .x-panel-bodyWrap > .x-toolbar-default.x-docked-top {
+  border-color: transparent transparent var(--line);
+  background: var(--canvas);
+}
+
+// Panels sit on the canvas as flat cards: a white face and a hairline edge.
+.x-panel-default,
+.x-panel-body-default {
+  border-color: var(--line);
+  background-color: var(--base);
+  color: var(--text);
+}
+.x-panel-header-default {
+  border-color: var(--line);
+  background: var(--base);
+}
+.x-panel-header-title-default {
+  color: var(--text);
+  font-weight: 500;
+}
+.x-fieldset-default {
+  border-color: var(--line);
+  border-radius: 8px;
+}
+.x-fieldset-header-default > .x-fieldset-header-text {
+  color: var(--subtle);
+  background: var(--base);
+}
+.x-form-display-field-default,
+.x-form-cb-label-default,
+.x-form-item-label-default,
+.x-autocontainer-innerCt {
+  color: var(--text);
+}
+.x-form-item-label-default {
+  font-weight: 500;
+}
+
+// Toolbars: the row of actions above each page.
+.x-toolbar-default,
+.x-toolbar-default.x-docked-top,
+.x-toolbar-footer {
+  border-color: var(--line);
+  background: var(--canvas);
+}
+.x-toolbar-text-default,
+.x-toolbar-text-footer {
+  color: var(--subtle);
+}
+.x-toolbar-default .x-toolbar-separator-horizontal {
+  border-color: var(--line);
+}
+.x-box-scroller-toolbar-default,
+.x-box-scroller-tab-bar-default {
+  opacity: 0.5;
+}
+
+// The resource tree and every other tree: grey icons, quiet selection.
+.x-tree-node-text {
+  color: var(--text);
+}
+.x-tree-arrows .x-tree-expander,
+.x-tree-elbow-img.x-tree-expander {
+  background: var(--placeholder);
+  -webkit-mask: var(--i-caret-right) center / 12px no-repeat;
+  mask: var(--i-caret-right) center / 12px no-repeat;
+}
+.x-tree-arrows .x-grid-tree-node-expanded .x-tree-expander {
+  -webkit-mask-image: var(--i-caret-down);
+  mask-image: var(--i-caret-down);
+}
+.x-tree-arrows .x-tree-expander-over .x-tree-expander {
+  background: var(--text);
+}
+
+// Hover and selection are a rounded plate inside the row, drawn by the cell so the row keeps
+// its size. The cell becomes a stacking context so the plate stays behind the text.
+.x-tree-view .x-grid-cell {
+  position: relative;
+  isolation: isolate;
+}
+.x-tree-view .x-grid-item-over .x-grid-cell::before,
+.x-tree-view .x-grid-item-selected .x-grid-cell::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px 6px;
+  border-radius: 6px;
+  background: var(--row-over);
+}
+.x-tree-view .x-grid-item-selected .x-grid-cell::before {
+  background: var(--row-on);
+}
+.x-tree-view .x-grid-item.x-grid-item-over,
+.x-tree-view .x-grid-item.x-grid-item-selected {
+  background-color: transparent;
+}
+
+// Progress bars and the summary usage bars.
+.x-progress-default {
+  border-color: transparent;
+  border-radius: 99px;
+  background: var(--fill);
+  overflow: clip;
+}
+.x-progress-default .x-progress-bar-default {
+  border-color: transparent;
+  border-radius: 99px;
+  background: var(--brand);
+}
+.x-progress.warning .x-progress-bar {
+  background: var(--warning);
+}
+.x-progress.critical .x-progress-bar {
+  background: var(--danger);
+}
+.x-progress-default .x-progress-text {
+  color: var(--text);
+}
+
+// Ext hides overflow on every panel and box, which shaves the one-pixel ring off a button or a
+// card that sits flush against the edge. Clipping a few pixels further out keeps the ring.
+:is(#content, .x-window)
+  :is(
+    .x-panel,
+    .x-panel-bodyWrap,
+    .x-panel-body:not(.x-scroller, .x-grid-body),
+    .x-box-inner:not(.x-scroller),
+    .x-box-layout-ct,
+    .x-toolbar
+  ) {
+  overflow: clip;
+  overflow-clip-margin: 3px;
+  // Safari can only clip at the very edge.
+  @supports not (overflow-clip-margin: 3px) {
+    overflow: visible;
+  }
+}
+
+// Ext learns of a new size from boxes that scroll when they grow or shrink. They forget where they
+// were when their page is hidden, and a guest's charts then kept their old width until a reload.
+// Snapping puts them back at their end, where Ext left them.
+.x-size-monitors.scroll > * {
+  scroll-snap-type: both mandatory;
+  > * {
+    scroll-snap-align: end;
+  }
+}

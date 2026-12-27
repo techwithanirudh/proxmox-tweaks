@@ -1,5 +1,6 @@
 const open = async (free) => {
-  await load([await read("script")], { free });
+  const code = await read("script");
+  await load([VARIANT === "lite" ? styled(code) : code], { free });
   await run(
     ([audit, clip]) => {
       const faults = (0, eval)(audit);

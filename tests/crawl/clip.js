@@ -28,9 +28,10 @@
     ) {
       const c = getComputedStyle(p);
       if (
-        c.overflowX === "visible" &&
-        c.overflowY === "visible" &&
-        c.clipPath === "none"
+        c.display === "contents" ||
+        (c.overflowX === "visible" &&
+          c.overflowY === "visible" &&
+          c.clipPath === "none")
       )
         continue;
       const inset = c.clipPath
