@@ -550,6 +550,18 @@ $has-bar: ":has(.x-progress[role])"; // every row: only for the weight of the on
   --status: #{guest-height(6)};
   --label: 84.05px;
 }
+// A template has no charts, so no row over them either.
+#{$guest-wrap}:has(.x-panel[id^="pveTemplateStatusView"]) {
+  > .x-toolbar.x-docked-top {
+    display: none !important;
+  }
+  .x-column-layout-ct
+    > .x-autocontainer-outerCt
+    > .x-autocontainer-innerCt
+    > .x-column:first-child {
+    margin-bottom: 0 !important;
+  }
+}
 // A guest that is off (Start works, Shutdown doesn't) has no uptime, so its details start with
 // the next row. Accounts that may use neither have the tree's state instead: see _frame.scss.
 $off: ":has(> .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner > .x-box-target > .x-btn:not(.x-btn-disabled) + [id^='pveSplitButton'].x-btn-disabled)";
@@ -819,6 +831,15 @@ $running: ":has(> .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner > .
   }
 }
 
+// Folded, by a choice in My Settings, the notes keep a strip as tall as Proxmox's card, with the
+// arrow that opens them at its end: here that is below the card.
+#{$guest}
+  .x-panel[id^="pmxNotesView"]
+  > .x-panel-bodyWrap
+  > .x-panel-header
+  .x-tool {
+  top: 150px !important;
+}
 // The notes: a card of their own, "Edit" in its header.
 #{$guest} .x-panel[id^="pmxNotesView"] {
   grid-row: 3 / -1;
@@ -1091,8 +1112,11 @@ $dc-space: 576em / 2048; // Inter's space
       content: "Degraded" !important;
     }
     &.critical::before {
-      content: "No quorum" !important;
+      content: "Error" !important;
     }
+  }
+  &:first-child > i.critical::before {
+    content: "No quorum" !important; // the cluster's own, before Ceph's
   }
   div:has(> .left-aligned) {
     display: contents;
@@ -1140,11 +1164,15 @@ $dc-space: 576em / 2048; // Inter's space
   > div:nth-of-type(1) > * {
     @include dc-count(1);
   }
-  > div:nth-of-type(2) > * {
-    @include dc-count(2);
+  // Paused guests come only where there are any, and so do templates, which nothing here counts.
+  @for $n from 2 through 3 {
+    > div:nth-of-type(#{$n}) > * {
+      @include dc-count($n);
+    }
   }
 }
-#{$dc-guests} td > .x-component:empty {
+#{$dc-guests} td > .x-component:empty,
+#{$dc-guests} td > .x-component > div:has(> .left-aligned > .fa-circle-o) {
   display: none;
 }
 #{$dc-gauges} [id^="proxmoxGauge"].x-panel {
@@ -1283,7 +1311,9 @@ $dc-space: 576em / 2048; // Inter's space
   );
   @include rows.widths($cols, 1);
   .x-grid-header-ct .x-column-header:nth-child(3),
-  td.x-grid-cell:nth-child(3) {
+  td.x-grid-cell:nth-child(3),
+  // Its menu hides columns, and these count them.
+  .x-column-header-trigger {
     display: none !important;
   }
   // On a narrow page the ID and the uptime go, so the name and the usage can be read.

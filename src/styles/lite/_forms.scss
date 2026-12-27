@@ -2007,6 +2007,12 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
   [id^="pveQemuOSTypePanel"] #{$item}:nth-child(2) {
     order: 106 !important;
   }
+  // The drive with Windows' VirtIO drivers, under the checkbox that adds it.
+  #{$item}:is([id^="pveStorageSelector"], [id^="pveFileSelector"]):not(
+      [id^="pveQemuCDInputPanel"] *
+    ) {
+    order: 410 !important;
+  }
   :is(
     #{$media},
     #{$guest},

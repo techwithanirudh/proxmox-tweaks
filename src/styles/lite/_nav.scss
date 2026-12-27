@@ -450,6 +450,15 @@ $item: 33px;
   #{item-of($list, list.nth($icons, -1))} {
     @include menu-last;
   }
+  // An account that may not see the last page ends its menu with the one before.
+  @if list.length($icons) > 1 {
+    #{$list}:not(
+        :has(> .x-treelist-item > .x-treelist-row .#{list.nth($icons, -1)})
+      )
+      > .x-treelist-item:has(> .x-treelist-row .#{list.nth($icons, -2)}) {
+      @include menu-last;
+    }
+  }
 }
 
 // Inside :has() a selector is relative and cannot hold another :has(), so these test the
@@ -780,8 +789,9 @@ $guest-actions: (
     fa-ceph: 7,
   )
 );
+// An account without the right to audit has a row of a few pages and no Summary: it needs no menus.
 @include row(
-  "#content > [id^='PVE-dc-Config']",
+  "#content > [id^='PVE-dc-Config']:where(:has(.x-treelist-item-icon.fa-book))",
   (
     fa-book,
     fa-search,

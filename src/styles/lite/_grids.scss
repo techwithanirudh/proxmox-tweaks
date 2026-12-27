@@ -77,8 +77,10 @@
 }
 // Ext keeps its keyboard mode once anything is typed, so its frame around a clicked cell would
 // stay: the ring follows the browser's focus-visible instead, as the userscript's does.
+// Only the frame goes: some cells draw their icon or word in the same place.
 .x-grid-item-focused .x-grid-cell-inner::before {
-  display: none;
+  z-index: auto !important;
+  border-color: transparent !important;
 }
 .x-grid-td.x-grid-cell.x-grid-item-focused {
   background-color: transparent;

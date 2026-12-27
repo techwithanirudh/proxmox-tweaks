@@ -76,7 +76,7 @@ $tools: (
   down: caret-down,
 );
 @each $tool, $icon in $tools {
-  .x-tool-img.x-tool-#{$tool} {
+  .x-tool .x-tool-img.x-tool-#{$tool} {
     -webkit-mask-image: var(--i-#{$icon});
     mask-image: var(--i-#{$icon});
   }
@@ -285,9 +285,6 @@ $tools: (
   > .x-box-inner .x-form-item:not(.x-form-item *) {
     opacity: 0.5;
   }
-}
-.x-mask-msg {
-  overflow: clip;
 }
 
 // The calendar under a date field: the userscript's own, and its Today as an outlined button.

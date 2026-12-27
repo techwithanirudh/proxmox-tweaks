@@ -943,8 +943,9 @@ $read: (
   td:is(:nth-child(2), :nth-child(3)) .x-grid-cell-inner::first-letter {
     text-transform: uppercase;
   }
-  // The dot's colour comes from the width of the word beside it: "running" is the only state
-  // long enough to reach the green part of a gradient pinned to the cell's right edge.
+  // The dot's colour comes from the width of the word beside it: "running" is long enough to
+  // reach the green part of a gradient pinned to the cell's right edge. So are "disabled" and
+  // "not installed", which Proxmox marks on their row.
   td:nth-child(2) > .x-grid-cell-inner {
     position: relative;
     width: fit-content;
@@ -962,6 +963,9 @@ $read: (
       -webkit-mask: radial-gradient(circle 3px at 15px 50%, #000 98%, #0000);
       mask: radial-gradient(circle 3px at 15px 50%, #000 98%, #0000);
     }
+  }
+  .proxmox-disabled-row td:nth-child(2) > .x-grid-cell-inner::before {
+    background: var(--inactive);
   }
 }
 

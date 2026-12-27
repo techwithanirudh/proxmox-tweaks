@@ -89,7 +89,7 @@ $spaces: string.unquote("");
   .x-tree-expander {
     display: block;
     position: absolute;
-    left: calc(anchor(--name right) + 2px);
+    left: min(anchor(--name right) + 2px, 100% - 34px);
     top: 0;
     width: 24px;
     height: $row;
@@ -171,21 +171,35 @@ $spaces: string.unquote("");
   }
 
   // A node, a pool or the datacenter: a name alone, which ends in dots where it doesn't fit.
-  :is(.fa-server, .fa-building, .fa-tags, .fa-tag) + .x-tree-node-text {
+  // So is a group of guests in Folder View, which opens where a guest does not.
+  :is(.fa-server, .fa-building, .fa-tags, .fa-tag) + .x-tree-node-text,
+  .x-tree-expander + :is(.fa-desktop, .fa-cube) + .x-tree-node-text {
     white-space: nowrap;
     text-overflow: ellipsis;
     > span:first-child {
       word-spacing: 0;
     }
   }
+  // The arrow of a pool or of the datacenter follows all of its text: a pool's can stand in no
+  // element, and the cluster's name comes after "Datacenter".
+  :is(.fa-server, .fa-tags) + .x-tree-node-text {
+    > span:first-child {
+      anchor-name: none;
+    }
+    &::after {
+      content: "";
+      anchor-name: --name;
+    }
+  }
   .x-tree-expander ~ .x-tree-node-text {
     padding-right: 42px;
   }
 
+  $guest: ":where(.x-tree-elbow-img:not(.x-tree-expander))";
   // Guests: the VMID on the right, dimmed. It is the line above the name, out of sight, and its
   // shadow falls a row lower, in the room at the name's right, wide enough for six digits. The
   // name ends in dots where it doesn't fit.
-  :is(.fa-desktop, .fa-cube, .fa-file-o) + .x-tree-node-text {
+  #{$guest} + :is(.fa-desktop, .fa-cube, .fa-file-o) + .x-tree-node-text {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -224,7 +238,9 @@ $spaces: string.unquote("");
     }
   }
   // The status dot.
-  :is(.fa-desktop, .fa-cube, .fa-building) + .x-tree-node-text::after {
+  #{$guest} + :is(.fa-desktop, .fa-cube) + .x-tree-node-text::after,
+  :where(.fa-building:is(.online, .offline, .unknown))
+    + .x-tree-node-text::after {
     content: "";
     position: absolute;
     right: 12px;
@@ -252,7 +268,8 @@ $spaces: string.unquote("");
   }
 
   // Storage and networks: the name on the first line, the node on the second, hidden.
-  :is(.fa-database, .fa-th) + .x-tree-node-text {
+  :is(.fa-database, .fa-cloud-download, .fa-th, .fa-road, .fa-network-wired)
+    + .x-tree-node-text {
     color: transparent;
     word-break: break-all; // not at a hyphen, which would leave "backup-" of a long name
     &::first-line {
@@ -306,7 +323,10 @@ $icons: (
   "fa-cube": cube,
   "fa-desktop": desktop,
   "fa-database": database,
+  "fa-cloud-download": database,
   "fa-th": tree-structure,
+  "fa-road": tree-structure,
+  "fa-network-wired": tree-structure,
   "fa-tags": tag,
   "fa-tag": tag,
   "fa-file-o": file,

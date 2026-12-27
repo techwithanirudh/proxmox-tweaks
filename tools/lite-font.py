@@ -149,7 +149,7 @@ ID_DIGITS = 9
 WAITS = ["Loading...", "Please wait..."]
 RING, RING_LINE = 24, 24  # px: the ring's box, and the line the style sets it on
 # The value rewrite key-value.ts does with a regular expression.
-VALUE_EXTRA = {"1 sockets": "1 socket", "1 cores": "1 core"}
+ONES = {"1 sockets": "1 socket", "1 cores": "1 core"}
 # Table cells the userscript's table plans reword (tables/plans/*.ts), for ss17: only a phrase
 # that stands alone, so a name or a sentence that holds one keeps it.
 CELLS = {
@@ -204,8 +204,8 @@ WARNED = {"pt.warnings": "WARNINGS", "pt.warning": "Warning"}
 CRUMB_GAP = 10  # px
 CRUMBS = {"ss01": INTERACT, "ss02": SUCCESS, "ss03": WARNING, "ss05": DANGER}
 # Backup jobs, as tables/values.ts's schedule() words them, for ss10 on the Schedule column:
-# "sun 01:00" reads "Sunday at 01:00", "mon..fri 1:00" "Mon to Fri at 01:00", a bare time or
-# mon..sun "Daily at", and "*/30" "Every 30 minutes".
+# "sun 01:00" reads "Sunday at 01:00", "mon..fri 1:00" "Monday to Friday at 01:00", "mon,wed 1:00"
+# "Mon, Wed at 01:00", a bare time or mon..sun "Daily at", and "*/30" "Every 30 minutes".
 DAYS = {
     "mon": "Monday",
     "tue": "Tuesday",
@@ -215,6 +215,7 @@ DAYS = {
     "sat": "Saturday",
     "sun": "Sunday",
 }
+LISTED = 13  # the longest list: seven days and what stands between them
 # And the next run, for ss09 on its column: "2026-12-27 06:30:00" reads "Dec 27 06:30".
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 # The firewall's empty address and protocol cells read Any, for ss15 on those columns.
@@ -274,9 +275,7 @@ def values():
     at = KEY_VALUE.index("const WORDING: Record<string, string> = {")
     body = KEY_VALUE[at : KEY_VALUE.index("\n};", at)]
     pattern = r'^\s*(?:"(?P<q>[^"]+)"|(?P<b>[A-Za-z_]\w*)):\s*"(?P<v>[^"]+)"'
-    pairs = {m["q"] or m["b"]: m["v"] for m in re.finditer(pattern, body, re.M)}
-    pairs.update(VALUE_EXTRA)
-    return pairs
+    return {m["q"] or m["b"]: m["v"] for m in re.finditer(pattern, body, re.M)}
 
 
 def merge(font, fea):
@@ -518,20 +517,25 @@ def schedules(glyph, seq):
     zero = glyph["0"]
     days = [f"pt.day.{d}" for d in DAYS]
     every = sorted(set(glyph.values()) - {space}) + [space, "pt.none", "pt.to", "pt.daily", *days]
+    slash, star = glyph["/"], glyph["*"]
+    # What must follow the days: a time, and then nothing.
+    time = f"{space} @DG @DG {colon} @DG @DG"
+    capitals = " ".join(sorted({glyph[name[0]] for name in DAYS.values()}))
     return [
         f"@DAY = [{' '.join(days)}];",
         f"@ANY = [{' '.join(every)}];",
         f"@DG = [{' '.join(digits)}];",
+        f"@LIST = [{' '.join(days)} pt.to {glyph[',']}];",
         "lookup DAYNAMES {",
         *(f"  sub {seq(d)} by pt.day.{d};" for d in DAYS),
         f"  sub {glyph['.']} {glyph['.']} by pt.to;",
         "} DAYNAMES;",
-        "lookup EVERYDAY {",
-        "  sub pt.day.mon pt.to pt.day.sun by pt.daily;",
-        "} EVERYDAY;",
         "lookup FULL {",
-        *(f"  sub pt.day.{d} by {seq(n + ' at')};" for d, n in DAYS.items()),
+        *(f"  sub pt.day.{d} by {seq(n)};" for d, n in DAYS.items()),
         "} FULL;",
+        "lookup FULLAT {",
+        *(f"  sub pt.day.{d} by {seq(n + ' at')};" for d, n in DAYS.items()),
+        "} FULLAT;",
         "lookup SHORTAT {",
         *(f"  sub pt.day.{d} by {seq(n[:3] + ' at')};" for d, n in DAYS.items()),
         "} SHORTAT;",
@@ -542,8 +546,9 @@ def schedules(glyph, seq):
         f"  sub pt.to by {seq(' to ')};",
         f"  sub pt.daily by {seq('Daily at')};",
         f"  sub {glyph[',']} by {glyph[',']} {space};",
-        f"  sub {glyph['*']} by {seq('Every ')};",
-        f"  sub {glyph['/']} by pt.none;",
+        f"  sub {star} by {seq('Every ')};",
+        f"  sub {slash} by pt.none;",
+        f"  sub {zero} by pt.none;",
         "} WORDS;",
         "lookup LEAD {",
         *(f"  sub {d} by {seq('Daily at ')} {d};" for d in digits),
@@ -559,38 +564,79 @@ def schedules(glyph, seq):
         "} MINUTES;",
         # A lookup's "ignore" ends its work on that glyph, so each test is a lookup of its own,
         # and lookups run in the order they are written, whatever order a feature lists them.
-        "lookup LONEDAY {",
-        f"  ignore sub @ANY @DAY' {space};",
-        f"  sub @DAY' lookup FULL {space};",
-        "} LONEDAY;",
+        # Each tests the schedule to its end: "mon..fri 7..18:00/15" stays as Proxmox has it.
+        "lookup HOUR {",
+        f"  ignore sub {space} @DG' {colon} @DG @DG @ANY;",
+        f"  sub @DAY {space} @DG' lookup PAD {colon} @DG @DG;",
+        "} HOUR;",
+        "lookup EVERYDAY {",
+        "  ignore sub @ANY pt.day.mon' pt.to' pt.day.sun';",
+        f"  ignore sub pt.day.mon' pt.to' pt.day.sun' {time} @ANY;",
+        "  sub pt.day.mon' pt.to' pt.day.sun' by pt.daily;",
+        "} EVERYDAY;",
+        # One day, or one range of them, has its names in full.
+        "lookup LASTDAY {",
+        f"  ignore sub @DAY' {time} @ANY;",
+        "  ignore sub @ANY @DAY pt.to @DAY';",
+        f"  sub @DAY pt.to @DAY' lookup FULLAT {time};",
+        "  ignore sub @ANY @DAY';",
+        f"  sub @DAY' lookup FULLAT {time};",
+        "} LASTDAY;",
+        "lookup FIRSTDAY {",
+        f"  sub @DAY' lookup FULL pt.to [{capitals}];",
+        "} FIRSTDAY;",
         "lookup DAYLIST {",
-        f"  sub @DAY' lookup SHORTAT {space};",
-        "  sub @DAY' lookup SHORT;",
-        "  sub [pt.to pt.daily]' lookup WORDS;",
-        f"  sub {glyph[',']}' lookup WORDS;",
+        f"  sub {glyph['y']} pt.to' lookup WORDS [{capitals}];",
+        *(f"  ignore sub [@LIST pt.daily]'{' @LIST' * n} {time} @ANY;" for n in range(LISTED)),
+        f"  sub @DAY' lookup SHORTAT {time};",
+        f"  sub pt.daily' lookup WORDS {time};",
+        *(
+            rule
+            for n in range(1, LISTED)
+            for rule in (
+                f"  sub @DAY' lookup SHORT{' @LIST' * n} {time};",
+                f"  sub [pt.to {glyph[',']}]' lookup WORDS{' @LIST' * n} {time};",
+            )
+        ),
         "} DAYLIST;",
+        "lookup ASWAS {",
+        *(f"  sub pt.day.{d} by {seq(d)};" for d in DAYS),
+        f"  sub pt.to by {glyph['.']} {glyph['.']};",
+        f"  sub pt.daily by {seq('mon..sun')};",
+        "} ASWAS;",
         "lookup EVERYMIN {",
-        f"  ignore sub {glyph['*']} {glyph['/']} @DG' @DG;",
-        f"  sub {glyph['*']} {glyph['/']} @DG' lookup MINUTES;",
-        f"  sub {glyph['*']} {glyph['/']} @DG @DG' lookup MINUTES;",
+        "  ignore sub @DG' @ANY;",
+        *(
+            f"  sub {star} {slash} {from0}{tens}@DG' lookup MINUTES;"
+            for from0 in ("", f"{zero} {slash} ")
+            for tens in ("", "@DG ")
+        ),
         "} EVERYMIN;",
         "lookup SLASH {",
-        f"  sub {glyph['*']} {glyph['/']}' lookup WORDS;",
+        *(
+            f"  sub {star} {slash}' lookup WORDS {tens}@DG {space};"
+            for tens in ("", "@DG ")
+        ),
+        *(
+            f"  sub {star} {slash}' lookup WORDS {zero}' lookup WORDS {slash}' lookup WORDS"
+            f" {tens}@DG {space};"
+            for tens in ("", "@DG ")
+        ),
         "} SLASH;",
         "lookup EVERY {",
-        f"  ignore sub @ANY {glyph['*']}';",
-        f"  sub {glyph['*']}' lookup WORDS;",
+        f"  ignore sub @ANY {star}';",
+        f"  sub {star}' lookup WORDS pt.none;",
         "} EVERY;",
-        "lookup HOUR {",
-        f"  sub {space} @DG' lookup PAD {colon};",
-        "} HOUR;",
         "lookup BARE {",
         "  ignore sub @ANY @DG';",
-        f"  sub @DG' lookup LEAD0 {colon};",
-        "  sub @DG' lookup LEAD;",
+        f"  ignore sub @DG' {colon} @DG @DG @ANY;",
+        f"  ignore sub @DG' @DG {colon} @DG @DG @ANY;",
+        f"  sub @DG' lookup LEAD0 {colon} @DG @DG;",
+        f"  sub @DG' lookup LEAD @DG {colon} @DG @DG;",
         "} BARE;",
-        "feature ss10 { lookup DAYNAMES; lookup EVERYDAY; lookup LONEDAY; lookup DAYLIST;"
-        " lookup EVERYMIN; lookup SLASH; lookup EVERY; lookup HOUR; lookup BARE; } ss10;",
+        "feature ss10 { lookup DAYNAMES; lookup HOUR; lookup EVERYDAY; lookup LASTDAY;"
+        " lookup FIRSTDAY; lookup DAYLIST; lookup ASWAS; lookup EVERYMIN; lookup SLASH;"
+        " lookup EVERY; lookup BARE; } ss10;",
         "lookup GONE {",
         f"  sub [{' '.join(digits)} {hyphen} {colon}] by pt.none;",
         "} GONE;",
@@ -670,6 +716,8 @@ def main():
     added = [f"pt.rename{i}" for i in range(len(pairs))]
     kept = sorted(values().items(), key=lambda kv: -len(kv[0]))
     held = [f"pt.value{i}" for i in range(len(kept))]
+    ones = list(ONES.items())
+    oned = [f"pt.one{i}" for i in range(len(ones))]
     cells = sorted(CELLS.items(), key=lambda kv: -len(kv[0]))
     celled = [f"pt.cell{i}" for i in range(len(cells))]
     ways = sorted(DIRECTIONS.items(), key=lambda kv: -len(kv[0]))
@@ -692,7 +740,7 @@ def main():
     kinded = [f"pt.kind{i}" for i in range(len(kinds))]
     sched = [f"pt.day.{d}" for d in DAYS] + ["pt.to", "pt.daily"]
     sched += [f"pt.month{m}" for m in range(1, 13)]
-    extra = celled + wayed + anyed + typed + summed + spanned + noded + zeroed + footed + kinded + sched + ["pt.none"]
+    extra = oned + celled + wayed + anyed + typed + summed + spanned + noded + zeroed + footed + kinded + sched + ["pt.none"]
     drawn = [f"pt.icon.{n}" for n in (TREE, ARROWS)]
     font.setGlyphOrder(font.getGlyphOrder() + added + held + extra + drawn + ["pt.ok", *WARNED])
     for name in added + held + extra + ["pt.ok", *WARNED]:
@@ -786,9 +834,20 @@ def main():
             yield f"  sub {primed(phrase)} by {mark};"
         yield f"}} {lookup};"
 
+    def whole(lookup, phrases, marks):
+        """The same where the phrase is all of its run, but for a space before it."""
+        yield f"lookup {lookup} {{"
+        for (phrase, _), mark in zip(phrases, marks):
+            yield f"  ignore sub {primed(phrase)} @ANY_GLYPH;"
+            yield f"  ignore sub @INK {primed(phrase)};"
+            yield f"  ignore sub @ANY_GLYPH {space} {primed(phrase)};"
+            yield f"  sub {primed(phrase)} by {mark};"
+        yield f"}} {lookup};"
+
     space = glyph[" "]
     lines = [
         f"@UC = [{' '.join(glyph[c] for c in upper)}];",
+        f"@LC = [{' '.join(glyph[c] for c in lower)}];",
         f"@W = [{' '.join(word)}];",
         f"@D = [{' '.join(digits)}];",
         f"@P = [{' '.join(marks)}];",
@@ -797,27 +856,18 @@ def main():
         # run that follows a colon starts with its space.
         f"@ANY_GLYPH = [{' '.join(sorted(set(glyph.values())))}];",
         f"@INK = [{' '.join(sorted(set(glyph.values()) - {space}))}];",
-        "lookup COLLAPSE {",
-        *(
-            rule
-            for (k, _), p in zip(pairs, added)
-            for rule in (
-                f"  ignore sub {primed(k)} @ANY_GLYPH;",
-                f"  ignore sub @INK {primed(k)};",
-                f"  ignore sub @ANY_GLYPH {space} {primed(k)};",
-                f"  sub {primed(k)} by {p};",
-            )
-        ),
-        "} COLLAPSE;",
+        *whole("COLLAPSE", pairs, added),
         f"@AN = [{' '.join(glyph[c] for c in upper + lower)} {' '.join(digits)}];",
-        *alone("VCOLLAPSE", kept, held),
-        *alone("CCOLLAPSE", cells, celled),
+        *whole("VCOLLAPSE", kept, held),
+        # A count is one part of its value: "4 (1 sockets, 4 cores)".
+        *alone("ONECOLLAPSE", ones, oned),
+        *whole("CCOLLAPSE", cells, celled),
         # The same words for a table that leaves an empty cell blank, as the snapshots do.
-        *alone("CKEEP", *zip(*(pair for pair in zip(cells, celled) if pair[0][0] != "\u00a0"))),
+        *whole("CKEEP", *zip(*(pair for pair in zip(cells, celled) if pair[0][0] != "\u00a0"))),
         # A cell that is one plain space, as a user's name with neither part, reads as a dimmed dash.
         "lookup LONESPACE {",
         f"  ignore sub @ANY_GLYPH {space}';",
-        f"  ignore sub {space}' @ANY_GLYPH;",
+        f"  ignore sub {space}' [@ANY_GLYPH {' '.join(celled)}];",
         f"  sub {space}' by pt.colour{SUBTLE}.{glyph['–']};",
         "} LONESPACE;",
         *alone("WCOLLAPSE", ways, wayed),
@@ -853,8 +903,8 @@ def main():
         *(
             f"  sub {p} by {seq(v)};"
             for (_, v), p in zip(
-                pairs + kept + ways + anys + sums + spans + nodecells + zeros + feet + kinds,
-                added + held + wayed + anyed + summed + spanned + noded + zeroed + footed + kinded,
+                pairs + kept + ones + ways + anys + sums + spans + nodecells + zeros + feet + kinds,
+                added + held + oned + wayed + anyed + summed + spanned + noded + zeroed + footed + kinded,
             )
             if v
         ),
@@ -884,7 +934,7 @@ def main():
         *(f"  sub {glyph[u]} by {glyph[l]};" for u, l in zip(upper, lower)),
         "} LOWER;",
         "feature ss20 { lookup COLLAPSE; lookup EXPAND; } ss20;",
-        "feature ss18 { lookup VCOLLAPSE; lookup EXPAND; } ss18;",
+        "feature ss18 { lookup VCOLLAPSE; lookup ONECOLLAPSE; lookup EXPAND; } ss18;",
         "feature ss17 { lookup CCOLLAPSE; lookup LONESPACE; lookup EXPAND; } ss17;",
         "feature ss07 { lookup CKEEP; lookup EXPAND; } ss07;",
         "feature ss06 { lookup RCOLLAPSE; lookup EXPAND; } ss06;",
@@ -934,6 +984,8 @@ def main():
         lines.append(f"  ignore sub {space} @UC'{gap} @P @W;")
     for name in names():
         if name[0].isupper() and len(name) > 1:
+            # "Encrypt" is a name, "Encryption" a word.
+            lines.append(f"  sub {space} {glyph[name[0]]}' lookup LOWER {seq(name[1:])} @LC;")
             lines.append(f"  ignore sub {space} {glyph[name[0]]}' {seq(name[1:])};")
     # A phrase wording.ts keeps as it is, such as "AMD Secure Encrypted Virtualization (SEV)".
     for phrase in (k for k, v in renaming().items() if k == v):

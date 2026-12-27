@@ -270,7 +270,7 @@ $editing: ":has(.x-btn .fa-check):not(:has(.x-btn[aria-hidden='true'] .fa-check)
 
 // Remove on the hardware lists, which Ext labels by text alone: it comes before Edit on a VM and
 // after it on a container.
-$alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has(+ [id^="proxmoxAltTextButton"]), [id*="RessourceView"] [id^="proxmoxAltTextButton"] + [id^="proxmoxAltTextButton"], [id^="pvePoolMembers"] .x-btn + .x-btn, [id^="pveLxcNetworkView"] .x-btn + .x-btn:not(:last-of-type))';
+$alt-remove: ':is([id^="PVE-qemu-HardwareView"] .x-btn:nth-child(2), [id*="RessourceView"] .x-btn:nth-child(3), [id^="pvePoolMembers"] .x-btn + .x-btn, [id^="pveLxcNetworkView"] .x-btn + .x-btn:not(:last-of-type))';
 
 // The title row of a page: its name on the left, then its actions right to left.
 @mixin page-bar {
@@ -342,7 +342,7 @@ $alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has
     color: var(--text-danger) !important;
   }
   .x-btn .x-btn-icon-el,
-  [id^="pvePendingRevertButton"] {
+  [id^="pvePendingRevertButton"].x-btn-disabled {
     display: none !important;
   }
   .x-btn:has(.x-btn-icon-el) {
@@ -353,25 +353,13 @@ $alt-remove: ':is([id^="PVE-qemu-HardwareView"] [id^="proxmoxAltTextButton"]:has
   .x-component.x-box-item:not(.x-btn, .x-form-item, .x-container) {
     display: none;
   }
-  // The title, and "…" for what the userscript tucks away.
+  // The title.
   &::before {
     order: 100;
     margin-right: auto;
     color: var(--text);
     font: 600 16px / 24px $sans;
     white-space: nowrap;
-  }
-  &:has([id^="pvePendingRevertButton"])::after {
-    content: "";
-    order: 98;
-    flex: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background:
-      var(--dots) center / 14px no-repeat,
-      var(--base);
-    box-shadow: var(--ring), var(--lift);
   }
   // Actions in the userscript's order: Add at the right, Remove just before it, the rest before
   // that. The row runs right to left, so a lower order sits further right.
@@ -573,25 +561,29 @@ $sdn-rules: "#{$split} > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body >
 }
 // A count after the title. The rows come after the title in the page, and the view that holds
 // them scrolls and clips, so a counter cannot reach the title: the page instead learns its row
-// count from which row is last, and the title bar shows it. A digit at a time, tens then ones,
-// so 99 counts take 19 checks. `$skip` leaves out rows that do not count, as "Now" in Snapshots.
-@mixin count($skip: 0) {
+// count from which row is last, and the title bar shows it, a digit at a time. Ext draws only
+// the rows near the view, but always more than 40, so from there on it says "40+". `$skip`
+// leaves out rows that do not count, as "Now" in Snapshots.
+@mixin count($rows: ".x-grid-item", $skip: 0) {
   --tens: "";
   --ones: "0";
   @for $n from 0 through 9 {
-    &:has(.x-grid-item:nth-child(10n + #{($n + $skip) % 10}):last-child) {
+    &:has(#{$rows}:nth-child(10n + #{($n + $skip) % 10}):last-child) {
       --ones: "#{$n}";
     }
   }
-  @for $n from 1 through 9 {
+  @for $n from 1 through 4 {
     $from: $n * 10 + $skip;
     &:has(
-      .x-grid-item:nth-child(n + #{$from}):nth-child(
-          -n + #{$from + 9}
-        ):last-child
+      #{$rows}:nth-child(n + #{$from}):nth-child(-n + #{$from + 9}):last-child
     ) {
       --tens: "#{$n}";
     }
+  }
+  // The second :nth-child() only outweighs the ones above.
+  &:has(#{$rows}:nth-child(n + #{41 + $skip}):nth-child(n):last-child) {
+    --tens: "40";
+    --ones: "+";
   }
 }
 // On a page narrower than this the actions go under the title together, not the last one alone.
@@ -652,7 +644,8 @@ $split-titles: (
     in (
       "pveSDNZoneContentView": "VNets",
       "pveSDNZoneBridgeView": "Bridges",
-      "pveSDNZoneBridgePortsPanel": "Bridge ports"
+      "pveSDNZoneBridgePortsPanel": "Bridge ports",
+      "pveSDNEvpnZoneMacVrfGridPanel": "VNet MAC-VRF"
     )
 {
   #{$split} > [id^="#{$id}"] > .x-panel-bodyWrap::before {
@@ -717,8 +710,9 @@ $split-titles: (
   > .x-panel-bodyWrap
   > .x-toolbar.x-docked-top {
   > .x-box-inner > .x-box-target {
-    // Remove keeps the page bar's -10, the furthest right.
-    > .x-btn:nth-child(3) {
+    // Remove keeps the page bar's -10, the furthest right. Edit notes is the second before the
+    // line: a backup server's storage has one more button before it.
+    > .x-btn:has(+ .x-btn + .x-toolbar-separator) {
       order: -8;
     }
     > .x-btn:first-child {
@@ -940,6 +934,12 @@ $hw-grid: '#{$grid}:is([id^="PVE-qemu-HardwareView"], [id^="pveLxcRessourceView"
 }
 $hardware: (
   "pve-itype-icon-memory": database,
+  "pmx-itype-icon-memory": database,
+  "pve-itype-icon-cdrom": hard-drive,
+  "pve-itype-icon-serial": terminal-window,
+  "pve-itype-icon-pci": arrows-left-right,
+  "fa-refresh": hard-drive,
+  "fa-folder": hard-drive,
   "fa-microchip": cube,
   "fa-desktop": desktop,
   "fa-database": hard-drives,
@@ -1032,7 +1032,8 @@ $counted: (
   "pveUserView",
   "pveFirewallRules",
   "proxmoxNodeNetworkView",
-  "proxmoxNodeAPT",
+  "proxmoxNodeAPT-",
+  "proxmoxNodeAPTHistory",
   "pveResourceGrid"
 );
 @each $id, $title in $titles {
@@ -1126,7 +1127,16 @@ $by-tab: (
 
 @each $id in list.append($counted, "pveGuestSnapshotTree") {
   #{$cards} > [id^="#{$id}"] {
-    @include count(if(sass($id == "pveGuestSnapshotTree"): 1; else: 0));
+    @include count(
+      // Beside the updates' history is a table of what one of them changed.
+      if(
+        sass(
+            $id == "proxmoxNodeAPTHistory"
+          ): ".x-border-layout-ct > .x-grid .x-grid-item";
+          else: ".x-grid-item"
+      ),
+      if(sass($id == "pveGuestSnapshotTree"): 1; else: 0)
+    );
   }
   #{$cards} > [id^="#{$id}"] > .x-panel-bodyWrap > .x-toolbar.x-docked-top {
     > .x-box-inner::before {

@@ -73,6 +73,9 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
   @include tinted(("Blank Brackets", $tint));
   font-feature-settings: "cv93", "cv94" !important;
 }
+// The cells that read "Any": interface, protocol, source and destination, counted from the end,
+// as a security group's rules and a VNet's have no interface.
+$anys: "td:is(:nth-child(6):nth-last-child(8), :nth-last-child(7), :nth-last-child(6), :nth-last-child(4))";
 #{$outrank}
   [id^="pveFirewallRules"]
   .x-grid-item
@@ -83,7 +86,7 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
 #{$outrank}
   [id^="pveFirewallRules"]
   .x-grid-item
-  td:is(:nth-child(6), :nth-child(7), :nth-child(8), :nth-child(10))
+  #{$anys}
   > .x-grid-cell-inner {
   font-feature-settings: "ss15" !important;
 }
@@ -116,6 +119,14 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
   td:nth-child(2)
   > .x-grid-cell-inner {
   font-feature-settings: "ss07", "ss08" !important;
+}
+#{$outrank}
+  [id^="pveLXCConfig"]
+  [id^="pveGuestSnapshotTree"]
+  .x-grid-item
+  td:nth-child(3)
+  > .x-grid-cell-inner {
+  font-feature-settings: "ss07" !important;
 }
 // Backup jobs: the schedule in words (ss10), the next run without its year and seconds (ss09).
 #{$outrank} [id^="pveDcBackupView"] .x-grid-item {
@@ -162,7 +173,7 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
   #{$outrank}
     [id^="pveFirewallRules"]
     .x-grid-item
-    td:is(:nth-child(6), :nth-child(7), :nth-child(8), :nth-child(10))
+    #{$anys}
     > .x-grid-cell-inner {
     font-feature-settings: "ss17" !important;
   }

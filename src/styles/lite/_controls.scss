@@ -56,7 +56,8 @@
   border-radius: 8px;
   @include raised(var(--brand));
 }
-.x-btn-default-small.x-btn.x-btn-pressed {
+.x-btn-default-small.x-btn.x-btn-pressed,
+.x-btn-default-small.x-btn.x-btn-pressed:hover {
   border-color: transparent;
   background: var(--brand);
 }
@@ -87,11 +88,11 @@
     color: var(--subtle);
   }
   &.x-btn-over {
-    background: var(--tint);
+    background: var(--tint) !important;
   }
   &.x-btn-pressed,
   &.x-btn-menu-active {
-    background: var(--fill);
+    background: var(--fill) !important;
   }
 }
 

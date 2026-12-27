@@ -124,6 +124,12 @@ $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
     height: 16px;
   }
 }
+// Proxmox 9.3's "New version" and its Reload button, once an update has put one in place.
+#{$kids} > [id^="container-"] {
+  left: auto !important;
+  right: 141px;
+  top: 17px !important;
+}
 // "Virtual Environment 9.3.1": one word a line, and only the last line shows.
 #versioninfo {
   left: 20px !important;
@@ -779,7 +785,9 @@ $open: 274px;
     td:is(:nth-child(2), :nth-child(3), :nth-child(4), :nth-child(n + 7)) {
       display: none;
     }
-    // The dot: green, amber for warnings and while running, red after a failure.
+    // The dot: green, amber for warnings and while running, red after a failure. An open console
+    // is a running task too, which Proxmox marks with a screen for its end time.
+    $console: "> td:nth-child(2) .fa-desktop";
     td:nth-child(6) {
       order: -1;
       width: 6px !important;
@@ -794,10 +802,11 @@ $open: 274px;
       background: var(--danger) !important;
     }
     .proxmox-warning-row td:nth-child(6),
-    td.x-grid-row-loading:nth-child(6) {
+    td.x-grid-row-loading:nth-child(6),
+    .x-grid-row:has(#{$console}) td:nth-child(6) {
       background: var(--warning) !important;
     }
-    .x-grid-row:has(> td.x-grid-row-loading:nth-child(6))
+    .x-grid-row:has(> td.x-grid-row-loading:nth-child(6), #{$console})
       td:nth-child(5)
       > .x-grid-cell-inner::after {
       content: " running";
@@ -1074,7 +1083,7 @@ html > head {
     word-spacing: 0;
   }
   > title {
-    display: inline !important;
+    display: var(--crumb-node, inline) !important;
     font-family: "Blank Quote", $sans;
     anchor-name: --node;
     &::before {
@@ -1093,7 +1102,7 @@ html > head {
   position: fixed !important;
   z-index: 10;
   top: 18px - 63px !important;
-  left: calc(anchor(--node right) + 4px) !important;
+  left: var(--crumb-left, calc(anchor(--node right) + 4px)) !important;
   // Up to the buttons on the right, but never so wide that two words share a line.
   right: 150px !important;
   width: auto !important;
@@ -1145,6 +1154,14 @@ $crumb-states: (
 :root:has(#{$selected}:is(.fa-desktop, .fa-cube):is(.stopped, .unknown)) {
   --on: 0;
 }
+// The document title names the node that serves the page, which in a cluster need not be the
+// guest's: with a second node in the tree (the first is under "Datacenter"), it goes.
+:root:has(
+  [id^="pveResourceTree"] .x-grid-item:nth-child(n + 3) .x-tree-icon.fa-building
+) {
+  --crumb-node: none;
+  --crumb-left: #{$side + 24px + 96.8px};
+}
 // Which line names the page, by kind: VM, container, storage and network name the node last.
 @mixin crumb-line($n) {
   top: 18px - 21px * ($n - 1) !important;
@@ -1154,6 +1171,11 @@ $crumb-states: (
   &::before {
     top: 21px * ($n - 1);
   }
+}
+@mixin crumb-whole {
+  left: $side + 24px + 96.8px !important;
+  word-spacing: 0;
+  white-space: nowrap !important;
 }
 #{$title}:is(#content > [id^="PVE-qemu-Config"] *) {
   @include crumb-line(4);
@@ -1176,7 +1198,9 @@ head:has(
       > :is(
         [id^="PVE-node-Config"],
         [id^="PVE-dc-Config"],
-        [id^="pvePoolConfig"]
+        [id^="pvePoolConfig"],
+        [id^="pvePanelConfig"],
+        [id^="pveTagConfig"]
       )
   )
   > title {
@@ -1189,6 +1213,37 @@ head:has(
 #{$title}:is(#content > [id^="pvePoolConfig"] *) {
   @include crumb-line(3);
   left: $side + 24px + 96.8px !important;
+}
+// A group in Folder View or a tag: the title is its name, whatever its words.
+#{$title}:is(#content > :is([id^="pvePanelConfig"], [id^="pveTagConfig"]) *) {
+  @include crumb-line(1);
+  @include crumb-whole;
+}
+// Some languages name the node first, or put a pool's name after more words or fewer: there the
+// title stays whole.
+$node-first: (ja, ko, zh_CN, zh_TW, tr);
+@each $lang in $node-first {
+  :root:has(> head > script[src*="pve-lang-#{$lang}"]) {
+    --crumb-node: none;
+    #{$title}:is(
+      #content
+        > :is(
+          [id^="PVE-qemu-Config"],
+          [id^="pveLXCConfig"],
+          [id^="PVE-storage-Browser"],
+          [id^="PVE-network-Browser"]
+        )
+        *
+    ) {
+      @include crumb-line(1);
+      @include crumb-whole;
+    }
+  }
+}
+:root:has(> head > script[src*="pve-lang-"])
+  #{$title}:is(#content > [id^="pvePoolConfig"] *) {
+  @include crumb-line(1);
+  @include crumb-whole;
 }
 #{$title}:is(#content > [id^="PVE-dc-Config"] *) {
   @include crumb-line(1);
