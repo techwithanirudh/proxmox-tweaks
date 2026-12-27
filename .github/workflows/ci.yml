@@ -1,8 +1,8 @@
 name: Check
 on:
-  push:
-    branches: [main]
   pull_request:
+  # The release runs it for main.
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -10,17 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun run check
-      - run: bun run typecheck
-      - run: bun run build && node --check dist/proxmox-tweaks.user.js
-      - run: bun run website:build
-      - name: Commit messages
-        if: github.event_name == 'pull_request'
-        run: bun x commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
+      - run: bun run ci

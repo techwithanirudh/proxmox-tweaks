@@ -14,7 +14,6 @@ type Element = [
 ];
 interface Snapshot {
   errors: string[];
-  missed: string[];
   styles: string[];
   views: Record<string, Element[]>;
 }
@@ -153,10 +152,17 @@ export const diff = (
       found.set(what, [where]);
     }
   };
-  const measured = new Set(readdirSync(folderA));
-  const files = readdirSync(folderB).filter(
-    (file) => file.endsWith(".json") && measured.has(file) && only.test(file)
-  );
+  const filesIn = (folder: string) =>
+    readdirSync(folder).filter(
+      (file) => file.endsWith(".json") && only.test(file)
+    );
+  const [first, second] = [filesIn(folderA), filesIn(folderB)];
+  const files = first.filter((file) => second.includes(file));
+  for (const file of new Set([...first, ...second])) {
+    if (!files.includes(file)) {
+      note("page only in one of them", file);
+    }
+  }
   let views = 0;
   let elements = 0;
   for (const file of files) {
@@ -182,5 +188,5 @@ export const diff = (
   console.log(
     `\n${files.length} files, ${views} views, ${elements} elements compared, ${found.size} kinds of difference`
   );
-  return found.size === 0;
+  return files.length > 0 && found.size === 0;
 };

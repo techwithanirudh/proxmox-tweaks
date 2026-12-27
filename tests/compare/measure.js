@@ -9,19 +9,41 @@ await load(
   { free: false }
 );
 await run((code) => (0, eval)(code)(), await read("snap"));
+if (!RECORD)
+  // Ext starts every timer that is due when any one of them ends, so the speed of
+  // the computer decides which page has polled. The slow ones wait for poll().
+  await run(() => {
+    const NEVER = 1e12;
+    const hold = (task) => {
+      if (task.interval >= 1000) task.interval = NEVER;
+      return task;
+    };
+    const { prototype } = Ext.util.TaskRunner;
+    const { start } = prototype;
+    prototype.start = function (task) {
+      return start.call(this, hold(task));
+    };
+    const runner = Ext.TaskManager;
+    runner.tasks.forEach(hold);
+    CR.poll = () => {
+      for (const task of runner.tasks) task.taskRunTime = -NEVER;
+      runner.startTimer(0, Ext.Date.now());
+    };
+  });
 
 const steady = async () => {
-  await run(() => CR.settle(3000));
-  if (RECORD) return;
+  if (RECORD) return run(() => CR.settle(3000));
+  // Nothing asked for, and the page as it was at the last two looks.
   await run(async () => {
     await document.fonts.ready;
     let last = "";
-    for (let i = 0; i < 12; i++) {
-      SNAP.still();
-      const now = `${document.body.querySelectorAll("*").length} ${document.body.innerText.length} ${[...document.querySelectorAll(".x-window, .x-panel")].map((e) => `${e.offsetLeft},${e.offsetTop},${e.offsetWidth},${e.offsetHeight}`)}`;
-      if (now === last) return;
+    const until = Date.now() + 5000;
+    for (let same = 0; same < 2 && Date.now() < until;) {
+      await CR.w(100);
+      await CR.calm(until - Date.now());
+      const now = document.body.innerHTML;
+      same = now === last ? same + 1 : 0;
       last = now;
-      await CR.w(160);
     }
   });
 };
@@ -36,7 +58,9 @@ const look = async (name, states = false) => {
   if (SHOTS) await shoot(name);
 };
 const click = async (spot) => {
-  await m.mouse.click(spot.x, spot.y);
+  // Long enough for the pressed button to stop shrinking: its menu hangs from it.
+  await m.mouse.click(spot.x, spot.y, { delay: 200 });
+  await sleep(120); // a menu notices the mouse 100 ms late
   await m.mouse.move(2, 2);
   await steady();
 };
@@ -94,7 +118,7 @@ const showPart = (part) =>
 const dialog = async (name) => {
   await look(name, true);
   for (const part of await partsOf()) {
-    if (left() < 6000) break;
+    if (left() < 6000) throw new Error("no time left");
     if (!(await showPart(part))) continue;
     await look(`${name} / ${part.join(" ")}`);
     if (part[0] === "pick")
@@ -139,6 +163,12 @@ const press = async (job, step) => {
 const open = async (job) => {
   await run((s) => (CR.shell = s), !!job.shell);
   await run(([r, t]) => CR.go(r, t), [job.rid, job.tab]);
+  if (RECORD) return;
+  // The first poll asks, the second one draws what came back.
+  for (let i = 0; i < 2; i++) {
+    await steady();
+    await run(() => CR.poll());
+  }
 };
 
 const findSteps = async () => {
@@ -167,7 +197,6 @@ const explain = async (job, at, error) => {
       (c) => c.xtype
     ),
     errors: window.__errs,
-    missed: window.__missed,
     tree: Ext.ComponentQuery.query("pveResourceTree")[0]?.getSelection()[0]?.id,
   }));
   const text = `${error.message} ${JSON.stringify(page)} ${error.stack}`;
@@ -188,6 +217,7 @@ const perform = async (job) => {
         steps.splice(at + 1, 0, ...result.items.map((t) => [...steps[at], t]));
       dialogByStep[at] = result?.key ?? null;
     }
+    if (!RECORD && at < steps.length) throw new Error("no time left");
   } catch (error) {
     await explain(job, at, error);
     if (RECORD) at += 1;
@@ -206,12 +236,8 @@ if (RECORD) {
   const tape = await run(() => window.__tape);
   await save("result", JSON.stringify({ start, jobs: done, tape }));
 } else {
-  const [styles, missed, errors] = await run(() => [
-    SNAP.styles(),
-    window.__missed,
-    window.__errs,
-  ]);
-  await save("result", JSON.stringify({ errors, missed, styles, views }));
+  const [styles, errors] = await run(() => [SNAP.styles(), window.__errs]);
+  await save("result", JSON.stringify({ errors, styles, views }));
 }
 say({
   done,
