@@ -7,6 +7,9 @@ permissions:
 concurrency:
   group: release
 jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
   version:
     runs-on: ubuntu-latest
     permissions:
@@ -34,7 +37,7 @@ jobs:
           git rev-parse -q --verify "refs/tags/$tag" || echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   publish:
-    needs: version
+    needs: [check, version]
     if: needs.version.outputs.tag
     runs-on: ubuntu-latest
     permissions:
@@ -43,9 +46,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - run: bun run check
-      - run: bun run typecheck
-      - run: bun run build && node --check dist/proxmox-tweaks.user.js
+      - run: bun run build
       - name: Create the release
         run: |
           awk -v v="## $TAG" '$0 == v { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md

@@ -1,8 +1,6 @@
 ({ start, tape }) => {
   const recorded = tape && Map.groupBy(tape, (entry) => entry.key);
-  const played = new Map();
   const log = (window.__tape = []);
-  window.__missed = [];
 
   const RealDate = Date;
   const opened = performance.now();
@@ -34,11 +32,32 @@
     },
   });
 
+  // A poll would show something else on a slow run than on a fast one.
+  if (recorded) {
+    const { setInterval, setTimeout } = window;
+    window.setTimeout = (work, ms, ...rest) =>
+      ms >= 1000 ? 0 : setTimeout(work, ms, ...rest);
+    window.setInterval = (work, ms, ...rest) =>
+      ms >= 1000 ? 0 : setInterval(work, ms, ...rest);
+    // Ext measures a dialog wrong by a pixel while it still zooms in.
+    for (const type of ["animationstart", "transitionrun"])
+      window.addEventListener(type, ({ target }) => {
+        for (const animation of target.getAnimations({ subtree: true }))
+          if (
+            animation.timeline === document.timeline &&
+            animation.effect.getComputedTiming().endTime !== Infinity
+          )
+            animation.finish();
+      });
+  }
+
   let seed = 1;
   Math.random = () => {
     seed = (seed * 16_807) % 2_147_483_647;
     return seed / 2_147_483_647;
   };
+  // The secret in the code for a new authenticator.
+  crypto.getRandomValues = (list) => list.map(() => Math.random() * 256);
 
   const api = (url) =>
     /\/api2\//.test(url) && !/access\/ticket|vncticket/.test(url);
@@ -64,11 +83,7 @@
       );
       return send.call(this, body);
     }
-    const answers = recorded.get(key) ?? [];
-    const turn = played.get(key) ?? 0;
-    played.set(key, turn + 1);
-    const answer = answers[Math.min(turn, answers.length - 1)];
-    if (!answer) window.__missed.push(key);
+    const answer = recorded.get(key)?.[0];
     this.ptTimer = setTimeout(() => {
       const { status, text } = answer ?? { status: 595, text: "" };
       const value = (name, v) =>
@@ -77,12 +92,15 @@
       value("status", status);
       value("statusText", status === 200 ? "OK" : "not recorded");
       value("responseText", text);
-      value("response", this.responseType === "json" ? JSON.parse(text) : text);
+      value(
+        "response",
+        this.responseType === "json" ? JSON.parse(text || "null") : text
+      );
       this.getAllResponseHeaders = () => "content-type: application/json\r\n";
       this.getResponseHeader = (name) =>
         /content-type/i.test(name) ? "application/json" : null;
       for (const type of ["readystatechange", "load", "loadend"])
         this.dispatchEvent(new ProgressEvent(type));
-    }, 15);
+    }, 60); // clearly after Ext has moved the focus into a new window
   };
 };

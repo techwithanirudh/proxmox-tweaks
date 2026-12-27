@@ -14,6 +14,7 @@
     "watch": "bun build.ts --watch",
     "check": "ultracite check",
     "fix": "ultracite fix",
+    "ci": "lefthook run ci --no-auto-install",
     "typecheck": "tsc --noEmit && tsc --noEmit -p src/scripts && bun run --cwd website typecheck",
     "types": "bun tools/types/types.ts",
     "changeset": "changeset",

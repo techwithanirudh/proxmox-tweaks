@@ -1,13 +1,3 @@
-const look = () =>
-  run(() => {
-    const win = CR.win();
-    return (
-      win && {
-        text: win.el.dom.innerText.slice(0, 400),
-        title: String(win.title),
-      }
-    );
-  });
 const until = async (find, arg, tries, missing) => {
   for (let i = 0; i < tries; i++) {
     const at = await run(find, arg);
@@ -17,17 +7,17 @@ const until = async (find, arg, tries, missing) => {
   throw new Error(await missing());
 };
 const t = {
-  api: (url, { method = "GET", params } = {}) =>
+  api: (url) =>
     run(
-      (options) =>
+      (path) =>
         new Promise((resolve) => {
           Proxmox.Utils.API2Request({
-            ...options,
             failure: ({ htmlStatus }) => resolve({ error: htmlStatus }),
             success: ({ result }) => resolve(result.data),
+            url: path,
           });
         }),
-      { method, params, url }
+      url
     ),
   fill: async (values) => {
     const missing = await run(async (wanted) => {
@@ -133,7 +123,6 @@ const t = {
     await m.mouse.click(at.x, at.y);
     await sleep(350);
   },
-  shot: shoot,
   shut: () => run(() => CR.shut()),
   sleep,
   submit: async () => {
@@ -147,26 +136,25 @@ const t = {
       );
       throw new Error(`submit is off: ${JSON.stringify(wrong)}`);
     }
-    const before = await run(() => CR.wins().length);
+    const before = await run(() => CR.win().id);
     await m.mouse.click(at.x, at.y);
     for (let i = 0; i < 60; i++) {
       await sleep(250);
-      const now = await run(() => {
+      const { error, id } = await run(() => {
         const win = CR.win();
         const failed = win === Ext.Msg && /error/i.test(win.title);
         return {
-          error: failed ? win.el.dom.innerText.slice(0, 300) : null,
-          windows: CR.wins().length,
+          error: failed && win.el.dom.innerText.slice(0, 300),
+          id: win?.id,
         };
       });
-      if (now.error) throw new Error(`the server said: ${now.error}`);
-      if (now.windows > before) return "opened";
-      if (now.windows < before) {
+      if (error) throw new Error(`the server said: ${error}`);
+      if (id !== before) {
         await sleep(400);
-        return "closed";
+        return;
       }
     }
-    return "still open";
+    throw new Error("the window is still open");
   },
   tab: async (text) => {
     const at = await run((label) => {
@@ -182,42 +170,27 @@ const t = {
     await m.mouse.click(at.x, at.y);
     await sleep(600);
   },
-  task: async () => {
-    let task;
-    for (let i = 0; i < 80 && !task?.status; i++) {
-      await sleep(700);
-      const tasks = await t.api("/cluster/tasks");
-      [task] = tasks.toSorted((a, b) => b.starttime - a.starttime);
-    }
-    return `${task?.type} ${task?.status ?? "still running"}`;
-  },
+  title: () => run(() => String(CR.win()?.title)),
   want: (isTrue, what) => {
     if (!isTrue) throw new Error(`not so: ${what}`);
   },
-  win: look,
-  yes: async () => {
-    const question = await look();
-    await t.submit();
-    return question;
-  },
+  yes: () => t.submit(),
 };
 
 await open(true);
 for (const [name, act] of ACTS) {
   if (!TODO.includes(name)) continue;
   if (left() < 25_000) break;
-  const start = Date.now();
   let bad = "";
-  let back = null;
   await run(() => (window.__errs = []));
   try {
-    back = (await act(t)) ?? null;
+    await act(t);
   } catch (error) {
     bad = String(error.message).slice(0, 700);
   }
+  const errs = await run(() => window.__errs.splice(0)).catch(() => []);
   const found = await faults().catch(() => []);
-  const errs = await run(() => window.__errs).catch(() => []);
-  await shoot(name);
-  say({ act: name, back, bad, errs, found, ms: Date.now() - start });
+  if (bad || errs.length) await shoot(name);
+  say({ act: name, bad, errs, found });
 }
 await closeTab(m);
