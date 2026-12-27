@@ -20,6 +20,8 @@ Restyles the Proxmox VE web interface, as a userscript or as CSS alone.
 
 Proxmox Tweaks Lite is a userstyle: the same look with CSS alone, so no code runs on your Proxmox page. It leaves out the redesigned manual and the update button.
 
+It needs Chrome 111, Safari 18, Firefox 151 or anything newer.
+
 1. Install [Stylus](https://github.com/openstyles/stylus).
 2. Open [proxmox-tweaks-lite.user.css](https://proxmox-tweaks.vercel.app/proxmox-tweaks-lite.user.css) and confirm.
 3. Reload Proxmox.
