@@ -1,8 +1,6 @@
 // Tables and trees: white rows on hairlines, grey headers, a quiet hover and selection.
 .x-grid-body,
-.x-grid-view,
-.x-grid-header-ct,
-.x-grid-header-ct-default {
+.x-grid-view {
   border-color: var(--line);
   background-color: var(--base);
 }
@@ -140,26 +138,6 @@
 // A stopped guest's name goes grey, as in the userscript; the icon stays as it is.
 [id^="pveResourceTree"] :is(.stopped, .offline) ~ .x-tree-node-text {
   color: var(--subtle);
-}
-
-// Storage rows carry a tiny vertical usage gauge before the name. The userscript shows the share
-// at the end of the row instead: here it becomes a short bar there, turned on its side.
-[id^="pveResourceTree"] .usage-wrapper {
-  position: absolute;
-  top: calc(50% - 12px);
-  right: 22px;
-  width: 5px;
-  height: 24px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  background: var(--fill);
-  overflow: hidden;
-  transform: rotate(90deg);
-  .usage {
-    background: var(--subtle);
-  }
 }
 
 // Proxmox stacks a second glyph on the icon for the guest state; a coloured dot says the same.

@@ -29,6 +29,11 @@ await run(async (password) => {
   document.cookie = `PVEAuthCookie=${encodeURIComponent(ticket)}; path=/; secure; samesite=lax`;
 }, PASSWORD);
 
+// The lite style is CSS: Stylus injects what is inside its @-moz-document section.
+const styled = (css) =>
+  `(() => { const s = document.createElement("style"); s.id = "pt-lite"; s.textContent = ${JSON.stringify(
+    css.replace(/^[\s\S]*?@-moz-document[^{]*\{/, "").replace(/\}\s*$/, "")
+  )}; document.documentElement.append(s); })()`;
 const load = async (scripts, options) => {
   await run(
     ([code, args]) => (0, eval)(code)(args),

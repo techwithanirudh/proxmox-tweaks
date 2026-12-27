@@ -33,7 +33,9 @@ $bar: "#{$journal} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     }
   }
 }
-#{$journal} > .x-panel-bodyWrap > .x-panel-body {
+$plain: "#{page.$page}[id^='proxmoxLogView']";
+#{$journal} > .x-panel-bodyWrap > .x-panel-body,
+#{$plain} > .x-panel-bodyWrap > .x-panel-body {
   top: 0 !important;
   width: 100% !important;
   height: calc(100% - 72px) !important;
@@ -199,7 +201,6 @@ $panes: "#{$viewer} .x-tabpanel-child";
 // A firewall log, as the userscript draws it: titled, Live alone at the right until a time span
 // is picked, each date with its time on one line, and the lines on a card that fills the page,
 // with Proxmox's "no content" quiet in the middle.
-$plain: "#{page.$page}[id^='proxmoxLogView']";
 $plain-bar: "#{$plain} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
 #{$plain-bar} {
@@ -263,20 +264,6 @@ $plain-bar: "#{$plain} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   content: "Firewall log";
 }
 #{$plain} > .x-panel-bodyWrap > .x-panel-body {
-  top: 0 !important;
-  width: 100% !important;
-  height: calc(100% - 72px) !important;
-  border: 0;
-  border-radius: 8px;
-  background: var(--base);
-  box-shadow: var(--ring), var(--lift);
-  .x-autocontainer-innerCt {
-    padding: 16px 20px !important;
-  }
-  .x-component {
-    color: var(--text);
-    font: 13px / 24px $mono !important;
-  }
   .x-autocontainer-innerCt:not(:has(br)) {
     vertical-align: middle;
     text-align: center;

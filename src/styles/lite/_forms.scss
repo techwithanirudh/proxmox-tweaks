@@ -7,6 +7,7 @@
 // tabs, tables or radio sets, keep Proxmox's layout.
 @use "sass:list";
 @use "../theme/mixins" as *;
+@use "rows";
 
 // A style check inside :has() makes the browser restyle the page at every inline style Ext sets,
 // which is all of its layout. There, Ext's aria-hidden tells instead: a hidden table, button or
@@ -112,6 +113,72 @@ $groups: (
   }
   &.x-btn-over {
     background: var(--tint) !important;
+  }
+}
+// One among the fields, as tall as they are.
+@mixin form-button {
+  @include plain-button;
+  height: 36px !important;
+  padding: 0 12px !important;
+}
+// A field's name above it, both as wide as its place.
+@mixin label-above {
+  .x-form-item-label {
+    display: block !important;
+    flex: none;
+    width: auto !important;
+    padding: 0 0 8px !important;
+    text-align: left; // some, as a USB mapping's, are set to the right of their column
+    @include type(14px, 500, 21px);
+    > .x-form-item-label-inner {
+      width: auto !important;
+    }
+  }
+  .x-form-item-body,
+  .x-form-item-body > :is(.x-form-trigger-wrap, .x-form-text-wrap),
+  .x-form-item-body input:not([type="checkbox"], [type="radio"]) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+}
+// A checkbox before its name. Ext's row is 24px with the box 5px down; the userscript's is the
+// label's 21px.
+@mixin box-first {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  > .x-form-item-label {
+    min-height: 0;
+    padding: 0 !important;
+    @include type(14px, 400, 21px);
+  }
+  > .x-form-item-body {
+    flex: none;
+    width: 16px !important;
+    min-width: 16px !important;
+    height: 21px;
+    min-height: 0;
+  }
+  .x-form-cb {
+    margin-top: 3px;
+  }
+}
+// A checkbox and the words in its own body, centred on one line.
+@mixin box-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  > .x-form-cb {
+    position: static !important;
+    flex: none;
+    margin: 0 !important;
+  }
+  > .x-form-cb-label {
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 21px;
   }
 }
 // The two columns, woven together: the first field of each, then the second, and so on. A box
@@ -237,7 +304,7 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
 }
 // A dialog taller than the window, such as an OpenID realm's, stops 16px short of each edge and
 // scrolls its fields, keeping its title and buttons in view.
-:is(#{$dlg}, #{$bulk}, #{$settings}) {
+:is(#{$dlg}, #{$cols}, #{$bulk}, #{$settings}) {
   @include fits;
 }
 // The dialogs that keep Proxmox's own layout (a backup job, a mount point, a PCI mapping) do the
@@ -581,12 +648,10 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
       display: flex !important;
       gap: 8px;
       > .x-btn {
-        @include plain-button;
+        @include form-button;
         position: relative !important;
         left: 0 !important;
         width: auto !important;
-        height: 36px !important;
-        padding: 0 12px !important;
       }
     }
   }
@@ -668,13 +733,11 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
       margin-top: 2px !important;
     }
     .x-btn:not(.x-grid *) {
-      @include plain-button;
+      @include form-button;
       order: 452;
       position: relative !important;
       left: 0 !important;
-      height: 36px !important;
       margin: 0 0 20px !important;
-      padding: 0 12px !important;
     }
   }
   .x-grid[id^="pveTagColorGrid"] {
@@ -760,15 +823,13 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
     @include type(13px, 400, 19px);
   }
   &:has([name="rp"]) .x-box-target > .x-btn.x-box-item {
-    @include plain-button;
+    @include form-button;
     order: 440;
     position: relative !important;
     left: 0 !important;
     top: 0 !important;
     width: auto !important;
-    height: 36px !important;
     margin: 0 0 20px auto !important;
-    padding: 0 12px !important;
   }
   // The firewall's log limit: so many a second, side by side.
   [id^="pveFirewallLograteInputPanel"] {
@@ -792,11 +853,9 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
   [id^="pveLxcEnvInputPanel"] .x-box-target {
     align-items: center;
     > .x-btn {
-      @include plain-button;
+      @include form-button;
       flex: none !important;
       width: auto !important;
-      height: 36px !important;
-      padding: 0 12px !important;
       &:not(:only-child) {
         flex: 0 0 40px !important;
         padding: 0 !important;
@@ -1013,10 +1072,8 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
     margin-bottom: 8px !important;
   }
   .x-form-file-btn:not(.x-form-item *) {
-    @include plain-button;
+    @include form-button;
     order: 200;
-    height: 36px !important;
-    padding: 0 12px !important;
     margin: 4px calc(100% - 200px) 20px 0 !important;
   }
   // The checkboxes start a line of their own: a box with no height, drawn by a box that gave up
@@ -1060,23 +1117,7 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
     ) {
     display: none !important;
   }
-  .x-form-item-label {
-    display: block !important;
-    width: auto !important;
-    padding: 0 0 8px !important;
-    text-align: left; // some, as a USB mapping's, are set to the right of their column
-    @include type(14px, 500, 21px);
-    > .x-form-item-label-inner {
-      width: auto !important;
-    }
-  }
-  .x-form-item-body,
-  .x-form-item-body > :is(.x-form-trigger-wrap, .x-form-text-wrap),
-  .x-form-item-body input:not([type="checkbox"], [type="radio"]) {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: none !important;
-  }
+  @include label-above;
   .x-form-trigger-wrap-default:not(:has(textarea)),
   .x-form-text-default:not(.x-form-textarea) {
     height: 36px;
@@ -1110,46 +1151,17 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
   // A checkbox: the box, then its name.
   #{$item}.x-form-type-checkbox {
     order: 400;
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 8px;
-    .x-form-item-label {
-      min-height: 0;
-      padding: 0 !important;
-      @include type(14px, 400, 21px);
-    }
+    @include box-first;
     .x-form-item-label-inner,
     .x-form-cb-label {
       width: auto !important;
       white-space: nowrap; // Ext measures the name for its own column
     }
-    .x-form-item-body {
-      flex: none;
-      width: 16px !important;
-      min-width: 16px !important;
-      height: 21px;
-      min-height: 0;
-    }
-    // Ext's row is 24px with the box 5px down; the userscript's is the label's 21px.
-    .x-form-cb {
-      margin-top: 3px;
-    }
     // A box with its name after it, in the same body: the two centred on one line.
     .x-form-cb-wrap-inner:has(> .x-form-cb-label) {
-      display: flex;
-      align-items: center;
-      gap: 8px;
       min-height: 21px;
-      > .x-form-cb {
-        position: static !important;
-        flex: none;
-        margin: 0 !important;
-      }
+      @include box-line;
       > .x-form-cb-label {
-        margin: 0 !important;
-        padding: 0 !important;
-        line-height: 21px;
         white-space: normal !important;
       }
     }
@@ -1208,9 +1220,7 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
       margin: 0 !important;
     }
     .x-btn:not(td *) {
-      @include plain-button;
-      height: 36px !important;
-      padding: 0 12px !important;
+      @include form-button;
     }
   }
   // A node priority list, in an HA node affinity rule, closes the form at its full width,
@@ -1250,25 +1260,9 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
     }
     .x-form-type-checkbox#{$shown} {
       display: flex !important;
-      flex-direction: row-reverse;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 8px;
+      @include box-first;
       > .x-form-item-label {
         width: auto !important;
-        min-height: 0;
-        padding: 0 !important;
-        @include type(14px, 400, 21px);
-      }
-      > .x-form-item-body {
-        flex: none;
-        width: 16px !important;
-        min-width: 16px !important;
-        height: 21px;
-        min-height: 0;
-      }
-      .x-form-cb {
-        margin-top: 3px;
       }
     }
   }
@@ -1474,10 +1468,6 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
   @include one-offs;
 }
 #{$cols} {
-  max-height: calc(100vh - 32px);
-  > .x-window-bodyWrap > .x-window-body {
-    overflow-y: auto !important;
-  }
   > .x-window-bodyWrap > .x-window-body > .x-fit-item,
   #{$fit-body},
   #{$fit-body} > .x-box-inner,
@@ -1677,16 +1667,7 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
       3: auto,
       4: 116px,
     );
-    :is(
-      .x-grid-header-ct,
-      .x-grid-body,
-      .x-grid-view,
-      .x-grid-item-container,
-      table.x-grid-item
-    ),
-    .x-grid-header-ct > .x-box-inner {
-      width: 100% !important;
-    }
+    @include rows.widths($cols, 3);
     > .x-panel-bodyWrap {
       display: flex;
       flex-direction: column;
@@ -1753,27 +1734,11 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
       }
     }
     .x-grid-header-ct > .x-box-inner > .x-box-target {
-      display: flex;
       width: calc(100% - 11px) !important; // the scrollbar's room
       height: auto !important;
-      > .x-column-header {
-        position: relative !important;
-        left: 0 !important;
-        flex: 0 0 auto;
-        &:nth-child(3) {
-          flex: 1 1 0;
-          min-width: 0;
-        }
-      }
     }
     .x-grid-item-container::after {
       content: none;
-    }
-    @each $n, $w in $cols {
-      .x-grid-header-ct .x-column-header:nth-child(#{$n}),
-      td.x-grid-cell:nth-child(#{$n}) {
-        width: $w !important;
-      }
     }
     td.x-grid-cell {
       vertical-align: middle;
@@ -2055,18 +2020,8 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
     display: block !important;
     margin-bottom: 16px !important;
     .x-form-cb-wrap-inner {
-      display: flex;
-      align-items: center;
-      gap: 8px;
       height: 21px;
-      > .x-form-cb {
-        position: static !important;
-        margin: 0 !important;
-      }
-      > .x-form-cb-label {
-        margin: 0 !important;
-        padding: 0 !important;
-      }
+      @include box-line;
     }
   }
 }
@@ -2268,47 +2223,14 @@ $ct-net: "#{$step}[id^='pveLxcNetworkInputPanel'] > .x-panel-bodyWrap > .x-panel
     width: auto !important;
     margin: 0 0 20px !important;
   }
-  .x-form-item-label {
-    display: block !important;
-    flex: none;
-    width: auto !important;
-    padding: 0 0 8px !important;
-    @include type(14px, 500, 21px);
-    > .x-form-item-label-inner {
-      width: auto !important;
-    }
-  }
-  .x-form-item-body,
-  .x-form-item-body > :is(.x-form-trigger-wrap, .x-form-text-wrap),
-  .x-form-item-body input:not([type="checkbox"], [type="radio"]) {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: none !important;
-  }
+  @include label-above;
   .x-form-trigger-wrap-default,
   .x-form-text-default {
     height: 36px;
   }
   // A checkbox: the box, then its name.
   #{$item}.x-form-type-checkbox {
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 8px;
-    > .x-form-item-label {
-      padding: 0 !important;
-      @include type(14px, 400, 21px);
-    }
-    > .x-form-item-body {
-      flex: none;
-      width: 16px !important;
-      min-width: 16px !important;
-      height: 21px;
-      min-height: 0;
-    }
-    .x-form-cb {
-      margin-top: 3px;
-    }
+    @include box-first;
   }
   // A line of radios after its name, such as "IPv4: Static DHCP".
   .x-box-inner > .x-box-target.x-box-target:has(> .x-form-type-radio) {
@@ -2337,19 +2259,8 @@ $ct-net: "#{$step}[id^='pveLxcNetworkInputPanel'] > .x-panel-bodyWrap > .x-panel
         height: 21px;
       }
       .x-form-cb-wrap-inner {
-        display: flex;
-        align-items: center;
-        gap: 8px;
         height: 21px;
-        > .x-form-cb {
-          position: static !important;
-          margin: 0 !important;
-        }
-        > .x-form-cb-label {
-          margin: 0 !important;
-          padding: 0 !important;
-          line-height: 21px;
-        }
+        @include box-line;
       }
     }
   }
@@ -2636,38 +2547,11 @@ $guests: ".x-window [id^='vmselector'].x-grid";
     5: auto,
     6: 104px,
   );
-  :is(
-    .x-grid-header-ct,
-    .x-grid-view,
-    .x-grid-item-container,
-    table.x-grid-item
-  ),
+  @include rows.widths($cols, 5);
   .x-grid-header-ct > .x-box-inner,
-  .x-grid-header-ct > .x-box-inner > .x-box-target {
-    width: 100% !important;
-  }
-  .x-grid-header-ct > .x-box-inner,
-  .x-grid-header-ct > .x-box-inner > .x-box-target {
+  .x-grid-header-ct > .x-box-inner > .x-box-target,
+  .x-grid-header-ct > .x-box-inner > .x-box-target > .x-column-header {
     height: 36px !important;
-  }
-  .x-grid-header-ct > .x-box-inner > .x-box-target {
-    display: flex;
-    > .x-column-header {
-      position: relative !important;
-      left: 0 !important;
-      flex: 0 0 auto;
-      height: 36px !important;
-      &:nth-child(5) {
-        flex: 1 1 0;
-        min-width: 0;
-      }
-    }
-  }
-  @each $n, $w in $cols {
-    .x-grid-header-ct .x-column-header:nth-child(#{$n}),
-    td.x-grid-cell:nth-child(#{$n}) {
-      width: $w !important;
-    }
   }
   .x-column-header-inner {
     padding: 8px 12px !important;
@@ -2822,19 +2706,8 @@ $bulk-cols: (
       min-height: 0;
     }
     .x-form-cb-wrap-inner {
-      display: flex;
-      align-items: center;
-      gap: 8px;
       height: 21px;
-      > .x-form-cb {
-        position: static !important;
-        margin: 0 !important;
-      }
-      > .x-form-cb-label {
-        margin: 0 !important;
-        padding: 0 !important;
-        line-height: 21px;
-      }
+      @include box-line;
     }
   }
   .pmx-hint.x-field.x-form-item#{$shown} {
@@ -2955,17 +2828,13 @@ $bulk-cols: (
     }
   }
   .x-window-body > .x-box-inner > .x-box-target > .x-container,
+  .x-window-body > .x-box-inner > .x-box-target > .x-container > .x-box-inner,
   .x-window-body
     > .x-box-inner
     > .x-box-target
     > .x-container
-    > :is(.x-autocontainer-outerCt, .x-box-inner),
-  .x-window-body
     > .x-box-inner
-    > .x-box-target
-    > .x-container
-    > :is(.x-autocontainer-outerCt, .x-box-inner)
-    > :is(.x-autocontainer-innerCt, .x-box-target),
+    > .x-box-target,
   .x-fieldset {
     position: static !important;
     display: block;

@@ -9,14 +9,10 @@
 $nav: "#content > .x-panel > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
 $item: 33px;
 
-@mixin glyph($name, $size: 16px) {
-  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
-  mask: var(--i-#{$name}) center / $size no-repeat;
-}
-@mixin card {
-  background: var(--popover);
-  border-radius: 8px;
-  box-shadow: var(--ring), var(--float);
+@mixin caret {
+  content: "";
+  opacity: 0.5;
+  @include icon(caret-down, 12px);
 }
 
 #{$nav} {
@@ -190,13 +186,8 @@ $item: 33px;
     > .x-treelist-item:has(> .x-treelist-container > *) {
     position: relative;
     > .x-treelist-row .x-treelist-item-wrap::after {
-      content: "";
-      width: 12px;
-      height: 12px;
-      background: currentColor;
       color: var(--subtle);
-      opacity: 0.5;
-      @include glyph(caret-down, 12px);
+      @include caret;
     }
     // The same card as "More": 8px under the tab, as wide as its longest page. The gap is
     // part of the menu, so the pointer keeps it open on its way down.
@@ -215,7 +206,9 @@ $item: 33px;
       transition:
         opacity 0.12s,
         visibility 0.12s;
-      @include card;
+      border-radius: 8px;
+      background: var(--popover);
+      box-shadow: var(--ring), var(--float);
       &::before {
         content: "";
         position: absolute;
@@ -232,8 +225,7 @@ $item: 33px;
     }
   }
   // Menu rows: the subpages, and the pages under "More".
-  .x-treelist-container .x-treelist-row,
-  .pt-more .x-treelist-row {
+  .x-treelist-container .x-treelist-row {
     height: var(--row, #{$item});
     padding: 0 8px;
     .x-treelist-item-text {
@@ -267,12 +259,7 @@ $item: 33px;
       content: "More";
     }
     &::after {
-      content: "";
-      width: 12px;
-      height: 12px;
-      background: currentColor;
-      opacity: 0.5;
-      @include glyph(caret-down, 12px);
+      @include caret;
     }
     &:hover {
       color: var(--text);
@@ -645,6 +632,25 @@ $guest-actions: (
   }
 }
 
+// Each tab in its own column, then "More", on a track as long as them all.
+@mixin in-line($tabs) {
+  @each $icon in $tabs {
+    .x-treelist-root-container
+      > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
+      grid-column: list.index($tabs, $icon);
+    }
+  }
+  .x-treelist::before {
+    position: static;
+    grid-column: 1 / span var(--more-at);
+  }
+  .x-treelist-toolstrip {
+    display: flex !important;
+    grid-column: var(--more-at);
+    position: relative;
+    z-index: 1;
+  }
+}
 @mixin row(
   $config,
   $tabs,
@@ -657,27 +663,14 @@ $guest-actions: (
 ) {
   $all: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-left";
   $list: "#{$all} .x-treelist-root-container";
-  @each $icon in $tabs {
-    $i: list.index($tabs, $icon);
-    #{$list} > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
-      grid-column: $i;
-    }
+  #{$all} {
+    @include in-line($tabs);
   }
   #{$all} .x-treelist {
     --more-at: #{list.length($tabs) + 1};
     --more-lines: #{lines-of($more, $lines)};
   }
   @include beside($all, $more, $lines);
-  #{$all} .x-treelist-toolstrip {
-    display: flex !important;
-    grid-column: var(--more-at);
-    position: relative;
-    z-index: 1;
-  }
-  #{$all} .x-treelist::before {
-    position: static;
-    grid-column: 1 / span var(--more-at);
-  }
   @include menu-items($list, var(--more-at), $more, $more-width, more);
   @include menu-open(
     $all,
@@ -698,13 +691,8 @@ $guest-actions: (
       group
     );
     #{$all} #{$trigger} .x-treelist-item-wrap::after {
-      content: "";
-      width: 12px;
-      height: 12px;
-      background: currentColor;
       color: var(--subtle);
-      opacity: 0.5;
-      @include glyph(caret-down, 12px);
+      @include caret;
     }
   }
   @include fold(
@@ -853,22 +841,7 @@ $storage-tabs: (
 $full: ":has(.x-treelist-root-container > :nth-child(8))";
 @media (width < 1188px) {
   #{$storage} > .x-panel-bodyWrap > .x-toolbar.x-docked-left#{$full} {
-    @each $icon in $storage-tabs {
-      .x-treelist-root-container
-        > .x-treelist-item:has(> .x-treelist-row .#{$icon}) {
-        grid-column: list.index($storage-tabs, $icon);
-      }
-    }
-    .x-treelist::before {
-      position: static;
-      grid-column: 1 / span var(--more-at);
-    }
-    .x-treelist-toolstrip {
-      display: flex !important;
-      grid-column: var(--more-at);
-      position: relative;
-      z-index: 1;
-    }
+    @include in-line($storage-tabs);
     .x-treelist:has(.x-treelist-toolstrip:hover) {
       --more-shown: visible;
       --more-opacity: 1;

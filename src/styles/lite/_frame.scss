@@ -6,6 +6,7 @@
 @use "sass:list";
 @use "../theme/mixins" as *;
 @use "tint" as *;
+@use "rows";
 
 $side: 260px;
 $bar: 58px;
@@ -21,10 +22,6 @@ $config: "#content > .x-panel";
 $config-bar: "#{$config} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 
-@mixin glyph($name, $size: 16px) {
-  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
-  mask: var(--i-#{$name}) center / $size no-repeat;
-}
 @mixin ghost-sm {
   height: 26px !important;
   padding: 0 8px !important;
@@ -735,40 +732,52 @@ $open: 274px;
     left: 106px !important;
     width: calc(100% - 106px) !important;
   }
-  [id^="pveClusterTasks"].x-panel {
-    .x-grid-item {
-      width: 100% !important;
-      border: 0;
+  // The newest line of either: what it says, then its time.
+  :is([id^="pveClusterTasks"], [id^="pveClusterLog"]).x-panel .x-grid-item {
+    width: 100% !important;
+    border: 0;
+    background: none !important;
+    &:not(:first-child) {
+      display: none;
+    }
+    tbody {
+      display: block;
+    }
+    tr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 47px;
+    }
+    td {
+      display: block;
+      width: auto !important;
       background: none !important;
-      &:not(:first-child) {
-        display: none;
-      }
-      tbody {
-        display: block;
-      }
-      tr {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        height: 47px;
-      }
-      td {
-        display: block;
-        width: auto !important;
-        background: none !important;
-      }
-      td:nth-child(2),
-      td:nth-child(3),
-      td:nth-child(4),
-      td:nth-child(n + 7) {
-        display: none;
-      }
+    }
+    .x-grid-cell-inner {
+      padding: 0;
+      color: var(--subtle);
+      font: 400 13px / 18.5714px $sans;
+      font-variant-numeric: tabular-nums;
+    }
+    // "Dec 21 16:23:02": one word a line, the third line shows, and its seconds are cut off.
+    td:first-child {
+      order: 2;
+      height: 18.5714px;
+      overflow: hidden;
       .x-grid-cell-inner {
-        padding: 0;
-        color: var(--subtle);
-        font: 400 13px / 18.5714px $sans;
-        font-variant-numeric: tabular-nums;
+        width: calc(4ch + 0.3em);
+        margin-top: -37.1428px;
+        overflow: hidden;
+        white-space: normal;
+        word-spacing: 100px;
+        text-overflow: clip;
       }
+    }
+  }
+  [id^="pveClusterTasks"].x-panel .x-grid-item {
+    td:is(:nth-child(2), :nth-child(3), :nth-child(4), :nth-child(n + 7)) {
+      display: none;
     }
     // The dot: green, amber for warnings and while running, red after a failure.
     td:nth-child(6) {
@@ -796,46 +805,10 @@ $open: 274px;
     .proxmox-invalid-row td:nth-child(5) > .x-grid-cell-inner::after {
       content: " failed";
     }
-    // "Dec 21 16:23:02": one word a line, the third line shows, and its seconds are cut off.
-    td:first-child {
-      order: 2;
-      height: 18.5714px;
-      overflow: hidden;
-      .x-grid-cell-inner {
-        width: calc(4ch + 0.3em);
-        margin-top: -37.1428px;
-        overflow: hidden;
-        white-space: normal;
-        word-spacing: 100px;
-        text-overflow: clip;
-      }
-    }
   }
-  // The log's newest line: its message, then the time.
   [id^="pveClusterLog"].x-panel .x-grid-item {
-    width: 100% !important;
-    border: 0;
-    background: none !important;
-    &:not(:first-child) {
+    td:is(:nth-child(n + 2):nth-child(-n + 6), :nth-child(n + 8)) {
       display: none;
-    }
-    tbody {
-      display: block;
-    }
-    tr {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      height: 47px;
-    }
-    td {
-      display: none;
-      width: auto !important;
-      background: none !important;
-    }
-    td:first-child,
-    td:nth-child(7) {
-      display: block;
     }
     td:nth-child(7) {
       min-width: 0;
@@ -843,25 +816,6 @@ $open: 274px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-      }
-    }
-    .x-grid-cell-inner {
-      padding: 0;
-      color: var(--subtle);
-      font: 400 13px / 18.5714px $sans;
-      font-variant-numeric: tabular-nums;
-    }
-    td:first-child {
-      order: 2;
-      height: 18.5714px;
-      overflow: hidden;
-      .x-grid-cell-inner {
-        width: calc(4ch + 0.3em);
-        margin-top: -37.1428px;
-        overflow: hidden;
-        white-space: normal;
-        word-spacing: 100px;
-        text-overflow: clip;
       }
     }
   }
@@ -909,22 +863,11 @@ $open: 274px;
       position: relative !important;
       left: auto !important;
     }
-    // The rows are as wide as the titles, a scroll bar or not.
     .x-panel-body {
-      container-type: inline-size;
-    }
-    .x-grid-view {
-      overflow-x: hidden !important;
+      @include rows.fit;
     }
     .x-scroller-spacer {
       translate: -100vw; // it marks the stock columns' width, further than the panel goes
-    }
-    .x-grid-item-container {
-      width: 100% !important;
-      overflow-x: clip; // or a click on the last cell slides the rows sideways and misses
-    }
-    .x-grid-item {
-      width: 100cqw !important;
     }
     .x-column-header-text-inner {
       background: none !important; // the newest is always first

@@ -1,7 +1,7 @@
 """Inter for the lite style, taught the userscript's wording.
 
 The lite style cannot change Proxmox's text, but the font that draws it can. This copies
-the Inter the lite style embeds and adds two OpenType features, which CSS turns on only
+the Inter the lite style embeds and adds OpenType features, which CSS turns on only
 where the userscript rewrites text:
 
 - ss19, sentence case: a capital that starts a word after the first goes lower case,
@@ -46,17 +46,19 @@ Run it after changing wording.ts, with fontTools and brotli installed:
 
     python3 tools/lite-font.py
 
-It writes src/styles/lite/inter-lite.woff2 and inter-tint.woff2, which build.ts embeds in the
-lite style.
+It writes src/styles/lite/inter-lite.woff2, inter-tint.woff2 and blank.woff2, which build.ts
+embeds in the lite style.
 """
 
 import copy
 import math
 import re
+import string
 from pathlib import Path
 
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.fontBuilder import FontBuilder
 from fontTools.ttLib import TTFont
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.filterPen import DecomposingFilterPen
@@ -73,6 +75,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
 TARGET = ROOT / "src/styles/lite/inter-lite.woff2"
 TINTED = ROOT / "src/styles/lite/inter-tint.woff2"
+BLANK = ROOT / "src/styles/lite/blank.woff2"
 # The weight that draws a coloured letter as dark as a Mac draws the plain font's 400.
 HEAVY = 460
 # The palette entry that stands for the text's own colour.
@@ -378,6 +381,25 @@ def palettes():
     return found
 
 
+def add(font, name, shape, advance):
+    """Puts a glyph in the font, starting where its outline does."""
+    font.setGlyphOrder(font.getGlyphOrder() + [name])
+    font["glyf"].glyphs[name] = shape
+    shape.recalcBounds(font["glyf"])
+    font["hmtx"].metrics[name] = (advance, shape.xMin)
+    font["gvar"].variations[name] = []
+
+
+def copied(base, x=0):
+    """A glyph that draws another one, moved to the right by x."""
+    shape = Glyph()
+    shape.numberOfContours = -1
+    part = GlyphComponent()
+    part.glyphName, part.x, part.y, part.flags = base, x, 0, 0
+    shape.components = [part]
+    return shape
+
+
 def dot(font):
     """A DOT-wide disc on the middle of a cell's line, with DOT_GAP after it."""
     unit = font["head"].unitsPerEm / FONT_SIZE
@@ -448,22 +470,8 @@ def spinner(font):
     )
     advance = round(RING * unit)
     for name, d in (("pt.ring", track), ("pt.arc", arc)):
-        shape = outline(d)
-        shape.recalcBounds(font["glyf"])
-        font.setGlyphOrder(font.getGlyphOrder() + [name])
-        font["glyf"].glyphs[name] = shape
-        font["hmtx"].metrics[name] = (advance, shape.xMin)
-        font["gvar"].variations[name] = []
-    base = Glyph()
-    base.numberOfContours = -1
-    part = GlyphComponent()
-    part.glyphName, part.x, part.y, part.flags = "pt.ring", 0, 0, 0
-    base.components = [part]
-    font.setGlyphOrder(font.getGlyphOrder() + ["pt.spin"])
-    font["glyf"].glyphs["pt.spin"] = base
-    base.recalcBounds(font["glyf"])
-    font["hmtx"].metrics["pt.spin"] = (advance, base.xMin)
-    font["gvar"].variations["pt.spin"] = []
+        add(font, name, outline(d), advance)
+    add(font, "pt.spin", copied("pt.ring"), advance)
 
     # The axis, hidden from font pickers, and the regions every variation store already holds,
     # which now name it too.
@@ -616,6 +624,27 @@ def schedules(glyph, seq):
     ]
 
 
+def blank():
+    """A font whose every character draws nothing and takes no room. First in a font-family,
+    with a unicode-range, it deletes characters from text CSS cannot edit: the colon after a
+    form label, the brackets around a guest's name."""
+    box = TTGlyphPen(None)
+    for i, point in enumerate(((0, 0), (0, 700), (500, 700), (500, 0))):
+        (box.lineTo if i else box.moveTo)(point)
+    box.closePath()  # browsers turn down a font without a single outline
+    font = FontBuilder(1000)
+    font.setupGlyphOrder([".notdef", "none"])
+    font.setupCharacterMap({ord(c): "none" for c in " '():;" + string.ascii_letters})
+    font.setupGlyf({".notdef": box.glyph(), "none": Glyph()})
+    font.setupHorizontalMetrics({".notdef": (500, 0), "none": (0, 0)})
+    font.setupHorizontalHeader(ascent=969, descent=-242)
+    font.setupOS2(sTypoAscender=969, sTypoDescender=-242, usWinAscent=969, usWinDescent=242)
+    font.setupNameTable({"familyName": "Blank", "styleName": "Regular"})
+    font.setupPost()
+    font.font.flavor = "woff2"
+    return font.font
+
+
 def main():
     font = TTFont(SOURCE)
     font.ensureDecompiled()
@@ -628,9 +657,6 @@ def main():
     def primed(text):
         return " ".join(glyph[c] + "'" for c in text)
 
-    def drawable(text):
-        return all(c in glyph for c in text)
-
     upper = [chr(c) for c in range(65, 91)]
     lower = [chr(c) for c in range(97, 123)]
     word = sorted({n for c, n in glyph.items() if not c.isspace()} - {glyph[" "]})
@@ -639,11 +665,10 @@ def main():
 
     # Renames first, so a phrase is whole when sentence case reaches it: a placeholder glyph
     # per phrase, then the phrase it stands for.
-    pairs = [(k, v) for k, v in renames().items() if drawable(k) and drawable(v) and len(k) > 1]
+    pairs = [(k, v) for k, v in renames().items() if len(k) > 1]
     pairs.sort(key=lambda kv: -len(kv[0]))
     added = [f"pt.rename{i}" for i in range(len(pairs))]
-    kept = [(k, v) for k, v in values().items() if drawable(k) and drawable(v)]
-    kept.sort(key=lambda kv: -len(kv[0]))
+    kept = sorted(values().items(), key=lambda kv: -len(kv[0]))
     held = [f"pt.value{i}" for i in range(len(kept))]
     cells = sorted(CELLS.items(), key=lambda kv: -len(kv[0]))
     celled = [f"pt.cell{i}" for i in range(len(cells))]
@@ -690,26 +715,14 @@ def main():
             # Its wider advance shared out on both sides.
             nudge = (font["hmtx"].metrics[base][0] - bold["hmtx"].metrics[base][0]) // 2
             shape.coordinates.translate((nudge, 0))
-            shape.recalcBounds(font["glyf"])
-            font.setGlyphOrder(font.getGlyphOrder() + [name])
-            font["glyf"].glyphs[name] = shape
-            font["hmtx"].metrics[name] = (font["hmtx"].metrics[base][0], shape.xMin)
-            font["gvar"].variations[name] = []
+            add(font, name, shape, font["hmtx"].metrics[base][0])
         return name
 
     def tint(base, entry):
         name = f"pt.colour{entry}.{base}"
         if name not in paint:
             paint[name] = (heavy(base), entry)
-            letter = Glyph()
-            letter.numberOfContours = -1
-            part = GlyphComponent()
-            part.glyphName, part.x, part.y, part.flags = base, 0, 0, 0
-            letter.components = [part]
-            font.setGlyphOrder(font.getGlyphOrder() + [name])
-            font["glyf"].glyphs[name] = letter
-            font["hmtx"].metrics[name] = font["hmtx"].metrics[base]
-            font["gvar"].variations[name] = []
+            add(font, name, copied(base), font["hmtx"].metrics[base][0])
         return name
 
     def own(text):
@@ -721,22 +734,11 @@ def main():
             tint(glyph[c], entry)
     dimmed = [tint(d, SUBTLE) for d in digits]
     disc, advance = dot(font)
-    font.setGlyphOrder(font.getGlyphOrder() + ["pt.dot"])
-    font["glyf"].glyphs["pt.dot"] = disc
-    disc.recalcBounds(font["glyf"])
-    font["hmtx"].metrics["pt.dot"] = (advance, disc.xMin)
-    font["gvar"].variations["pt.dot"] = []
+    add(font, "pt.dot", disc, advance)
     dots = {entry: tint("pt.dot", entry) for entry in (SUCCESS, DANGER, WARNING)}
     unit = font["head"].unitsPerEm / FONT_SIZE
-    shifted = Glyph()
-    shifted.numberOfContours = -1
-    part = GlyphComponent()
-    part.glyphName, part.x, part.y, part.flags = "pt.dot", round(CRUMB_GAP * unit), 0, 0
-    shifted.components = [part]
-    font.setGlyphOrder(font.getGlyphOrder() + ["pt.crumb"])
-    font["glyf"].glyphs["pt.crumb"] = shifted
-    font["hmtx"].metrics["pt.crumb"] = (round((CRUMB_GAP + DOT) * unit), round(CRUMB_GAP * unit))
-    font["gvar"].variations["pt.crumb"] = []
+    crumb = copied("pt.dot", round(CRUMB_GAP * unit))
+    add(font, "pt.crumb", crumb, round((CRUMB_GAP + DOT) * unit))
     crumbs = {tag: tint("pt.crumb", entry) for tag, entry in CRUMBS.items()}
     quote = glyph["'"]
     printable = [glyph[chr(c)] for c in range(32, 127) if chr(c) in glyph]
@@ -775,6 +777,15 @@ def main():
     # Advances then come from the glyph outlines' phantom points, which cover new glyphs.
     del font["HVAR"]
 
+    def alone(lookup, phrases, marks, beside="@AN"):
+        """Turns each phrase into its mark where none of the glyphs in beside touch it."""
+        yield f"lookup {lookup} {{"
+        for (phrase, _), mark in zip(phrases, marks):
+            yield f"  ignore sub {beside} {primed(phrase)};"
+            yield f"  ignore sub {primed(phrase)} {beside};"
+            yield f"  sub {primed(phrase)} by {mark};"
+        yield f"}} {lookup};"
+
     space = glyph[" "]
     lines = [
         f"@UC = [{' '.join(glyph[c] for c in upper)}];",
@@ -799,99 +810,24 @@ def main():
         ),
         "} COLLAPSE;",
         f"@AN = [{' '.join(glyph[c] for c in upper + lower)} {' '.join(digits)}];",
-        "lookup VCOLLAPSE {",
-        *(f"  ignore sub @AN {primed(k)};" for k, _ in kept),
-        *(f"  ignore sub {primed(k)} @AN;" for k, _ in kept),
-        *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(kept, held)),
-        "} VCOLLAPSE;",
-        "lookup CCOLLAPSE {",
-        *(f"  ignore sub @AN {primed(k)};" for k, _ in cells),
-        *(f"  ignore sub {primed(k)} @AN;" for k, _ in cells),
-        *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(cells, celled)),
-        "} CCOLLAPSE;",
+        *alone("VCOLLAPSE", kept, held),
+        *alone("CCOLLAPSE", cells, celled),
         # The same words for a table that leaves an empty cell blank, as the snapshots do.
-        "lookup CKEEP {",
-        *(f"  ignore sub @AN {primed(k)};" for k, _ in cells if k != "\u00a0"),
-        *(f"  ignore sub {primed(k)} @AN;" for k, _ in cells if k != "\u00a0"),
-        *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(cells, celled) if k != "\u00a0"),
-        "} CKEEP;",
+        *alone("CKEEP", *zip(*(pair for pair in zip(cells, celled) if pair[0][0] != "\u00a0"))),
         # A cell that is one plain space, as a user's name with neither part, reads as a dimmed dash.
-        f"@ALL = [{' '.join(sorted(set(glyph.values())))}];",
         "lookup LONESPACE {",
-        f"  ignore sub @ALL {space}';",
-        f"  ignore sub {space}' @ALL;",
+        f"  ignore sub @ANY_GLYPH {space}';",
+        f"  ignore sub {space}' @ANY_GLYPH;",
         f"  sub {space}' by pt.colour{SUBTLE}.{glyph['–']};",
         "} LONESPACE;",
-        "lookup WCOLLAPSE {",
-        *(f"  ignore sub @AN {primed(k)};" for k, _ in ways),
-        *(f"  ignore sub {primed(k)} @AN;" for k, _ in ways),
-        *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(ways, wayed)),
-        "} WCOLLAPSE;",
-        "lookup ACOLLAPSE {",
-        *(f"  ignore sub @AN {primed(k)};" for k, _ in anys),
-        *(f"  ignore sub {primed(k)} @AN;" for k, _ in anys),
-        *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(anys, anyed)),
-        "} ACOLLAPSE;",
-        "lookup TCOLLAPSE {",
-        *(f"  ignore sub @AN {primed(k)};" for k, _ in types),
-        *(f"  ignore sub {primed(k)} @AN;" for k, _ in types),
-        *(f"  sub {primed(k)} by {p};" for (k, _), p in zip(types, typed)),
-        "} TCOLLAPSE;",
-        "lookup RCOLLAPSE {",
-        *(
-            rule
-            for (k, _), p in zip(spans, spanned)
-            for rule in (
-                f"  ignore sub {primed(k)} @ANY_GLYPH;",
-                f"  ignore sub @ANY_GLYPH {primed(k)};",
-                f"  sub {primed(k)} by {p};",
-            )
-        ),
-        "} RCOLLAPSE;",
-        "lookup NCOLLAPSE {",
-        *(
-            rule
-            for (k, _), p in zip(nodecells, noded)
-            for rule in (
-                f"  ignore sub {primed(k)} @ANY_GLYPH;",
-                f"  ignore sub @ANY_GLYPH {primed(k)};",
-                f"  sub {primed(k)} by {p};",
-            )
-        ),
-        "} NCOLLAPSE;",
-        "lookup ZCOLLAPSE {",
-        *(
-            rule
-            for (k, _), p in zip(zeros, zeroed)
-            for rule in (
-                f"  ignore sub {primed(k)} @ANY_GLYPH;",
-                f"  ignore sub @ANY_GLYPH {primed(k)};",
-                f"  sub {primed(k)} by {p};",
-            )
-        ),
-        "} ZCOLLAPSE;",
-        "lookup FCOLLAPSE {",
-        *(
-            rule
-            for (k, _), p in zip(feet, footed)
-            for rule in (
-                f"  ignore sub {primed(k)} @ANY_GLYPH;",
-                f"  ignore sub @ANY_GLYPH {primed(k)};",
-                f"  sub {primed(k)} by {p};",
-            )
-        ),
-        "} FCOLLAPSE;",
-        "lookup KCOLLAPSE {",
-        *(
-            rule
-            for (k, _), p in zip(kinds, kinded)
-            for rule in (
-                f"  ignore sub {primed(k)} @ANY_GLYPH;",
-                f"  ignore sub @ANY_GLYPH {primed(k)};",
-                f"  sub {primed(k)} by {p};",
-            )
-        ),
-        "} KCOLLAPSE;",
+        *alone("WCOLLAPSE", ways, wayed),
+        *alone("ACOLLAPSE", anys, anyed),
+        *alone("TCOLLAPSE", types, typed),
+        *alone("RCOLLAPSE", spans, spanned, "@ANY_GLYPH"),
+        *alone("NCOLLAPSE", nodecells, noded, "@ANY_GLYPH"),
+        *alone("ZCOLLAPSE", zeros, zeroed, "@ANY_GLYPH"),
+        *alone("FCOLLAPSE", feet, footed, "@ANY_GLYPH"),
+        *alone("KCOLLAPSE", kinds, kinded, "@ANY_GLYPH"),
         f"@DIM = [{' '.join(dimmed)}];",
         f"@NOT_D = [{' '.join(sorted(set(glyph.values()) - set(digits)))}];",
         "lookup GUESTID {",
@@ -916,14 +852,12 @@ def main():
         "lookup EXPAND {",
         *(
             f"  sub {p} by {seq(v)};"
-            for (_, v), p in zip(pairs + kept + ways + anys, added + held + wayed + anyed)
+            for (_, v), p in zip(
+                pairs + kept + ways + anys + sums + spans + nodecells + zeros + feet + kinds,
+                added + held + wayed + anyed + summed + spanned + noded + zeroed + footed + kinded,
+            )
+            if v
         ),
-        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(sums, summed) if v),
-        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(spans, spanned)),
-        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(nodecells, noded)),
-        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(zeros, zeroed)),
-        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(feet, footed)),
-        *(f"  sub {p} by {seq(v)};" for (_, v), p in zip(kinds, kinded)),
         *(f"  sub {p} by {painted(v)};" for (_, v), p in zip(cells, celled)),
         *(f"  sub {p} by pt.icon.{i} {seq(v)};" for (_, (i, v)), p in zip(types, typed)),
         "} EXPAND;",
@@ -999,10 +933,10 @@ def main():
         lines.append(f"  ignore sub {space} @UC'{gap} @D;")
         lines.append(f"  ignore sub {space} @UC'{gap} @P @W;")
     for name in names():
-        if drawable(name) and name[0].isupper() and len(name) > 1:
+        if name[0].isupper() and len(name) > 1:
             lines.append(f"  ignore sub {space} {glyph[name[0]]}' {seq(name[1:])};")
     # A phrase wording.ts keeps as it is, such as "AMD Secure Encrypted Virtualization (SEV)".
-    for phrase in (k for k, v in renaming().items() if k == v and drawable(k)):
+    for phrase in (k for k, v in renaming().items() if k == v):
         text = f" {phrase}"
         for at in (i for i in range(1, len(text)) if text[i - 1] == " " and text[i].isupper()):
             lines.append(f"  ignore sub {seq(text[:at])} {glyph[text[at]]}' {seq(text[at + 1:])};")
@@ -1030,7 +964,7 @@ def main():
         if name.startswith("pt.heavy."):
             plain["glyf"].glyphs[name] = Glyph()
     missing(font, {*paint, "pt.spin"})
-    for path, made in ((TARGET, plain), (TINTED, font)):
+    for path, made in ((TARGET, plain), (TINTED, font), (BLANK, blank())):
         made.save(path)
         print(f"{path.relative_to(ROOT)}: {path.stat().st_size} bytes")
     print(f"{len(pairs)} renames, {len(kept)} values")

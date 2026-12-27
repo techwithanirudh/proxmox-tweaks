@@ -6,7 +6,6 @@ import type { Plugin } from "esbuild";
 import { compile } from "sass";
 
 import { version as packageVersion } from "./package.json";
-import { blankFont } from "./tools/blank-font.ts";
 import { askOnce } from "./tools/lite-questions.ts";
 import { quickSelectors } from "./tools/lite-selectors.ts";
 
@@ -63,7 +62,7 @@ const litePages = "https://[^/]+:8006/([?](?!console=)[^#]*)?(#.*)?";
 
 // The lite style's Inter also knows the userscript's wording: see tools/lite-font.py.
 const liteFont = (name: string) =>
-  readFileSync(join(root, `src/styles/lite/${name}.woff2`)).toString("base64");
+  `url(data:font/woff2;base64,${readFileSync(join(root, `src/styles/lite/${name}.woff2`)).toString("base64")}) format("woff2")`;
 
 const interFont = () =>
   readFileSync(
@@ -81,8 +80,7 @@ const liteMask = (name: string, fill = "black") => {
 
 // Each family deletes only the characters in its range, so one font serves them all.
 const blankFaces = () => {
-  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-  const src = `url(data:font/ttf;base64,${blankFont(` '():;${letters}`)}) format("truetype")`;
+  const src = liteFont("blank");
   return Object.entries({
     "Blank Brackets": "U+28-29",
     "Blank Colon": "U+3A",
@@ -126,7 +124,7 @@ const buildLite = () => {
 @license      MIT
 @preprocessor default
 ==/UserStyle== */`;
-  const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${liteFont("inter-lite")}) format("woff2")}@font-face{font-family:"Inter Tint";font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,${liteFont("inter-tint")}) format("woff2")}${blankFaces()}:root{${icons}}${quickSelectors(askOnce(css))}`;
+  const body = `@font-face{font-family:"Inter Variable";font-weight:100 900;font-display:block;src:${liteFont("inter-lite")}}@font-face{font-family:"Inter Tint";font-weight:100 900;font-display:block;src:${liteFont("inter-tint")}}${blankFaces()}:root{${icons}}${quickSelectors(askOnce(css))}`;
   writeFileSync(
     join(root, `dist/${liteName}`),
     `${header}\n@-moz-document regexp("${litePages}") {\n${body}\n}\n`

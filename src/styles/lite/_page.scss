@@ -18,9 +18,16 @@ $stack: ":is(#{$stacked} > .x-box-inner > .x-box-target, #{$cards} > [id^='pveAC
 $grid: ":where(#{$cards} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > *, #{$stack} > *, #{$cards} > .x-panel > .x-panel-bodyWrap > .x-border-layout-ct > [id^='tabpanel-'] > .x-panel-bodyWrap > .x-panel-body > *, #{$cards} > [id^='proxmoxNodeAPTHistory'] .x-tabpanel-child).x-grid:not(#_._._._)";
 $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
 
-@mixin glyph($name, $size: 16px) {
-  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
-  mask: var(--i-#{$name}) center / $size no-repeat;
+// A page's title, for a page with no bar to carry one.
+@mixin title($text) {
+  &::before {
+    content: $text;
+    position: absolute;
+    left: 0;
+    top: 24px;
+    color: var(--text);
+    font: 600 16px / 32px $sans;
+  }
 }
 
 // A toolbar button as the userscript draws it: 32px, an outlined face, sentence-case text.
@@ -72,15 +79,11 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
   .x-btn-arrow-right::after,
   .x-btn-split-right::after {
     position: static;
-    width: 12px;
-    height: 12px;
     margin-left: 6px;
     padding: 0;
     border: 0;
-    background: var(--subtle);
     opacity: 0.6;
-    -webkit-mask: var(--i-caret-down) center / 12px no-repeat;
-    mask: var(--i-caret-down) center / 12px no-repeat;
+    @include icon(caret-down, 12px, var(--subtle));
   }
   .x-btn-arrow-right,
   .x-btn-split-right {
@@ -116,10 +119,7 @@ $pagebar: "#{$page} > .x-panel-bodyWrap > .x-toolbar.x-docked-top";
     position: absolute;
     inset: 0;
     margin: auto;
-    width: 14px;
-    height: 14px;
-    background: var(--text);
-    @include glyph($icon, 14px);
+    @include icon($icon, 14px, var(--text));
   }
 }
 
@@ -242,11 +242,8 @@ $editing: ":has(.x-btn .fa-check):not(:has(.x-btn[aria-hidden='true'] .fa-check)
       position: absolute;
       inset: 0;
       margin: auto;
-      width: 14px;
-      height: 14px;
-      background: var(--text);
       pointer-events: none;
-      @include glyph(tag, 14px);
+      @include icon(tag, 14px, var(--text));
     }
     &:hover {
       background: var(--tint);
@@ -481,17 +478,7 @@ $split: "#{$cards} > .x-panel > .x-panel-bodyWrap > .x-panel-body.x-border-layou
   > .x-panel-bodyWrap {
     top: 72px !important;
   }
-  &::before {
-    content: "Fencing";
-    position: absolute;
-    left: 0;
-    top: 24px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    color: var(--text);
-    font: 600 16px / 24px $sans;
-  }
+  @include title("Fencing");
 }
 // SDN's firewall: its VNets have no bar to carry a title, so the page's top row does; the rules
 // beside them wait, greyed, for a VNet, where the userscript shows a card that says so.
@@ -499,17 +486,7 @@ $sdn-fw: "#{$split}:has(> [id^='pveSDNFirewallVnetView'])";
 #{$sdn-fw} {
   box-sizing: border-box;
   padding-top: 72px;
-  &::before {
-    content: "VNets";
-    position: absolute;
-    left: 0;
-    top: 24px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    color: var(--text);
-    font: 600 16px / 24px $sans;
-  }
+  @include title("VNets");
   > [id^="tabpanel-"].x-item-disabled {
     align-self: flex-start;
     display: flex;
@@ -523,11 +500,7 @@ $sdn-fw: "#{$split}:has(> [id^='pveSDNFirewallVnetView'])";
     box-shadow: inset 0 0 0 1px var(--fill);
     &::before {
       content: "";
-      width: 40px;
-      height: 40px;
-      background: var(--inactive);
-      -webkit-mask: var(--i-shield) center / contain no-repeat;
-      mask: var(--i-shield) center / contain no-repeat;
+      @include icon(shield, 40px, var(--inactive));
     }
     > .x-mask,
     > .x-panel-bodyWrap > * {
@@ -699,14 +672,7 @@ $split-titles: (
   gap: 12px;
   box-sizing: border-box;
   padding: 72px 0 24px;
-  &::before {
-    content: "Monitor";
-    position: absolute;
-    left: 0;
-    top: 24px;
-    color: var(--text);
-    font: 600 16px / 32px $sans;
-  }
+  @include title("Monitor");
   > .x-panel {
     flex: 1 1 0;
     min-height: 0;
@@ -782,11 +748,8 @@ $split-titles: (
       position: absolute;
       left: 10px;
       top: calc(50% - 7px);
-      width: 14px;
-      height: 14px;
-      background: var(--subtle);
       pointer-events: none;
-      @include glyph(magnifying-glass, 14px);
+      @include icon(magnifying-glass, 14px, var(--subtle));
     }
   }
   input {
@@ -953,7 +916,7 @@ $split-titles: (
 }
 
 // The hardware list: an icon before each name.
-$hw-grid: '#{$grid}:is([id^="PVE-qemu-HardwareView"], [id^="pveLxcRessourceView"], [id^="PVE-lxc-RessourceView"])';
+$hw-grid: '#{$grid}:is([id^="PVE-qemu-HardwareView"], [id^="pveLxcRessourceView"])';
 #{$hw-grid} {
   .x-grid-cell:first-child {
     position: relative;
@@ -965,10 +928,7 @@ $hw-grid: '#{$grid}:is([id^="PVE-qemu-HardwareView"], [id^="pveLxcRessourceView"
       position: absolute;
       left: 20px;
       top: 12px;
-      width: 16px;
-      height: 16px;
-      background: var(--subtle);
-      @include glyph(gear-six);
+      @include icon(gear-six, 16px, var(--subtle));
     }
     .x-grid-cell-inner {
       padding-left: 44px !important;
@@ -1001,9 +961,7 @@ $hardware: (
 $titles: (
   "PVE-qemu-HardwareView": "Hardware",
   "PVE-qemu-Options": "Options",
-  "PVE-lxc-Options": "Options",
   "pveLxcRessourceView": "Resources",
-  "PVE-qemu-CloudInit": "Cloud-Init",
   "pveGuestSnapshotTree": "Snapshots",
   "pveBackupView": "Backups",
   "pveDcOptionView": "Options",

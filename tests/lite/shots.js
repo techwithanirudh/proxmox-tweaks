@@ -11,14 +11,7 @@ const theme = (name) =>
 const scripts = async () => {
   if (VARIANT === "stock") return [];
   const code = await read("build");
-  if (VARIANT === "script") return [code];
-  // Stylus reads the @-moz-document section itself and injects only what is inside it.
-  const css = code
-    .replace(/^[\s\S]*?@-moz-document[^{]*\{/, "")
-    .replace(/\}\s*$/, "");
-  return [
-    `(() => { const s = document.createElement("style"); s.id = "pt-lite"; s.textContent = ${JSON.stringify(css)}; document.documentElement.append(s); })()`,
-  ];
+  return [VARIANT === "script" ? code : styled(code)];
 };
 
 const TABS = { lxc: 8, network: 6, node: 3, qemu: 7, root: 9, storage: 4 };
@@ -89,7 +82,6 @@ const go = async (rid, tab) => {
     await settle();
   }
 };
-// A zone's page opens on the tab it last had, whatever the address says.
 // The second of the package manager's runs, on one of its tabs.
 const aptTab = async (tab) => {
   await go("node/pt-test", "apthistory");
@@ -100,6 +92,7 @@ const aptTab = async (tab) => {
   }, tab);
   await sleep(1500);
 };
+// A zone's page opens on the tab it last had, whatever the address says.
 const zone = async (tab) => {
   await go("network/pt-test/zone/lab", tab);
   await run((id) => {
@@ -110,20 +103,6 @@ const zone = async (tab) => {
   }, tab);
   await sleep(1200);
 };
-const treeNode = (rid) =>
-  run((id) => {
-    const tree = CR.q("pveResourceTree")[0];
-    let found;
-    tree
-      .getStore()
-      .getRoot()
-      .cascade((r) => {
-        if (r.data.id === id) found = r;
-      });
-    found.parentNode?.bubble((x) => x.expand());
-    return tree.getView().getNode(found)?.getBoundingClientRect().toJSON();
-  }, rid);
-
 // Clicks a visible button, then a menu item, by their text: the userscript rewords some in
 // sentence case, so the match ignores case.
 const spotOf = (selector, text, scope) =>
@@ -161,22 +140,30 @@ const clickField = async (name) => {
   await m.mouse.click(spot.left + spot.width / 2, spot.top + spot.height / 2);
   await sleep(700);
 };
-const pick = async (button, item, scope = "#content") => {
-  await click(button, scope);
+const pick = async (button, item) => {
+  await click(button);
   await click(item, "body", ".x-menu-item");
   await sleep(500);
 };
 
+// A create wizard with all its steps open to click.
+const openWizard = async (type) => {
+  await go("node/pt-test", "summary");
+  await run(async (name) => {
+    const wizard = Ext.create(name, {});
+    wizard.show();
+    await CR.w(600);
+    for (const item of wizard.down("#wizcontent").items.items) item.enable();
+  }, type);
+};
+const wizardStep = (step) =>
+  run((i) => {
+    CR.win().down("#wizcontent").setActiveTab(i);
+  }, step);
+
 const tabMenu = async (id, tab) => {
   await go(id, "summary");
-  const spot = await run(
-    (name) =>
-      [...document.querySelectorAll(".x-treelist-item-text, .pt-tab")]
-        .find((e) => e.textContent.trim() === name)
-        ?.getBoundingClientRect()
-        .toJSON(),
-    tab
-  );
+  const spot = await spotOf(".x-treelist-item-text, .pt-tab", tab);
   if (!spot) throw new Error(`no ${tab} tab`);
   await m.mouse.move(spot.left + 10, spot.top + spot.height / 2);
   if (VARIANT === "script")
@@ -234,26 +221,22 @@ const SHOTS_BY_NAME = {
   },
   "realm-ldap": async () => {
     await go("root", "domains");
-    await click("Add");
-    await click("LDAP Server", "body", ".x-menu-item");
+    await pick("Add", "LDAP Server");
     await sleep(900);
   },
   "realm-openid": async () => {
     await go("root", "domains");
-    await click("Add");
-    await click("OpenID Connect Server", "body", ".x-menu-item");
+    await pick("Add", "OpenID Connect Server");
     await sleep(900);
   },
   "san-iscsi": async () => {
     await go("root", "san");
-    await click("Add shared LVM");
-    await click("iSCSI", "body", ".x-menu-item");
+    await pick("Add shared LVM", "iSCSI");
     await sleep(1200);
   },
   "san-fc": async () => {
     await go("root", "san");
-    await click("Add shared LVM");
-    await click("Fibre Channel", "body", ".x-menu-item");
+    await pick("Add shared LVM", "Fibre Channel");
     await sleep(1500);
   },
   "ha-add": async () => {
@@ -337,8 +320,7 @@ const SHOTS_BY_NAME = {
   },
   "sdn-vxlan": async () => {
     await go("root", "sdnzone");
-    await click("Add");
-    await click("VXLAN", "body", ".x-menu-item");
+    await pick("Add", "VXLAN");
     await sleep(900);
   },
   "ct-clone": async () => {
@@ -419,13 +401,7 @@ const SHOTS_BY_NAME = {
     await sleep(1200);
   },
   "sdnfw-options": async () => {
-    await go("root", "sdnfirewall");
-    await run(() => {
-      Ext.ComponentQuery.query("pveSDNFirewallVnetView")[0]
-        .getSelectionModel()
-        .select(0);
-    });
-    await sleep(1200);
+    await SHOTS_BY_NAME["sdnfw-picked"]();
     await run(() => {
       const tabs = Ext.ComponentQuery.query("pveSDNFirewall tabpanel")[0];
       tabs.setActiveTab(1);
@@ -452,14 +428,8 @@ const SHOTS_BY_NAME = {
   "pool-summary": () => go("/pool/prod", "summary"),
   "pool-members": async () => {
     await go("/pool/prod", "summary");
-    const spot = await run(() =>
-      [...document.querySelectorAll(".x-treelist-item-text, .pt-tab")]
-        .find((e) => e.textContent.trim() === "Members")
-        ?.getBoundingClientRect()
-        .toJSON()
-    );
-    await m.mouse.click(spot.left + 10, spot.top + spot.height / 2);
-    await sleep(1200);
+    await click("Members", "#content", ".x-treelist-item-text, .pt-tab");
+    await sleep(500);
   },
   "dc-search": () => go("root", "search"),
   "dc-roles": () => go("root", "roles"),
@@ -611,26 +581,13 @@ const SHOTS_BY_NAME = {
     await sleep(1200);
   },
   "create-vm-disks": async () => {
-    await go("node/pt-test", "summary");
-    await run(async () => {
-      const wizard = Ext.create("PVE.qemu.CreateWizard", {});
-      wizard.show();
-      await CR.w(600);
-      const tabs = wizard.down("#wizcontent");
-      for (const item of tabs.items.items) item.enable();
-      tabs.setActiveTab(4);
-    });
+    await openWizard("PVE.qemu.CreateWizard");
+    await wizardStep(4);
     await sleep(1200);
   },
-  // The container wizard: its first steps.
+  // The container wizard, step by step.
   "create-ct": async () => {
-    await go("node/pt-test", "summary");
-    await run(async () => {
-      const wizard = Ext.create("PVE.lxc.CreateWizard", {});
-      wizard.show();
-      await CR.w(600);
-      for (const item of wizard.down("#wizcontent").items.items) item.enable();
-    });
+    await openWizard("PVE.lxc.CreateWizard");
     await sleep(1000);
     await shoot("create-ct");
     await run(() => {
@@ -646,12 +603,7 @@ const SHOTS_BY_NAME = {
       [5, "create-ct-network"],
       [6, "create-ct-dns"],
     ]) {
-      await run((i) => {
-        Ext.ComponentQuery.query("window")
-          .find((w) => w.isVisible() && w.down("#wizcontent"))
-          .down("#wizcontent")
-          .setActiveTab(i);
-      }, step);
+      await wizardStep(step);
       await sleep(900);
       await shoot(name);
     }
@@ -659,13 +611,7 @@ const SHOTS_BY_NAME = {
   },
   // Every other step of the wizard, one after another.
   "create-vm-steps": async () => {
-    await go("node/pt-test", "summary");
-    await run(async () => {
-      const wizard = Ext.create("PVE.qemu.CreateWizard", {});
-      wizard.show();
-      await CR.w(600);
-      for (const item of wizard.down("#wizcontent").items.items) item.enable();
-    });
+    await openWizard("PVE.qemu.CreateWizard");
     for (const [step, name] of [
       [1, "create-vm-os"],
       [2, "create-vm-system"],
@@ -673,17 +619,13 @@ const SHOTS_BY_NAME = {
       [5, "create-vm-memory"],
       [6, "create-vm-network"],
     ]) {
-      await run((i) => {
-        Ext.ComponentQuery.query("pveQemuCreateWizard")[0]
-          .down("#wizcontent")
-          .setActiveTab(i);
-      }, step);
+      await wizardStep(step);
       await sleep(900);
       await shoot(name);
     }
     return "shot";
   },
-  // The same step, scrolled to its end: the advanced options and the CPU flags.
+  // The processor step, scrolled to its end: the advanced options and the CPU flags.
   "create-vm-cpu-end": async () => {
     await SHOTS_BY_NAME["create-vm-disks"]();
     await run(() => {
@@ -710,24 +652,19 @@ const SHOTS_BY_NAME = {
   },
   "tree-menu": async () => {
     await go("lxc/102", "summary");
-    const spot = await treeNode("lxc/102");
-    await m.mouse.click(spot.left + 60, spot.top + spot.height / 2, {
-      button: "right",
-    });
+    const spot = await run(() => CR.spot({ tree: "lxc/102" }));
+    await m.mouse.click(spot.x, spot.y, { button: "right" });
     await sleep(700);
   },
   "shell-menu": async () => {
     await go("node/pt-test", "summary");
     const spot = await run(() => {
-      const shell = CR.q("pveNodeShellButton, button[text=Shell]")
-        .concat(
-          CR.q("button").filter((b) => /Shell/.test(b.text ?? "") && b.menu)
-        )
-        .find((b) => b.isVisible(true));
+      const shell = CR.q("button[text=Shell]").find((b) => b.isVisible(true));
       const el = shell?.el.dom.querySelector(".x-btn-arrow-right, .x-btn-wrap");
       return (el ?? shell?.el.dom)?.getBoundingClientRect().toJSON();
     });
-    if (spot) await m.mouse.click(spot.right - 6, spot.top + spot.height / 2);
+    if (!spot) throw new Error("no Shell button");
+    await m.mouse.click(spot.right - 6, spot.top + spot.height / 2);
     await sleep(700);
   },
   // The System tab's pages open as a menu while the pointer is over the tab.
@@ -813,8 +750,8 @@ const SHOTS_BY_NAME = {
   },
   tooltip: async () => {
     await go("lxc/102", "summary");
-    const spot = await treeNode("lxc/102");
-    await m.mouse.move(spot.left + 60, spot.top + spot.height / 2);
+    const spot = await run(() => CR.spot({ tree: "lxc/102" }));
+    await m.mouse.move(spot.x, spot.y);
     await sleep(2200);
   },
   "task-log": async () => {
@@ -822,7 +759,8 @@ const SHOTS_BY_NAME = {
     await run(async () => {
       const store = CR.q("pveClusterTasks")[0]?.getStore();
       const upid = store?.getAt(0)?.data.upid;
-      if (upid) Ext.create("Proxmox.window.TaskViewer", { upid }).show();
+      if (!upid) throw new Error("no task to open");
+      Ext.create("Proxmox.window.TaskViewer", { upid }).show();
       await CR.w(400);
       const tabs = CR.win()?.down("tabpanel");
       tabs?.setActiveTab(1);
@@ -909,9 +847,7 @@ const SHOTS_BY_NAME = {
     await clickField("realm");
   },
   "dc-user-add-pve": async () => {
-    await go("root", "users");
-    await click("Add");
-    await clickField("realm");
+    await SHOTS_BY_NAME["dc-user-realm"]();
     await click(
       "Proxmox VE authentication server",
       "body",
@@ -947,8 +883,6 @@ const SHOTS_BY_NAME = {
   "node-updates": () => go("node/pt-test", "apt"),
   "node-tasks": () => go("node/pt-test", "tasks"),
   "storage-summary": () => go("storage/pt-test/local", "summary"),
-  // Proxmox remembers the bottom tab and renders the task list only once its tab opens: boot
-  // with the cluster log open, shoot, and open the task list again for the shots after.
   // The task bar, clicked open, then with the cluster log chosen.
   "tasks-open": async () => {
     await go("root", "options");

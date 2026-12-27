@@ -1,6 +1,5 @@
 // Proxmox Tweaks Lite: the look of the userscript with CSS alone, as a UserCSS file for Stylus.
-// Ext measures and places every box itself, so these rules change colours, fonts at the same
-// metrics, corners, shadows and icons, and leave sizes, padding and borders widths alone.
+// Ext measures and places every box itself, so a rule that moves one has to outweigh it.
 @use "../theme/tokens";
 @use "theme";
 @use "shell";

@@ -5,16 +5,12 @@
 @use "sass:map";
 @use "../theme/mixins" as *;
 @use "page";
+@use "rows";
 
 $config: "#content > .x-panel";
 $cards: "#{$config} > .x-panel-bodyWrap > .x-panel-body";
 $grid: page.$grid;
 $headed: "#{$grid}:not(.x-grid-header-hidden)";
-
-@mixin glyph($name, $size: 16px) {
-  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
-  mask: var(--i-#{$name}) center / $size no-repeat;
-}
 
 #{$headed} > .x-panel-bodyWrap > .x-grid-header-ct {
   height: 36px !important;
@@ -97,32 +93,18 @@ $headed: "#{$grid}:not(.x-grid-header-hidden)";
   font-weight: 500;
 }
 
-// One table: its column widths by header position and by cell position (Ext draws no cell
-// for a hidden column), with 0 for a column the userscript hides.
-@mixin columns($id, $heads, $cells) {
-  $at: "#{$cards} > [id^='#{$id}']";
-  @for $i from 1 through list.length($heads) {
-    $w: list.nth($heads, $i);
-    #{$at} .x-grid-header-ct .x-column-header:nth-child(#{$i}) {
-      @if $w == 0 {
-        display: none !important;
-      } @else if $w != auto {
-        width: $w !important;
-      }
-    }
-  }
-  @for $i from 1 through list.length($cells) {
-    $w: list.nth($cells, $i);
-    #{$at} .x-grid-item td:nth-child(#{$i}) {
-      @if $w == 0 {
-        display: none !important;
-      } @else if $w != auto {
-        width: $w !important;
-      }
-    }
+// An icon before a cell's text.
+@mixin led-by($icon) {
+  position: relative;
+  padding-left: 44px !important;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 12px;
+    @include icon($icon, 16px, var(--subtle));
   }
 }
-
 // A tick, or the lack of one, as a word.
 @mixin yes-no {
   .fa {
@@ -294,11 +276,7 @@ $members: "#{$cards} > [id^='pvePoolMembers']";
 // A container has no RAM to keep, so its rows have no cell for it: the header's is hidden.
 @include plan(
   "#content > [id^='pveLXCConfig'] > .x-panel-bodyWrap > .x-panel-body > [id^='pveGuestSnapshotTree']",
-  (
-    (1, 1, 320px, null, null),
-    (3, 2, 190px, null, "Date"),
-    (4, 3, auto, null, null)
-  )
+  ((3, 2, 190px, null, "Date"), (4, 3, auto, null, null))
 );
 // The runs of the package manager, in half the page: the command and its time are in the details.
 @include plan(
@@ -396,10 +374,8 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
     (
       (1, 1, 96px, null, null),
       (2, 2, 0, null, null),
-      (3, 3, auto, null, null),
       (4, 4, 120px, null, null),
-      (5, 5, 170px, null, null),
-      (7, 7, 120px, null, null)
+      (5, 5, 170px, null, null)
     )
   );
 }
@@ -502,7 +478,6 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   @include plan(
     "#{$cards} > :is([id^='pveBackupView'], [id^='pveStorageBackupView'])",
     (
-      (1, 1, auto, null, null),
       (2, 2, 96px, null, null),
       (3, 3, 40px, null, null),
       (4, 4, 174px, null, null),
@@ -548,7 +523,6 @@ $repos: "#{$cards} > [id^='proxmoxNodeAPTRepositories-'] [id^='proxmoxNodeAPTRep
   @include plan(
     "#{$cards} > [id^='pveStorageImageView']",
     (
-      (1, 1, auto, null, null),
       (2, 2, 176px, 2, null),
       (3, 3, 76px, 3, null),
       (4, 4, 112px, 4, null),
@@ -948,18 +922,7 @@ $read: (
     color: var(--text);
   }
   td:first-child > .x-grid-cell-inner {
-    position: relative;
-    padding-left: 44px !important;
-    &::before {
-      content: "";
-      position: absolute;
-      left: 20px;
-      top: 12px;
-      width: 16px;
-      height: 16px;
-      background: var(--subtle);
-      @include glyph(database);
-    }
+    @include led-by(database);
     > :not(.x-tree-node-text) {
       display: none !important;
     }
@@ -967,10 +930,14 @@ $read: (
 }
 
 // Services: name, state with a dot, unit, description.
-@include columns(
-  "proxmoxNodeServiceView",
-  (220px, 140px, 0, 140px, auto),
-  (220px, 140px, 140px, auto)
+@include plan(
+  "#{$cards} > [id^='proxmoxNodeServiceView']",
+  (
+    (1, 1, 220px, null, null),
+    (2, 2, 140px, null, null),
+    (4, 3, 140px, null, null),
+    (5, 4, auto, null, null)
+  )
 );
 #{$cards} > [id^="proxmoxNodeServiceView"] .x-grid-item {
   td:is(:nth-child(2), :nth-child(3)) .x-grid-cell-inner::first-letter {
@@ -1499,18 +1466,7 @@ $pci: ".x-window [id^='pveMultiPCISelector']";
   .x-grid-item
   td:first-child
   > .x-grid-cell-inner {
-  position: relative;
-  padding-left: 44px !important;
-  &::before {
-    content: "";
-    position: absolute;
-    left: 20px;
-    top: 12px;
-    width: 16px;
-    height: 16px;
-    background: var(--subtle);
-    @include glyph(user);
-  }
+  @include led-by(user);
 }
 // Name and groups in the text colour, a dimmed dash when there are none. A name with neither
 // part is one space, which the font draws as the dash once white space keeps it.
@@ -1777,17 +1733,7 @@ $apt: "#{$cards} > [id^='proxmoxNodeAPT']:not([id^='proxmoxNodeAPTHistory'], [id
 // scroll bar at the side leaves of it, so the cells stay under their headers.
 $fits: "#{$cards} > :is([id^='pmxDiskList'], [id^='pveBackupView'], [id^='pveStorageBackupView'], [id^='pveUserView'], [id^='pvePoolMembers'], [id^='pveResourceGrid'], [id^='proxmoxNodeTasks'], [id^='proxmoxAccessLogView']), #{$cards} > [id^='proxmoxNodeAPTHistory'] .x-border-layout-ct > .x-grid";
 #{$fits} > .x-panel-bodyWrap > .x-panel-body {
-  container-type: inline-size;
-  > :is(.x-grid-view, .x-tree-view) {
-    overflow-x: hidden !important;
-  }
-  .x-grid-item-container {
-    width: 100% !important;
-    overflow-x: clip; // or a click on the last cell slides the rows sideways and misses
-  }
-  .x-grid-item {
-    width: 100cqw !important;
-  }
+  @include rows.fit;
 }
 // Ext also remembers rows a little taller than these, so a list that fits would scroll by a few
 // pixels. A long one needs its spacer, as Ext draws only the rows in view.
@@ -1814,28 +1760,13 @@ $vnets: "#{page.$split} > [id^='pveSDNVnetView']";
   )
 );
 @media (width < 1640px) {
-  #{$vnets} {
-    .x-grid-header-ct .x-column-header:nth-child(5),
-    .x-grid-item td:nth-child(5) {
-      display: none !important;
-    }
-  }
+  @include plan($vnets, ((5, 5, 0, null, null),));
 }
 @media (width < 1330px) {
-  #{$vnets} {
-    .x-grid-header-ct .x-column-header:nth-child(2),
-    .x-grid-item td:nth-child(2) {
-      display: none !important;
-    }
-  }
+  @include plan($vnets, ((2, 2, 0, null, null),));
 }
 @media (width < 1200px) {
-  #{$vnets} {
-    .x-grid-header-ct .x-column-header:nth-child(4),
-    .x-grid-item td:nth-child(4) {
-      display: none !important;
-    }
-  }
+  @include plan($vnets, ((4, 4, 0, null, null),));
 }
 
 // The tables in groups fade where they are cut off, as in the userscript. The repositories scroll

@@ -1,15 +1,7 @@
 // Buttons, fields, triggers, checkboxes and radios.
 @use "../theme/mixins" as *;
 
-@mixin glyph($name, $size: 14px) {
-  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
-  mask: var(--i-#{$name}) center / $size no-repeat;
-}
-
 // Toolbar buttons: an outlined face, drawn with a shadow so the 1px border keeps its width.
-.x-btn-default-toolbar-small,
-.x-btn-default-toolbar-medium,
-.x-btn-default-toolbar-small.x-btn-focus,
 .x-btn.x-btn-default-toolbar-small {
   border-color: transparent;
   border-radius: 8px;
@@ -17,7 +9,6 @@
   box-shadow: var(--ring), var(--lift);
   transition: background-color 0.12s;
 }
-.x-btn-default-toolbar-small.x-btn-over,
 .x-btn.x-btn-default-toolbar-small.x-btn-over,
 .x-btn-default-toolbar-small.x-btn-focus:focus-visible {
   border-color: transparent;
@@ -32,7 +23,6 @@
   border-color: transparent;
   background: var(--base);
 }
-.x-btn-default-toolbar-small .x-btn-inner-default-toolbar-small,
 .x-btn-inner-default-toolbar-small {
   color: var(--text);
   font-weight: 500;
@@ -60,7 +50,6 @@
 // Plain buttons in dialogs: Ext gives every one the same blue face, so it stays for the
 // primary action, as Kumo's blue button.
 // Ext's focus face is a flat light blue, and a message box focuses its main answer on open.
-.x-btn-default-small,
 .x-btn.x-btn-default-small,
 .x-btn.x-btn-default-small.x-btn-focus {
   border-color: transparent;
@@ -91,8 +80,7 @@
   border-color: transparent;
   background: var(--base) !important; // the user menu has an inline dark face
   box-shadow: var(--ring), var(--lift);
-  .x-btn-inner,
-  .x-btn-icon-el {
+  .x-btn-inner {
     color: var(--text);
   }
   .x-btn-icon-el {
@@ -136,7 +124,6 @@
   background: var(--recessed);
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--hairline), transparent 30%);
 }
-.x-segmented-button-item.x-btn-default-small,
 .x-segmented-button-item.x-btn.x-btn-default-small,
 .x-segmented-button-item.x-btn.x-segmented-button-first,
 .x-segmented-button-item.x-btn.x-segmented-button-last {
@@ -178,8 +165,6 @@
 .x-form-trigger-wrap-default.x-form-trigger-wrap-invalid {
   box-shadow: 0 0 0 1px var(--danger);
 }
-.x-form-text-default,
-.x-form-text-default.x-form-textarea,
 .x-form-trigger-wrap-default .x-form-text-default {
   min-height: 0;
   padding: 0 12px;

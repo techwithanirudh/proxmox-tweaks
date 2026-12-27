@@ -16,11 +16,6 @@ $spaces: string.unquote("");
   $spaces: "#{$spaces}\a0 ";
 }
 
-@mixin glyph($name, $size: 16px) {
-  -webkit-mask: var(--i-#{$name}) center / $size no-repeat;
-  mask: var(--i-#{$name}) center / $size no-repeat;
-}
-
 // The icon, drawn at 40%.
 @mixin row-icon {
   content: "";
@@ -39,10 +34,7 @@ $spaces: string.unquote("");
   .x-grid-item-container {
     width: 100% !important;
   }
-  .x-grid-item,
-  .x-grid-item-alt,
-  .x-grid-item-over,
-  .x-grid-item-selected {
+  .x-grid-item {
     display: block;
     width: 100% !important;
     margin-bottom: 1px;
@@ -69,9 +61,6 @@ $spaces: string.unquote("");
     padding: 0 !important;
     overflow: visible;
     anchor-scope: --name;
-  }
-  .x-grid-item-focused .x-grid-cell-inner::before {
-    display: none;
   }
   .x-tree-elbow-img,
   .x-tree-icon {
@@ -263,7 +252,7 @@ $spaces: string.unquote("");
   }
 
   // Storage and networks: the name on the first line, the node on the second, hidden.
-  :is(.fa-database, .fa-th, .fa-sdn) + .x-tree-node-text {
+  :is(.fa-database, .fa-th) + .x-tree-node-text {
     color: transparent;
     word-break: break-all; // not at a hyphen, which would leave "backup-" of a long name
     &::first-line {
@@ -280,7 +269,7 @@ $spaces: string.unquote("");
   .usage-wrapper {
     position: absolute !important;
     inset: 0 26px 0 auto !important;
-    padding-top: 17px !important;
+    padding: 17px 0 0 !important;
     width: auto !important;
     height: auto !important;
     margin: 0 !important;
@@ -318,7 +307,6 @@ $icons: (
   "fa-desktop": desktop,
   "fa-database": database,
   "fa-th": tree-structure,
-  "fa-sdn": tree-structure,
   "fa-tags": tag,
   "fa-tag": tag,
   "fa-file-o": file,

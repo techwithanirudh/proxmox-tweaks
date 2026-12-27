@@ -8,6 +8,7 @@
 @use "../theme/mixins" as *;
 @use "page";
 @use "bone" as *;
+@use "rows";
 
 $summary: "#{page.$page}:is([id^='pveNodeSummary'], [id^='pveGuestSummary'], [id^='pveStorageSummary'], [id^='pveDcSummary'])";
 $wrap: "#{$summary} > .x-panel-bodyWrap";
@@ -138,6 +139,36 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
   }
 }
 
+// The details card, a grey frame with a white face under its title.
+@mixin details($end) {
+  &::before,
+  &::after {
+    content: "";
+    grid-column: 1 / #{$end};
+    border-radius: 8px;
+  }
+  &::before {
+    grid-row: 3 / -1;
+    background: var(--elevated);
+    box-shadow: 0 0 0 1px var(--hairline);
+  }
+  &::after {
+    grid-row: 4 / -1;
+    background: var(--base);
+    box-shadow: var(--ring-fill);
+  }
+}
+@mixin details-title($text) {
+  &::before {
+    content: $text;
+    z-index: 1;
+    grid-row: 3;
+    grid-column: 1;
+    padding-left: 20px;
+    color: var(--subtle);
+    @include type(14px, 500, 37px);
+  }
+}
 @mixin widgets {
   // Every part of a widget in the flow, not at Ext's offsets.
   [id^="pmx"] {
@@ -193,22 +224,7 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
   border: 0 !important;
   background: none !important;
   overflow: visible !important;
-  &::before,
-  &::after {
-    content: "";
-    grid-column: 1 / -1;
-    border-radius: 8px;
-  }
-  &::before {
-    grid-row: 3 / -1;
-    background: var(--elevated);
-    box-shadow: 0 0 0 1px var(--hairline);
-  }
-  &::after {
-    grid-row: 4 / -1;
-    background: var(--base);
-    box-shadow: var(--ring-fill);
-  }
+  @include details(-1);
   > .x-panel-bodyWrap,
   > .x-panel-bodyWrap > .x-panel-body,
   table,
@@ -220,15 +236,7 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
   // name takes a first line of no size, and the font hides the words around the time. Both
   // lines lie at the same height, as Chrome 152 ignores a line-height set on the first one.
   > .x-panel-header {
-    &::before {
-      content: "Node details";
-      z-index: 1;
-      grid-row: 3;
-      grid-column: 1;
-      padding-left: 20px;
-      color: var(--subtle);
-      @include type(14px, 500, 37px);
-    }
+    @include details-title("Node details");
     &::after {
       content: "Uptime";
       z-index: 1;
@@ -282,12 +290,16 @@ $status-height: $card-top + 37px + 16px + 5 * $fact + 8px;
   @include widgets;
 }
 
-// Tiles: the name, the value, then the meter.
-@mixin tile {
-  padding: 16px 20px 20px !important;
+@mixin card {
   border-radius: 8px;
   background: var(--base);
   box-shadow: var(--ring), var(--lift);
+}
+
+// Tiles: the name, the value, then the meter.
+@mixin tile {
+  padding: 16px 20px 20px !important;
+  @include card;
   // Proxmox puts a space between the name and the value: it gets no height.
   .x-component {
     display: flex;
@@ -555,22 +567,10 @@ $running: ":has(> .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner > .
   overflow: visible !important;
   // The userscript splits the details and the notes two to one, so the details end a third of
   // a gap before the middle tile does.
+  @include details(3);
   &::before,
   &::after {
-    content: "";
-    grid-column: 1 / 3;
     margin-right: calc(20px / 3);
-    border-radius: 8px;
-  }
-  &::before {
-    grid-row: 3 / -1;
-    background: var(--elevated);
-    box-shadow: 0 0 0 1px var(--hairline);
-  }
-  &::after {
-    grid-row: 4 / -1;
-    background: var(--base);
-    box-shadow: var(--ring-fill);
   }
   > .x-box-inner,
   > .x-box-inner > .x-box-target {
@@ -595,15 +595,7 @@ $running: ":has(> .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner > .
     .x-title-text {
       display: contents !important;
     }
-    &::before {
-      content: "VM details";
-      z-index: 1;
-      grid-row: 3;
-      grid-column: 1;
-      padding-left: 20px;
-      color: var(--subtle);
-      @include type(14px, 500, 37px);
-    }
+    @include details-title("VM details");
     // The uptime, the card's first row: the name before it is a first line drawn at no size, at
     // the same height, and the font drops "(Uptime: ". A stopped guest's row has no height.
     // Until the status loads, the title is a bare "Status", which takes the row meanwhile.
@@ -699,7 +691,6 @@ $running: ":has(> .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner > .
     @include plain;
   }
   > :is(
-    :nth-child(2),
     :nth-child(3),
     :nth-child(4),
     :nth-child(5),
@@ -710,7 +701,7 @@ $running: ":has(> .x-panel-bodyWrap > .x-toolbar.x-docked-top > .x-box-inner > .
     padding: 0 20px 8px !important;
     @include fact(var(--label));
   }
-  > :is(:nth-child(2), :nth-child(3)) .right-aligned::first-letter {
+  > :nth-child(3) .right-aligned::first-letter {
     text-transform: uppercase;
   }
   // The status is the tree's dot and the power button's; the uptime takes its row.
@@ -1003,11 +994,6 @@ $dc-health: "#{$dc} > [id^='pveDcHealth']";
 $dc-guests: "#{$dc} > [id^='pveDcGuests']";
 $dc-gauges: "#{$dc} > .x-panel:has([id^='proxmoxGauge'])";
 $dc-nodes: "#{$dc} > [id^='pveDcNodeView']";
-@mixin card {
-  border-radius: 8px;
-  background: var(--base);
-  box-shadow: var(--ring), var(--lift);
-}
 #{$dc} {
   display: grid !important;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1295,35 +1281,7 @@ $dc-space: 576em / 2048; // Inter's space
     7: 170px,
     8: 170px,
   );
-  :is(
-    .x-grid-header-ct,
-    .x-grid-body,
-    .x-grid-view,
-    .x-grid-item-container,
-    table.x-grid-item
-  ),
-  .x-grid-header-ct > .x-box-inner,
-  .x-grid-header-ct > .x-box-inner > .x-box-target {
-    width: 100% !important;
-  }
-  .x-grid-header-ct > .x-box-inner > .x-box-target {
-    display: flex;
-    > .x-column-header {
-      position: relative !important;
-      left: 0 !important;
-      flex: 0 0 auto;
-      &:first-child {
-        flex: 1 1 0;
-        min-width: 0;
-      }
-    }
-  }
-  @each $n, $w in $cols {
-    .x-grid-header-ct .x-column-header:nth-child(#{$n}),
-    td.x-grid-cell:nth-child(#{$n}) {
-      width: $w !important;
-    }
-  }
+  @include rows.widths($cols, 1);
   .x-grid-header-ct .x-column-header:nth-child(3),
   td.x-grid-cell:nth-child(3) {
     display: none !important;

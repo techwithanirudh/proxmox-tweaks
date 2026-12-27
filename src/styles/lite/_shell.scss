@@ -22,36 +22,21 @@
   border-color: transparent transparent var(--line);
   background: var(--canvas);
 }
-.x-toolbar-default,
-.x-toolbar-default.x-docked-top {
-  background: var(--canvas);
-}
 
 // Panels sit on the canvas as flat cards: a white face and a hairline edge.
 .x-panel-default,
-.x-panel-body-default,
-.x-panel-default-framed,
-.x-panel-body-default-framed,
-.x-panel-body-light {
+.x-panel-body-default {
   border-color: var(--line);
   background-color: var(--base);
   color: var(--text);
 }
-.x-panel-header-default,
-.x-panel-header-default-framed,
-.x-panel-header-light {
+.x-panel-header-default {
   border-color: var(--line);
   background: var(--base);
 }
-.x-panel-header-title-default,
-.x-panel-header-title-default-framed,
-.x-panel-header-title-light {
+.x-panel-header-title-default {
   color: var(--text);
   font-weight: 500;
-}
-.x-panel-default-framed {
-  border-radius: 8px;
-  box-shadow: var(--lift);
 }
 .x-fieldset-default {
   border-color: var(--line);
@@ -129,9 +114,6 @@
 .x-tree-view .x-grid-item.x-grid-item-over,
 .x-tree-view .x-grid-item.x-grid-item-selected {
   background-color: transparent;
-}
-.x-tree-view .x-grid-item-focused .x-grid-cell-inner::before {
-  display: none;
 }
 
 // Progress bars and the summary usage bars.

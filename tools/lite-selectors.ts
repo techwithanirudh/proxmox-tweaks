@@ -61,14 +61,12 @@ const namesOf = (end: string, before: string) => {
       return letter === ")" && !depth;
     });
     const options = split(end.slice(list[0].length, close), /,/u);
-    const names = options.map((option) => nameOf(endOf(option.trim())));
+    const names = options.map((option) => nameOf(endOf(option)));
     if (names.every((name) => name !== undefined)) {
       return options.length > 1 ? [...new Set(names)] : [];
     }
   }
-  const parent = />\s*$/u.test(before)
-    ? endOf(before.replace(/\s*>\s*$/u, ""))
-    : "";
+  const parent = before.endsWith(">") ? endOf(before.slice(0, -1)) : "";
   const known = Object.keys(children).find(
     (name) =>
       nameOf(parent) === name || parent.startsWith(`:is(${name},.x-tree-view)`)
@@ -83,18 +81,14 @@ const quicken = (selector: string) => {
   const end = endOf(selector);
   const bare = end.replace(/::?(?:before|after|placeholder)$/u, "");
   const pseudo = end.slice(bare.length);
-  if (!bare || nameOf(bare) || bare.startsWith(":root")) {
+  if (!bare || nameOf(bare)) {
     return [selector];
   }
   const before = selector.slice(0, selector.length - end.length);
   const names = namesOf(bare, before);
   const rest = bare === "*" ? "" : bare;
   return names.length
-    ? names.map((name) =>
-        /^[a-z]/u.test(rest)
-          ? selector
-          : `${before}${rest}:where(${name})${pseudo}`
-      )
+    ? names.map((name) => `${before}${rest}:where(${name})${pseudo}`)
     : [selector];
 };
 
@@ -110,7 +104,7 @@ const placeFirst = (selector: string) => {
   let at = 0;
   for (const [i, step] of steps.entries()) {
     const has = step.indexOf(":has(");
-    if (has !== -1 && i && i < steps.length - 1 && at) {
+    if (has !== -1 && i && i < steps.length - 1) {
       // The pseudo-class that holds the :has(), which may be the :not() around it.
       const parts = split(step, /:/u);
       const count = parts.findIndex((part) => /(?:^|:)has\(/u.test(part));
@@ -128,7 +122,6 @@ const placeFirst = (selector: string) => {
 export const quickSelectors = (css: string) => {
   let out = "";
   let from = 0;
-  let frames = 0; // depth inside @keyframes, whose "0%" are not selectors
   for (const { 0: found, index } of css.matchAll(
     /"(?:[^"\\]|\\.)*"|url\([^)]*\)|[{};]/gu
   )) {
@@ -136,15 +129,10 @@ export const quickSelectors = (css: string) => {
       continue;
     }
     const text = css.slice(from, index);
-    const rule = found === "{" && !text.startsWith("@") && !frames;
+    const rule = found === "{" && !text.startsWith("@");
     out += rule
       ? split(text, /,/u).flatMap(quicken).map(placeFirst).join(",") + found
       : text + found;
-    if (found === "{" && (frames || text.startsWith("@keyframes"))) {
-      frames += 1;
-    } else if (found === "}" && frames) {
-      frames -= 1;
-    }
     from = index + 1;
   }
   return out + css.slice(from);

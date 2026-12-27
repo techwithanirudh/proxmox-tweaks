@@ -1,10 +1,10 @@
 // Everything that floats over the page: windows, menus, lists, tooltips and masks.
 @use "../theme/mixins" as *;
-@use "../ui/date";
-@mixin card($radius, $background: var(--popover)) {
+@use "../ui/pickers";
+@mixin card($radius) {
   border-color: var(--line);
   border-radius: $radius;
-  background: $background;
+  background: var(--popover);
   box-shadow: var(--float);
   overflow: clip;
 }
@@ -14,26 +14,8 @@
   box-shadow: none !important;
 }
 
-.x-window-default,
-.x-window-default-framed,
-.x-message-box {
-  @include card(12px, var(--base));
-}
-.x-window-header-default,
-.x-window-header-default-top {
-  border-color: transparent;
-  background: var(--base);
-}
-.x-window-header-title-default,
-.x-window-header-title-default .x-title-text {
-  color: var(--text);
-  font-weight: 500;
-}
-.x-window-body-default,
-.x-window-body-plain {
-  border-color: var(--line);
-  background: var(--base);
-  color: var(--text);
+.x-window {
+  overflow: clip;
 }
 .x-window .x-toolbar-default:not(.x-docked-bottom) {
   background: var(--base);
@@ -42,12 +24,6 @@
 .x-window-default .x-toolbar-default.x-docked-bottom {
   border-color: var(--line);
   background: var(--elevated);
-}
-.x-message-box .x-window-body {
-  background: var(--base);
-}
-.x-message-box .x-window-text {
-  color: var(--subtle);
 }
 .x-window hr,
 .x-window .pmx-horizontal-separator {
@@ -238,9 +214,7 @@ $tools: (
 }
 
 // Dropdown lists under combo boxes: the userscript's menu card, rows with rounded hovers.
-.x-boundlist,
-.x-boundlist-floating {
-  @include card(8px);
+.x-boundlist {
   padding: 6px;
 }
 .x-boundlist-item {
@@ -313,18 +287,11 @@ $tools: (
   }
 }
 .x-mask-msg {
-  @include card(8px);
-}
-.x-mask-msg-inner {
-  background: transparent;
-  color: var(--subtle);
-}
-.x-mask-msg-text {
-  color: var(--subtle);
+  overflow: clip;
 }
 
 // The calendar under a date field: the userscript's own, and its Today as an outlined button.
-@include date.pickers;
+@include pickers.pickers;
 .x-datepicker-footer .x-btn {
   height: 32px;
   padding: 0 12px;

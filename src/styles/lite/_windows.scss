@@ -2,6 +2,18 @@
 // around a white card, a taller header, plain labels, rounded fields and quiet buttons.
 @use "../theme/mixins" as *;
 
+@mixin plain {
+  background: var(--base);
+  box-shadow: var(--ring), var(--lift);
+  .x-btn-inner,
+  .x-btn-icon-el {
+    color: var(--text);
+  }
+  &.x-btn-over {
+    background: var(--tint);
+  }
+}
+
 $window: ".x-window:not(.x-message-box, .x-toast)";
 $box: ".x-window.x-message-box";
 $any: ".x-window:not(.x-toast)";
@@ -275,15 +287,7 @@ $any: ".x-window:not(.x-toast)";
   .x-btn.x-btn-default-small:not(:has(.fa-question-circle)):has(
     ~ .x-btn:not(.x-hidden-display, .x-hidden-offsets, [aria-hidden="true"])
   ) {
-  background: var(--base);
-  box-shadow: var(--ring), var(--lift);
-  .x-btn-inner,
-  .x-btn-icon-el {
-    color: var(--text);
-  }
-  &.x-btn-over {
-    background: var(--tint);
-  }
+  @include plain;
 }
 
 // The help button: a ghost with only its question mark.
@@ -464,15 +468,7 @@ $any: ".x-window:not(.x-toast)";
   .x-btn.x-btn-default-small:not(
     :where(.x-toolbar-footer *, .x-segmented-button-item)
   ) {
-  background: var(--base);
-  box-shadow: var(--ring), var(--lift);
-  .x-btn-inner,
-  .x-btn-icon-el {
-    color: var(--text);
-  }
-  &.x-btn-over {
-    background: var(--tint);
-  }
+  @include plain;
   &.x-btn-pressed {
     background: var(--fill);
   }
