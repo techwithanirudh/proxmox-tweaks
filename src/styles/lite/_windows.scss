@@ -99,6 +99,31 @@ $any: ".x-window:not(.x-toast)";
 #{$window} > .x-window-bodyWrap > .x-window-body {
   padding-inline: 8px !important;
 }
+// A window that is a table, as a backup's files, or a line and a table, as a LUN's state: in line
+// with the title, on a card of its own.
+$card-window: "#{$window} > .x-window-bodyWrap > .x-window-body:is(:has(> .x-fit-item.x-tree-panel), :has(> .x-box-inner > .x-box-target > .x-component:not(.x-panel) + .x-grid:last-child))";
+#{$card-window} {
+  padding: 2px 18px 18px !important;
+  .x-grid {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .x-grid-cell-inner {
+    padding-block: 9px;
+  }
+}
+// A page of plain text, as a backup's configuration.
+#{$window}
+  > .x-window-bodyWrap
+  > .x-window-body:has(> .x-fit-item.x-scroller:not(.x-panel, .pmx-changelog)) {
+  padding-inline: 13px !important;
+}
+.x-window[id^="proxmoxPackageChangelog"]
+  > .x-window-bodyWrap
+  > .x-toolbar.x-docked-top {
+  border: 0 !important;
+  padding-left: 18px !important;
+}
 // Over the title bar, which Ext stacks at 2 and which would cover the line around the tabs that
 // start right under it. The footer's Advanced box is drawn over the body in turn.
 #{$any} > .x-window-bodyWrap > .x-window-body {
@@ -226,6 +251,7 @@ $any: ".x-window:not(.x-toast)";
 #{$window} .x-fieldset-header-text {
   color: var(--subtle);
   @include type(13px, 500, 18px);
+  font-family: "Blank Colon", $sans !important;
 }
 
 // The footer sits on the grey frame, its buttons in a row at the right.
@@ -288,6 +314,16 @@ $any: ".x-window:not(.x-toast)";
     ~ .x-btn:not(.x-hidden-display, .x-hidden-offsets, [aria-hidden="true"])
   ) {
   @include plain;
+}
+
+// The others are their words alone, as the userscript has them.
+#{$any}
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  .x-btn:not(:has(.fa-question-circle))
+  .x-btn-button.x-btn-text
+  > .x-btn-icon-el {
+  display: none;
 }
 
 // The help button: a ghost with only its question mark.
@@ -387,6 +423,26 @@ $any: ".x-window:not(.x-toast)";
   box-shadow: var(--ring), var(--lift);
   .x-btn-inner {
     color: var(--text);
+  }
+}
+// So are the answers of an ask that names what goes, such as an HA resource.
+$remove: '.x-window:is([id^="proxmoxConfirmRemove"], [id^="pveConfirmRemove"])';
+#{$remove}
+  > .x-window-bodyWrap
+  > .x-toolbar-footer
+  > .x-box-inner
+  > .x-box-target
+  > .x-btn.x-btn-default-small.x-btn {
+  &:first-child {
+    order: 2;
+    @include raised(var(--danger));
+    .x-btn-inner {
+      color: #fff;
+    }
+  }
+  &:last-child:not(:first-child) {
+    margin-right: auto !important;
+    @include plain;
   }
 }
 // The ask to destroy a guest or a storage: its one answer, Remove, red too.

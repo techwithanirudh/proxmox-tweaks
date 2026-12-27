@@ -216,8 +216,15 @@ $groups: (
 // grid of its own, side by side.
 $fit-body: "> .x-window-bodyWrap > .x-window-body > .x-fit-item > .x-panel-bodyWrap > .x-panel-body.x-box-layout-ct";
 $cols: '.x-window:not(.x-message-box, .x-toast):has(#{$fit-body} > .x-box-inner > .x-box-target > .x-container + .x-container > .x-autocontainer-outerCt .x-form-item):not([id*="Wizard"], :has(.x-fieldset, .x-form-radio-group, .x-grid#{$seen}))';
-// Destroying a guest or a storage asks for its name or ID.
-$destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"])';
+// A form that is a panel of its own in the window, such as reassigning a disk's, or that holds a
+// group box, a radio set or a table and is told by its fields: restoring a guest, syncing a
+// realm, a fabric's node, an OpenTelemetry server.
+$panel-form: "> .x-window-bodyWrap > .x-window-body > .x-fit-item > .x-panel-bodyWrap > .x-panel-body > .x-autocontainer-outerCt > .x-autocontainer-innerCt > .x-form-item + .x-form-item";
+$form: '.x-window:not(.x-message-box, .x-toast, [id*="Wizard"], :has(.x-tab-bar)):is([id^="pmxTfaEdit"], :has(input[name="ha-managed"]):has(input[name="bwlimit"]), :has(input[name="enable-new"]), :has(input[name="node_id"]):not(:has(input[name="role"])), :has(input[name="otel-path"]), :has(#{$panel-form}):not(:has(.x-fieldset, .x-form-radio-group, .x-grid#{$seen})))';
+// The simulator of a job's schedule: two fields and their button beside a table.
+$simulator: '.x-window:has([id^="pveCalendarEvent"] ~ .x-container .x-btn)';
+// The asks that name what goes: destroying a guest or a storage, removing an HA resource.
+$destroy: '.x-window:is([id^="pveSafeDestroy"], [id^="proxmoxSafeDestroy"], [id^="proxmoxConfirmRemove"], [id^="pveConfirmRemove"])';
 // Bulk start, shut down, suspend and migrate: fields, a box of filters and a table of guests.
 $bulk-rows: "#{$fit-body} > .x-box-inner > .x-box-target";
 $bulk: ".x-window:has(#{$bulk-rows} > .x-fieldset ~ [id^='vmselector'])";
@@ -287,7 +294,16 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
     }
   }
 }
-:is(#{$dlg}, #{$wizard}, #{$cols}, #{$destroy}, #{$bulk}, #{$settings}) {
+:is(
+  #{$dlg},
+  #{$wizard},
+  #{$cols},
+  #{$form},
+  #{$simulator},
+  #{$destroy},
+  #{$bulk},
+  #{$settings}
+) {
   @include flow;
 }
 .x-window[id^="pveCpuTypeEdit"] {
@@ -304,7 +320,7 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
 }
 // A dialog taller than the window, such as an OpenID realm's, stops 16px short of each edge and
 // scrolls its fields, keeping its title and buttons in view.
-:is(#{$dlg}, #{$cols}, #{$bulk}, #{$settings}) {
+:is(#{$dlg}, #{$cols}, #{$form}, #{$bulk}, #{$settings}) {
   @include fits;
 }
 // The dialogs that keep Proxmox's own layout (a backup job, a mount point, a PCI mapping) do the
@@ -316,7 +332,7 @@ $settings: '.x-window:has(input[name="letterSpacing"])';
     @include flow;
     @include fits;
     // The form in it stands off the sides by itself.
-    &:not(:is(#{$dlg}, #{$cols}, #{$destroy}, #{$bulk}))
+    &:not(:is(#{$dlg}, #{$cols}, #{$form}, #{$destroy}, #{$bulk}))
       > .x-window-bodyWrap
       > .x-window-body {
       padding: 2px 8px 0 !important;
@@ -446,7 +462,7 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
   }
 }
 // The userscript widens every edit window up to 620px to 576px.
-#{$dlg}:not(
+:is(#{$dlg}, #{$form}):not(
   [style*="width: 7"],
   [style*="width: 8"],
   [style*="width: 9"],
@@ -932,6 +948,10 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
       }
     }
   }
+  // All ten recovery keys, which show only once.
+  textarea.x-form-text-default[name="token-secret-value"] {
+    height: min(228px, calc(100vh - 260px)) !important;
+  }
   // The window of SSH keys holds nothing else, so they get the room.
   [id^="pveQemuSSHKeyInputPanel"] textarea.x-form-text-default {
     height: min(252px, calc(100vh - 260px)) !important;
@@ -1203,6 +1223,14 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
     order: 453; // under a list of tags and its button
     flex-basis: 100%;
     > .x-form-item-label:has(.x-form-item-label-text:empty) {
+      display: none !important;
+    }
+  }
+  // The name of the hint after it, as an import's warnings, stays over it.
+  #{$item}:has(+ .pmx-hint#{$shown}):has(.x-form-display-field:empty) {
+    order: 452;
+    margin-bottom: 0 !important;
+    > .x-form-item-body {
       display: none !important;
     }
   }
@@ -1501,6 +1529,134 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
   }
 }
 
+#{$form} > .x-window-bodyWrap > .x-window-body {
+  @include form-grid;
+  @include one-offs;
+  // Boxes in a row, such as Unique and Start after restore.
+  .x-form-fieldcontainer
+    .x-box-target
+    > .x-form-type-checkbox:not(.x-form-item-no-label) {
+    display: flex !important;
+    @include box-first;
+    > .x-form-item-label,
+    > .x-form-item-label > .x-form-item-label-inner {
+      width: auto !important;
+      white-space: nowrap;
+    }
+  }
+  // A set of radios on one line, such as a restored container's privilege level.
+  .x-form-checkboxgroup {
+    height: auto !important;
+    :is(.x-form-item-body, .x-box-layout-ct, .x-box-inner, .x-box-target) {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      padding: 0 !important;
+      overflow: visible;
+    }
+    .x-box-target {
+      display: flex;
+    }
+    .x-form-type-radio {
+      position: static !important;
+      flex: 1 1 0;
+    }
+    .x-form-cb-label {
+      white-space: nowrap;
+    }
+  }
+  // A group box: its fields a grid of their own, each keeping to its column.
+  .x-fieldset {
+    order: 200;
+    flex: 1 1 100%;
+    position: relative !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 0 20px !important;
+    padding: 0 16px !important;
+    #{$pair} .x-form-item {
+      flex-grow: 0;
+    }
+  }
+  .x-fieldset-body {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0 16px;
+    width: auto !important;
+    height: auto !important;
+    padding-top: 10px;
+    overflow: visible;
+    :is(#{$wrappers})#{$shown}:not(.x-form-item, .x-form-item *) {
+      display: contents !important;
+    }
+  }
+  .x-fieldset-collapsed > .x-fieldset-body {
+    display: none !important;
+  }
+  .x-fieldset:has([name="headers_advanced"]) {
+    order: 450;
+  }
+  // The interfaces of a fabric's node.
+  .x-grid {
+    @include field-table;
+    :is(.x-column-header, td):first-child {
+      flex: 0 0 40px;
+    }
+    :is(.x-column-header, td):nth-child(2) {
+      flex: 0 0 72px;
+    }
+    td.x-grid-cell:last-child > .x-grid-cell-inner {
+      padding-right: 12px !important;
+    }
+  }
+  // A volume's new place: the kind, and its number beside it.
+  #{$item}:has([name="mpType"]) {
+    flex-basis: calc(100% - 116px);
+  }
+  #{$item}:has([name="mpId"]) {
+    flex: 0 0 100px;
+    padding-top: 29px;
+  }
+}
+
+#{$simulator} {
+  --body-height: 324px; // the table, and room above and under it
+  > .x-window-bodyWrap > .x-window-body {
+    :is(.x-fit-item, .x-panel-bodyWrap, .x-panel-body, .x-box-inner):has(
+      .x-grid
+    ) {
+      height: 300px !important;
+    }
+    .x-grid > .x-panel-bodyWrap {
+      overflow: visible !important;
+    }
+    .x-form-item {
+      display: flex;
+      flex-direction: column;
+      height: auto !important;
+      margin-bottom: 20px !important;
+      @include label-above;
+      > .x-form-item-body {
+        display: block;
+      }
+    }
+    .x-panel:has(> .x-panel-bodyWrap [id^="pveCalendarEvent"]) {
+      &,
+      .x-panel-bodyWrap,
+      .x-panel-body {
+        height: auto !important;
+        overflow: visible;
+      }
+    }
+    .x-btn {
+      @include form-button;
+      left: auto !important;
+      right: 0;
+    }
+  }
+}
+
 // The ask to destroy, as the userscript draws it: no warning sign, the ID's field under its
 // label at the window's width, then the options and the hint, top to bottom.
 #{$destroy} {
@@ -1526,6 +1682,9 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
     }
     .x-box-target:has(> .x-form-type-checkbox) {
       gap: 4px;
+      > :is(.x-component:first-child, .x-form-type-text) {
+        margin-bottom: 8px !important;
+      }
     }
     .x-form-type-text {
       display: flex !important;
@@ -1535,6 +1694,9 @@ $options: '.x-window:has(.x-tabpanel-child[id^="pveBackupAdvancedOptionsPanel"]#
         width: auto !important;
         padding: 0 !important;
         @include type(14px, 500, 21px);
+        > .x-form-item-label-inner {
+          width: auto !important;
+        }
       }
       > .x-form-item-body,
       :is(.x-form-trigger-wrap, .x-form-text-wrap, input) {
@@ -1885,6 +2047,17 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
   > .x-window-bodyWrap
   > .x-window-body {
   border-bottom: 31px solid transparent !important;
+  scroll-timeline: --form;
+}
+// A line over the box while there is more of the form under it.
+#{$dlg} {
+  timeline-scope: --form;
+}
+@keyframes more-below {
+  from,
+  95% {
+    border-color: var(--hairline);
+  }
 }
 #{$dlg}
   > .x-window-bodyWrap
@@ -1909,7 +2082,10 @@ $step-grid: "#{$step}:is(:not(:has(.x-form-radio-group, .x-form-type-radio, .x-g
     position: absolute;
     inset: -8px -2px 0;
     z-index: -1;
+    border-top: 1px solid transparent;
     background: var(--base);
+    animation: more-below linear both;
+    animation-timeline: --form;
   }
   .x-form-item-body,
   .x-form-cb-wrap-inner {
@@ -2049,6 +2225,15 @@ $os-step: "#{$step}[id^='pveQemuOSPanel'] > .x-panel-bodyWrap > .x-panel-body";
   .x-tabpanel-child
   > .x-panel-bodyWrap
   > .x-panel-body:has([name="onboot"])::before {
+  content: none !important;
+}
+
+// Nor over a PCI device's IDs.
+#{$dlg}:not(:has(> .x-window-bodyWrap > .x-toolbar-footer .x-form-cb-checked))
+  > .x-window-bodyWrap
+  > .x-window-body:has([name="vendor-id"])
+  > .x-autocontainer-outerCt
+  > .x-autocontainer-innerCt::before {
   content: none !important;
 }
 

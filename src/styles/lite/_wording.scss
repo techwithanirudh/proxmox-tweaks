@@ -29,7 +29,8 @@ $outrank: ":is(html, #pt#pt#pt#pt#pt)";
     [id*="TokenShow"],
     [id*="TfaRecoveryShow"],
     [id*="PBSKeyShow"],
-    [id*="ClusterInfoWindow"]
+    [id*="ClusterInfoWindow"],
+    [id*="ConsentModal"]
   )
   > .x-window-bodyWrap
   > .x-toolbar-footer
